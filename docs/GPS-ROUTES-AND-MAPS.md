@@ -6,11 +6,13 @@ This document explains the route, GPS and map architecture and how to add new pl
 
 - Location permission is requested only after a visitor presses a button.
 - A route remains usable when GPS is denied or unavailable.
+- A fix accurate to 35 metres can suggest a single unvisited stop within 45 metres. A user action confirms each visit. See `src/lib/guide-navigation.ts`.
+- Favourites and raw positions remain on the device. Confirmed visits and route IDs can sync per account through `/api/premium/progress`. See [backend setup](backend-guide.md).
 - Completed stops are never reordered or removed.
 - Coordinates must come from a verified source. Do not estimate them (DEC-010).
 - Standard loops preserve their curated order and can be rotated to the closest sensible start.
 - Custom routes minimise unnecessary backtracking with a geographic heuristic.
-- Schaapsvishandel is promoted as the local family business: Wednesday uses S031, Saturday uses S032, and all other days use shop S030.
+- Schaapsvishandel is promoted as the local family business: Wednesday and Saturday before 17:00 use S031 and S032 respectively. Otherwise show the shop S030 with its schedule.
 - Date and time checks use the `Europe/Amsterdam` timezone, not the visitor device timezone.
 - On 3 October, Singels & Stad replaces L010 Hortus with L012 Leidens Ontzet.
 - C052 Nieuwe Rijn market is a supplemental stop only while the Wednesday or Saturday market is open from 08:00 until 17:00.

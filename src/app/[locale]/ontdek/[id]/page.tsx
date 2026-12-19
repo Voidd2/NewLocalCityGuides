@@ -35,6 +35,7 @@ export default async function SpotPage({
   const spot = localSpots.find((s) => s.id === id);
   if (!spot) notFound();
 
+  if (spot.category === "evenement") return <SpotDetail spot={spot} />;
   return (
     <PaywallGuard>
       <SpotDetail spot={spot} />

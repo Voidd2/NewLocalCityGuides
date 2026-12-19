@@ -34,7 +34,7 @@ export default async function HomePage({
       "@type": "City",
       name: "Leiden",
       url: localizedUrl(locale === "en" || locale === "de" ? locale : "nl"),
-      image: `${SITE_URL}/images/heroes/10001-leiden-canal-historic-buildings.jpg`,
+      image: `${SITE_URL}/images/leiden/avond.jpg`,
     },
     {
       "@context": "https://schema.org",

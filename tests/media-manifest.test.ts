@@ -1,21 +1,24 @@
 import { describe, expect, it } from "vitest";
 import { locationMediaManifest } from "../src/data/media-manifest";
 import { locations } from "../src/data/locations";
+import { publishedVideos } from "../src/data/published-videos";
+import { existsSync } from "node:fs";
 
 describe("media manifest", () => {
-  it("covers every Leiden MVP story location exactly once", () => {
+  it("covers every Leiden story location exactly once", () => {
     const ids = locationMediaManifest.map((entry) => entry.locationId);
-    expect(ids).toEqual(Array.from({ length: 14 }, (_, index) => `L${String(index + 1).padStart(3, "0")}`));
+    expect(ids).toEqual(locations.map((location) => location.id));
+    for (const id of Object.keys(publishedVideos)) expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(locationMediaManifest.map((entry) => entry.slug)).size).toBe(locationMediaManifest.length);
-    expect(locationMediaManifest.map((entry) => entry.slug)).toEqual(locations.slice(0, 14).map((location) => location.slug));
+    expect(locationMediaManifest.map((entry) => entry.slug)).toEqual(locations.map((location) => location.slug));
   });
 
   it("marks only the five approved video locations as planned", () => {
     const planned = locationMediaManifest
       .filter((entry) => entry.video.status === "planned")
       .map((entry) => entry.locationId);
-    expect(planned).toEqual(["L001", "L003", "L006", "L009", "L010"]);
+    expect(planned).toEqual(["L001", "L003", "L006", "L009", "L010"].filter((id) => !publishedVideos[id]));
   });
 
   it("requires explicit rights and keeps premium delivery identifiers out of public data", () => {
@@ -37,7 +40,9 @@ describe("media manifest", () => {
         expect(entry.video.durationSeconds).toBeGreaterThan(0);
       }
       if (entry.video.status === "published") {
-        expect(entry.video.previewReady).toBe(true);
+        expect(existsSync("public" + entry.video.poster)).toBe(true);
+        expect(entry.video.previewReady).toBe(false);
+        if (!entry.historicalAiAllowed) expect(entry.video.aiImpression).toBe(false);
         expect(Object.values(entry.video.captions)).toEqual(["ready", "ready", "ready"]);
       }
     }

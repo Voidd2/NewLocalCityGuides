@@ -13,6 +13,7 @@ export function getRoutePlaceById(id: string, locale: SupportedLocale = "nl"): R
   if (location) {
     return {
       ...location,
+      shortDescription: location.shortDescriptionLocalized[locale],
       kind: "location",
       detailHref: `/locations/${location.slug}`,
       hasStory: true,
@@ -27,6 +28,7 @@ export function getRoutePlaceById(id: string, locale: SupportedLocale = "nl"): R
     slug: spot.id,
     name: spot.name,
     shortDescription: spot.description[locale].split("\n\n")[0],
+    shortDescriptionLocalized: spot.description,
     mainTheme: spot.category,
     categories: [spot.category],
     image: spot.image ?? null,
@@ -37,4 +39,8 @@ export function getRoutePlaceById(id: string, locale: SupportedLocale = "nl"): R
     detailHref: `/ontdek/${spot.id}`,
     hasStory: false,
   };
+}
+
+export function routePlaces(ids: string[], locale: SupportedLocale) {
+  return ids.map((id) => getRoutePlaceById(id, locale)).filter((place): place is RoutePlace => Boolean(place));
 }

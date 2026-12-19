@@ -90,7 +90,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     publishedAt: "2026-09-27",
     updatedAt: "2026-09-27",
     readingMinutes: 6,
-    image: "/images/heroes/10001-leiden-canal-historic-buildings.jpg",
+    image: "/images/leiden/avond.jpg",
     sections: [
       {
         heading: lt("Wat kun je gratis doen in Leiden?", "What can you do in Leiden for free?", "Was kann man in Leiden kostenlos machen?"),
@@ -129,7 +129,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     publishedAt: "2026-09-27",
     updatedAt: "2026-09-27",
     readingMinutes: 8,
-    image: "/images/heroes/10008-leiden-canal-panorama.jpg",
+    image: "/images/leiden/haven.jpg",
     sections: [
       {
         heading: lt("Dag één: historische binnenstad en markt", "Day one: historic centre and market", "Tag eins: Altstadt und Markt"),

@@ -10,22 +10,24 @@ Core promise: **Stand where history happened. See the story come alive.**
 
 Production: `https://citywalkstories.com`
 
-Current phase: public product and pre-media preparation complete; real authentication, payments, Cloudflare Stream, final photographs and final launch configuration are next.
+Local redesign based on `cloudflare-deploy`. The current branch contains D1 authentication, guide access checks, optional progress sync and R2 media handlers. Payments remain disabled. Production provisioning and the final recordings are pending.
 
 ## Technology
 
-- Next.js 16.3.5 App Router and React 19
+- Next.js 16.3.8 App Router and React 19
 - TypeScript and Tailwind CSS 4
 - `next-intl` with `nl`, `en` and `de`
 - MapLibre with OpenFreeMap tiles
 - Vitest, ESLint and GitHub Actions
-- branch: `main`
+- See [the operator guide](docs/backend-guide.md) for the local configuration and production handover.
 
 Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/` before changing framework conventions.
 
 ## Product routes
 
 - `/[locale]` — homepage
+- `/[locale]/sample` — public arrival and story at De Burcht
+- `/[locale]/photos` — website photography register
 - `/[locale]/dashboard` — personal starting point
 - `/[locale]/routes` and `/[locale]/routes/[slug]` — route discovery and details
 - `/[locale]/locations/[slug]` — member location experience
@@ -47,7 +49,7 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 - `content/affiliate-links.json` — validated intake file; only manually verified links may later be connected
 - `messages/nl.json`, `en.json`, `de.json` — interface translations
 
-The current client-side demo account and purchase state are not a production paywall. Authentication, entitlement checks, purchases, route progress and private media delivery must move server-side before accepting payment.
+Session and guide access checks run on the server. Only a verified purchase process should set paid access in production. The development environment uses an isolated D1 database and local R2. The public Git history includes older drafts and recordings.
 
 ## Binding content decisions
 

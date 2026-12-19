@@ -1,12 +1,12 @@
 import { setRequestLocale } from "next-intl/server";
 import { RoutesOverview } from "@/components/routes/RoutesOverview";
-import { routes } from "@/data/routes";
+import { publicRoutePreviews } from "@/data/public-route-seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { asLocale, createPageMetadata, localizedUrl } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return createPageMetadata(locale, "routes", "/routes", { image: "/images/heroes/10008-leiden-canal-panorama.jpg" });
+  return createPageMetadata(locale, "routes", "/routes", { image: "/images/leiden/haven.jpg" });
 }
 
 export default async function RoutesPage({
@@ -21,15 +21,15 @@ export default async function RoutesPage({
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Leiden routes",
-    itemListElement: routes.map((route, index) => ({
+    itemListElement: publicRoutePreviews.map((route, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: {
         "@type": "TouristTrip",
-        name: route.title,
-        description: route.description,
+        name: route.copy[safeLocale].title,
+        description: route.copy[safeLocale].metaDescription,
         touristType: route.type === "walking" ? "Walking tour" : "Cycling tour",
-        url: localizedUrl(safeLocale, "/routes"),
+        url: localizedUrl(safeLocale, "/routes/" + route.slug),
       },
     })),
   };

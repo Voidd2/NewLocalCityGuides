@@ -5,6 +5,9 @@ import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { locations, type LocationData } from "@/data/locations";
+import { isLocationVideoPublished } from "@/data/media-manifest";
+import { MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
+import { guideCopy } from "@/components/location/guide-copy";
 import { saveRoute } from "@/lib/saved-routes";
 import { optimizeRouteOrder } from "@/lib/route-engine";
 import { useGeolocation } from "@/lib/use-geolocation";
@@ -64,7 +67,7 @@ function LocationCard({
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
           {isMustSee && (
             <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-orange-500 text-white uppercase tracking-wide shadow-lg">
-              Must see
+              {{ nl: "Aanrader", en: "Our pick", de: "Unser Tipp" }[locale]}
             </span>
           )}
           {isSelected && order !== null && (
@@ -76,6 +79,8 @@ function LocationCard({
 
         <div className="absolute top-3 right-3">
           <button
+            aria-label={loc.name}
+            aria-pressed={isSelected}
             onClick={(e) => {
               e.stopPropagation();
               onToggleSelect();
@@ -100,17 +105,17 @@ function LocationCard({
 
         <div className="absolute bottom-3 left-3 right-3">
           <h3 className="font-bold text-white text-base leading-tight drop-shadow-lg">{loc.name}</h3>
-          <span className="text-[11px] text-orange-300 font-medium">{loc.mainTheme}</span>
         </div>
       </div>
 
       <div className="px-4 pt-3 pb-3">
         <p className={`text-sm text-gray-600 leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>
-          {loc.shortDescription}
+          {loc.shortDescriptionLocalized[locale]}
         </p>
 
         <button
           onClick={onToggleExpand}
+          aria-expanded={isExpanded}
           className="flex items-center gap-1 text-xs font-medium text-orange-500 hover:text-orange-600 mt-1.5 transition-colors"
         >
           {isExpanded ? tCustom("readLess") : tCustom("moreAboutSpot")}
@@ -126,13 +131,13 @@ function LocationCard({
         {isExpanded && (
           <div className="mt-3 pt-3 border-t border-gray-100">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
-              <div className="flex items-center gap-1 bg-gray-100 rounded-lg px-2.5 py-1.5">
+              {isLocationVideoPublished(loc.id) && <div className="flex items-center gap-1 bg-gray-100 rounded-lg px-2.5 py-1.5">
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-orange-500">
                   <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
                 <span className="text-[11px] font-medium text-gray-600">{tCustom("video")}</span>
-              </div>
-              {loc.categories.map((cat) => (
+              </div>}
+              {locale === "nl" && loc.categories.map((cat) => (
                 <span key={cat} className="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-orange-50 text-orange-600 border border-orange-100 capitalize">
                   {cat}
                 </span>
@@ -176,11 +181,11 @@ function LocationCard({
 export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { initialStops?: string[]; initialName?: string }) {
   const tRoutes = useTranslations("routes");
   const tCustom = useTranslations("customRoute");
-  const locale = useLocale();
+  const locale = useLocale() as "nl" | "en" | "de";
   const router = useRouter();
   const [selected, setSelected] = useState<string[]>(initialStops);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [routeName, setRouteName] = useState(initialName);
+  const [routeName, setRouteName] = useState(initialName.slice(0, 160));
   const gps = useGeolocation();
 
   const toggle = useCallback((id: string) => {
@@ -197,13 +202,14 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
     .map((id) => locations.find((l) => l.id === id))
     .filter(Boolean) as LocationData[];
 
-  const orderedRoute = optimizeRouteOrder(selectedLocations, gps.position ?? undefined);
+  const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : undefined;
+  const orderedRoute = optimizeRouteOrder(selectedLocations, origin);
 
   const handleSave = () => {
     if (orderedRoute.length < 2) return;
     const name = routeName.trim() || `${tCustom("defaultRouteName")} (${orderedRoute.length} stops)`;
-    const saved = saveRoute(name, orderedRoute.map((l) => l.id), { isLoop: false });
-    router.push(`/my-routes/${saved.id}`);
+    saveRoute(name, orderedRoute.map((l) => l.id), { isLoop: false });
+    router.push("/my-routes");
   };
 
   const handleStartNow = () => {
@@ -265,16 +271,17 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
 
               <button
                 type="button"
-                onClick={gps.requestLocation}
+                onClick={gps.status === "granted" ? gps.disableLocation : gps.requestLocation}
                 disabled={gps.status === "requesting"}
                 className="mb-4 w-full rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-60"
               >
                 {gps.status === "requesting"
                   ? tCustom("locating")
                   : gps.status === "granted"
-                    ? tCustom("locationUsed")
+                    ? guideCopy[locale].stopGps
                     : tCustom("useMyLocation")}
               </button>
+              {gps.position && !origin && <p className="mb-4 text-xs text-orange-700">{tCustom("locationUnavailable")}</p>}
               {(gps.status === "denied" || gps.status === "error" || gps.status === "unavailable") && (
                 <p className="-mt-2 mb-4 text-xs text-amber-700">{tCustom("locationUnavailable")}</p>
               )}
@@ -336,6 +343,8 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
 
                   <input
                     type="text"
+                    maxLength={160}
+                    aria-label={tCustom("giveRouteName")}
                     placeholder={tCustom("giveRouteName")}
                     value={routeName}
                     onChange={(e) => setRouteName(e.target.value)}

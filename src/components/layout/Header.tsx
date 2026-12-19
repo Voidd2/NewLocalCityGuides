@@ -1,242 +1,163 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
-import { useLocale } from "next-intl";
-import { useSearchParams } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { ChevronDown, Globe2, Menu, UserRound, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { BrandLogo } from "@/components/brand/BrandLogo";
-import type { Locale } from "@/i18n/config";
-
-function getParentPath(pathname: string, hasPaid: boolean, backParam: string | null): string | null {
-  if (pathname === "/" || pathname === "/dashboard") return null;
-  if (backParam) return backParam;
-  if (pathname.startsWith("/routes/custom")) return "/routes";
-  if (pathname.startsWith("/routes/")) return "/routes";
-  if (pathname.startsWith("/locations/")) return hasPaid ? "/dashboard" : "/";
-  if (pathname.startsWith("/my-routes/")) return "/my-routes";
-  if (pathname.startsWith("/ontdek/")) return "/ontdek";
-  if (pathname === "/my-routes") return "/dashboard";
-  if (pathname === "/routes") return hasPaid ? "/dashboard" : "/";
-  if (pathname === "/map") return "/dashboard";
-  if (pathname === "/ontdek") return "/dashboard";
-  if (pathname === "/account") return "/dashboard";
-  return hasPaid ? "/dashboard" : "/";
-}
-
-const localeLabels: Record<Locale, string> = {
-  nl: "NL",
-  en: "EN",
-  de: "DE",
-};
+import { Wordmark } from "@/components/brand/Wordmark";
 
 export function Header() {
   const t = useTranslations();
-  const locale = useLocale() as Locale;
+  const locale = useLocale();
   const pathname = usePathname();
-  const router = useRouter();
-  const { isLoggedIn, hasPaid, isLoading } = useAuth();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const showSolid = true;
-  const searchParams = useSearchParams();
-  const backParam = searchParams.get("back");
-  const parentPath = getParentPath(pathname, hasPaid, backParam);
+  const { isLoggedIn, hasPaid } = useAuth();
+  const [open, setOpen] = useState<"lang" | "menu" | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const close = () => setOpen(null);
+
+  // The shared layout can remain visible during navigation from a scrolled map.
+  // Start newly opened pages at the top, retaining browser back and hash behaviour.
+  const linkTarget = useRef<string | null>(null);
+  useEffect(() => {
+    function track(event: MouseEvent) {
+      if (event.metaKey || event.ctrlKey || event.button !== 0) return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      linkTarget.current =
+        link &&
+        !link.hash &&
+        !link.target &&
+        link.origin === location.origin &&
+        link.pathname !== location.pathname
+          ? link.pathname
+          : null;
+    }
+    function reset() {
+      linkTarget.current = null;
+    }
+    document.addEventListener("click", track, true);
+    window.addEventListener("popstate", reset);
+    return () => {
+      document.removeEventListener("click", track, true);
+      window.removeEventListener("popstate", reset);
+    };
+  }, []);
+  useLayoutEffect(() => {
+    if (linkTarget.current === location.pathname && !location.hash) window.scrollTo(0, 0);
+    linkTarget.current = null;
+  }, [pathname]);
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
+    const scroll = () => setScrolled(window.scrollY > 24);
+    const outside = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) close();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    scroll();
+    window.addEventListener("scroll", scroll, { passive: true });
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+
+  const overPhoto = pathname === "/" && !scrolled && !open;
+  const links = [
+    ["/", t("nav.home")],
+    ["/ontdek", t("walk.places")],
+    ["/routes", t("nav.routes")],
+    ["/map", t("nav.map")],
+    ["/#how", t("home.howItWorks")],
+  ];
+  const menuLinks = [
+    ...links,
+    ["/ontdek?category=saved", t("walk.saved")],
+    ["/sample", t("sample.try")],
+    ["/blog", t("nav.blog")],
+    ["/pricing", t("nav.pricing")],
+  ];
+  if (hasPaid) menuLinks.push(["/my-routes", t("nav.myRoutes")], ["/routes/custom", t("nav.buildRoute")]);
+  const account = isLoggedIn ? "/dashboard" : "/login";
+  const nav = ([href, label]: string[]) => (
+    <Link key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
+      {label}
+    </Link>
+  );
 
   return (
-    <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          showSolid || menuOpen
-            ? "bg-white/95 backdrop-blur-xl border-b border-warm-200 shadow-sm"
-            : "bg-transparent"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-16">
-          {parentPath && (
+    <header ref={root} className={`site-top ${overPhoto ? "site-top-hero" : ""}`}>
+      <a className="skip-guide" href="#main">
+        {t("walk.skip")}
+      </a>
+      <div className="walk-wrap top-row">
+        <Link href="/" onClick={close}>
+          <Wordmark />
+        </Link>
+        <nav className="main-links" aria-label={t("walk.navigation")}>
+          {links.map(nav)}
+        </nav>
+        <div className="top-actions">
+          <div className="relative">
             <button
-              onClick={() => router.push(parentPath)}
-              className="w-9 h-9 rounded-full flex items-center justify-center hover:bg-warm-100 transition-colors mr-1 shrink-0"
-              aria-label={t("common.back")}
+              type="button"
+              className="lang-toggle"
+              onClick={() => setOpen(open === "lang" ? null : "lang")}
+              aria-label={t("header.changeLanguage")}
+              aria-expanded={open === "lang"}
             >
-              <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-navy-800">
-                <path fillRule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clipRule="evenodd" />
-              </svg>
+              <Globe2 size={18} />
+              {locale.toUpperCase()}
+              <ChevronDown size={14} />
             </button>
-          )}
-          <Link href={hasPaid ? "/dashboard" : "/"} className="mr-auto flex items-center gap-2.5 group">
-            <BrandLogo priority className="w-[176px] sm:w-[218px] h-auto" />
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <nav aria-label={t("nav.routes")} className="hidden lg:flex items-center gap-6 mr-5 text-sm font-semibold text-navy-800"><Link href="/routes">{t("nav.routes")}</Link><Link href="/ontdek">{t("nav.ontdek")}</Link><Link href="/blog">{t("nav.blog")}</Link><Link href={isLoggedIn ? "/dashboard" : "/login"}>{isLoggedIn ? t("nav.myAccount") : t("nav.login")}</Link></nav>
-            <div className="relative">
-              <button
-                onClick={() => { setLangOpen(!langOpen); setMenuOpen(false); }}
-                className={`text-xs font-semibold px-2.5 py-1.5 rounded-full transition-all duration-300 ${
-                  showSolid
-                    ? "border border-warm-200 text-navy-800 hover:bg-warm-100"
-                    : "border border-white/30 text-white hover:bg-white/15"
-                }`}
-                aria-label={t("header.changeLanguage")} aria-expanded={langOpen}
-              >
-                {localeLabels[locale]}
-              </button>
-              {langOpen && (
-                <div className="absolute right-0 top-full mt-2 glass rounded-xl shadow-xl py-1.5 min-w-[120px] z-50 border border-warm-200">
-                  {(["nl", "en", "de"] as Locale[]).map((loc) => (
-                    <Link
-                      key={loc}
-                      href={pathname}
-                      locale={loc}
-                      className={`block px-4 py-2.5 text-sm transition-colors ${
-                        loc === locale
-                          ? "font-bold text-orange-500 bg-orange-50/80"
-                          : "text-navy-800 hover:bg-orange-50/60"
-                      }`}
-                      onClick={() => setLangOpen(false)}
-                    >
-                      {loc === "nl" ? "Nederlands" : loc === "en" ? "English" : "Deutsch"}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => { setMenuOpen(!menuOpen); setLangOpen(false); }}
-              className="relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-warm-100 transition-all duration-300"
-              aria-label="Menu" aria-expanded={menuOpen} aria-controls="site-menu"
-            >
-              <div className="w-5 h-5 relative">
-                <span className={`absolute left-0 w-5 h-0.5 bg-navy-800 rounded-full transition-all duration-300 ${
-                  menuOpen ? "top-[9px] rotate-45" : "top-1"
-                }`} />
-                <span className={`absolute left-0 top-[9px] w-5 h-0.5 bg-navy-800 rounded-full transition-all duration-300 ${
-                  menuOpen ? "opacity-0 scale-0" : "opacity-100"
-                }`} />
-                <span className={`absolute left-0 w-5 h-0.5 bg-navy-800 rounded-full transition-all duration-300 ${
-                  menuOpen ? "top-[9px] -rotate-45" : "top-[17px]"
-                }`} />
+            {open === "lang" && (
+              <div className="header-dropdown">
+                {(["nl", "en", "de"] as const).map((lang) => (
+                  <Link
+                    key={lang}
+                    lang={lang}
+                    href={
+                      pathname +
+                      (typeof window !== "undefined" ? window.location.search + window.location.hash : "")
+                    }
+                    locale={lang}
+                    onClick={close}
+                    aria-current={locale === lang ? "true" : undefined}
+                  >
+                    {{ nl: "Nederlands", en: "English", de: "Deutsch" }[lang]}
+                  </Link>
+                ))}
               </div>
-            </button>
+            )}
           </div>
-        </div>
-      </header>
-
-      <div id="site-menu" inert={!menuOpen} className={`fixed inset-0 z-40 transition-all duration-500 ${
-        menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-      }`}>
-        <div className="absolute inset-0 bg-navy-900/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
-        <div className={`absolute top-16 left-0 right-0 max-h-[calc(100vh-4rem)] overflow-y-auto transition-all duration-500 ${
-          menuOpen ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
-        }`}>
-          <div className="glass-dark border-b border-white/10">
-            <nav className="max-w-7xl mx-auto px-4 py-6 space-y-1">
-              {!isLoading && hasPaid ? (
-                <>
-                  <MenuLink href="/dashboard" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                    </svg>
-                  }>{t("nav.dashboard")}</MenuLink>
-                  <MenuLink href="/routes" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />
-                    </svg>
-                  }>{t("nav.routes")}</MenuLink>
-                  <MenuLink href="/my-routes" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
-                    </svg>
-                  }>{t("nav.myRoutes")}</MenuLink>
-                  <MenuLink href="/routes/custom" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
-                    </svg>
-                  }>{t("nav.buildRoute")}</MenuLink>
-                  <MenuLink href="/ontdek" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clipRule="evenodd" />
-                    </svg>
-                  }>{t("nav.ontdek")}</MenuLink>
-                  <MenuLink href="/map" onClick={() => setMenuOpen(false)} icon={
-                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                      <path fillRule="evenodd" d="M8.157 2.175a1.5 1.5 0 00-1.147 0l-4.084 1.69A1.5 1.5 0 002 5.251v10.877a1.5 1.5 0 002.074 1.386l3.51-1.453 4.26 1.763a1.5 1.5 0 001.146 0l4.083-1.69A1.5 1.5 0 0018 14.748V3.873a1.5 1.5 0 00-2.073-1.386l-3.51 1.452-4.26-1.763zM7.58 5a.75.75 0 01.75.75v6.5a.75.75 0 01-1.5 0v-6.5A.75.75 0 017.58 5zm5.59 2.75a.75.75 0 00-1.5 0v6.5a.75.75 0 001.5 0v-6.5z" clipRule="evenodd" />
-                    </svg>
-                  }>{t("nav.map")}</MenuLink>
-                  <div className="pt-3 mt-3 border-t border-white/10">
-                    <MenuLink href="/account" onClick={() => setMenuOpen(false)} highlight>
-                      {t("nav.myAccount")}
-                    </MenuLink>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <MenuLink href="/" onClick={() => setMenuOpen(false)}>{t("nav.home")}</MenuLink>
-                  <MenuLink href="/routes" onClick={() => setMenuOpen(false)}>{t("nav.routes")}</MenuLink>
-                  <MenuLink href="/ontdek" onClick={() => setMenuOpen(false)}>{t("nav.ontdek")}</MenuLink>
-                  <MenuLink href="/city-guide-leiden" onClick={() => setMenuOpen(false)}>{t("nav.cityGuide")}</MenuLink>
-                  <MenuLink href="/blog" onClick={() => setMenuOpen(false)}>{t("nav.blog")}</MenuLink>
-                  <MenuLink href="/pricing" onClick={() => setMenuOpen(false)}>{t("nav.pricing")}</MenuLink>
-                  <div className="pt-3 mt-3 border-t border-white/10">
-                    {!isLoading && (
-                      isLoggedIn ? (
-                        <MenuLink href="/dashboard" onClick={() => setMenuOpen(false)} highlight>
-                          {t("nav.myAccount")}
-                        </MenuLink>
-                      ) : (
-                        <MenuLink href="/login" onClick={() => setMenuOpen(false)} highlight>
-                          {t("nav.login")}
-                        </MenuLink>
-                      )
-                    )}
-                  </div>
-                </>
-              )}
-            </nav>
-          </div>
+          <Link className="account-link" href={account} onClick={close}>
+            <UserRound size={17} />
+            {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+          </Link>
+          <button
+            type="button"
+            className="open-nav"
+            onClick={() => setOpen(open === "menu" ? null : "menu")}
+            aria-expanded={open === "menu"}
+            aria-label="Menu"
+          >
+            {open === "menu" ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
-    </>
-  );
-}
-
-function MenuLink({
-  href,
-  onClick,
-  icon,
-  highlight,
-  children,
-}: {
-  href: string;
-  onClick: () => void;
-  icon?: React.ReactNode;
-  highlight?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
-        highlight
-          ? "text-orange-400 font-semibold hover:bg-orange-500/10"
-          : "text-white/90 font-medium hover:bg-white/10"
-      }`}
-    >
-      {icon && <span className="text-orange-500">{icon}</span>}
-      {children}
-    </Link>
+      {open === "menu" && (
+        <nav className="mobile-links" aria-label={t("walk.navigation")}>
+          {menuLinks.map(nav)}
+          <Link href={account} onClick={close}>
+            {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+          </Link>
+        </nav>
+      )}
+    </header>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Fragment } from "react";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
 export function PaywallGuard({ children }: { children: React.ReactNode }) {
-  const { hasPaid, isLoggedIn, isLoading } = useAuth();
+  const { user, hasPaid, isLoggedIn, isLoading } = useAuth();
   const t = useTranslations("paywall");
   const tCommon = useTranslations("common");
 
@@ -42,5 +43,5 @@ export function PaywallGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return <Fragment key={user?.id}>{children}</Fragment>;
 }

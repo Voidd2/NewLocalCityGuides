@@ -1,13 +1,13 @@
-import { cookies } from "next/headers";
-import { getUserFromSession, SESSION_COOKIE } from "@/lib/auth-server";
+import { currentUser } from "@/lib/session-server";
+import { privateJson } from "@/lib/private-response";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const user = await getUserFromSession((await cookies()).get(SESSION_COOKIE)?.value);
-    return Response.json(user ? { hasPaid: user.hasPaid, subject: user.email } : { hasPaid: false }, { headers: { "Cache-Control": "private, no-store" } });
+    const user = await currentUser();
+    return privateJson(user ? { hasPaid: user.hasPaid, subject: user.email } : { hasPaid: false });
   } catch {
-    return Response.json({ hasPaid: false }, { headers: { "Cache-Control": "private, no-store" } });
+    return privateJson({ hasPaid: false }, 503);
   }
 }

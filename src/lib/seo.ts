@@ -26,7 +26,7 @@ type PageKey =
 
 const pageCopy: Record<Locale, Record<PageKey, { title: string; description: string }>> = {
   nl: {
-    home: { title: "Ontdek Leiden op jouw tempo", description: "Zelfgeleide stadstours door Leiden met routes, interactieve verhalen, video's en lokale tips. Ontdek de stad op jouw tempo." },
+    home: { title: "Ontdek Leiden op jouw tempo", description: "Zelfgeleide stadstours door Leiden met routes, verhalen op locatie en lokale tips. Ontdek de stad op jouw tempo." },
     routes: { title: "Wandel- en fietsroutes door Leiden", description: "Bekijk samengestelde wandel- en fietsroutes door Leiden, van het historische centrum tot de groene singels." },
     map: { title: "Interactieve kaart van Leiden", description: "Vind historische locaties, musea, markten en lokale plekken op de interactieve kaart van Leiden." },
     discover: { title: "Musea en lokale plekken in Leiden", description: "Ontdek musea, winkels, markten, restaurants en verborgen parels in Leiden." },
@@ -42,7 +42,7 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Gebruiksvoorwaarden", description: "Lees de gebruiksvoorwaarden van CityWalkStories." },
   },
   en: {
-    home: { title: "Discover Leiden at your own pace", description: "Self-guided city tours through Leiden with routes, interactive stories, videos and local tips. Explore the city at your own pace." },
+    home: { title: "Discover Leiden at your own pace", description: "Self-guided city tours through Leiden with routes, on-location stories and local tips. Explore the city at your own pace." },
     routes: { title: "Walking and cycling routes in Leiden", description: "Browse curated walking and cycling routes through Leiden, from the historic centre to the green canals." },
     map: { title: "Interactive map of Leiden", description: "Find historic locations, museums, markets and local places on the interactive Leiden map." },
     discover: { title: "Museums and local places in Leiden", description: "Discover museums, shops, markets, restaurants and hidden gems in Leiden." },
@@ -58,7 +58,7 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Terms of use", description: "Read the CityWalkStories terms of use." },
   },
   de: {
-    home: { title: "Leiden im eigenen Tempo entdecken", description: "Selbstgeführte Stadttouren durch Leiden mit Routen, interaktiven Geschichten, Videos und lokalen Tipps." },
+    home: { title: "Leiden im eigenen Tempo entdecken", description: "Selbstgeführte Stadttouren durch Leiden mit Routen, Geschichten vor Ort und lokalen Tipps." },
     routes: { title: "Wander- und Fahrradrouten durch Leiden", description: "Entdecke ausgewählte Wander- und Fahrradrouten durch Leiden, vom historischen Zentrum bis zu den grünen Grachten." },
     map: { title: "Interaktive Karte von Leiden", description: "Finde historische Orte, Museen, Märkte und lokale Plätze auf der interaktiven Leiden-Karte." },
     discover: { title: "Museen und lokale Orte in Leiden", description: "Entdecke Museen, Geschäfte, Märkte, Restaurants und versteckte Schätze in Leiden." },

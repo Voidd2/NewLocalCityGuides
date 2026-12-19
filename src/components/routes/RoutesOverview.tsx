@@ -1,225 +1,34 @@
 "use client";
 
-import Image from "next/image";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { ArrowRight, Map } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { RoutesSkeleton } from "@/components/ui/PageSkeletons";
-import { publicRoutePreviews } from "@/data/public-route-seo";
-import type { Locale } from "@/i18n/config";
+import { RouteCards } from "./RouteCards";
 
 export function RoutesOverview() {
-  const t = useTranslations("routes");
-  const locale = useLocale() as Locale;
-  const { hasPaid, isLoading } = useAuth();
-
-  if (isLoading) {
-    return <RoutesSkeleton />;
-  }
-
+  const t = useTranslations();
+  const { hasPaid } = useAuth();
   return (
-    <div>
-      <section className="relative overflow-hidden">
-        <Image
-          src="/images/heroes/10008-leiden-canal-panorama.jpg"
-          alt={t("heroImageAlt")}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="relative bg-gradient-to-b from-navy-800/80 to-navy-900/90 text-white px-4 py-8 pb-12">
-          <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl md:text-3xl font-bold mb-2">{t("yourLeidenPackage")}</h1>
-            <p className="text-white/70 text-sm mb-6">
-              {t("packageTagline")}
-            </p>
-
-            {!hasPaid ? (
-              <>
-                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 flex items-center justify-between">
-                  <div>
-                    <p className="text-sm">{t("packageFrom")}</p>
-                    <p className="text-xs text-white/60 mt-0.5">{t("packageIncludesDesc")}</p>
-                  </div>
-                  <Link
-                    href="/pricing"
-                    className="shrink-0 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-2.5 rounded-full text-sm transition-colors"
-                  >
-                    {t("viewPricing")}
-                  </Link>
-                </div>
-                <p className="text-hand text-orange-300 text-lg mt-4 -rotate-1">
-                  {t("allRoutesIncluded")}
-                </p>
-              </>
-            ) : (
-              <div className="bg-green-500/20 backdrop-blur-sm rounded-xl p-4 flex items-center gap-3">
-                <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-green-400 shrink-0">
-                  <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clipRule="evenodd" />
-                </svg>
-                <div>
-                  <p className="text-sm font-medium">{t("leidenPackageActive")}</p>
-                  <p className="text-xs text-white/60 mt-0.5">{t("packageActiveDesc")}</p>
-                </div>
-              </div>
-            )}
-          </div>
+    <div className="walk-wrap guide-page">
+      <div className="walk-label">{t("walk.city")}</div>
+      <h1>{t("walk.routes")}</h1>
+      <p className="guide-intro">{t("walk.routesIntro")}</p>
+      <RouteCards />
+      <div className="guide-band">
+        <div>
+          <h2>{t("walk.custom")}</h2>
+          <p>{hasPaid ? t("home.createRouteDesc") : t("walk.priceNote")}</p>
         </div>
-      </section>
-
-      <section className="max-w-7xl mx-auto px-4 py-6">
-        <h2 className="text-lg font-bold text-navy-800 mb-1">{t("allToursIncluded")}</h2>
-        <p className="text-sm text-gray-500 mb-6">{t("chooseRouteToDiscover")}</p>
-
-        <div className="grid md:grid-cols-2 gap-4">
-          {publicRoutePreviews.map((route) => {
-            const copy = route.copy[locale];
-            const card = (
-              <div className="group flex flex-col bg-white rounded-xl overflow-hidden border border-gray-100 hover:shadow-lg transition-shadow">
-                <div className="relative h-40 bg-gray-200">
-                  {route.image && (
-                    <Image src={route.image} alt={copy.title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
-                  {route.popular && (
-                    <span className="absolute top-3 left-3 bg-orange-500 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide">
-                      {t("popular")}
-                    </span>
-                  )}
-                  <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <svg viewBox="0 0 24 24" fill="none" className="w-6 h-6 text-white" stroke="currentColor" strokeWidth="2">
-                      <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                  </div>
-                </div>
-
-                <div className="p-4 flex-1 flex flex-col">
-                  <h3 className="font-bold text-navy-800 text-base mb-0.5">{copy.title}</h3>
-                  <p className="text-sm text-gray-500 mb-3">{copy.subtitle}</p>
-
-                  <div className="flex items-center gap-4 text-xs text-gray-400 mb-3">
-                    <span className="flex items-center gap-1">
-                        <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-                          <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
-                        </svg>
-                        {route.approximateStops} {t("stops")}
-                      </span>
-                    <span className="flex items-center gap-1">
-                      <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-                        <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />
-                      </svg>
-                      {route.distance}
-                    </span>
-                    <span className="flex items-center gap-1 capitalize">
-                      {route.type === "walking" ? (
-                        <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-                          <path d="M10 3a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM7.5 8a.5.5 0 01.5-.5h1.25l.75 2.5L8.5 12l-1.5 4.5a.75.75 0 001.42.49L10 13l1.58 3.99a.75.75 0 001.42-.49L11.5 12l-1.5-2 .75-2.5H12a.5.5 0 01.5.5" />
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5">
-                          <path d="M5 15a3 3 0 100-6 3 3 0 000 6zm0-1.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM15 15a3 3 0 100-6 3 3 0 000 6zm0-1.5a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM9 8l3.5-3L14 7h-2l-2 2.5L7.5 12H5l4-4z" />
-                        </svg>
-                      )}
-                      {route.type === "walking" ? t("walking") : t("cycling")}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 mt-auto">
-                    {route.tags[locale].map((tag) => (
-                      <span
-                        key={tag}
-                        className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-orange-50 text-orange-600 border border-orange-100"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            );
-
-            return (
-              <Link key={route.slug} href={hasPaid ? `/routes/${route.slug}` : "/pricing"} className="group relative">
-                {card}
-                {!hasPaid && (
-                  <span className="absolute bottom-4 right-4 rounded-full bg-navy-800 px-3 py-1.5 text-[10px] font-semibold text-white shadow-sm">
-                    {t("previewAvailable")} · {t("viewPricing")}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-
-          <Link
-            href={hasPaid ? "/routes/custom" : "/pricing"}
-            className="group relative min-h-[300px] overflow-hidden rounded-xl bg-gradient-to-br from-navy-800 via-navy-900 to-[#0d1830] p-6 text-white shadow-lg transition hover:-translate-y-1 hover:shadow-2xl"
-          >
-            <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full border-[36px] border-white/[0.04]" />
-            <svg viewBox="0 0 320 220" className="absolute inset-y-0 right-0 h-full w-3/5 opacity-60" aria-hidden="true">
-              <path d="M30 190 C75 160 72 118 125 108 S205 90 285 25" fill="none" stroke="#ffffff" strokeWidth="12" opacity=".08" />
-              <path d="M30 190 C75 160 72 118 125 108 S205 90 285 25" fill="none" stroke="#F28C28" strokeWidth="4" strokeLinecap="round" strokeDasharray="8 9" />
-              {["30,190", "92,136", "146,104", "216,78", "285,25"].map((point, index) => {
-                const [cx, cy] = point.split(",");
-                return <circle key={point} cx={cx} cy={cy} r="8" fill={index === 0 ? "#F28C28" : "#1D2F5F"} stroke="#ffffff" strokeWidth="3" />;
-              })}
-            </svg>
-
-            <div className="relative flex h-full max-w-md flex-col">
-              <div className="mb-5 flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-500 shadow-lg shadow-orange-500/25">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6" aria-hidden="true">
-                    <path d="M12 2C8.7 2 6 4.7 6 8c0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6Z" />
-                    <circle cx="12" cy="8" r="2" />
-                    <path d="M4 21h16" />
-                  </svg>
-                </span>
-                <span className="rounded-full bg-white/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300 ring-1 ring-white/10">
-                  {t("customPlannerEyebrow")}
-                </span>
-              </div>
-
-              <h3 className="max-w-sm text-2xl font-extrabold leading-tight">{t("customPlannerTitle")}</h3>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/65">{t("customPlannerDesc")}</p>
-
-              <div className="mt-5 flex flex-wrap gap-2">
-                {[t("customPlannerStops"), t("customPlannerOrder"), t("customPlannerGps")].map((feature) => (
-                  <span key={feature} className="rounded-full bg-white/[0.08] px-3 py-1.5 text-[10px] font-semibold text-white/80 ring-1 ring-white/10">
-                    {feature}
-                  </span>
-                ))}
-              </div>
-
-              <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white transition group-hover:bg-orange-600">
-                {hasPaid ? t("customPlannerCtaPaid") : t("customPlannerCtaFree")}
-                <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true">
-                  <path fillRule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clipRule="evenodd" />
-                </svg>
-              </span>
-            </div>
-          </Link>
-        </div>
-      </section>
-
-      <section className="bg-navy-800 text-white py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-hand text-orange-300 text-xl mb-2">{t("moreToDiscover")}</p>
-          <h2 className="text-lg font-bold mb-2">{t("discoverMoreNL")}</h2>
-          <p className="text-white/60 text-sm mb-6">
-            {t("moreCitiesComingSoon")}
-          </p>
-          <div className="flex justify-center gap-4 flex-wrap">
-            {["Amsterdam", "Delft", "Haarlem", "Utrecht"].map((city) => (
-              <div
-                key={city}
-                className="bg-white/10 backdrop-blur-sm rounded-xl px-5 py-3 text-sm font-medium text-white/80"
-              >
-                {city}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+        <Link href={hasPaid ? "/routes/custom" : "/pricing"} className="walk-button">
+          {hasPaid ? t("nav.buildRoute") : t("walk.unlock")}
+          <ArrowRight size={18} />
+        </Link>
+      </div>
+      <Link href="/map" className="walk-text-link">
+        <Map size={19} />
+        {t("home.openMap")}
+      </Link>
     </div>
   );
 }

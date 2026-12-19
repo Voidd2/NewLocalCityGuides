@@ -10,7 +10,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; entityType: string; slug: string }> }) {
   const { locale: localeValue, entityType, slug } = await params;
-  const entity = getPublicEntity(entityType, slug);
+  const entry = getPublicEntity(entityType, slug);
+  const entity = entry?.aliasOf ? publicEntities.find(e=>e.sourceId===entry.aliasOf) : entry;
   if (!entity) return {};
   const locale = asLocale(localeValue);
   const title = locale === "de" ? `${entity.name} in Leiden besuchen` : locale === "en" ? `Visit ${entity.name} in Leiden` : `${entity.name} in Leiden bezoeken`;
@@ -27,7 +28,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function EntityPage({ params }: { params: Promise<{ locale: string; entityType: string; slug: string }> }) {
   const { locale: localeValue, entityType, slug } = await params;
   setRequestLocale(localeValue);
-  const entity = getPublicEntity(entityType, slug);
+  const entry = getPublicEntity(entityType, slug);
+  const entity = entry?.aliasOf ? publicEntities.find(e=>e.sourceId===entry.aliasOf) : entry;
   if (!entity) notFound();
   return <PublicEntityPage entity={entity} locale={asLocale(localeValue)} />;
 }

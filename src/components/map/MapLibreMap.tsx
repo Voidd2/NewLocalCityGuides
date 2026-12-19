@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MapLibreInstance } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { GeoPoint } from "@/lib/route-engine";
+import { haversineMeters, type GeoPoint } from "@/lib/route-engine";
 
 export interface MapPin {
   id: string;
@@ -48,70 +48,101 @@ export function MapLibreMap({
     selectRef.current = onSelectPin;
   }, [onSelectPin]);
 
-  const pointData = useMemo(() => ({
-    type: "FeatureCollection" as const,
-    features: pins.map((pin) => ({
-      type: "Feature" as const,
-      geometry: { type: "Point" as const, coordinates: [pin.lng, pin.lat] },
-      properties: {
-        id: pin.id,
-        name: pin.name,
-        category: pin.category,
-        kind: pin.kind,
-        selected: pin.id === selectedId ? 1 : 0,
-        icon: pin.icon ?? "",
-      },
-    })),
-  }), [pins, selectedId]);
+  const pointData = useMemo(
+    () => ({
+      type: "FeatureCollection" as const,
+      features: pins.map((pin) => ({
+        type: "Feature" as const,
+        geometry: { type: "Point" as const, coordinates: [pin.lng, pin.lat] },
+        properties: {
+          id: pin.id,
+          name: pin.name,
+          category: pin.category,
+          kind: pin.kind,
+          selected: pin.id === selectedId ? 1 : 0,
+          icon: pin.icon ?? "",
+        },
+      })),
+    }),
+    [pins, selectedId],
+  );
 
-  const routeData = useMemo(() => ({
-    type: "FeatureCollection" as const,
-    features: routeCoordinates.length >= 2 ? [{
-      type: "Feature" as const,
-      geometry: {
-        type: "LineString" as const,
-        coordinates: routeCoordinates.map((point) => [point.lng, point.lat]),
-      },
-      properties: {},
-    }] : [],
-  }), [routeCoordinates]);
+  const routeData = useMemo(
+    () => ({
+      type: "FeatureCollection" as const,
+      features:
+        routeCoordinates.length >= 2
+          ? [
+              {
+                type: "Feature" as const,
+                geometry: {
+                  type: "LineString" as const,
+                  coordinates: routeCoordinates.map((point) => [point.lng, point.lat]),
+                },
+                properties: {},
+              },
+            ]
+          : [],
+    }),
+    [routeCoordinates],
+  );
 
-  const userData = useMemo(() => ({
-    type: "FeatureCollection" as const,
-    features: userLocation ? [{
-      type: "Feature" as const,
-      geometry: { type: "Point" as const, coordinates: [userLocation.lng, userLocation.lat] },
-      properties: {},
-    }] : [],
-  }), [userLocation]);
+  const userData = useMemo(
+    () => ({
+      type: "FeatureCollection" as const,
+      features: userLocation
+        ? [
+            {
+              type: "Feature" as const,
+              geometry: { type: "Point" as const, coordinates: [userLocation.lng, userLocation.lat] },
+              properties: {},
+            },
+          ]
+        : [],
+    }),
+    [userLocation],
+  );
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: "https://tiles.openfreemap.org/styles/liberty",
-      center: [4.4909, 52.1596],
-      zoom: 14.5,
-      attributionControl: { compact: true },
-    });
+    let map: MapLibreInstance;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        center: [4.4909, 52.1596],
+        zoom: 14.6,
+        attributionControl: { compact: true },
+      });
+    } catch {
+      const frame = requestAnimationFrame(() => setMapStatus("error"));
+      return () => cancelAnimationFrame(frame);
+    }
+    const timeout = setTimeout(() => setMapStatus("error"), 14000);
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
-    map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: true }), "bottom-right");
 
     map.on("error", () => {
-      if (!map.loaded()) setMapStatus("error");
+      if (!map.isStyleLoaded()) setMapStatus((current) => (current === "loading" ? "error" : current));
     });
 
     map.on("load", () => {
+      clearTimeout(timeout);
       setMapStatus("ready");
-      map.addSource(PIN_SOURCE, { type: "geojson", data: pointData, cluster: true, clusterMaxZoom: 15, clusterRadius: 45 });
+      map.addSource(PIN_SOURCE, {
+        type: "geojson",
+        data: pointData,
+        cluster: true,
+        clusterMaxZoom: 15,
+        clusterRadius: 35,
+      });
       map.addLayer({
         id: "ylcg-clusters",
         type: "circle",
         source: PIN_SOURCE,
         filter: ["has", "point_count"],
         paint: {
-          "circle-color": "#1D2F5F",
+          "circle-color": "#163732",
           "circle-radius": ["step", ["get", "point_count"], 18, 10, 24, 30, 30],
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 3,
@@ -122,7 +153,11 @@ export function MapLibreMap({
         type: "symbol",
         source: PIN_SOURCE,
         filter: ["has", "point_count"],
-        layout: { "text-field": ["get", "point_count_abbreviated"], "text-size": 12 },
+        layout: {
+          "text-field": ["get", "point_count_abbreviated"],
+          "text-font": ["Noto Sans Regular"],
+          "text-size": 12,
+        },
         paint: { "text-color": "#ffffff" },
       });
       map.addLayer({
@@ -131,7 +166,14 @@ export function MapLibreMap({
         source: PIN_SOURCE,
         filter: ["!", ["has", "point_count"]],
         paint: {
-          "circle-color": ["case", ["==", ["get", "selected"], 1], "#F28C28", ["==", ["get", "kind"], "spot"], "#E55E00", "#1D2F5F"],
+          "circle-color": [
+            "case",
+            ["==", ["get", "selected"], 1],
+            "#e45227",
+            ["==", ["get", "kind"], "spot"],
+            "#E55E00",
+            "#163732",
+          ],
           "circle-radius": ["case", ["==", ["get", "selected"], 1], 11, 8],
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 3,
@@ -145,6 +187,7 @@ export function MapLibreMap({
         layout: {
           "text-field": ["get", "icon"],
           "text-size": 15,
+          "text-font": ["Noto Sans Regular"],
           "text-allow-overlap": true,
           "text-ignore-placement": true,
         },
@@ -162,7 +205,7 @@ export function MapLibreMap({
         type: "line",
         source: ROUTE_SOURCE,
         layout: { "line-cap": "round", "line-join": "round" },
-        paint: { "line-color": "#F28C28", "line-width": 5, "line-opacity": 0.9 },
+        paint: { "line-color": "#e45227", "line-width": 5, "line-opacity": 0.9 },
       });
       map.addSource(USER_SOURCE, { type: "geojson", data: userData });
       map.addLayer({
@@ -175,70 +218,98 @@ export function MapLibreMap({
         id: "ylcg-user-point",
         type: "circle",
         source: USER_SOURCE,
-        paint: { "circle-color": "#2563EB", "circle-radius": 7, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+        paint: {
+          "circle-color": "#2563EB",
+          "circle-radius": 7,
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 3,
+        },
       });
 
       map.on("click", "ylcg-clusters", async (event) => {
         const feature = map.queryRenderedFeatures(event.point, { layers: ["ylcg-clusters"] })[0];
         const clusterId = Number(feature?.properties?.cluster_id);
-        const coordinates = feature?.geometry.type === "Point" ? feature.geometry.coordinates as [number, number] : null;
+        const coordinates =
+          feature?.geometry.type === "Point" ? (feature.geometry.coordinates as [number, number]) : null;
         if (!coordinates || Number.isNaN(clusterId)) return;
         const source = map.getSource(PIN_SOURCE) as GeoJSONSource;
-        const zoom = await source.getClusterExpansionZoom(clusterId);
+        const zoom = await source.getClusterExpansionZoom(clusterId).catch(() => null);
+        if (zoom === null || !mapRef.current) return;
         map.easeTo({ center: coordinates, zoom });
       });
       map.on("click", "ylcg-points", (event) => {
         const id = event.features?.[0]?.properties?.id;
         if (typeof id === "string") selectRef.current(id);
       });
-      map.on("click", "ylcg-point-icons", (event) => {
-        const id = event.features?.[0]?.properties?.id;
-        if (typeof id === "string") selectRef.current(id);
-      });
       for (const layer of ["ylcg-clusters", "ylcg-points", "ylcg-point-icons"]) {
-        map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
-        map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
+        map.on("mouseenter", layer, () => {
+          map.getCanvas().style.cursor = "pointer";
+        });
+        map.on("mouseleave", layer, () => {
+          map.getCanvas().style.cursor = "";
+        });
       }
 
       const coordinates = pins.map((pin) => [pin.lng, pin.lat] as [number, number]);
-      if (coordinates.length > 0) {
-        const bounds = coordinates.reduce((value, coordinate) => value.extend(coordinate), new maplibregl.LngLatBounds(coordinates[0], coordinates[0]));
+      // Keep the old town legible on a phone even with distant sights in the index.
+      if (coordinates.length > 0 && (routeCoordinates.length || coordinates.length < 20)) {
+        const bounds = coordinates.reduce(
+          (value, coordinate) => value.extend(coordinate),
+          new maplibregl.LngLatBounds(coordinates[0], coordinates[0]),
+        );
         map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 0 });
       }
     });
 
     mapRef.current = map;
     return () => {
+      clearTimeout(timeout);
       map.remove();
       mapRef.current = null;
     };
-  // Initial map setup intentionally runs once; sources are updated below.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Initial map setup intentionally runs once; sources are updated below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map?.isStyleLoaded()) return;
+    if (!map || mapStatus !== "ready") return;
     (map.getSource(PIN_SOURCE) as GeoJSONSource | undefined)?.setData(pointData);
-  }, [pointData]);
+  }, [pointData, mapStatus]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map?.isStyleLoaded()) return;
+    if (!map || mapStatus !== "ready") return;
     (map.getSource(ROUTE_SOURCE) as GeoJSONSource | undefined)?.setData(routeData);
-  }, [routeData]);
+  }, [routeData, mapStatus]);
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map?.isStyleLoaded()) return;
+    if (!map || mapStatus !== "ready") return;
     (map.getSource(USER_SOURCE) as GeoJSONSource | undefined)?.setData(userData);
-  }, [userData]);
+  }, [userData, mapStatus]);
 
+  const focused = pins.find((pin) => pin.id === selectedId);
+  const lat = focused?.lat;
+  const lng = focused?.lng;
   useEffect(() => {
-    if (!selectedId) return;
-    const pin = pins.find((item) => item.id === selectedId);
-    if (pin) mapRef.current?.easeTo({ center: [pin.lng, pin.lat], zoom: Math.max(mapRef.current.getZoom(), 16) });
-  }, [pins, selectedId]);
+    const map = mapRef.current;
+    if (!map || mapStatus !== "ready" || lat === undefined || lng === undefined) return;
+    map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 16) });
+  }, [lat, lng, mapStatus]);
+
+  // Centre on a new local fix once. Subsequent GPS updates must leave manual panning alone.
+  const centred = useRef(false);
+  useEffect(() => {
+    if (!userLocation) {
+      centred.current = false;
+      return;
+    }
+    if (centred.current || mapStatus !== "ready" || selectedId || routeCoordinates.length) return;
+    centred.current = true;
+    const distance = haversineMeters({ lng: 4.4909, lat: 52.1596 }, userLocation);
+    if (distance < 7000) mapRef.current?.easeTo({ center: [userLocation.lng, userLocation.lat], zoom: 15.5 });
+  }, [mapStatus, userLocation, selectedId, routeCoordinates.length]);
 
   return (
     <div className="relative h-full w-full overflow-hidden rounded-xl bg-gray-100">

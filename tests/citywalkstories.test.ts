@@ -5,7 +5,6 @@ import en from "../messages/en.json";
 import de from "../messages/de.json";
 import { getBlogPlaces } from "../src/data/blog-places";
 import { blogPosts } from "../src/data/seo-content";
-import { validateLogin } from "../src/lib/auth";
 import manifest from "../src/app/manifest";
 
 function keys(value: object, prefix = ""): string[] {
@@ -47,9 +46,9 @@ describe("CityWalkStories rebrand", () => {
   it("uses server-side sessions while preserving saved-route storage", () => {
     expect(readFileSync("src/lib/auth-context.tsx", "utf8")).toContain('"/api/auth/status"');
     expect(readFileSync("src/lib/saved-routes.ts", "utf8")).toContain('"ylcg_saved_routes"');
-    expect(validateLogin("test@citywalkstories.com", "LeidenTest2026!")?.hasPaid).toBe(true);
-    expect(validateLogin("free@citywalkstories.com", "FreeUser2026!")?.hasPaid).toBe(false);
-    expect(validateLogin("unknown@example.com", "invalid")).toBeNull();
+    expect(existsSync("src/lib/auth.ts")).toBe(false);
+    expect(readFileSync("src/app/api/auth/login/route.ts", "utf8")).toContain('authenticate(request, "login")');
+    expect(readFileSync("src/lib/session-server.ts", "utf8")).toContain("await verifyCredentials(");
   });
   it("does not render or bundle a demo-credential panel", () => {
     const source = readFileSync("src/components/dashboard/LoginPage.tsx", "utf8");
@@ -58,7 +57,10 @@ describe("CityWalkStories rebrand", () => {
   });
   it("uses the new brand in the installable app and supplied logo files", () => {
     expect(manifest().name).toBe("CityWalkStories Leiden");
-    expect(manifest().theme_color).toBe("#1D2F5F");
+    const color = manifest().theme_color;
+    expect(color).toBe("#123630");
+    expect(readFileSync("src/app/[locale]/layout.tsx", "utf8")).toContain(`themeColor: "${color}"`);
+    expect(readFileSync("src/app/walk.css", "utf8")).toContain(`--ink: ${color}`);
     expect(existsSync("public/brand/citywalkstories-logo.svg")).toBe(true);
     expect(readFileSync("src/app/favicon.ico").readUInt16LE(2)).toBe(1);
     for (const file of ["src/app/icon.png", "src/app/apple-icon.png", "src/app/opengraph-image.png", "public/brand/app-icon-192.png", "public/brand/app-icon-512.png"]) {

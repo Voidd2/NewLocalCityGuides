@@ -8,6 +8,7 @@ import { publicEntities, publicEntityPath } from "@/data/public-entities";
 const publicPaths = [
   "",
   "/routes",
+  "/sample",
   "/map",
   "/ontdek",
   "/activiteiten/hulp",
@@ -20,7 +21,7 @@ const publicPaths = [
   "/leiden/schaapsvishandel",
   "/blog",
   ...publicRoutePreviews.map((route) => `/routes/${route.slug}`),
-  ...publicEntities.map(publicEntityPath),
+  ...publicEntities.filter(e=>!e.aliasOf && !e.seasonal).map(publicEntityPath),
   ...blogPosts.map((post) => `/blog/${post.slug}`),
 ];
 

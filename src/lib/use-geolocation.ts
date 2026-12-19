@@ -30,6 +30,7 @@ export function useGeolocation() {
     }
 
     stopWatching();
+    setPosition(null);
     setStatus("requesting");
     setErrorCode(null);
     watchId.current = navigator.geolocation.watchPosition(
@@ -39,6 +40,7 @@ export function useGeolocation() {
       },
       (error) => {
         setErrorCode(error.code);
+        setPosition(null);
         setStatus(error.code === error.PERMISSION_DENIED ? "denied" : "error");
         stopWatching();
       },
@@ -46,7 +48,14 @@ export function useGeolocation() {
     );
   }, [stopWatching]);
 
+  const disableLocation = useCallback(() => {
+    stopWatching();
+    setPosition(null);
+    setStatus("idle");
+    setErrorCode(null);
+  }, [stopWatching]);
+
   useEffect(() => stopWatching, [stopWatching]);
 
-  return { status, position, errorCode, requestLocation, stopWatching };
+  return { status, position, errorCode, requestLocation, stopWatching, disableLocation };
 }

@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+if (process.env.NODE_ENV === "development") {
+  // OpenNext reads this when the first server handler requests its bindings.
+  process.env.NEXT_DEV_WRANGLER_ENV ??= "local";
+}
+
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   experimental: {
     globalNotFound: true,
     useOffline: true,

@@ -12,7 +12,7 @@ function articles() {
 }
 
 function places() {
-  return publicEntities.map((entity) => {
+  return publicEntities.filter(entity=>!entity.aliasOf && !entity.seasonal).map((entity) => {
     const path = publicEntityPath(entity);
     const urls = ["nl", "en", "de"].map((locale) => `${SITE_URL}/${locale}${path}`).join(" | ");
     return `### ${entity.name}\nCanonical language variants: ${urls}\nCategory: ${entity.section}\n${entity.address ? `Address: ${entity.address}\n` : ""}NL: ${entity.intro.nl}\nEN: ${entity.intro.en}\nDE: ${entity.intro.de}`;
@@ -25,7 +25,7 @@ export function GET() {
 This file contains only the public, free summaries that may be indexed, retrieved and quoted with a link to the matching canonical page. It deliberately excludes paid stories, full route instructions, video and audio URLs, accounts, purchases and saved progress.
 
 ## Editorial identity
-CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. It combines practical trip planning, public place introductions and paid on-location stories, video, audio and GPS route guidance. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
+CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. It combines practical trip planning, public place introductions and a member guide with location stories, GPS route guidance and audio where available. Video production is pending. The guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
 
 ## Public articles
 ${articles()}

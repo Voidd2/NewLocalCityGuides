@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { BrandLogo } from "@/components/brand/BrandLogo";
+import { Wordmark } from "@/components/brand/Wordmark";
+import { guideCopy } from "@/components/location/guide-copy";
+import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { useState, useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
@@ -12,6 +14,7 @@ export function LoginPage() {
   const router = useRouter();
   const { login, register, isLoggedIn } = useAuth();
   const t = useTranslations("login");
+  const copy = guideCopy[useLocale() as Locale];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -28,11 +31,9 @@ export function LoginPage() {
     setIsSubmitting(true);
     const result = mode === "login" ? await login(email, password) : await register(name, email, password);
     setIsSubmitting(false);
-    if (result.user) {
-      router.push("/dashboard");
-    } else {
-      setError(result.error === "email_exists" ? t("emailExists") : result.error === "invalid_input" ? t("registerInvalid") : t("errorMessage"));
-    }
+    if (!result.user) setError(result.error === "email_exists" ? t("emailExists")
+      : result.error === "invalid_input" ? t("registerInvalid")
+      : result.error === "invalid_credentials" ? t("errorMessage") : copy.service);
   }
 
   return (
@@ -44,8 +45,8 @@ export function LoginPage() {
       </aside>
       <div className="mx-auto w-full max-w-md">
         <div className="text-center mb-8">
-          <BrandLogo className="mx-auto mb-8 h-auto w-72 max-w-full" />
-          <h1 className="text-2xl font-bold text-navy-800">{mode === "login" ? t("title") : t("registerTitle")}</h1>
+          <div className="mb-6 flex justify-center"><Wordmark /></div>
+          <h1 className="font-display text-4xl text-navy-800">{mode === "login" ? t("title") : t("registerTitle")}</h1>
           <p className="text-sm text-gray-500 mt-1">{mode === "login" ? t("subtitle") : t("registerSubtitle")}</p>
         </div>
 
@@ -85,7 +86,7 @@ export function LoginPage() {
             </label>
             <input
               id="password"
-              autoComplete="current-password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -99,7 +100,7 @@ export function LoginPage() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white font-semibold py-3 rounded-full transition-colors text-sm"
+            className="w-full bg-navy-900 hover:bg-navy-700 disabled:opacity-60 text-white font-semibold py-3 rounded-full transition-colors text-sm"
           >
             {isSubmitting ? t("pleaseWait") : mode === "login" ? t("loginButton") : t("registerButton")}
           </button>

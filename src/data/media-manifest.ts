@@ -1,3 +1,6 @@
+import { locations } from "./locations";
+import { publishedVideos } from "./published-videos";
+
 export type MediaAsset = {
   src: string | null;
   alt: string;
@@ -16,6 +19,7 @@ export type LocationMediaManifest = {
     status: "not-planned" | "planned" | "filmed" | "published";
     briefPath?: string;
     previewReady: boolean;
+    aiImpression?: boolean;
     poster: string | null;
     durationSeconds: number | null;
     aspectRatio: "16:9";
@@ -50,37 +54,45 @@ const seeds: Seed[] = [
   { id: "L014", slug: "cleveringa-1940", name: "Cleveringa 1940", historicalBrief: "rechtenvrije archieffoto of document bij de Cleveringa-toespraak en Jodenvervolging; geen AI-reconstructie", aiAllowed: false },
 ];
 
-export const locationMediaManifest: LocationMediaManifest[] = seeds.map((seed) => ({
-  locationId: seed.id,
-  slug: seed.slug,
-  current: {
-    src: null,
-    alt: `${seed.name} in het huidige Leiden`,
-    brief: `actuele liggende foto van ${seed.name}, zonder zwaar filter, bij voorkeur vanaf dezelfde kijkhoek als het historische beeld`,
-    rights: "pending",
-  },
-  historical: {
-    src: null,
-    alt: `${seed.name} in een historische periode`,
-    brief: seed.historicalBrief,
-    rights: "pending",
-  },
-  historicalAiAllowed: seed.aiAllowed ?? true,
-  video: {
-    status: seed.videoPlanned ? "planned" : "not-planned",
-    briefPath: seed.videoPlanned ? "content/video-briefs/README.md" : undefined,
-    previewReady: false,
-    poster: null,
-    durationSeconds: null,
-    aspectRatio: "16:9",
-    delivery: "private-after-access-check",
-    captions: {
-      nl: seed.videoPlanned ? "planned" : "not-required",
-      en: seed.videoPlanned ? "planned" : "not-required",
-      de: seed.videoPlanned ? "planned" : "not-required",
+export const locationMediaManifest: LocationMediaManifest[] = locations.map((location) => {
+  const seed: Seed = seeds.find(({ id }) => id === location.id) ?? {
+    id: location.id, name: location.name, slug: location.slug,
+    historicalBrief: `Geverifieerd historisch beeld van ${location.name} met duidelijke datering`,
+  };
+  const release = publishedVideos[location.id];
+  return {
+    locationId: seed.id,
+    slug: seed.slug,
+    current: {
+      src: null,
+      alt: `${seed.name} in het huidige Leiden`,
+      brief: `actuele liggende foto van ${seed.name}, zonder zwaar filter, bij voorkeur vanaf dezelfde kijkhoek als het historische beeld`,
+      rights: "pending",
     },
-  },
-}));
+    historical: {
+      src: null,
+      alt: `${seed.name} in een historische periode`,
+      brief: seed.historicalBrief,
+      rights: "pending",
+    },
+    historicalAiAllowed: seed.aiAllowed ?? true,
+    video: {
+      status: release ? "published" : seed.videoPlanned ? "planned" : "not-planned",
+      briefPath: seed.videoPlanned ? "content/video-briefs/README.md" : undefined,
+      previewReady: false,
+      poster: release?.poster ?? null,
+      durationSeconds: release?.durationSeconds ?? null,
+      aiImpression: release?.aiImpression ?? false,
+      aspectRatio: "16:9",
+      delivery: "private-after-access-check",
+      captions: release ? { nl: "ready", en: "ready", de: "ready" } : {
+        nl: seed.videoPlanned ? "planned" : "not-required",
+        en: seed.videoPlanned ? "planned" : "not-required",
+        de: seed.videoPlanned ? "planned" : "not-required",
+      },
+    },
+  };
+});
 
 export function getLocationMediaManifest(locationId: string): LocationMediaManifest | undefined {
   return locationMediaManifest.find((entry) => entry.locationId === locationId);

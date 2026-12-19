@@ -1,4 +1,6 @@
-# Image asset manifest
+# Image asset manifest (original archive)
+
+For the current website see [the photography register](../../src/data/place-photography.ts). The original 10001, 10003, 10004 and 10008 images are archived here and have been removed from the public directory. The register covers web photographs only.
 
 Prepared 20 September 2026. The files are intentionally grouped by their display role. `Downloaded` files were checked to be image files (not HTML error responses). For Commons files, see the linked file page for the current author, licence and required attribution. Non-Commons sources are recorded so rights can be cleared before production.
 

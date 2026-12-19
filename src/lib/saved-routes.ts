@@ -1,3 +1,5 @@
+import { syncRoutes, type RouteState, type Scope } from "./route-sync";
+
 const STORAGE_KEY = "ylcg_saved_routes";
 export const ROUTES_CHANGED_EVENT = "ylcg:routes-changed";
 
@@ -13,28 +15,100 @@ export interface SavedRoute {
   optimizedAt?: string;
 }
 
-function readAll(): SavedRoute[] {
+let account: Scope | null = null;
+const memory = new Map<string, string>();
+let syncing = false;
+let queued = false;
+
+function read(key: string) {
+  try { return memory.get(key) ?? localStorage.getItem(key); }
+  catch { return memory.get(key) ?? null; }
+}
+
+function state(): RouteState {
+  const raw = account && read(STORAGE_KEY + ":" + account.owner);
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed;
+    const data = raw && JSON.parse(raw);
+    if (Array.isArray(data?.routes) && Array.isArray(data?.pending)) return data;
+  } catch { /* Ignore incomplete browser storage. */ }
+  return { routes: [], pending: [] };
+}
+
+function notify() {
+  window.dispatchEvent(new CustomEvent(ROUTES_CHANGED_EVENT));
+}
+
+function store(next: RouteState) {
+  if (!account) return;
+  const key = STORAGE_KEY + ":" + account.owner;
+  const data = JSON.stringify(next);
+  try {
+    localStorage.setItem(key, data);
+    memory.delete(key);
+  } catch { memory.set(key, data); }
+  notify();
+}
+
+export async function refreshSavedRoutes() {
+  if (!account?.sync) return;
+  if (syncing) { queued = true; return; }
+  syncing = true;
+  const scope = account;
+  const local = state();
+  try {
+    const routes = await syncRoutes(scope.owner, local);
+    if (routes && scope === account && JSON.stringify(local) === JSON.stringify(state())) {
+      store({ routes, pending: [] });
+    }
   } catch {
-    return [];
+    // Keep unsent changes for the next edit, reconnect or session refresh.
+  } finally {
+    syncing = false;
+    if (queued) {
+      queued = false;
+      void refreshSavedRoutes();
+    }
   }
 }
 
-function writeAll(routes: SavedRoute[]): void {
+export function setRouteAccount(next: Scope | null) {
+  if (account?.owner !== next?.owner || account?.sync !== next?.sync) {
+    account = next;
+    notify();
+  }
+  void refreshSavedRoutes();
+}
+
+function readAll() { return state().routes; }
+
+function writeAll(routes: SavedRoute[], ...changed: string[]) {
+  store({ routes, pending: [...new Set([...state().pending, ...changed])] });
+  void refreshSavedRoutes();
+}
+
+// Old devices have unscoped data. Only import it on explicit request from the current account.
+export function legacyRoutes() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(routes));
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent(ROUTES_CHANGED_EVENT));
-    }
-  } catch {
-    // ignore
+    if (!account || read(STORAGE_KEY + ":imported")) return [];
+    const parsed = JSON.parse(read(STORAGE_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item): item is SavedRoute =>
+      typeof item?.id === "string" && Array.isArray(item.locationIds) && Array.isArray(item.arrivedLocationIds)) : [];
+  } catch { return []; }
+}
+
+export function importLegacyRoutes() {
+  if (!account) return;
+  const routes = readAll();
+  const added = legacyRoutes().filter((item) => !routes.some((route) => route.id === item.id));
+  if (added.length) {
+    writeAll([...routes, ...added], ...added.map((item) => item.id));
+    try {
+      if (!memory.has(STORAGE_KEY + ":" + account.owner)) localStorage.setItem(STORAGE_KEY + ":imported", "1");
+    } catch { /* Leave the legacy copy accessible for another attempt. */ }
   }
 }
+
+export function pendingSync() { return Boolean(account?.sync && state().pending.length); }
 
 export function getSavedRoutes(): SavedRoute[] {
   return readAll();
@@ -59,12 +133,12 @@ export function saveRoute(
   };
   const all = readAll();
   all.unshift(route);
-  writeAll(all);
+  writeAll(all, route.id);
   return route;
 }
 
 export function deleteSavedRoute(id: string): void {
-  writeAll(readAll().filter((r) => r.id !== id));
+  writeAll(readAll().filter((r) => r.id !== id), id);
 }
 
 export function addLocationToRoute(routeId: string, locationId: string): "added" | "duplicate" {
@@ -73,8 +147,7 @@ export function addLocationToRoute(routeId: string, locationId: string): "added"
   if (!route) return "duplicate";
   if (route.locationIds.includes(locationId)) return "duplicate";
   route.locationIds.push(locationId);
-  route.name = route.name;
-  writeAll(all);
+  writeAll(all, routeId);
   return "added";
 }
 
@@ -82,9 +155,9 @@ export function markArrived(routeId: string, locationId: string): void {
   const all = readAll();
   const route = all.find((r) => r.id === routeId);
   if (!route) return;
-  if (!route.arrivedLocationIds.includes(locationId)) {
+  if (route.locationIds.includes(locationId) && !route.arrivedLocationIds.includes(locationId)) {
     route.arrivedLocationIds.push(locationId);
-    writeAll(all);
+    writeAll(all, routeId);
   }
 }
 
@@ -102,6 +175,6 @@ export function updateRouteOrder(routeId: string, locationIds: string[]): SavedR
   if (uniqueIds.length !== knownIds.size) return undefined;
   route.locationIds = uniqueIds;
   route.optimizedAt = new Date().toISOString();
-  writeAll(all);
+  writeAll(all, routeId);
   return route;
 }

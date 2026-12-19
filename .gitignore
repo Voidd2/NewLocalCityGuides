@@ -29,6 +29,9 @@ yarn-error.log*
 # env files
 .env*.local
 .env
+.dev.vars*
+/.wrangler/
+/private-media/
 
 # vercel
 .vercel

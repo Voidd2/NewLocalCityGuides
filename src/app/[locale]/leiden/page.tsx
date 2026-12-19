@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { leidenHub } from "@/data/city-pages";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_URL } from "@/lib/seo";
 
-const image = "/images/heroes/10001-leiden-canal-historic-buildings.jpg";
+const image = "/images/leiden/avond.jpg";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: value } = await params;

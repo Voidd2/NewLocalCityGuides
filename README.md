@@ -2,7 +2,7 @@
 
 Mobile-first city guide for Leiden with public SEO pages, curated routes, local businesses, MapLibre maps and a member experience for on-location stories, video and GPS guidance.
 
-The application is in the pre-integration phase. Public content, route planning, multilingual SEO and the media workflow are prepared. Real authentication, payments, Cloudflare Stream and final production media deliberately belong to the next phase.
+The redesign is based on the Cloudflare deployment branch. Visitors can try a complete stop at De Burcht. The member flow uses D1 sessions and checks guide access on the server. Payments are disabled. The owner will supply videos later.
 
 ## Start locally
 
@@ -10,10 +10,10 @@ Requirements: Node.js 24 and npm.
 
 ```bash
 npm ci
-npm run dev
+npm run dev -- --port 3123 --hostname localhost
 ```
 
-Open `http://localhost:3000`. Locale routes use `/nl`, `/en` and `/de`.
+Open [the guide](http://localhost:3123/nl), [the free stop](http://localhost:3123/nl/sample) or [the map](http://localhost:3123/nl/map). The same paths work with `/en` and `/de`. See [the local guide and video instructions](docs/backend-guide.md) for private test access.
 
 Before committing:
 
@@ -30,10 +30,14 @@ The full check runs TypeScript, ESLint, media validation, affiliate validation, 
 - `next-intl` for Dutch, English and German
 - MapLibre with OpenFreeMap tiles
 - static public location and route data
-- local browser storage for the current demo account, saved routes and progress
+- D1 user accounts, HttpOnly sessions, per-account routes and optional D1 progress sync
+- device-only favourites and GPS fixes, opt-in location access and explicit arrival confirmation
+- private media from R2 through server access checks with byte-range support
 - public SEO summaries separated from premium story data
 
-Important data files:
+## Content
+
+See [44 historic places and the route checks](docs/research/leiden-stops.md), [70 local listings](docs/LEIDEN-VENUES.md) and [the website photography register](src/data/place-photography.ts).
 
 - `src/data/locations.ts` — MVP historical locations
 - `src/data/local-spots.ts` — museums, markets, businesses and activities
@@ -58,7 +62,7 @@ Historical research documents remain useful as evidence, but they are not operat
 
 ## Working rules
 
-- Work on and push to `main`.
+- Keep local changes on a separate branch until a release is requested.
 - Do not commit `.env` files, access tokens, payment secrets, Stream identifiers or signed playback URLs.
 - Never estimate coordinates or invent historical certainty.
 - Do not publish fake reviews or Review schema without real visible reviews.
@@ -67,4 +71,4 @@ Historical research documents remain useful as evidence, but they are not operat
 
 ## Integration boundaries
 
-The current login and purchase state are demonstrations, not production security. Before sales, authentication, entitlements, purchases and private media access must move server-side. The exact handover points are listed in `TODOLIST.md` and `docs/ENVIRONMENT-MATRIX.md`.
+Before sales, configure payment verification and account recovery, check the production schema and set up private storage. Older public Git history contains story drafts, routes and audio. Keep new exclusive material outside public repositories.

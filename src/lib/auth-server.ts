@@ -55,7 +55,7 @@ function randomToken(byteLength = 32) {
   return bytesToBase64Url(bytes);
 }
 
-async function database() {
+export async function database() {
   const { env } = await getCloudflareContext({ async: true });
   if (!env.CWS_AUTH_DB) throw new Error("auth_database_unavailable");
   return env.CWS_AUTH_DB;
@@ -121,7 +121,7 @@ export async function createSession(userId: string) {
 }
 
 export async function getUserFromSession(token: string | undefined) {
-  if (!token) return null;
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const db = await database();
   const row = await db.prepare("SELECT users.id, users.email, users.name, users.has_paid FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?")
     .bind(await sha256(token), Date.now()).first<Pick<UserRow, "id" | "email" | "name" | "has_paid">>();

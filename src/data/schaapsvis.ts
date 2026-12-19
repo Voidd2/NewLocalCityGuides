@@ -3,33 +3,49 @@ import { getLeidenTimeParts } from "./route-conditions";
 
 export type SupportedLocale = "nl" | "en" | "de";
 
-const spotById = (id: string): LocalSpot => {
+function spotById(id: string) {
   const spot = localSpots.find((item) => item.id === id);
-  if (!spot) throw new Error(`Missing Schaapsvishandel spot: ${id}`);
-  return spot;
+  if (!spot?.coords) throw new Error(`Missing Schaapsvishandel location: ${id}`);
+  return { ...spot, coords: spot.coords };
+}
+
+export const schaapsvisLocations = {
+  shop: spotById("S030"),
+  wednesday: spotById("S031"),
+  saturday: spotById("S032"),
 };
 
 export function getActiveSchaapsvisSpot(now: Date = new Date()): LocalSpot {
-  const { weekday } = getLeidenTimeParts(now);
-  if (weekday === "Wed") return spotById("S031");
-  if (weekday === "Sat") return spotById("S032");
-  return spotById("S030");
+  const { weekday, hour } = getLeidenTimeParts(now);
+  // Before opening, show the day's planned stall. After market close,
+  // the shop is still open for another hour on a normal Wednesday.
+  if (weekday === "Wed" && hour < 17) return schaapsvisLocations.wednesday;
+  if (weekday === "Sat" && hour < 17) return schaapsvisLocations.saturday;
+  return schaapsvisLocations.shop;
 }
 
 export function getSchaapsvisRouteCopy(locale: SupportedLocale, now: Date = new Date()) {
   const spot = getActiveSchaapsvisSpot(now);
-  const isMarket = spot.id === "S031" || spot.id === "S032";
-  const descriptions = {
-    nl: isMarket
-      ? "Vandaag staat de familie Schaap op de markt. De route loopt langs de viskar voor verse kibbeling, haring en visbroodjes."
-      : "Vandaag is er geen woensdag- of zaterdagmarkt. De route wijst daarom naar de vaste viswinkel van de familie Schaap aan de Herenstraat 48.",
-    en: isMarket
-      ? "The Schaap family is at the market today. The route passes the fish cart for fresh kibbeling, herring and fish sandwiches."
-      : "There is no Wednesday or Saturday market today, so the route points to the Schaap family's permanent shop at Herenstraat 48.",
-    de: isMarket
-      ? "Die Familie Schaap steht heute auf dem Markt. Die Route führt am Fischwagen mit frischem Kibbeling, Hering und Fischbrötchen vorbei."
-      : "Heute ist kein Mittwochs- oder Samstagsmarkt. Die Route führt deshalb zum festen Fischgeschäft der Familie Schaap in der Herenstraat 48.",
+  const isMarket = spot.id !== schaapsvisLocations.shop.id;
+  const { weekday } = getLeidenTimeParts(now);
+  const shopClosed = weekday === "Sun" || weekday === "Mon";
+  const shop = {
+    nl: "De viswinkel aan Herenstraat 48 is doorgaans open van dinsdag t/m vrijdag van 09.00 tot 18.00 uur en op zaterdag tot 17.00 uur.",
+    en: "The fish shop at Herenstraat 48 usually opens from 09:00 to 18:00 Tuesday to Friday and until 17:00 on Saturday.",
+    de: "Das Fischgeschäft in der Herenstraat 48 ist gewöhnlich Dienstag bis Freitag von 9 bis 18 Uhr und Samstag bis 17 Uhr geöffnet.",
   };
-
-  return { spot, description: descriptions[locale], isMarket };
+  const closed = {
+    nl: "Op zondag en maandag is de winkel normaal gesloten. De volgende marktdag is woensdag aan de Botermarkt.",
+    en: "The shop is usually closed on Sundays and Mondays. The next market is on Wednesday on Botermarkt.",
+    de: "Sonntags und montags bleibt das Geschäft gewöhnlich geschlossen. Der nächste Markt ist am Mittwoch am Botermarkt.",
+  };
+  const market = {
+    nl: "De viskar staat hier doorgaans van 08.30 tot 17.00 uur.",
+    en: "The fish stall usually trades from 08:30 to 17:00.",
+    de: "Der Fischstand ist gewöhnlich von 8.30 bis 17 Uhr geöffnet.",
+  };
+  const description = isMarket
+    ? `${spot.address} · ${market[locale]}`
+    : (shopClosed ? closed : shop)[locale];
+  return { spot, description, isMarket };
 }
