@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, Map as MapIcon, MapPin, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -13,6 +13,7 @@ const views = [
 ];
 
 export function HeroSection() {
+  const locale = useLocale() as "nl" | "en" | "de";
   const t = useTranslations();
   const [index, setIndex] = useState(0);
   const view = views[index];
@@ -43,9 +44,9 @@ export function HeroSection() {
           </h1>
           <p>{t("walk.subtitle")}</p>
           <div className="hero-actions">
-            <Link href="/routes" className="walk-button">
+            <Link href="/plan" className="walk-button">
               <Route size={19} />
-              {t("home.viewRoutes")}
+              {{ nl: "Plan je wandeling", en: "Plan a walk", de: "Route planen" }[locale]}
             </Link>
             <Link href="/map" className="walk-button outline-button">
               <MapIcon size={19} />

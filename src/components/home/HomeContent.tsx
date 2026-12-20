@@ -1,3 +1,4 @@
+import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { TicketShelf } from "@/components/activiteiten/Tickets";
 import { useTranslations } from "next-intl";
 import { ArrowRight, ArrowUpRight, BookOpen, MapPinned, Plus, Route } from "lucide-react";
@@ -84,6 +85,7 @@ export function HomeContent() {
         <RouteCards />
       </section>
       <TicketShelf context="home" />
+      <NewsletterSignup variant="wide" source="home" />
       <section className="walk-faq">
         <h2>{t("home.faqTitle")}</h2>
         <div>

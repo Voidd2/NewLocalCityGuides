@@ -1,7 +1,7 @@
-import { ArrowUpRight, ChevronDown, MapPin } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import type { PublicRoutePreviewData } from "../../data/public-route-seo";
 import type { Locale } from "../../i18n/config";
-import { directions } from "../../lib/guide-navigation";
+import { Directions } from "../map/Directions";
 import type { GeoPoint } from "../../lib/route-engine";
 import styles from "./BeforeDeparture.module.css";
 
@@ -54,7 +54,6 @@ const labels = {
   nl: {
     title: "Voor vertrek",
     start: "Aanbevolen startpunt",
-    directions: "Naar de start in Google Maps",
     walking: "Looptijd",
     cycling: "Fietstijd",
     total: "Totaal met stops",
@@ -65,7 +64,6 @@ const labels = {
   en: {
     title: "Before you go",
     start: "Suggested starting point",
-    directions: "Get directions in Google Maps",
     walking: "Walking time",
     cycling: "Cycling time",
     total: "Total with stops",
@@ -76,7 +74,6 @@ const labels = {
   de: {
     title: "Vor dem Start",
     start: "Empfohlener Startpunkt",
-    directions: "Zum Start mit Google Maps",
     walking: "Gehzeit",
     cycling: "Fahrzeit",
     total: "Gesamt mit Stopps",
@@ -95,7 +92,6 @@ export function BeforeDeparture({ route, locale }: { route: PublicRoutePreviewDa
   const speed = cycling ? 12 : 4;
   const km = Number.parseFloat(route.distance.replace(",", "."));
   const minutes = 5 * Math.round(((km / speed) * 60) / 5);
-  const href = directions({ id: route.slug, name: start.name, coords: start.coords }, cycling);
 
   return (
     <details className={styles.departure}>
@@ -109,9 +105,7 @@ export function BeforeDeparture({ route, locale }: { route: PublicRoutePreviewDa
         <div>
           <div className={styles.label}>{t.start}</div>
           <strong>{start.name} · {start.street}</strong>
-          <a className={styles.directions} href={href} target="_blank" rel="noreferrer">
-            {t.directions} <ArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <Directions place={start} locale={locale} cycling={cycling} compact linkClassName={styles.directions} />
         </div>
         <div>
           <dl className={styles.times}>

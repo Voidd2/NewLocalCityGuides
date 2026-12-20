@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
@@ -10,6 +10,7 @@ import { MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
 import { guideCopy } from "@/components/location/guide-copy";
 import { saveRoute } from "@/lib/saved-routes";
 import { optimizeRouteOrder } from "@/lib/route-engine";
+import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { ShareButton } from "@/components/sharing/ShareButton";
 
@@ -198,12 +199,13 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
     setExpandedId((prev) => (prev === id ? null : id));
   }, []);
 
-  const selectedLocations = selected
+  const selectedLocations = useMemo(() => selected
     .map((id) => locations.find((l) => l.id === id))
-    .filter(Boolean) as LocationData[];
+    .filter(Boolean) as LocationData[], [selected]);
 
   const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : undefined;
-  const orderedRoute = optimizeRouteOrder(selectedLocations, origin);
+  const { graph } = useWalkingNetwork();
+  const orderedRoute = useMemo(() => graph?.order(selectedLocations, origin) ?? optimizeRouteOrder(selectedLocations, origin), [graph,selectedLocations,origin]);
 
   const handleSave = () => {
     if (orderedRoute.length < 2) return;

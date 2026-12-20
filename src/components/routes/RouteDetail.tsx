@@ -49,7 +49,7 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
     {route.activeVariant && <p className="rounded-2xl bg-orange-50 p-4">3 Oktober · Leidens Ontzet</p>}
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        <GuideMap places={places} active={selected} loop={route.isLoop} onSelect={(id) => {
+        <GuideMap cycling={route.type === "cycling"} places={places} active={selected} loop={route.isLoop} onSelect={(id) => {
           setSelected(id);
           document.getElementById("place-" + id)?.scrollIntoView({ block: "nearest" });
         }} />

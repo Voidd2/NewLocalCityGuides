@@ -1,0 +1,92 @@
+.wide,
+.compact {
+  display: grid;
+  align-items: center;
+  font-family: var(--font-sans);
+  text-align: left;
+  gap: 1.15rem;
+}
+.wide {
+  width: min(87.5%, 1296px);
+  margin: clamp(2.5rem, 6vw, 5rem) auto;
+  padding: clamp(1.35rem, 4vw, 3.75rem);
+  border-radius: 20px;
+  color: var(--ink);
+  background: #e8eee6;
+}
+:global(.walk-wrap) > .wide { width: 100%; }
+.compact {
+  color: white;
+  max-width: 32rem;
+  padding-block: 1.5rem;
+}
+.panel { min-width: 0; }
+.label {
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+  font-weight: 750;
+  font-size: .73rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+}
+.wide .label { color: var(--red); }
+.copy h2 {
+  color: inherit;
+  font: 520 1.65rem/1.1 var(--font-display);
+  letter-spacing: -.03em;
+  margin: .65rem 0;
+}
+.wide .copy h2 { font-size: clamp(2rem, 3vw, 2.85rem); }
+.copy p { font-size: .95rem; line-height: 1.5; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .85rem; }
+.row input,
+.row button {
+  min-height: 48px;
+  border-radius: 40px;
+  padding: .7rem 1.2rem;
+  min-width: 0;
+}
+.row input {
+  flex: 1 1 12rem;
+  font-size: 1rem;
+  border: 1px solid #12363033;
+  background: white;
+  color: var(--ink);
+}
+.row input::placeholder { color: var(--muted); }
+.row button {
+  flex: 1 0 auto;
+  background: var(--ink);
+  color: white;
+  font-size: .92rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+}
+.compact button { background: white; color: var(--ink); }
+.row button:disabled { opacity: .7; }
+.panel :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.panel label {
+  display: flex;
+  gap: .7rem;
+  cursor: pointer;
+  padding-block: .32rem;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+.panel input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--ink);
+}
+.panel a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.details { margin-top: .65rem; font-size: .8rem; line-height: 1.5; }
+.notice { font-weight: 650; line-height: 1.5; margin-top: .7rem; }
+@media (min-width: 960px) {
+  .wide { grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 5vw, 5rem); }
+}

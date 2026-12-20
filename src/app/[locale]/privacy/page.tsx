@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createPageMetadata } from "@/lib/seo";
+import { newsletterCopy } from "@/lib/newsletter-copy";
+import type { Locale } from "@/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -15,6 +17,7 @@ export default async function PrivacyPage({
   setRequestLocale(locale);
   const t = await getTranslations("privacyPage");
   const tickets = await getTranslations("tickets");
+  const newsletter = newsletterCopy[locale as Locale];
 
   return (
     <>
@@ -44,7 +47,7 @@ export default async function PrivacyPage({
           <ul className="list-disc pl-5 space-y-1">
             <li>{t("servicesMap")}</li>
             <li>{t("servicesGoogle")}</li>
-            <li>{t("servicesNewsletter")}</li>
+            <li>{newsletter.services}</li>
             <li>{t("servicesReviews")}</li>
             <li>{tickets("privacy")}</li>
           </ul>
@@ -56,8 +59,16 @@ export default async function PrivacyPage({
             <li>{t("groundsContract")}</li>
           </ul>
 
+          <h2 id="newsletter" className="text-lg font-bold text-navy-800 mt-6">{newsletter.label}</h2>
+          <p>{newsletter.data}</p>
+          <p>{newsletter.details}{" "}
+            <a className="underline underline-offset-4" href="mailto:privacy@citywalkstories.com?subject=CityWalkStories%20newsletter">
+              {newsletter.help}
+            </a>
+          </p>
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("retentionTitle")}</h2>
-          <p>{t("retentionText")}</p>
+          <p>{newsletter.retention}</p>
+          <p>{newsletter.other}</p>
 
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("rightsTitle")}</h2>
           <p>{t("rightsText")}</p>

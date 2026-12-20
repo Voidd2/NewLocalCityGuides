@@ -5,12 +5,13 @@ import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, BookOpen, Check, LocateFixed, MapPin, Navigation, ScanEye } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, LocateFixed, MapPin, ScanEye } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
 import { getStoryMedia } from "@/data/story-media";
-import { directions, MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
+import { MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
+import { Directions, gpsCopy } from "@/components/map/Directions";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { haversineMeters } from "@/lib/route-engine";
 import { sampleLink, sampleView, sampleWalk } from "@/lib/sample-walk";
@@ -87,11 +88,11 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
   const feedback = near
     ? t("sample.near", { name: sampleWalk[index].label })
     : gps.position && gps.position.accuracy > MAX_GUIDE_ACCURACY
-      ? t("walk.inaccurate")
+      ? gpsCopy[locale].imprecise
       : distance !== null
         ? t("sample.distance", { meters: distance })
         : gps.status === "requesting"
-          ? t("walk.searching")
+          ? gps.errorCode ? gpsCopy[locale].retry : t("walk.searching")
           : gps.status !== "idle"
             ? t("walk.blocked")
             : "";
@@ -154,17 +155,14 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
         <div>
           <p>{copy("intro")}</p>
           <div className="sample-tools">
-            <a href={directions(stop)} target="_blank" rel="noreferrer" className="walk-text-link">
-              <Navigation size={17} />
-              {t("walk.directions")}
-            </a>
+            <Directions place={stop} locale={locale} compact />
             <button
-              aria-pressed={!!gps.position || gps.status === "requesting"}
+              aria-pressed={gps.enabled}
               className="walk-text-link"
-              onClick={gps.position || gps.status === "requesting" ? gps.disableLocation : gps.requestLocation}
+              onClick={gps.enabled ? gps.disableLocation : gps.requestLocation}
             >
               <LocateFixed size={18} />
-              {gps.position || gps.status === "requesting" ? t("sample.off") : t("sample.gps")}
+              {gps.enabled ? t("sample.off") : t("sample.gps")}
             </button>
           </div>
           <p role="status">{feedback}</p>

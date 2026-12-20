@@ -5,13 +5,13 @@ import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowUpRight, Clock, Phone, Map, MapPin, Navigation } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Clock, Phone, Map, MapPin, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { EntityMemberPanel } from "./EntityMemberPanel";
 import { JsonLd } from "./JsonLd";
 import { Favourite } from "@/components/ontdek/PlaceCard";
 import { localizedUrl, SITE_URL } from "@/lib/seo";
-import { directions } from "@/lib/guide-navigation";
+import { Directions, startHere } from "@/components/map/Directions";
 import { nearbyPublicEntities, publicEntityPath, type PublicEntity } from "@/data/public-entities";
 import { isLocationVideoPublished } from "@/data/media-manifest";
 import { formatEventDates, localSpots } from "@/data/local-spots";
@@ -104,19 +104,15 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
           {spot?.eventDates && <p>{formatEventDates(spot.eventDates, locale)}</p>}
           {entity.coords && (
             <div className="walk-actions">
-              <a
-                href={directions({ id: entity.sourceId, coords: entity.coords, name: entity.name })}
-                rel="noreferrer"
-                target="_blank"
-                className="walk-button"
-              >
-                <Navigation size={17} />
-                {t("walk.directions")}
-              </a>
+              <Link className="walk-button" href={`/plan?start=${entity.aliasOf ?? entity.sourceId}`}>
+                <Route size={17} />
+                {startHere[locale]}
+              </Link>
               <Link className="walk-text-link" href={`/map?place=${entity.aliasOf ?? entity.sourceId}`}>
                 <Map size={17} />
                 {t("walk.check")}
               </Link>
+              <Directions place={entity} locale={locale} />
             </div>
           )}
           <TicketPanel id={entity.aliasOf ?? entity.sourceId} placement="place" />

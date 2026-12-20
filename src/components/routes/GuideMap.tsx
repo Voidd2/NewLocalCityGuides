@@ -8,38 +8,115 @@ import { getConditionalRouteStops } from "@/data/route-conditions";
 import { getSchaapsvisRouteCopy } from "@/data/schaapsvis";
 import type { RouteData } from "@/data/routes";
 import type { Locale } from "@/i18n/config";
+import { useWalkingNetwork } from "@/lib/use-walking-network";
 import type { GeoPoint } from "@/lib/route-engine";
 import type { RoutePlace } from "@/lib/route-places";
 import { guideCopy } from "@/components/location/guide-copy";
 
 const MapLibreMap = dynamic(() => import("@/components/map/MapLibreMap").then((m) => m.MapLibreMap), {
-  ssr: false, loading: () => <div className="h-full animate-pulse rounded-2xl bg-warm-100" />,
+  ssr: false,
+  loading: () => <div className="h-full animate-pulse rounded-2xl bg-warm-100" />,
 });
 
-export function GuideMap({ places, active, onSelect, position, loop }: {
+export function GuideMap({
+  places,
+  active,
+  onSelect,
+  position,
+  loop,
+  cycling = false,
+  approach,
+}: {
   places: RoutePlace[];
   active: string | null;
   onSelect: (id: string) => void;
   position?: GeoPoint | null;
   loop?: boolean;
+  cycling?: boolean;
+  approach?: GeoPoint;
 }) {
   const locale = useLocale() as Locale;
-  const pins = useMemo(() => places.flatMap((place) => place.coords ? [{
-    id: place.id, name: place.name, category: place.mainTheme, kind: place.kind, ...place.coords,
-  }] : []), [places]);
+  const pins = useMemo(
+    () =>
+      places.flatMap((place) =>
+        place.coords
+          ? [
+              {
+                id: place.id,
+                name: place.name,
+                category: place.mainTheme,
+                kind: place.kind,
+                ...place.coords,
+              },
+            ]
+          : [],
+      ),
+    [places],
+  );
   const coordinates = useMemo(() => {
     const points = pins.map(({ lat, lng }) => ({ lat, lng }));
     if (loop && points.length > 1) points.push(points[0]);
+    if (approach) points.unshift(approach);
     return points;
-  }, [pins, loop]);
+  }, [pins, loop, approach]);
+  const { graph } = useWalkingNetwork(!cycling && coordinates.length >= 2);
+  const path = useMemo(() => !cycling && graph?.path(coordinates), [graph, coordinates, cycling]);
+  const targets = useMemo(() => {
+    const grouped = new Map<string, (typeof pins)[number] & { icon: string }>();
+    pins.forEach((pin, index) => {
+      const coords = graph && path ? graph.point(graph.snap(pin)) : pin;
+      const key = coords.lat + "," + coords.lng;
+      const prev = grouped.get(key);
+      grouped.set(key, {
+        ...pin,
+        ...coords,
+        id: prev && active !== pin.id ? prev.id : pin.id,
+        icon: prev ? prev.icon + "·" + (index + 1) : String(index + 1),
+      });
+    });
+    return Array.from(grouped.values());
+  }, [pins, graph, path, active]);
   if (!pins.length) return null;
-  return <figure>
-    <div className="h-64 overflow-hidden rounded-2xl bg-warm-100 lg:h-96">
-      <MapLibreMap pins={pins} selectedId={active} onSelectPin={onSelect}
-        userLocation={position} routeCoordinates={coordinates} />
-    </div>
-    <figcaption className="mt-2 text-xs leading-5 text-gray-600">{guideCopy[locale].mapNote}</figcaption>
-  </figure>;
+  return (
+    <figure>
+      <div className="h-64 overflow-hidden rounded-2xl bg-warm-100 lg:h-96">
+        <MapLibreMap
+          pins={targets}
+          selectedId={active}
+          onSelectPin={onSelect}
+          userLocation={position}
+          routeCoordinates={path ? path.points : coordinates}
+        />
+      </div>
+      <figcaption className="mt-2 text-xs leading-5 text-gray-600">
+        {path ? (
+          <>
+            {
+              {
+                nl: "Geschatte wandelroute. Volg onderweg de borden bij afsluitingen.",
+                en: "Estimated walking route. Follow local signs at closures.",
+                de: "Geschätzter Fußweg. Beachte örtliche Sperrungen.",
+              }[locale]
+            }{" "}
+            <a
+              className="underline"
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenStreetMap
+            </a>{" "}
+            ·{" "}
+            <a className="underline" href="/routing/leiden.json" download>
+              ODbL
+            </a>
+          </>
+        ) : (
+          guideCopy[locale].mapNote
+        )}
+      </figcaption>
+    </figure>
+  );
 }
 
 export function GuideExtras({ route }: { route?: RouteData }) {
@@ -48,17 +125,23 @@ export function GuideExtras({ route }: { route?: RouteData }) {
   const local = route?.featuredLocalStop ? getSchaapsvisRouteCopy(locale) : null;
   const markets = getConditionalRouteStops(route, locale);
   if (!markets.length && !local) return null;
-  return <aside className="space-y-3 rounded-2xl bg-warm-100 p-5 text-sm leading-6">
-    <h3 className="font-bold">{guideCopy[locale].extras}</h3>
-    {local && <div>
-      <Link href={`/ontdek/${local.spot.id}`} className="font-semibold underline underline-offset-4">
-        {t("localStop")} · {local.spot.name}
-      </Link>
-      <p>{local.description}</p>
-    </div>}
-    {markets.map((item) => <div key={item.id}>
-      <h4 className="font-semibold">{item.name}</h4>
-      <p>{item.description}</p>
-    </div>)}
-  </aside>;
+  return (
+    <aside className="space-y-3 rounded-2xl bg-warm-100 p-5 text-sm leading-6">
+      <h3 className="font-bold">{guideCopy[locale].extras}</h3>
+      {local && (
+        <div>
+          <Link href={`/ontdek/${local.spot.id}`} className="font-semibold underline underline-offset-4">
+            {t("localStop")} · {local.spot.name}
+          </Link>
+          <p>{local.description}</p>
+        </div>
+      )}
+      {markets.map((item) => (
+        <div key={item.id}>
+          <h4 className="font-semibold">{item.name}</h4>
+          <p>{item.description}</p>
+        </div>
+      ))}
+    </aside>
+  );
 }

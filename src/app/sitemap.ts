@@ -8,6 +8,7 @@ import { publicEntities, publicEntityPath } from "@/data/public-entities";
 const publicPaths = [
   "",
   "/routes",
+  "/plan",
   "/sample",
   "/map",
   "/ontdek",

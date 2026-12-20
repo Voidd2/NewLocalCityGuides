@@ -1,6 +1,6 @@
-import { getLocationById, type LocationData } from "@/data/locations";
-import { localSpots } from "@/data/local-spots";
-import type { SupportedLocale } from "@/data/schaapsvis";
+import { getLocationById, type LocationData } from "../data/locations";
+import { localSpots } from "../data/local-spots";
+import type { SupportedLocale } from "../data/schaapsvis";
 
 export interface RoutePlace extends LocationData {
   kind: "location" | "spot";

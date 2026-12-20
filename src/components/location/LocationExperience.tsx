@@ -1,6 +1,7 @@
 "use client";
 
 import { TicketPanel } from "@/components/activiteiten/Tickets";
+import { Directions } from "@/components/map/Directions";
 import { useEffect, useState } from "react";
 import { archivalImages } from "@/data/archival-images";
 import Image from "next/image";
@@ -218,9 +219,6 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
     if (search.get("view") === "video" && video) return "video";
     return search.get("view") === "story" && hasStory ? "story" : "choices";
   });
-  const destination = location.coords
-    ? `${location.coords.lat},${location.coords.lng}`
-    : encodeURIComponent(location.name + ", Leiden");
   useEffect(() => {
     if (!location.audioGuide || view !== "choices") return;
     const controller = new AbortController();
@@ -295,16 +293,9 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
               {!video && !hasStory && !audio && <p>{copy.unavailable}</p>}
             </div>
           )}
-          <div className="mt-5 flex flex-wrap gap-x-6 text-sm font-semibold underline underline-offset-4">
-            <a
-              className="flex min-h-11 items-center"
-              target="_blank"
-              rel="noopener noreferrer"
-              href={`https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=${destination}`}
-            >
-              {t("navigateWithGoogleMaps")} ↗
-            </a>
-            <Link className="flex min-h-11 items-center" href={details}>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 text-sm font-semibold">
+            <Directions place={location} locale={locale} />
+            <Link className="flex min-h-11 items-center underline underline-offset-4" href={details}>
               {t("practicalInfo")}
             </Link>
           </div>

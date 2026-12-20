@@ -11,7 +11,7 @@ import {
   LocateFixed,
   Map as MapIcon,
   MapPin,
-  Navigation,
+  Route,
   Plus,
   Search,
   X,
@@ -20,7 +20,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { TicketLink } from "@/components/activiteiten/Tickets";
 import { discoverPlaces, findPlaces } from "@/lib/discovery";
-import { directions, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
+import { MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
+import { Directions, gpsCopy, startHere } from "@/components/map/Directions";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { useAuth } from "@/lib/auth-context";
 import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
@@ -80,7 +81,8 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
     };
   }, []);
   const items = useMemo(() => discoverPlaces(locale, today ?? new Date(0)), [today, locale]);
-  const results = findPlaces(items, query, category, saved, gps.position);
+  const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : null;
+  const results = findPlaces(items, query, category, saved, origin);
   const current = results.find((place) => place.id === selected);
   const activePlace = current?.id;
   useEffect(() => {
@@ -112,7 +114,7 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
     window.history.replaceState(null, "", url);
   }
   function distance(value: number) {
-    if (!gps.position) return undefined;
+    if (!origin) return undefined;
     if (!Number.isFinite(value)) return t("walk.unknown");
     return value < 1000
       ? "≈ " + Math.round(value) + " m"
@@ -122,14 +124,15 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
   if (items.some((p) => p.section === "event")) categories.push("event");
   const categoryLabel = (key: string) =>
     key === "event" ? t("walk.event") : key ? t("entityPage.sections." + key) : t("walk.allTypes");
-  const requesting = gps.status === "requesting";
-  const locationNote = gps.position
-    ? t(gps.position.accuracy > MAX_GUIDE_ACCURACY ? "walk.inaccurate" : "walk.nearNote")
-    : requesting
-      ? t("walk.searching")
-      : gps.status !== "idle"
-        ? t("walk.blocked")
-        : null;
+  const locationNote = origin
+    ? t("walk.nearNote")
+    : gps.position
+      ? gpsCopy[locale].imprecise
+      : gps.status === "requesting"
+        ? gps.errorCode ? gpsCopy[locale].retry : t("walk.searching")
+        : gps.status !== "idle"
+          ? t("walk.blocked")
+          : null;
   const clear = () => update("", "");
   const empty = (
     <div className="no-results">
@@ -165,11 +168,11 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
         </label>
         <button
           className="filter-option locate"
-          aria-pressed={!!gps.position || requesting}
-          onClick={gps.position || requesting ? gps.disableLocation : gps.requestLocation}
+          aria-pressed={gps.enabled}
+          onClick={gps.enabled ? gps.disableLocation : gps.requestLocation}
         >
           <LocateFixed size={18} />
-          {t("walk.near")}
+          {gps.enabled ? t("sample.off") : t("walk.near")}
         </button>
       </div>
       <div className="filter-row">
@@ -198,7 +201,7 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
       {map ? (
         <div className="city-map">
           <div className="map-canvas">
-            <GuideMap pins={pins} selectedId={selected} onSelectPin={select} userLocation={gps.position} />
+            <GuideMap pins={pins} selectedId={selected} onSelectPin={select} userLocation={origin} />
           </div>
           <div className="map-results">
             {current && (
@@ -214,10 +217,15 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
                   <ArrowUpRight size={17} />
                 </Link>
                 {current.coords && (
-                  <a href={directions(current)} className="walk-text-link" target="_blank" rel="noreferrer">
-                    <Navigation size={16} />
-                    {t("walk.directions")}
-                  </a>
+                  <>
+                    <Link href={`/plan?start=${current.id}`} className="walk-text-link">
+                      <Route size={16} />
+                      {startHere[locale]}
+                    </Link>
+                    <div>
+                      <Directions place={current} locale={locale} compact />
+                    </div>
+                  </>
                 )}
                 <TicketLink id={current.id} />
                 {hasPaid && current.coords && (

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "ylcg-cws-v4";
+const CACHE_VERSION = "ylcg-cws-v5";
 const PAGE_CACHE = `${CACHE_VERSION}-pages`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const APP_SHELL = ["/nl", "/en", "/de", "/manifest.webmanifest", "/favicon.ico", "/pwa/icon/192", "/pwa/icon/512"];
@@ -55,6 +55,10 @@ self.addEventListener("fetch", (event) => {
   if (/^\/(nl|en|de)\/(account|dashboard|locations|login|my-routes)(\/|$)/.test(url.pathname)) return;
   if (request.headers.has("RSC") || url.searchParams.has("_rsc")) return;
 
+  if (url.pathname === "/routing/leiden.json") {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
   if (request.mode === "navigate") {
     event.respondWith(networkFirst(request));
     return;

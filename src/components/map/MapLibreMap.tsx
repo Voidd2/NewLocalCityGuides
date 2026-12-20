@@ -132,7 +132,7 @@ export function MapLibreMap({
       map.addSource(PIN_SOURCE, {
         type: "geojson",
         data: pointData,
-        cluster: true,
+        cluster: routeCoordinates.length === 0,
         clusterMaxZoom: 15,
         clusterRadius: 35,
       });
@@ -174,7 +174,12 @@ export function MapLibreMap({
             "#E55E00",
             "#163732",
           ],
-          "circle-radius": ["case", ["==", ["get", "selected"], 1], 11, 8],
+          "circle-radius": [
+            "case",
+            ["==", ["get", "selected"], 1],
+            17,
+            routeCoordinates.length ? ["case", [">", ["length", ["get", "icon"]], 2], 16, 11] : 8,
+          ],
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 3,
         },
@@ -186,11 +191,14 @@ export function MapLibreMap({
         filter: ["!", ["has", "point_count"]],
         layout: {
           "text-field": ["get", "icon"],
-          "text-size": 15,
+          "text-size": routeCoordinates.length ? 12 : 15,
           "text-font": ["Noto Sans Regular"],
           "text-allow-overlap": true,
           "text-ignore-placement": true,
         },
+        paint: routeCoordinates.length
+          ? { "text-color": "#ffffff", "text-halo-width": 0.4, "text-halo-color": "#ffffff" }
+          : {},
       });
       map.addSource(ROUTE_SOURCE, { type: "geojson", data: routeData });
       map.addLayer({
@@ -207,6 +215,8 @@ export function MapLibreMap({
         layout: { "line-cap": "round", "line-join": "round" },
         paint: { "line-color": "#e45227", "line-width": 5, "line-opacity": 0.9 },
       });
+      map.moveLayer("ylcg-route-outline", "ylcg-clusters");
+      map.moveLayer("ylcg-route-line", "ylcg-clusters");
       map.addSource(USER_SOURCE, { type: "geojson", data: userData });
       map.addLayer({
         id: "ylcg-user-halo",
@@ -253,11 +263,15 @@ export function MapLibreMap({
       const coordinates = pins.map((pin) => [pin.lng, pin.lat] as [number, number]);
       // Keep the old town legible on a phone even with distant sights in the index.
       if (coordinates.length > 0 && (routeCoordinates.length || coordinates.length < 20)) {
-        const bounds = coordinates.reduce(
+        const bounds = [...coordinates, ...routeCoordinates.map((p) => [p.lng, p.lat] as [number, number])].reduce(
           (value, coordinate) => value.extend(coordinate),
           new maplibregl.LngLatBounds(coordinates[0], coordinates[0]),
         );
-        map.fitBounds(bounds, { padding: 48, maxZoom: 16, duration: 0 });
+        map.fitBounds(bounds, {
+          padding: routeCoordinates.length ? { left: 29, right: 74, top: 28, bottom: 61 } : 48,
+          maxZoom: 16,
+          duration: 0,
+        });
       }
     });
 

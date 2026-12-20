@@ -11,7 +11,7 @@ const { env, dispose } = await getPlatformProxy({
 });
 try {
   const db = env.CWS_AUTH_DB;
-  const statements = ["local-guide", "guide-progress"]
+  const statements = ["local-guide", "guide-progress", "newsletter"]
     .map((file) => readFileSync(new URL("./" + file + ".sql", import.meta.url), "utf8")).join("\n")
     .split(";").map((sql) => sql.trim()).filter(Boolean);
   await db.batch(statements.map((sql) => db.prepare(sql)));

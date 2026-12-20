@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, ArrowUpRight, Check, LocateFixed, MapPin, Navigation, Play } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, LocateFixed, MapPin, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { getSavedRouteById, markArrived, ROUTES_CHANGED_EVENT, updateRouteOrder, type SavedRoute } from "@/lib/saved-routes";
@@ -14,7 +14,9 @@ import { usePremiumRoutes } from "@/lib/use-premium-routes";
 import { isLocationVideoPublished } from "@/data/media-manifest";
 import { haversineMeters, optimizeRouteOrder, rotateLoopFromNearest } from "@/lib/route-engine";
 import { useGeolocation } from "@/lib/use-geolocation";
-import { directions, MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
+import { useWalkingNetwork } from "@/lib/use-walking-network";
+import { Directions,gpsCopy } from "@/components/map/Directions";
+import { MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
 import { guideCopy } from "@/components/location/guide-copy";
 import { GuideMap, GuideExtras } from "@/components/routes/GuideMap";
 
@@ -31,7 +33,8 @@ export function SavedRouteWalker() {
   const [route, setRoute] = useState<SavedRoute | null | undefined>();
   const [selected, setSelected] = useState<string | null>(null);
   const [optimized, setOptimized] = useState(false);
-  const gps = useGeolocation();
+  const gps = useGeolocation({resumeKey: route && route.arrivedLocationIds.length < route.locationIds.length ? route.id : undefined});
+  const {graph} = useWalkingNetwork(Boolean(route && !routes.some(r=>r.id===route.sourceRouteId && r.type==="cycling")));
 
   useEffect(() => {
     const refresh = () => setRoute(getSavedRouteById(id) ?? null);
@@ -65,7 +68,8 @@ export function SavedRouteWalker() {
   function reorder() {
     if (!gps.position || !route || !accurate) return;
     const visited = route.locationIds.filter((item) => route.arrivedLocationIds.includes(item));
-    const ordered = loop ? rotateLoopFromNearest(pending, gps.position) : optimizeRouteOrder(pending, gps.position);
+    const walking = source?.type === "cycling" ? null : graph?.order(pending,gps.position,Boolean(loop));
+    const ordered = walking ?? (loop ? rotateLoopFromNearest(pending, gps.position) : optimizeRouteOrder(pending, gps.position));
     if (updateRouteOrder(id, [...visited, ...ordered.map((item) => item.id)])) {
       setSelected(null);
       setOptimized(true);
@@ -90,6 +94,7 @@ export function SavedRouteWalker() {
         {!pending.length && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">
           <h2 className="font-display text-3xl">{t("routeCompleted")}</h2>
           <p className="mt-2">{copy.finished}</p>
+          {loop && <div className="mt-4"><Directions place={places[0]} cycling={source?.type==="cycling"} locale={locale} label={{nl:"Terug naar",en:"Return to",de:"Zurück zu"}[locale]+" "+places[0].name} /></div>}
         </div>}
         {active && <article id="active-stop" className="scroll-mt-24 space-y-4 rounded-[20px] border border-navy-900/10 bg-white p-5">
           <div className="flex items-start gap-3">
@@ -117,27 +122,26 @@ export function SavedRouteWalker() {
                 setSelected(active.id);
                 markArrived(id, active.id);
               }}><Check size={18} /> {t("iArrived")}</button>
-              <a href={directions(active, source?.type === "cycling")} target="_blank" rel="noopener noreferrer" className={secondary}>
-                <Navigation size={16} /> {t("navigateHere")}
-              </a>
+              <Directions place={active} locale={locale} cycling={source?.type==="cycling"} />
             </>}
           </div>
           {visited && <TicketPanel id={active.id} placement="story" />}
         </article>}
 
         <div className="flex flex-wrap items-center gap-2">
-          {gps.status === "granted" ? <>
+          {gps.enabled ? <>
+            {gps.status === "requesting" && <span role="status" className="text-sm">{gps.errorCode?gpsCopy[locale].retry:t("locating")}</span>}
             {pending.length > 1 && <button className={secondary} onClick={reorder} disabled={!accurate}>{t("resumeFromHere")}</button>}
             <button className="min-h-11 px-2 text-sm underline" onClick={gps.disableLocation}>{copy.stopGps}</button>
-          </> : <button className={secondary} onClick={gps.requestLocation} disabled={gps.status === "requesting"}>
-            <LocateFixed size={18} /> {gps.status === "requesting" ? t("locating") : t("useMyLocation")}
+          </> : <button className={secondary} onClick={gps.requestLocation}>
+            <LocateFixed size={18} /> {t("useMyLocation")}
           </button>}
         </div>
         {(gps.status === "denied" || gps.status === "unavailable" || gps.status === "error") &&
           <p role="status" className="text-sm text-orange-700">{gps.status === "denied" ? t("gpsDenied") : t("gpsUnavailable")}</p>}
         {gps.position && !accurate && <p role="status" className="text-sm text-orange-700">{copy.inaccurate}</p>}
         {optimized && <p role="status" className="text-sm">{t("routeOptimized")}</p>}
-        <GuideMap places={places} active={active?.id ?? null} loop={loop} position={gps.position} onSelect={setSelected} />
+        <GuideMap cycling={source?.type === "cycling"} places={places} active={active?.id ?? null} loop={loop} position={gps.position} onSelect={setSelected} />
       </div>
       <div className="space-y-5">
         <h2 className="font-display text-2xl">{t("liveRoute")}</h2>
