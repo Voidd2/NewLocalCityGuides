@@ -519,33 +519,12 @@ body:has(.walk-hero) {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.walk-how,
 .walk-faq {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 7%;
   align-items: center;
 }
-.walk-scene {
-  position: relative;
-  overflow: hidden;
-  min-height: 475px;
-  height: 100%;
-  border-radius: 20px;
-}
-.how-step {
-  display: flex;
-  gap: 20px;
-  margin-top: 24px;
-}
-.how-step svg {
-  color: var(--red);
-  margin-top: 3px;
-}
-.how-step h3 {
-  font: 650 19px/1.4 var(--font-sans);
-}
-.how-step p,
 .tour-card p,
 .walk-faq p,
 .guide-band p {
@@ -553,9 +532,6 @@ body:has(.walk-hero) {
   font-size: 16px;
   line-height: 1.6;
   margin-top: 6px;
-}
-.walk-how .walk-text-link {
-  margin-top: 23px;
 }
 .route-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -757,10 +733,6 @@ body:has(.walk-hero) {
   .place-card {
     aspect-ratio: 1.2;
   }
-  .walk-how {
-    gap: 5%;
-    grid-template-columns: 0.8fr 1fr;
-  }
   .tour-card p {
     font-size: 15px;
   }
@@ -795,14 +767,9 @@ body:has(.walk-hero) {
     width: 100%;
   }
   .route-grid,
-  .walk-how,
   .walk-faq {
     grid-template-columns: 1fr;
     gap: 24px;
-  }
-  .walk-scene {
-    min-height: 250px;
-    aspect-ratio: 1.5;
   }
   .hero-front {
     min-height: clamp(555px, 76svh, 675px);
@@ -1296,14 +1263,6 @@ body:has(.walk-hero) {
   }
   .map-results {
     max-height: 70svh;
-  }
-  .walk-how {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .walk-scene {
-    width: 100%;
-    min-height: 0;
-    height: auto;
   }
   .guide-page {
     padding-bottom: 50px;

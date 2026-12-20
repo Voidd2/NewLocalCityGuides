@@ -21,6 +21,13 @@ for (const file of walk(sourceRoot).filter((candidate) => extensions.has(path.ex
   }
 }
 
+// The walkthrough chooses the screenshot at runtime from the visitor's language.
+for (const locale of ["nl", "en", "de"]) {
+  for (const screen of ["start", "map", "story"]) {
+    references.set(`/images/how/${locale}-${screen}.webp`, "src/components/home/HowItWorks.tsx");
+  }
+}
+
 const missing = [...references.entries()].filter(([publicPath]) => !fs.existsSync(path.join(publicRoot, publicPath.slice(1))));
 const oversized = [...references.entries()]
   .filter(([publicPath]) => fs.existsSync(path.join(publicRoot, publicPath.slice(1))))

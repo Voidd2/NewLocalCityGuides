@@ -1,8 +1,8 @@
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { TicketShelf } from "@/components/activiteiten/Tickets";
 import { useTranslations } from "next-intl";
-import { ArrowRight, ArrowUpRight, BookOpen, MapPinned, Plus, Route } from "lucide-react";
-import Image from "next/image";
+import { ArrowUpRight, Plus } from "lucide-react";
+import { HowItWorks } from "./HowItWorks";
 import { Link } from "@/i18n/navigation";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { PlaceCard, AllPlacesLink } from "@/components/ontdek/PlaceCard";
@@ -41,39 +41,7 @@ export function HomeContent() {
           })}
         </div>
       </section>
-      <section id="how" className="walk-how">
-        <div className="walk-scene">
-          <Image
-            src="/images/leiden/straat.jpg"
-            fill
-            sizes="(min-width: 760px) 45vw, 100vw"
-            className="object-cover"
-            alt=""
-          />
-        </div>
-        <div>
-          <h2>{t("home.howItWorks")}</h2>
-          {(
-            [
-              ["home.chooseRoute", "plan", Route],
-              ["walk.locate", "walk", MapPinned],
-              ["walk.read", "story", BookOpen],
-            ] as const
-          ).map(([title, desc, Icon]) => (
-            <div className="how-step" key={title}>
-              <Icon size={24} />
-              <div>
-                <h3>{t(title)}</h3>
-                <p>{t("walk." + desc)}</p>
-              </div>
-            </div>
-          ))}
-          <Link className="walk-text-link" href="/sample">
-            {t("sample.try")}
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-      </section>
+      <HowItWorks />
       <section>
         <div className="walk-section-head">
           <h2>{t("walk.routes")}</h2>
