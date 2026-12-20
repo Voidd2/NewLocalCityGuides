@@ -9,6 +9,7 @@ import { archivalImages } from "@/data/archival-images";
 import { ticketFor, recommendations, type TicketOffer } from "@/data/affiliate-offers";
 import styles from "./Tickets.module.css";
 
+import { TicketRates } from "./TicketRates";
 import { Book, useTitle } from "./Tickets";
 
 const icons = { water: Ship, duo: Tickets, tour: Footprints, museum: Landmark, garden: Leaf };
@@ -50,6 +51,7 @@ export function TicketCard({ offer, eager = false }: { offer: TicketOffer; eager
       <div className={styles.body}>
         <h3>{title}</h3>
         <p>{t("tickets.desc." + offer.id)}</p>
+        <TicketRates id={offer.id} />
         <Book offer={offer} />
         {place && offer.kind !== "duo" && (
           <Link className={styles.info} href={publicEntityPath(place)}>

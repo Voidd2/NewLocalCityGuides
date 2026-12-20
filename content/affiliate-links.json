@@ -37,7 +37,7 @@
       "targetId": "L010",
       "provider": "tiqets",
       "product": "b13768",
-      "status": "verified",
+      "status": "disabled",
       "checkedAt": "2026-12-20",
       "urls": {
         "nl": "https://www.tiqets.com/nl/hortus-botanicus-leiden-rondvaart-over-de-grachten-in-leiden-b13768/",
@@ -49,7 +49,7 @@
       "targetId": "L027",
       "provider": "tiqets",
       "product": "b263387",
-      "status": "verified",
+      "status": "disabled",
       "checkedAt": "2026-12-20",
       "urls": {
         "nl": "https://www.tiqets.com/nl/wereldmuseum-leiden-rondvaart-over-de-grachten-in-leiden-b263387/",

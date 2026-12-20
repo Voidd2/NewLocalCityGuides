@@ -6,6 +6,7 @@ import config from "../content/affiliate-links.json";
 import offices from "../content/ticket-offices.json";
 import { publicEntities } from "../src/data/public-entities";
 import { localSpots } from "../src/data/local-spots";
+import { hortusAdmission, otherAdmission, ticketPrice } from "../src/data/ticket-rates";
 import { locations } from "../src/data/locations";
 import nl from "../messages/nl.json";
 import de from "../messages/de.json";
@@ -13,6 +14,14 @@ import en from "../messages/en.json";
 
 const languages = { nl, en, de };
 describe("Ticket products and partner approval", () => {
+  it.each(["nl", "de", "en"] as const)("keeps venue prices and reseller prices separate for %s", (locale) => {
+    const labels = languages[locale].tickets;
+    expect(ticketPrice(locale, hortusAdmission.online)).toContain(locale === "en" ? "13.50" : "13,50");
+    expect(hortusAdmission).toMatchObject({ desk: 1400, pass: 0, little: 0, children: 600, getYourGuideFrom: 1400 });
+    for (const offer of Object.values(otherAdmission))
+      for (const key of Object.keys(offer)) expect(labels.rates).toHaveProperty(key);
+    expect(labels.hortus.partner).toContain("{price}");
+  });
   it("accepts verified destination links and an empty catalog", () => {
     expect(validateAffiliateConfig(config)).toEqual([]);
     expect(validateAffiliateConfig({ ...config, links: [] })).toEqual([]);
@@ -34,7 +43,11 @@ describe("Ticket products and partner approval", () => {
     expect(resolveProduct(wrong, "t416619", "nl", "map")?.sponsored).toBe(false);
   });
   it("keeps a second vendor independent", () => {
-    const active = { ...config, tiqets: { partnerId: "test-partner", websiteApprovedFor: "test-partner" } };
+    const active = {
+      ...config,
+      tiqets: { partnerId: "test-partner", websiteApprovedFor: "test-partner" },
+      links: config.links.map((item) => item.product === "b263387" ? { ...item, status: "verified" } : item),
+    };
     const offer = resolveProduct(active, "b263387", "de", "tickets")!;
     expect(offer.sponsored).toBe(true);
     expect(new URL(offer.href).search).toBe("?partner=test-partner");
@@ -81,6 +94,13 @@ describe("Ticket products and partner approval", () => {
     const duplicate = { ...config, links: [...config.links, config.links[0]] };
     expect(validateAffiliateConfig(duplicate)).toContain("Duplicate product.");
     expect(resolveProduct(duplicate, "t416619", "nl", "place")).toBeNull();
+  });
+  it.each(["b13768", "b263387"])("omits expired cruise packages (%s) in every language", (id) => {
+    expect(ticketOrder).not.toContain(id);
+    for (const locale of ["nl", "de", "en"] as const) {
+      expect(ticketFor(id, locale, "tickets")).toBeNull();
+      expect(ticketFor("L010", locale, "tickets")?.product).toBe("t416619");
+    }
   });
   it("matches the real city records, including local aliases", () => {
     const ids = offices.flatMap((o) => o.ids);

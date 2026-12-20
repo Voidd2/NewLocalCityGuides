@@ -15,6 +15,16 @@ Beide activiteiten stonden in de Nederlandse en Duitse versie vanaf €14 per pe
 - [Bootjes en Broodjes](https://www.bootjesenbroodjes.nl/rondvaart/) bevestigt de opstapplaats, duur en talen en vermeldt €13,50 voor volwassenen. De rondvaart is een aparte excursie. De boot vaart langs de Hortus.
 - Houd de rechtstreekse bezoekerslinks beschikbaar. Een vanafprijs op het platform kan afgerond zijn en kortingen kunnen verschillen.
 
+## Tarieven en bezoekinformatie op de site
+
+Controle op 20 december 2026. De prijzen in [ticket-rates.ts](../../src/data/ticket-rates.ts) zijn handmatig gecontroleerd. De aanbieders leveren geen live prijs aan deze pagina. Controleer wijzigingen bij de bron, vooral bij de jaarwisseling. Houd de tarieven van de kassa en de eigen ticketwinkel gescheiden van die van GetYourGuide.
+
+- De [eigen ticketwinkel van de Hortus](https://tickets.hortusleiden.nl/nl/tickets) en [bezoekersinformatie](https://hortusleiden.nl/bezoek-info) vermelden € 13,50 voor volwassenen online, € 14 aan de kassa, € 6 voor 4 t/m 18 jaar en gratis toegang t/m 3 jaar of met Museumkaart. Daar staan ook de kaartkortingen en seizoensuren. Zie [Clusiustuin](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/tuinen/clusiustuin), [collectie](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/collectie) en [tropische kassen](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/kassen/tropische-kassen).
+- De [GetYourGuide-pagina met europrijzen](https://www.getyourguide.com/de-de/leiden-l1275/leiden-eintrittskarte-fur-den-hortus-botanicus-leiden-t416619/) liet voor het Hortus-product € 14 vanaf per persoon zien. De Nederlandse GetYourGuide-link kon bij de hercontrole niet geautomatiseerd worden uitgelezen.
+- Een [reguliere inlooprondleiding Oude Sterrewacht](https://tickets.hortusleiden.nl/nl/oudesterrewacht/tickets) kost € 7,50 vanaf 4 jaar plus entree voor de tuin. De speciale kinder- en zomerrondleidingen zijn andere producten.
+- [Museum De Lakenhal](https://www.lakenhal.nl/nl/verhaal/bezoekersinformatie-praktische-informatie) vermeldt € 16 per volwassene, € 9,50 met CJP en gratis toegang t/m 17 jaar of met Museumkaart.
+- [Bootjes en Broodjes](https://www.bootjesenbroodjes.nl/rondvaart/) vermeldt € 13,50 voor volwassenen, € 12,50 voor 65-plussers, € 8,50 voor 3 t/m 12 jaar en gratis tot 3 jaar.
+
 ## Geen passende losse entree bevestigd
 
 | Plek | Bevinding en bruikbare bron |
