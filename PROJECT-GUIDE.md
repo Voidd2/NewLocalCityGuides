@@ -46,7 +46,8 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 - `src/data/stories.ts` — full premium stories and voice-over material
 - `src/data/public-entities.ts`, `seo-content.ts`, `public-route-seo.ts` — deliberately limited public content
 - `src/data/media-manifest.ts` — public editorial status only; no Stream IDs or signed URLs
-- `content/affiliate-links.json` — validated intake file; only manually verified links may later be connected
+- `content/affiliate-links.json` — localized product URLs and separate website approval per provider. See [ticket setup](docs/AFFILIATE-LINKS.md).
+- `content/ticket-offices.json` — direct tickets and tour reservations by venue and language.
 - `messages/nl.json`, `en.json`, `de.json` — interface translations
 
 Session and guide access checks run on the server. Only a verified purchase process should set paid access in production. The development environment uses an isolated D1 database and local R2. The public Git history includes older drafts and recordings.

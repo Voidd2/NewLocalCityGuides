@@ -38,10 +38,10 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ### Affiliate-links
 
-- [ ] Controleer en voeg geldige GetYourGuide-affiliate-links toe voor betaalde musea en attracties.
-- [ ] Laat iedere activiteit handmatig controleren voordat de link wordt gepubliceerd.
-- Partner-ID: `W9KB6MF`.
-- [x] Gecontroleerd importbestand, documentatie en automatische validator voorbereid; algemene stadlinks worden niet als exacte activiteiten geaccepteerd.
+- [x] Twee GetYourGuide-activiteiten, twee Tiqets-combinaties en directe reserveringen gekoppeld aan de juiste plekken. Zie [tickets en commissie](docs/AFFILIATE-LINKS.md).
+- [x] GetYourGuide-linkgenerator gecontroleerd en de twee lokale producten voorzien van de gegenereerde trackingvelden.
+- [ ] Controleer voor livegang het domein en de uitbetalingsinstellingen bij GetYourGuide. Vraag voor commissie op de twee combinaties een eigen Tiqets-partnerlink aan.
+- [ ] Controleer per aanbieder de bedrijfsgegevens, linkvorm en campagne in het partnerportaal voor publicatie. Loop beschikbaarheid en voorwaarden opnieuw na bij publicatie.
 
 ### Video
 

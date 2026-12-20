@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { TicketShelf } from "@/components/activiteiten/Tickets";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Bike, Clock, Footprints, MapPin, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -89,6 +90,7 @@ export function PublicRoutePreview({ route, locale }: { route: PublicRoutePrevie
           })}
         </div>
       </section>
+      <TicketShelf context={route.slug} />
     </div>
   );
 }

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { affiliateOffers } from "@/data/affiliate-offers";
+import { TicketLink } from "@/components/activiteiten/Tickets";
 import { discoverPlaces, findPlaces } from "@/lib/discovery";
 import { directions, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
 import { useGeolocation } from "@/lib/use-geolocation";
@@ -173,6 +173,7 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
         </button>
       </div>
       <div className="filter-row">
+        {!map && <TicketLink />}
         {categories.map((key) => (
           <button
             key={key}
@@ -218,6 +219,7 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
                     {t("walk.directions")}
                   </a>
                 )}
+                <TicketLink id={current.id} />
                 {hasPaid && current.coords && (
                   <button className="walk-text-link" onClick={() => setPicker(true)}>
                     <Plus size={17} />
@@ -276,22 +278,6 @@ export function OntdekPage({ map = false }: { map?: boolean }) {
                 {t("walk.more")} <Plus size={18} />
               </button>
             </div>
-          )}
-          {affiliateOffers.length > 0 && (
-            <section className="guide-band">
-              <p>{t("walk.partner")}</p>
-              {affiliateOffers.map((offer) => (
-                <a
-                  key={offer.id}
-                  href={offer.destinationUrl}
-                  rel="sponsored noopener noreferrer"
-                  className="walk-text-link"
-                >
-                  {offer.title[locale]} · {offer.provider}
-                  <ArrowUpRight size={16} />
-                </a>
-              ))}
-            </section>
           )}
         </>
       )}

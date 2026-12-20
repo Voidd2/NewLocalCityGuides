@@ -1,5 +1,6 @@
 "use client";
 
+import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -120,8 +121,8 @@ export function SavedRouteWalker() {
                 <Navigation size={16} /> {t("navigateHere")}
               </a>
             </>}
-            {active.ticketUrl && <a className={secondary} href={active.ticketUrl} target="_blank" rel="noreferrer">{t("orderTickets")} ↗</a>}
           </div>
+          {visited && <TicketPanel id={active.id} placement="story" />}
         </article>}
 
         <div className="flex flex-wrap items-center gap-2">

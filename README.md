@@ -44,7 +44,7 @@ See [44 historic places and the route checks](docs/research/leiden-stops.md), [7
 - `src/data/routes.ts` — curated routes
 - `src/data/stories.ts` — full member stories; never copy these into public SEO datasets
 - `src/data/media-manifest.ts` — public editorial media status, never provider secrets
-- `content/affiliate-links.json` — controlled affiliate import file
+- [Ticket configuration](docs/AFFILIATE-LINKS.md) — direct booking links, reviewed GetYourGuide and Tiqets destinations and independent commission settings
 - `messages/*.json` — interface translations
 
 ## Documentation

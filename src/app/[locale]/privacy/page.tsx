@@ -14,6 +14,7 @@ export default async function PrivacyPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("privacyPage");
+  const tickets = await getTranslations("tickets");
 
   return (
     <>
@@ -45,6 +46,7 @@ export default async function PrivacyPage({
             <li>{t("servicesGoogle")}</li>
             <li>{t("servicesNewsletter")}</li>
             <li>{t("servicesReviews")}</li>
+            <li>{tickets("privacy")}</li>
           </ul>
 
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("groundsTitle")}</h2>

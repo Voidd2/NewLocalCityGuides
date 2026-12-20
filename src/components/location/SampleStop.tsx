@@ -1,5 +1,6 @@
 "use client";
 
+import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -200,6 +201,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
               </Link>
             </section>
           )}
+          {!next && <TicketPanel id="L041" placement="sample" />}
           <button type="button" className={"walk-text-link " + styles.back} onClick={() => open(index)}>
             <ArrowLeft size={17} />
             {t("sample.back")}

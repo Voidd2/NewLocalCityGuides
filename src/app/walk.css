@@ -1380,10 +1380,10 @@ body:has(.walk-hero) {
   line-height: 1.75;
   text-wrap: pretty;
 }
-.sample-stop article p {
+.sample-stop article > p {
   margin-block: 20px;
 }
-.sample-stop article p:first-of-type {
+.sample-stop article > p:first-of-type {
   font: 450 clamp(23px, 2.4vw, 30px) / 1.44 var(--font-display);
 }
 .sample-stop .walk-button {

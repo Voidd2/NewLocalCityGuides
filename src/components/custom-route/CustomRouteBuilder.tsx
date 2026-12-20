@@ -257,6 +257,27 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                 );
               })}
             </div>
+
+            {/* Keep the mobile shortcut within the choices, above the route summary. */}
+            {selected.length > 0 && (
+              <div className="md:hidden sticky bottom-16 z-30 pb-3 pt-2 bg-gradient-to-t from-warm-50 via-warm-50 to-transparent">
+                {orderedRoute.length >= 2 ? (
+                  <button
+                    onClick={handleStartNow}
+                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
+                  >
+                    <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
+                      <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
+                    </svg>
+                    {tCustom("startRouteNowCount", { count: orderedRoute.length })}
+                  </button>
+                ) : (
+                  <div className="bg-white/90 backdrop-blur-sm rounded-full py-3 text-center text-sm font-medium text-orange-500 border border-orange-200 shadow-lg">
+                    {tCustom("nChosen", { count: selected.length })} - {tCustom("chooseMoreLocations", { count: 2 - orderedRoute.length })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="md:sticky md:top-20 self-start">
@@ -389,26 +410,6 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
           </div>
         </div>
       </section>
-
-      {selected.length > 0 && (
-        <div className="md:hidden fixed bottom-16 left-0 right-0 z-30 px-4 pb-3 pt-2 bg-gradient-to-t from-warm-50 via-warm-50 to-transparent">
-          {orderedRoute.length >= 2 ? (
-            <button
-              onClick={handleStartNow}
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
-            >
-              <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
-                <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
-              </svg>
-              {tCustom("startRouteNowCount", { count: orderedRoute.length })}
-            </button>
-          ) : (
-            <div className="bg-white/90 backdrop-blur-sm rounded-full py-3 text-center text-sm font-medium text-orange-500 border border-orange-200 shadow-lg">
-              {tCustom("nChosen", { count: selected.length })} - {tCustom("chooseMoreLocations", { count: 2 - orderedRoute.length })}
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 }

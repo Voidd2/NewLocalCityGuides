@@ -1,0 +1,132 @@
+[
+  {
+    "ids": [
+      "L024",
+      "S001"
+    ],
+    "name": "Museum De Lakenhal",
+    "nl": "https://tickets.lakenhal.nl/nl/tickets",
+    "en": "https://tickets.lakenhal.nl/en/tickets"
+  },
+  {
+    "ids": [
+      "L025",
+      "S002"
+    ],
+    "name": "Rijksmuseum van Oudheden",
+    "nl": "https://ticket.rmo.nl/nl-NL/tickets",
+    "en": "https://ticket.rmo.nl/en-US/tickets",
+    "de": "https://ticket.rmo.nl/de-DE/tickets"
+  },
+  {
+    "ids": [
+      "L026",
+      "S003"
+    ],
+    "name": "Rijksmuseum Boerhaave",
+    "nl": "https://tickets.rijksmuseumboerhaave.nl/#/tickets/entrance",
+    "en": "https://www.rijksmuseumboerhaave.nl/en/tickets"
+  },
+  {
+    "ids": [
+      "L027",
+      "S004"
+    ],
+    "name": "Wereldmuseum Leiden",
+    "nl": "https://leiden.wereldmuseum.nl/nl/tickets",
+    "en": "https://leiden.wereldmuseum.nl/en/tickets"
+  },
+  {
+    "ids": [
+      "L028",
+      "S005"
+    ],
+    "name": "Japanmuseum SieboldHuis",
+    "nl": "https://sieboldhuis.booqi.me/"
+  },
+  {
+    "ids": [
+      "L029",
+      "S006"
+    ],
+    "name": "Naturalis Biodiversity Center",
+    "nl": "https://www.naturalis.nl/tickets-voor-naturalis",
+    "en": "https://www.naturalis.nl/en/tickets-for-naturalis"
+  },
+  {
+    "ids": [
+      "L030",
+      "S007"
+    ],
+    "name": "Pilgrim Museum Leiden",
+    "nl": "https://pieterskerk.com/tickets/",
+    "en": "https://pieterskerk.com/en/tickets/"
+  },
+  {
+    "ids": [
+      "L031",
+      "S008"
+    ],
+    "name": "Young Rembrandt Studio",
+    "nl": "https://www.visitleiden.nl/nl/cultuur/jonge-rembrandt/young-rembrandt-studio#13-tickets",
+    "en": "https://www.visitleiden.nl/en/culture/young-rembrandt/young-rembrandt-studio#15-tickets",
+    "de": "https://www.visitleiden.nl/de/kultur/der-junge-rembrandt/young-rembrandt-studio#14-eintrittskarten"
+  },
+  {
+    "ids": [
+      "L010",
+      "S011"
+    ],
+    "name": "Hortus botanicus Leiden",
+    "nl": "https://tickets.hortusleiden.nl/nl/tickets",
+    "en": "https://tickets.hortusleiden.nl/en/tickets"
+  },
+  {
+    "ids": [
+      "S012"
+    ],
+    "name": "CORPUS",
+    "nl": "https://tickets.corpusexperience.nl/#/tickets/pricecategories",
+    "en": "https://corpusexperience.nl/en/plan-your-visit/tickets-pricing/",
+    "de": "https://corpusexperience.nl/de/besuch-planen/tickets-preise/"
+  },
+  {
+    "ids": [
+      "L006",
+      "S013"
+    ],
+    "name": "Pieterskerk",
+    "nl": "https://pieterskerk.com/tickets/",
+    "en": "https://pieterskerk.com/en/tickets/"
+  },
+  {
+    "ids": [
+      "L032",
+      "S014"
+    ],
+    "name": "Oude Sterrewacht Leiden",
+    "nl": "https://tickets.hortusleiden.nl/nl/oudesterrewacht/tickets"
+  },
+  {
+    "ids": [
+      "L005"
+    ],
+    "name": "Gravensteen",
+    "nl": "https://pieterskerk.com/tickets/",
+    "en": "https://pieterskerk.com/en/tickets/"
+  },
+  {
+    "ids": [
+      "L044"
+    ],
+    "name": "Utopa Weeshuis",
+    "nl": "https://www.utopa-weeshuis.nl/bezoek-het-weeshuis/rondleiding-regentenkamer"
+  },
+  {
+    "ids": [
+      "L041"
+    ],
+    "name": "Bootjes en Broodjes",
+    "nl": "https://www.bootjesenbroodjes.nl/rondvaart/"
+  }
+]

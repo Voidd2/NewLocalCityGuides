@@ -6,6 +6,8 @@
 
 # testing
 /coverage
+/output/
+/tmp/pdfs/
 
 # next.js
 /.next/

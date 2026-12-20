@@ -1,3 +1,4 @@
+import { TicketShelf } from "@/components/activiteiten/Tickets";
 import { useTranslations } from "next-intl";
 import { ArrowRight, ArrowUpRight, BookOpen, MapPinned, Plus, Route } from "lucide-react";
 import Image from "next/image";
@@ -82,6 +83,7 @@ export function HomeContent() {
         </div>
         <RouteCards />
       </section>
+      <TicketShelf context="home" />
       <section className="walk-faq">
         <h2>{t("home.faqTitle")}</h2>
         <div>

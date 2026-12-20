@@ -1,37 +1,29 @@
-# Affiliate-link intake and publication
+# Tickets en commissie voor CityWalkStories
 
-Affiliate links are imported through `content/affiliate-links.json`. This keeps unverified links out of visitor-facing components until the exact activity and destination have been checked manually.
+## Wat werkt al
 
-## Add the user's list
+Op 20 december 2026 heb ik de Hortus en de rondvaart geselecteerd in de [ingelogde GetYourGuide-linkgenerator](https://partner.getyourguide.com/nl-nl/solutions/link-builder). Onder ‘Integreer je link in je site’ gaf deze voor beide producten partnernummer W9KB6MF terug met utm_medium=travel_agent en travel_agent=1. De lokale site gebruikt die velden met een campagne per taal, product en scherm. Alleen de twee Nederlandse links zijn rechtstreeks in het portaal gegenereerd. De Engelse en Duitse varianten gebruiken de gecontroleerde productpagina’s in die taal met dezelfde velden. De algemene analysescriptcode van de aanbieder is niet toegevoegd.
 
-Add one object per exact activity:
+De lokale [ticketpagina](http://localhost:3123/nl/activiteiten) bevat veertien locaties met toegang of reserveringen, één losse rondvaart en twee combinaties. Ze is bereikbaar via het hoofdmenu en de pagina Ontdek. De kaart verwijst rechtstreeks naar de juiste optie in de lijst. Een bezoek aan een locatie kan ook los van een account worden geboekt. Tickets vallen buiten de prijs van de stadsgids.
 
-```json
-{
-  "id": "hortus-entry-nl",
-  "targetType": "spot",
-  "targetId": "S010",
-  "label": "Hortus botanicus entrance ticket",
-  "locale": "nl",
-  "url": "https://www.getyourguide.nl/example-activity-t123456/?partner_id=W9KB6MF&currency=EUR&travel_agent=1&cmp=share_to_earn",
-  "status": "draft",
-  "checkedAt": null
-}
-```
+| Boekingssite | Wat is gekoppeld | Wat ontbreekt voor inkomsten |
+|---|---|---|
+| GetYourGuide | [Hortus](https://www.getyourguide.com/nl-nl/leiden-l1275/leiden-toegangsbewijs-hortus-botanicus-leiden-t416619/) en [rondvaart vanaf de Blauwpoortsbrug](https://www.getyourguide.com/nl-nl/leiden-l1275/leiden-boottocht-door-het-historische-stadscentrum-met-gids-t856364/) | Lokaal gekoppeld. Controleer vóór livegang de domeinregistratie, bedrijfsvermelding, uitbetalingsinstellingen en actuele voorwaarden. |
+| Tiqets | [Hortus met rondvaart](https://www.tiqets.com/nl/hortus-botanicus-leiden-rondvaart-over-de-grachten-in-leiden-b13768/) en [Wereldmuseum met rondvaart](https://www.tiqets.com/nl/wereldmuseum-leiden-rondvaart-over-de-grachten-in-leiden-b263387/) | Een eigen goedgekeurd [Tiqets-account](https://www.tiqets.com/en/partner-program/affiliate/) en de partnerwaarde uit de gegenereerde productlink. |
+| Rechtstreeks bij locaties | [Verkooppunten en reserveringsagenda’s](../content/ticket-offices.json), inclusief de directe alternatieven bij beide GetYourGuide-producten | Deze links zijn gewone verwijzingen zonder commissie. Voor een vergoeding per boeking is een aparte afspraak en meetbare doorverwijzing nodig. |
 
-Then run `npm run affiliate:check`.
+Let bij combinaties op het vertrekpunt. De Tiqets-combinaties vermelden Blauwpoortshaven 5. De losse activiteit van Bootjes en Broodjes vermeldt de Blauwpoortsbrug. Geef het ticket altijd voorrang bij wijzigingen. Het Utopa Weeshuis biedt individuele bezoekers een gratis rondleiding. Voor de rondleiding bij de Oude Sterrewacht is daarnaast toegang tot de Hortus nodig. Bij de Pieterskerk, het Pilgrim Museum en het Gravensteen opent de gedeelde reserveringsagenda van de Pieterskerk.
 
-The validator checks the data shape, unique IDs, known target types/locales, HTTPS, a GetYourGuide host, an exact activity ID, partner ID `W9KB6MF` and required tracking parameters.
+## Een partner activeren of vervangen
 
-## Manual verification
+1. Open het [GetYourGuide-partnerportaal](https://partner.getyourguide.com/). De oude versie van dit project bevatte één gedeelde Hortus-link met de velden `travel_agent=1` en `cmp=share_to_earn`. Vraag bij twijfel na of het account geschikt is voor CityWalkStories. Zie [partnertypen en voorwaarden](research/affiliate-programmas.md).
+2. Controleer in de linkgenerator van de aanbieder de trackingcode, de productcode en de website als plaatsing. Vergelijk ook het domein, de taal en de voorwaarden van de activiteit. De [uitleg voor handmatige GetYourGuide-links](https://partner.getyourguide.support/hc/en-us/articles/13981115676061-Deep-links-101) beschrijft het toevoegen van de eigen partnercode. Voor Tiqets geldt de waarde achter `partner=` in de eigen link. Controleer of dat de voorgeschreven linkvorm voor dit account is. Voer geen API-sleutel of inloggegevens in.
+3. In [de configuratie](../content/affiliate-links.json) heeft iedere aanbieder zijn eigen `partnerId`. Laat `websiteApprovedFor` op `null` tot toestemming vaststaat. Vul daarna bij die ene aanbieder precies de goedgekeurde partnercode in beide velden in. Bij een ander nummer vervalt de oude bevestiging. De instelling `linkMode` voor GetYourGuide staat op `travel_agent` overeenkomstig de aangetroffen link. Kies bij een nieuw account alleen `standard` als de linkgenerator de reisagentvelden weglaat. Als de aanbieder andere parameters vereist, pas eerst de [linkopbouw](../src/data/ticket-policy.mjs) en tests aan. Controleer voor publicatie de bedrijfsnaam, het vestigingsadres en de contactinformatie.
+4. Draai `npm.cmd run affiliate:check`. De uitvoer laat zien hoeveel producten een partnercode hebben. Test de telefoonweergave en controleer de advertentiemelding direct boven iedere betaalde verwijzing. Controleer de linkvorm ook met de analysetool van de aanbieder. Draai `npm.cmd run check` en bouw de site opnieuw voor een uitrol. Een lokale test bevestigt geen omzet.
+5. Zet `websiteApprovedFor` terug op `null` om de partnercode uit te schakelen. De boekingsknoppen blijven dan beschikbaar zonder tracking. Zet één product op `disabled` als de bestemming vervalt. Voor een losse activiteit blijft de directe link beschikbaar. Een uitgeschakeld combiticket verdwijnt uit de lijst.
 
-Before changing `status` to `verified`:
+## Wat je kunt vergelijken
 
-1. open the URL in a private browser window;
-2. confirm it opens the intended attraction or activity rather than a general Leiden listing;
-3. confirm the activity is bookable and appropriate for the linked page;
-4. check the displayed language and currency;
-5. set `checkedAt` to the UTC date in `YYYY-MM-DD` format;
-6. run the validator again.
+De lokale GetYourGuide-link krijgt een vaste campagne per scherm, activiteit en taal. Zo is `cws_route_t416619_nl` de Nederlandstalige verwijzing naar de Hortus vanaf een route. Vergelijk de resultaten van een route, locatiepagina, verhaal en ticketoverzicht in het [campagneoverzicht](https://partner.getyourguide.com/nl-nl/dashboard/analytics/campaigns-performance). De kaart leidt naar het ticketoverzicht. Een eventuele klik daar telt mee bij dat overzicht. Alleen de aanbieder kan de werkelijke boekingen, annuleringen en uitbetaalde commissie bevestigen.
 
-Automated URL validation does not prove availability or commercial suitability. Only `verified` records may later be connected to public ticket buttons. Existing generic GetYourGuide city links are placeholders and must be replaced or removed during the affiliate integration.
+De app laadt geen externe verkoopwidgets. Er staan geen coördinaten, accountnamen of unieke bezoekercodes in de productlinks. De verkoper handelt betalingen, beschikbaarheid en annuleringen af. Het [onderzoek naar de afzonderlijke activiteiten](research/leiden-ticket-check.md) vermeldt wat er op 20 december 2026 gecontroleerd is. Er is geen testboeking gedaan.

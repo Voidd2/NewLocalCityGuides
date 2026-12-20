@@ -73,10 +73,11 @@ export function Header() {
     ["/ontdek", t("walk.places")],
     ["/routes", t("nav.routes")],
     ["/map", t("nav.map")],
-    ["/#how", t("home.howItWorks")],
+    ["/activiteiten", t("tickets.nav")],
   ];
   const menuLinks = [
     ...links,
+    ["/#how", t("home.howItWorks")],
     ["/ontdek?category=saved", t("walk.saved")],
     ["/sample", t("sample.try")],
     ["/blog", t("nav.blog")],

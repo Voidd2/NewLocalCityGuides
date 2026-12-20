@@ -1,5 +1,6 @@
 "use client";
 
+import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { useEffect, useState } from "react";
 import { archivalImages } from "@/data/archival-images";
 import Image from "next/image";
@@ -54,6 +55,7 @@ function Story({ text, location, locale }: { text: string; location: LocationDat
           </ul>
         </aside>
       )}
+      <TicketPanel id={location.id} placement="story" />
       {sources.length > 0 && (
         <details className="text-sm leading-6">
           <summary className="cursor-pointer py-3 font-bold">{copy.sources}</summary>

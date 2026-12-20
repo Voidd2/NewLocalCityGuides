@@ -1,3 +1,5 @@
+import { TicketPanel } from "@/components/activiteiten/Tickets";
+import { ticketFor } from "@/data/affiliate-offers";
 import { archivalImages } from "@/data/archival-images";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
@@ -17,6 +19,7 @@ import type { Locale } from "@/i18n/config";
 
 export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; locale: Locale }) {
   const t = useTranslations();
+  const ticket = ticketFor(entity.aliasOf ?? entity.sourceId, locale, "place");
   const nearby = nearbyPublicEntities(entity);
   const freeStop = sampleWalk.findIndex((s) => s.id === entity.sourceId);
   const spot = entity.spotId ? localSpots.find((s) => s.id === entity.spotId) : null;
@@ -82,6 +85,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
         </Link>
         <Favourite id={entity.aliasOf ?? entity.sourceId} name={entity.name} />
       </div>
+      {ticket?.sponsored && <p className="mb-4 text-base text-navy-900">{t("tickets.independent")}</p>}
       <div className="story-layout">
         <section>
           <div className="walk-label">
@@ -115,6 +119,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
               </Link>
             </div>
           )}
+          <TicketPanel id={entity.aliasOf ?? entity.sourceId} placement="place" />
           {entity.image && spot && (
             <details className="mt-5 border-t border-navy-900/15 pt-2">
               <summary className="cursor-pointer py-3 font-semibold">{t("walk.practical")}</summary>

@@ -17,6 +17,8 @@ export function Footer() {
           <nav>
             <Link href="/routes">{t("nav.routes")}</Link>
             <Link href="/ontdek">{t("nav.ontdek")}</Link>
+            <Link href="/activiteiten">{t("tickets.nav")}</Link>
+            <Link href="/#how">{t("home.howItWorks")}</Link>
             <Link href="/map">{t("nav.map")}</Link>
             <Link href="/leiden/places">{t("entityPage.allPlaces")}</Link>
           </nav>

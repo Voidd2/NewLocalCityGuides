@@ -1,4 +1,61 @@
 {
-  "partnerId": "W9KB6MF",
-  "links": []
+  "getYourGuide": {
+    "partnerId": "W9KB6MF",
+    "websiteApprovedFor": "W9KB6MF",
+    "linkMode": "travel_agent"
+  },
+  "tiqets": {
+    "partnerId": null,
+    "websiteApprovedFor": null
+  },
+  "links": [
+    {
+      "targetId": "L010",
+      "provider": "getYourGuide",
+      "product": "t416619",
+      "status": "verified",
+      "checkedAt": "2026-12-20",
+      "urls": {
+        "nl": "https://www.getyourguide.nl/leiden-l1275/leiden-toegangsbewijs-hortus-botanicus-leiden-t416619/",
+        "en": "https://www.getyourguide.com/leiden-l1275/leiden-hortus-botanicus-leiden-entry-ticket-t416619/",
+        "de": "https://www.getyourguide.com/de-de/leiden-l1275/leiden-eintrittskarte-fur-den-hortus-botanicus-leiden-t416619/"
+      }
+    },
+    {
+      "targetId": "L041",
+      "provider": "getYourGuide",
+      "product": "t856364",
+      "status": "verified",
+      "checkedAt": "2026-12-20",
+      "urls": {
+        "nl": "https://www.getyourguide.nl/leiden-l1275/leiden-boottocht-door-het-historische-stadscentrum-met-gids-t856364/",
+        "en": "https://www.getyourguide.com/leiden-l1275/leiden-cruise-through-the-historic-city-center-with-guide-t856364/",
+        "de": "https://www.getyourguide.com/de-de/leiden-l1275/leiden-rundfahrt-durch-das-historische-stadtzentrum-mit-guide-t856364/"
+      }
+    },
+    {
+      "targetId": "L010",
+      "provider": "tiqets",
+      "product": "b13768",
+      "status": "verified",
+      "checkedAt": "2026-12-20",
+      "urls": {
+        "nl": "https://www.tiqets.com/nl/hortus-botanicus-leiden-rondvaart-over-de-grachten-in-leiden-b13768/",
+        "en": "https://www.tiqets.com/en/hortus-botanicus-leiden-canal-cruise-leiden-b13768/",
+        "de": "https://www.tiqets.com/de/hortus-botanicus-leiden-grachtenrundfahrt-leiden-b13768/"
+      }
+    },
+    {
+      "targetId": "L027",
+      "provider": "tiqets",
+      "product": "b263387",
+      "status": "verified",
+      "checkedAt": "2026-12-20",
+      "urls": {
+        "nl": "https://www.tiqets.com/nl/wereldmuseum-leiden-rondvaart-over-de-grachten-in-leiden-b263387/",
+        "en": "https://www.tiqets.com/en/wereldmuseum-leiden-canal-cruise-leiden-b263387/",
+        "de": "https://www.tiqets.com/de/wereldmuseum-leiden-grachtenrundfahrt-leiden-b263387/"
+      }
+    }
+  ]
 }

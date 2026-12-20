@@ -25,5 +25,6 @@ Op een nieuwe computer volg je [de beheerhandleiding](docs/backend-guide.md). De
 - [Video en ondertiteling toevoegen](docs/backend-guide.md). Gebruik per halte de vaste locatiecode. De Burcht heeft code L001. Zolang een film niet is vrijgegeven, verschijnt er geen afspeelknop voor die film.
 - [Controle van de 44 historische haltes en de routes](docs/research/leiden-stops.md).
 - [Controle van de 70 lokale vermeldingen](docs/LEIDEN-VENUES.md). Een deel van de musea komt ook in de historische gids voor.
+- [Tickets en uitstapjes](http://localhost:3123/nl/activiteiten). Open [de uitleg over GetYourGuide en Tiqets](docs/AFFILIATE-LINKS.md) om te zien welke links commissie kunnen opleveren. De Hortus en de losse rondvaart bevatten lokaal je GetYourGuide-code. De overige knoppen zijn gewone verwijzingen.
 - [Bronnen van de websitefoto’s](http://localhost:3123/nl/photos).
 - [Wat er voor verkoop nog moet gebeuren](TODOLIST.md). De wandelingen en fietsroute vragen nog een proef op straat. Controleer de vertelteksten nogmaals vóór opname. Houd exclusieve media en definitieve verhalen buiten de openbare GitHub-repository.
