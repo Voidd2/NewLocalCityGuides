@@ -1,5 +1,6 @@
 "use client";
 
+import {SeenButton} from "@/components/planner/SwipePicker";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Directions } from "@/components/map/Directions";
 import { useEffect, useState } from "react";
@@ -295,6 +296,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
           )}
           <div className="mt-5 flex flex-wrap items-center gap-x-6 text-sm font-semibold">
             <Directions place={location} locale={locale} />
+            <SeenButton id={location.id} locale={locale}/>
             <Link className="flex min-h-11 items-center underline underline-offset-4" href={details}>
               {t("practicalInfo")}
             </Link>

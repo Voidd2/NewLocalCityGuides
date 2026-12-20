@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { setRouteAccount } from "./saved-routes";
+import type { Locale } from "@/i18n/config";
 
 interface User {
   id: string;
@@ -12,94 +13,166 @@ interface User {
   city: string;
 }
 
-interface AuthContextValue {
+type AuthResult = { user?: User; error?: string; retryAfter?: number };
+type SessionState = {
   user: User | null;
+  isLoading: boolean;
+  isLoggingOut: boolean;
+  sessionError: boolean;
+  logoutFailed: boolean;
+};
+
+interface AuthContextValue extends SessionState {
   isLoggedIn: boolean;
   hasPaid: boolean;
-  isLoading: boolean;
-  login: (email: string, password: string) => Promise<{ user?: User; error?: string }>;
-  register: (name: string, email: string, password: string) => Promise<{ user?: User; error?: string }>;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<AuthResult>;
+  register: (name: string, email: string, password: string) => Promise<AuthResult>;
+  logout: () => Promise<AuthResult>;
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const initialSession: SessionState = {
+  user: null, isLoading: true, isLoggingOut: false, sessionError: false, logoutFailed: false,
+};
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const generation = useRef(0);
-  const channel = useRef<BroadcastChannel | null>(null);
-  const applyUser = useCallback((current: User | null) => {
-    setRouteAccount(current?.hasPaid ? { owner: current.id, sync: current.progressEnabled } : null);
-    setUser(current);
-    setIsLoading(false);
-  }, []);
+function isUser(value: unknown): value is User {
+  if (!value || typeof value !== "object") return false;
+  const user = value as Partial<User>;
+  return typeof user.id === "string" && !!user.id && typeof user.name === "string"
+    && typeof user.email === "string" && typeof user.hasPaid === "boolean"
+    && typeof user.progressEnabled === "boolean" && typeof user.city === "string";
+}
 
-  useEffect(() => {
-    let active = true;
-    async function loadSession() {
-      const request = ++generation.current;
-      try {
-        const response = await fetch("/api/auth/status", { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(10000) });
-        const status = response.ok ? await response.json() as { user?: User | null } : null;
-        if (active && request === generation.current) applyUser(status?.user ?? null);
-      } catch {
-        if (active && request === generation.current) applyUser(null);
+async function requestSession(path: string, payload?: Record<string, string>) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), payload ? 20_000 : 10_000);
+  try {
+    const response = await fetch(path, {
+      method: payload ? "POST" : "GET",
+      cache: "no-store",
+      credentials: "same-origin",
+      signal: controller.signal,
+      ...(payload && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+    });
+    const data: unknown = await response.json();
+    if (!data || typeof data !== "object") throw new Error("invalid_response");
+    return { ok: response.ok, data: data as Record<string, unknown> };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+// A refresh can only replace an account if no newer request has started.
+// Mutations own the session until their response arrives, even after a focus change.
+export function createSessionClient(update: (patch: Partial<SessionState>) => void) {
+  let version = 0;
+  let writing = false;
+  let queued = false;
+  let channel: BroadcastChannel | null = null;
+
+  function apply(user: User | null) {
+    setRouteAccount(user?.hasPaid ? { owner: user.id, sync: user.progressEnabled } : null);
+    update({ user, isLoading: false, sessionError: false, ...(!user && { logoutFailed: false }) });
+  }
+
+  async function refreshSession() {
+    if (writing) return;
+    const current = ++version;
+    try {
+      const { ok, data } = await requestSession("/api/session/status");
+      if (current !== version) return;
+      if (!ok || (data.user !== null && !isUser(data.user))) throw new Error("invalid_status");
+      apply(data.user);
+    } catch {
+      if (current === version) update({ isLoading: false, sessionError: true });
+    }
+  }
+
+  async function mutate(path: string, payload: Record<string, string>, signingOut = false): Promise<AuthResult> {
+    if (writing) return { error: "busy" };
+    writing = true;
+    const current = ++version;
+    update({ isLoggingOut: signingOut, logoutFailed: false });
+    try {
+      const { ok, data } = await requestSession(path, payload);
+      if (current !== version) return { error: "cancelled" };
+      if (!ok) {
+        if (signingOut) update({ logoutFailed: true });
+        return {
+          error: typeof data.error === "string" ? data.error : "request_failed",
+          retryAfter: typeof data.retryAfter === "number" ? data.retryAfter : undefined,
+        };
+      }
+      let user: User | null = null;
+      if (signingOut) {
+        if (data.ok !== true) throw new Error("unconfirmed_logout");
+      } else {
+        if (!isUser(data.user)) throw new Error("invalid_user");
+        user = data.user;
+      }
+      apply(user);
+      try { channel?.postMessage("refresh"); } catch { /* Refresh on tab focus instead. */ }
+      return user ? { user } : {};
+    } catch {
+      if (current === version && signingOut) update({ logoutFailed: true });
+      return { error: "request_failed" };
+    } finally {
+      if (current === version) {
+        writing = false;
+        update({ isLoading: false, isLoggingOut: false });
+        if (queued) {
+          queued = false;
+          void refreshSession();
+        }
       }
     }
+  }
+
+  function connect() {
     if (typeof BroadcastChannel !== "undefined") {
-      channel.current = new BroadcastChannel("cws-session");
-      channel.current.onmessage = loadSession;
+      try {
+        channel = new BroadcastChannel("cws-session");
+        channel.onmessage = () => {
+          if (writing) queued = true;
+          else void refreshSession();
+        };
+      } catch { /* Some mobile privacy modes only support focus events. */ }
     }
-    window.addEventListener("online", loadSession);
-    window.addEventListener("focus", loadSession);
-    void loadSession();
+    const resume = (event: PageTransitionEvent) => { if (event.persisted) void refreshSession(); };
+    window.addEventListener("online", refreshSession);
+    window.addEventListener("focus", refreshSession);
+    window.addEventListener("pageshow", resume);
+    void refreshSession();
     return () => {
-      active = false;
-      channel.current?.close();
-      window.removeEventListener("online", loadSession);
-      window.removeEventListener("focus", loadSession);
+      version++;
+      writing = queued = false;
+      channel?.close();
+      channel = null;
+      window.removeEventListener("online", refreshSession);
+      window.removeEventListener("focus", refreshSession);
+      window.removeEventListener("pageshow", resume);
     };
-  }, [applyUser]);
+  }
 
-  const authenticate = useCallback(async (path: string, payload: Record<string, string>) => {
-    try {
-      const response = await fetch(path, {
-        method: "POST",
-        credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json().catch(() => ({})) as { user?: User; error?: string };
-      if (!response.ok || !result.user) return { error: result.error ?? "request_failed" };
-      generation.current++;
-      applyUser(result.user);
-      channel.current?.postMessage("refresh");
-      return { user: result.user };
-    } catch {
-      return { error: "request_failed" };
-    }
-  }, [applyUser]);
+  return {
+    connect,
+    refreshSession,
+    login: (email: string, password: string) => mutate("/api/session/login", { email, password }),
+    register: (name: string, email: string, password: string) => mutate("/api/session/register", { name, email, password }),
+    logout: () => mutate("/api/session/logout", {}, true),
+  };
+}
 
-  const login = useCallback((email: string, password: string) => authenticate("/api/auth/login", { email, password }), [authenticate]);
-  const register = useCallback((name: string, email: string, password: string) => authenticate("/api/auth/register", { name, email, password }), [authenticate]);
-
-  const logout = useCallback(() => {
-    generation.current++;
-    applyUser(null);
-    void fetch("/api/auth/logout", { method: "POST", credentials: "same-origin", keepalive: true })
-      .then(() => channel.current?.postMessage("refresh")).catch(() => {});
-  }, [applyUser]);
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState(initialSession);
+  const [client] = useState(() => createSessionClient((patch) => setSession((state) => ({ ...state, ...patch }))));
+  useEffect(() => client.connect(), [client]);
 
   return (
     <AuthContext.Provider value={{
-      user,
-      isLoggedIn: !!user,
-      hasPaid: user?.hasPaid ?? false,
-      isLoading,
-      login,
-      register,
-      logout,
+      ...session, isLoggedIn: !!session.user, hasPaid: session.user?.hasPaid ?? false,
+      login: client.login, register: client.register, logout: client.logout, refreshSession: client.refreshSession,
     }}>
       {children}
     </AuthContext.Provider>
@@ -108,8 +181,57 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
   return ctx;
+}
+
+export const authFeedback = {
+  nl: {
+    show: "Wachtwoord tonen", hide: "Wachtwoord verbergen", passwordHint: "Gebruik minimaal 10 tekens.",
+    retry: "Opnieuw proberen", signingOut: "Uitloggen…",
+    sessionError: "We kunnen je aanmelding nu niet controleren. Controleer je verbinding en probeer het opnieuw.",
+    logoutError: "Uitloggen is niet bevestigd. Controleer je verbinding en probeer opnieuw uit te loggen.",
+    network: "Geen bevestiging ontvangen. Controleer je verbinding en probeer het opnieuw.",
+    unavailable: "Aanmelden is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.",
+    limited: "Te veel pogingen. Probeer het over enkele minuten opnieuw.",
+  },
+  en: {
+    show: "Show password", hide: "Hide password", passwordHint: "Use at least 10 characters.",
+    retry: "Try again", signingOut: "Signing out…",
+    sessionError: "We can’t check your sign-in status. Check your connection and try again.",
+    logoutError: "We couldn’t confirm sign-out. Check your connection and try signing out again.",
+    network: "No confirmation received. Check your connection and try again.",
+    unavailable: "Sign-in is temporarily unavailable. Please try again in a few minutes.",
+    limited: "Too many attempts. Please try again in a few minutes.",
+  },
+  de: {
+    show: "Passwort anzeigen", hide: "Passwort verbergen", passwordHint: "Verwende mindestens 10 Zeichen.",
+    retry: "Erneut versuchen", signingOut: "Abmeldung läuft…",
+    sessionError: "Wir können deine Anmeldung gerade nicht prüfen. Überprüfe deine Verbindung und versuche es erneut.",
+    logoutError: "Die Abmeldung wurde nicht bestätigt. Überprüfe deine Verbindung und melde dich erneut ab.",
+    network: "Keine Bestätigung erhalten. Überprüfe deine Verbindung und versuche es erneut.",
+    unavailable: "Die Anmeldung ist vorübergehend nicht verfügbar. Versuche es in einigen Minuten erneut.",
+    limited: "Zu viele Versuche. Bitte versuche es in einigen Minuten erneut.",
+  },
+} as const;
+
+export function SessionNotice({ locale }: { locale: Locale }) {
+  const { sessionError, logoutFailed, refreshSession } = useAuth();
+  const [checking, setChecking] = useState(false);
+  const copy = authFeedback[locale];
+  if (!sessionError && !logoutFailed) return null;
+  return (
+    <div role="alert" className="mx-auto my-4 max-w-xl rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-navy-900">
+      {logoutFailed ? copy.logoutError : copy.sessionError}
+      {sessionError && !logoutFailed && (
+        <button type="button" className="block min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50"
+          disabled={checking} onClick={async () => {
+            setChecking(true);
+            try { await refreshSession(); } finally { setChecking(false); }
+          }}>
+          {copy.retry}
+        </button>
+      )}
+    </div>
+  );
 }

@@ -6,7 +6,7 @@ const port = process.argv[2] ?? "3000";
 if (!/^\d{1,5}$/.test(port)) throw new Error("Provide a local port");
 const origin = "http://localhost:" + port;
 const addr = randomUUID() + "@newsletter.invalid";
-const choice = { email: addr, consent: true, source: "home", locale: "nl", version: "cws-leiden-1", futureCities: true };
+const choice = { email: addr, consent: true, source: "home", locale: "nl", version: "cws-leiden-single-2", futureCities: true };
 const { env, dispose } = await getPlatformProxy({ environment: "local", remoteBindings: false, envFiles: [] });
 const db = env.CWS_AUTH_DB;
 const hash = (value) => createHmac("sha256", "local-newsletter-preview").update(value).digest("hex");
@@ -26,41 +26,44 @@ async function post(data, status, tail = "", ref = origin) {
 try {
   assert.equal(await row(), null);
   await post({ ...choice, consent: false }, 400);
+  await post({ ...choice, version: "cws-leiden-1" }, 400);
   await post(choice, 403, "", "https://example.invalid");
+  await post({ ...choice, website: "filled by bot" }, 202);
   assert.equal(await row(), null);
-  const { preview } = await post(choice, 202);
-  assert.ok(preview.confirm.startsWith("/nl/privacy/newsletter#confirm="));
-  const pending = await row();
-  assert.ok(pending && pending.confirmed_at === null && pending.future_cities === 1 && pending.city === "Leiden");
-  assert.equal(pending.source, "home");
-  assert.equal(pending.consent_version, choice.version);
-  assert.equal(pending.locale, choice.locale);
-  assert.ok(pending.consent_text.includes("CityWalkStories"));
-  const confirm = { action: "confirm", token: preview.confirm.split("=")[1] };
-  const cancel = { action: "unsubscribe", token: preview.unsubscribe.split("=")[1] };
-  assert.ok(!JSON.stringify(pending).includes(confirm.token) && !JSON.stringify(pending).includes(cancel.token));
-  const view = await fetch(origin + preview.confirm, { redirect: "error" });
+  assert.deepEqual(await post(choice, 202), { ok: true });
+  const member = await row();
+  assert.ok(member && member.confirmed_at === member.requested_at && member.future_cities === 1 && member.city === "Leiden");
+  assert.equal(member.source, "home");
+  assert.equal(member.consent_version, choice.version);
+  assert.equal(member.locale, choice.locale);
+  assert.equal(member.confirm_hash, null);
+  assert.equal(member.sync_action, null);
+  assert.equal(member.provider, "local");
+  assert.ok(member.consent_text.includes("CityWalkStories"));
+  const cancel = { action: "unsubscribe", email: addr };
+  const view = await fetch(origin + "/nl/privacy/newsletter", { redirect: "error" });
   assert.equal(view.status, 200);
-  assert.equal((await row()).confirmed_at, null);
-  await post({ ...confirm, token: cancel.token }, 410, "/manage");
+  assert.equal((await row()).withdrawn_at, null);
+  await post({ action: "confirm", token: "1".repeat(64) }, 400, "/manage");
   assert.deepEqual(await post({ ...choice, futureCities: false }, 202), { ok: true });
   assert.equal((await row()).future_cities, 1);
-  await post(confirm, 200, "/manage");
-  assert.ok((await row()).confirmed_at >= pending.requested_at);
-  await post(confirm, 410, "/manage");
-  await post(cancel, 200, "/manage");
+  await post(cancel, 403, "/manage", "https://example.invalid");
+  assert.equal((await row()).withdrawn_at, null);
+  const unknown = await post({ ...cancel, email: randomUUID() + "@newsletter.invalid" }, 200, "/manage");
+  assert.deepEqual(await post(cancel, 200, "/manage"), unknown);
   const suppressed = await row();
   assert.equal(suppressed.email, null);
   assert.ok(suppressed.withdrawn_at >= suppressed.confirmed_at);
   await post(cancel, 200, "/manage");
-  await post(confirm, 410, "/manage");
   assert.deepEqual(await post(choice, 202), { ok: true });
   assert.equal((await row()).withdrawn_at, suppressed.withdrawn_at);
   assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM users WHERE email = ?").bind(addr).first()).n, 0);
-  console.log("PASS local D1 consent, GET safety, confirmation, unsubscribe, replay protection, account separation.");
+  console.log("PASS local D1 single opt-in, GET safety, unsubscribe, suppression and account separation.");
 } finally {
   await db.prepare("DELETE FROM newsletter_subscriptions WHERE address_key = ?").bind(id).run();
-  await db.prepare("DELETE FROM newsletter_rate WHERE bucket = ? OR bucket = ?")
-    .bind(hash("rate:" + hour + ":" + key), hash("rate:" + (hour + 1) + ":" + key)).run();
+  for (const prefix of ["signup:", "unsubscribe:"]) {
+    await db.prepare("DELETE FROM newsletter_rate WHERE bucket = ? OR bucket = ?")
+      .bind(hash("rate:" + hour + ":" + prefix + key), hash("rate:" + (hour + 1) + ":" + prefix + key)).run();
+  }
   await dispose();
 }

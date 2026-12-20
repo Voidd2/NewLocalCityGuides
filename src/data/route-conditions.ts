@@ -1,6 +1,9 @@
 import type { Locale } from "../i18n/config";
 import type { RouteData } from "./routes";
 import { localSpots } from "./local-spots";
+import { regularMarketCancelled, tastingOpen, tastingStops } from "./tastings";
+import { haversineMeters, type GeoPoint } from "../lib/route-engine";
+import type { WalkingNetwork } from "../lib/walking-network";
 
 export interface LeidenTimeParts {
   weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
@@ -41,8 +44,30 @@ export function isLeidensOntzetDate(now: Date = new Date()): boolean {
 }
 
 export function isLeidenMarketOpen(now: Date = new Date()): boolean {
-  const { weekday, hour } = getLeidenTimeParts(now);
-  return (weekday === "Wed" || weekday === "Sat") && hour >= 8 && hour < 17;
+  const { weekday, month, day, hour } = getLeidenTimeParts(now);
+  return (weekday === "Wed" || weekday === "Sat") && hour >= 8 && hour < 17 &&
+    !regularMarketCancelled(month, day);
+}
+
+// For immediate departures only. A preview with a planned arrival uses tastingOpen at that time.
+export function availableTastings(now: Date, origin?: GeoPoint | null, graph?: WalkingNetwork | null) {
+  return tastingStops.filter((stop) => {
+    if (!tastingOpen(stop.id, now, stop.minutes)) return false;
+    if (!origin) return true;
+    // Keep the search rooted at the shop: successive GPS fixes can reuse the same distance tree.
+    const distance = graph?.distance(graph.snap(stop.coords), graph.snap(origin));
+    const direct = haversineMeters(origin, stop.coords);
+    const meters = distance !== undefined && Number.isFinite(distance) ? Math.max(distance, direct) : direct * 1.25;
+    // Round up because the scheduled refresh runs on whole-minute boundaries.
+    return tastingOpen(stop.id, now, stop.minutes + Math.ceil(meters / 70));
+  });
+}
+
+// A closed stop is temporarily skipped, never deleted from a saved route during GPS optimisation.
+export function reorderAvailableStops(saved: string[], ordered: string[]) {
+  const available = new Set(ordered);
+  let index = 0;
+  return saved.map((id) => available.has(id) ? ordered[index++] : id);
 }
 
 export function applyDateAwareRoute(route: RouteData, now: Date = new Date()): RouteData {

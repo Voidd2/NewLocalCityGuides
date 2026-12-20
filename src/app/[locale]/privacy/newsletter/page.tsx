@@ -7,7 +7,7 @@ type Props = { params: Promise<{ locale: Locale }> };
 
 export async function generateMetadata({ params }: Props) {
   const { locale } = await params;
-  return { title: newsletterCopy[locale]?.label, robots: { index: false, follow: false }, referrer: "no-referrer" as const };
+  return { title: newsletterCopy[locale]?.stopTitle, robots: { index: false, follow: false }, referrer: "no-referrer" as const };
 }
 
 export default async function NewsletterPage({ params }: Props) {

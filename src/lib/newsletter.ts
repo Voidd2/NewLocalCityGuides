@@ -9,8 +9,11 @@ type Statement = {
 };
 export type D1Database = { prepare(query: string): Statement; batch(statements: Statement[]): Promise<unknown> };
 
+const email = z.string().trim().toLowerCase().max(254).pipe(z.email());
+const website = z.string().max(512).default("");
 export const newsletterInput = z.strictObject({
-  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  email,
+  website,
   locale: z.enum(["nl", "de", "en"]),
   source: z.enum(newsletterSources),
   version: z.literal(consentVersion),
@@ -18,10 +21,10 @@ export const newsletterInput = z.strictObject({
   futureCities: z.boolean().default(false),
 });
 
-export const newsletterAction = z.strictObject({
-  action: z.enum(["confirm", "unsubscribe"]),
-  token: z.string().regex(/^[a-f0-9]{64}$/),
-});
+export const newsletterAction = z.union([
+  z.strictObject({ action: z.literal("unsubscribe"), token: z.string().regex(/^[a-f0-9]{64}$/) }),
+  z.strictObject({ action: z.literal("unsubscribe"), email, website }),
+]);
 type Choice = z.infer<typeof newsletterInput>;
 type Action = z.infer<typeof newsletterAction>;
 export type Subscriber = {
@@ -34,9 +37,6 @@ const day = 24 * hour;
 const encoder = new TextEncoder();
 function hex(bytes: ArrayBuffer) {
   return Array.from(new Uint8Array(bytes), (v) => v.toString(16).padStart(2, "0")).join("");
-}
-function token() {
-  return hex(crypto.getRandomValues(new Uint8Array(32)).buffer);
 }
 function digest(raw: string) {
   return crypto.subtle.digest("SHA-256", encoder.encode(raw)).then(hex);
@@ -67,43 +67,47 @@ export async function allowRequest(db: D1Database, secret: string, client: strin
   return result.meta.changes === 1;
 }
 
-// A pending row can be replaced only after expiry. Neither a forged signup nor a replay can
-// change existing preferences, re-enable an opt-out or invalidate a valid confirmation.
-export async function requestSubscription(
-  db: D1Database, secret: string, input: Choice, provider: "local" | "mailerlite", now = Date.now(),
-) {
-  // Bind the optional topic to the token so the confirmation page can repeat the choice
-  // without putting an address in its URL or looking up the subscriber on page load.
-  const confirm = (input.futureCities ? "1" : "0") + token().slice(1);
-  const unsubscribe = token();
-  const confirmHash = await digest(confirm);
-  const copy = newsletterCopy[input.locale];
-  const address = await identity(secret, input.email);
-  const statement = db.prepare(`INSERT INTO newsletter_subscriptions
-    (address_key, email, locale, future_cities, source, consent_version, consent_text, requested_at,
-     confirm_hash, unsubscribe_hash, provider)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(address_key) DO NOTHING`)
-    .bind(address, input.email, input.locale, Number(input.futureCities), input.source, consentVersion,
-      copy.consent + (input.futureCities ? " " + copy.future : ""), now, confirmHash, await digest(unsubscribe), provider);
-  const result = await statement.run();
-  return result.meta.changes === 1 ? { confirm, unsubscribe, confirmHash } : null;
-}
-
-export async function cancelDelivery(db: D1Database, confirmHash: string) {
-  await db.prepare("DELETE FROM newsletter_subscriptions WHERE confirm_hash = ? AND confirmed_at IS NULL AND withdrawn_at IS NULL")
-    .bind(confirmHash).run();
+export function dailyLimit(value?: string) {
+  if (!value) return 0;
+  if (!/^[1-9]\d{0,8}$/.test(value)) throw new Error("invalid_daily_limit");
+  return Number(value);
 }
 
 const fields = "address_key, email, locale, future_cities, sync_action";
-export async function applyAction(db: D1Database, action: Action, now = Date.now()) {
-  const hash = await digest(action.token);
-  if (action.action === "confirm") {
-    return db.prepare(`UPDATE newsletter_subscriptions SET
-      confirmed_at = ?, confirm_hash = NULL, sync_action = CASE WHEN provider = 'mailerlite' THEN 'join' END
-      WHERE confirm_hash = ? AND withdrawn_at IS NULL AND confirmed_at IS NULL AND requested_at > ?
-      RETURNING ${fields}`).bind(now, hash, now - day).first<Subscriber>();
-  }
-  return withdraw(db, "unsubscribe_hash", hash, now);
+// Only an explicit submission on the new form may replace a pending legacy request.
+// The historical confirmed_at column now marks acceptance, not proof of mailbox ownership.
+// Check the daily cap and write in the same statement so concurrent requests cannot exceed it.
+export async function requestSubscription(
+  db: D1Database, secret: string, input: Choice, provider: "local" | "mailerlite", now = Date.now(), limit = 0,
+) {
+  const copy = newsletterCopy[input.locale];
+  const address = await identity(secret, input.email);
+  const unsubscribe = await identity(secret, "unsubscribe:" + address + ":" + now);
+  const start = Math.floor(now / day) * day;
+  const count = "SELECT COUNT(*) AS n FROM newsletter_subscriptions WHERE requested_at >= ? AND requested_at < ? AND confirmed_at IS NOT NULL";
+  const member = await db.prepare(`INSERT INTO newsletter_subscriptions
+    (address_key, email, locale, future_cities, source, consent_version, consent_text, requested_at, confirmed_at,
+     unsubscribe_hash, provider, sync_action)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'mailerlite' THEN 'join' END
+    WHERE ? = 0 OR (${count}) < ?
+    ON CONFLICT(address_key) DO UPDATE SET
+      locale = excluded.locale, future_cities = excluded.future_cities, source = excluded.source,
+      consent_version = excluded.consent_version, consent_text = excluded.consent_text,
+      requested_at = excluded.requested_at, confirmed_at = excluded.confirmed_at, confirm_hash = NULL,
+      provider = excluded.provider, sync_action = excluded.sync_action
+    WHERE confirmed_at IS NULL AND withdrawn_at IS NULL AND consent_version = 'cws-leiden-1'
+    RETURNING ${fields}`)
+    .bind(address, input.email, input.locale, Number(input.futureCities), input.source, consentVersion,
+      copy.consent + (input.futureCities ? " " + copy.future : ""), now, now, await digest(unsubscribe), provider,
+      provider, limit, start, start + day, limit).first<Subscriber>();
+  const full = !member && limit > 0 && ((await db.prepare(count).bind(start, start + day).first<{ n: number }>())?.n ?? 0) >= limit;
+  return { member, full };
+}
+
+export async function applyAction(db: D1Database, secret: string, action: Action, now = Date.now()) {
+  return "token" in action
+    ? withdraw(db, "unsubscribe_hash", await digest(action.token), now)
+    : withdraw(db, "address_key", await identity(secret, action.email), now);
 }
 
 // Suppress immediately, even when the external subscription service is unavailable.

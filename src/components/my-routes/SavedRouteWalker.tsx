@@ -1,5 +1,8 @@
 "use client";
 
+import { Challenge } from "@/components/planner/Family";
+import {useWalkProfile} from "@/lib/use-walk-profile";
+import {TastingHours} from "@/components/planner/TastingHours";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -8,20 +11,40 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Check, LocateFixed, MapPin, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { getSavedRouteById, markArrived, ROUTES_CHANGED_EVENT, updateRouteOrder, type SavedRoute } from "@/lib/saved-routes";
+import { addRouteStar, getSavedRouteById, markArrived, ROUTES_CHANGED_EVENT, updateRouteOrder, type SavedRoute } from "@/lib/saved-routes";
 import { routePlaces } from "@/lib/route-places";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
 import { isLocationVideoPublished } from "@/data/media-manifest";
+import { availableTastings, reorderAvailableStops } from "@/data/route-conditions";
+import { isTastingStop, tastingSchedule } from "@/data/tastings";
 import { haversineMeters, optimizeRouteOrder, rotateLoopFromNearest } from "@/lib/route-engine";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { Directions,gpsCopy } from "@/components/map/Directions";
 import { MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
 import { guideCopy } from "@/components/location/guide-copy";
-import { GuideMap, GuideExtras } from "@/components/routes/GuideMap";
+import { GuideMap, GuideExtras, useGuideClock } from "@/components/routes/GuideMap";
 
 const action = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-navy-900 px-5 text-sm font-bold text-white hover:bg-navy-700";
 const secondary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-navy-900/20 bg-white px-5 text-sm font-semibold text-navy-900 hover:border-navy-800";
+
+const unavailable = {
+  nl: {
+    title: "Nu buiten de route",
+    reason: "We slaan een pauze over als de zaak dicht is of er te weinig tijd is voor tien minuten ter plekke. De stop blijft bewaard.",
+    finished: "Je hebt alle beschikbare stops bezocht.",
+  },
+  en: {
+    title: "Currently off the route",
+    reason: "We skip a stop if it’s closed or there’s too little time for a ten-minute visit. It stays on your saved route.",
+    finished: "You’ve visited all available stops.",
+  },
+  de: {
+    title: "Derzeit nicht auf der Route",
+    reason: "Wir überspringen geschlossene Geschäfte und Stopps, für die keine zehn Minuten mehr bleiben. Sie bleiben gespeichert.",
+    finished: "Du hast alle verfügbaren Stopps besucht.",
+  },
+};
 
 export function SavedRouteWalker() {
   const { routes } = usePremiumRoutes();
@@ -33,8 +56,15 @@ export function SavedRouteWalker() {
   const [route, setRoute] = useState<SavedRoute | null | undefined>();
   const [selected, setSelected] = useState<string | null>(null);
   const [optimized, setOptimized] = useState(false);
-  const gps = useGeolocation({resumeKey: route && route.arrivedLocationIds.length < route.locationIds.length ? route.id : undefined});
-  const {graph} = useWalkingNetwork(Boolean(route && !routes.some(r=>r.id===route.sourceRouteId && r.type==="cycling")));
+  const profile=useWalkProfile();
+  const source = route && routes.find((r) => r.id === route.sourceRouteId || r.title === route.name);
+  const needsClock = Boolean(route?.locationIds.some(isTastingStop) || source?.featuredLocalStop || source?.conditionalStops?.length);
+  const now = useGuideClock(needsClock);
+  const open = useMemo(() => now ? availableTastings(now) : [], [now]);
+  const hasPending = route?.locationIds.some((item) =>
+    !route.arrivedLocationIds.includes(item) && (!isTastingStop(item) || open.some((s) => s.id === item)));
+  const gps = useGeolocation({resumeKey: hasPending ? route?.id : undefined});
+  const {graph} = useWalkingNetwork(Boolean(route && source?.type !== "cycling"));
 
   useEffect(() => {
     const refresh = () => setRoute(getSavedRouteById(id) ?? null);
@@ -48,29 +78,36 @@ export function SavedRouteWalker() {
     };
   }, [id]);
 
-  const places = useMemo(() => routePlaces(route?.locationIds ?? [], locale), [route, locale]);
-  if (route === undefined) return <p className="p-12 text-center">{tCommon("loading")}</p>;
-  if (!route || !places.length) return <section className="mx-auto max-w-lg space-y-4 p-12 text-center">
+  const saved = useMemo(() => routePlaces(route?.locationIds ?? [], locale), [route, locale]);
+  const accurate = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY;
+  const origin = accurate ? gps.position : saved.find((p) => p.id === route?.arrivedLocationIds.at(-1))?.coords;
+  const available = useMemo(() => now && origin ? availableTastings(now, origin, graph) : open, [now, origin, graph, open]);
+  const { places, skipped } = useMemo(() => {
+    const skipped = saved.filter((p) => isTastingStop(p.id) && !available.some((s) => s.id === p.id));
+    return { places: skipped.length ? saved.filter((p) => !skipped.includes(p)) : saved, skipped };
+  }, [saved, available]);
+  if (route === undefined || (needsClock && !now)) return <p className="p-12 text-center">{tCommon("loading")}</p>;
+  if (!route || !saved.length) return <section className="mx-auto max-w-lg space-y-4 p-12 text-center">
     <h1 className="font-display text-3xl">{t("routeNotFound")}</h1>
     <Link href="/my-routes" className={action}>{t("backToMyRoutes")}</Link>
   </section>;
 
-  const source = routes.find((r) => r.id === route.sourceRouteId || r.title === route.name);
-  const loop = route.isLoop ?? source?.isLoop;
+  const loop = (route.isLoop ?? source?.isLoop) && places[0]?.id === saved[0].id;
   const pending = places.filter((place) => !route.arrivedLocationIds.includes(place.id));
   const suggested = nearbyCandidate(pending, gps.position);
   const active = places.find((place) => place.id === selected) ?? suggested ?? pending[0];
   const visited = active && route.arrivedLocationIds.includes(active.id);
   const distance = gps.position && active?.coords ? Math.round(haversineMeters(gps.position, active.coords)) : null;
-  const progress = places.length - pending.length;
-  const accurate = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY;
+  const progress = saved.filter((place) => route.arrivedLocationIds.includes(place.id)).length;
+  const pause = active && isTastingStop(active.id) ? tastingSchedule(active.id, locale) : null;
 
   function reorder() {
     if (!gps.position || !route || !accurate) return;
     const visited = route.locationIds.filter((item) => route.arrivedLocationIds.includes(item));
     const walking = source?.type === "cycling" ? null : graph?.order(pending,gps.position,Boolean(loop));
     const ordered = walking ?? (loop ? rotateLoopFromNearest(pending, gps.position) : optimizeRouteOrder(pending, gps.position));
-    if (updateRouteOrder(id, [...visited, ...ordered.map((item) => item.id)])) {
+    const order = reorderAvailableStops(route.locationIds, [...visited, ...ordered.map((item) => item.id)]);
+    if (updateRouteOrder(id, order)) {
       setSelected(null);
       setOptimized(true);
     }
@@ -82,25 +119,25 @@ export function SavedRouteWalker() {
     </Link>
     <header>
       <h1 className="font-display text-4xl">{route.name}</h1>
-      <p className="mt-2 text-sm">{progress}/{places.length} {t("stopsVisited")}</p>
-      <div role="progressbar" aria-label={t("stopsVisited")} aria-valuenow={progress} aria-valuemax={places.length}
+      <p className="mt-2 text-sm">{progress}/{saved.length} {t("stopsVisited")}</p>
+      <div role="progressbar" aria-label={t("stopsVisited")} aria-valuenow={progress} aria-valuemax={saved.length}
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-navy-900/10">
-        <div className="h-full rounded-full bg-orange-500" style={{ width: progress / places.length * 100 + "%" }} />
+        <div className="h-full rounded-full bg-orange-500" style={{ width: progress / saved.length * 100 + "%" }} />
       </div>
     </header>
 
     <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-        {!pending.length && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">
-          <h2 className="font-display text-3xl">{t("routeCompleted")}</h2>
-          <p className="mt-2">{copy.finished}</p>
+        {!pending.length && progress > 0 && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">
+          <h2 className="font-display text-3xl">{progress === saved.length ? t("routeCompleted") : unavailable[locale].finished}</h2>
+          {progress === saved.length && <p className="mt-2">{copy.finished}</p>}
           {loop && <div className="mt-4"><Directions place={places[0]} cycling={source?.type==="cycling"} locale={locale} label={{nl:"Terug naar",en:"Return to",de:"Zurück zu"}[locale]+" "+places[0].name} /></div>}
         </div>}
         {active && <article id="active-stop" className="scroll-mt-24 space-y-4 rounded-[20px] border border-navy-900/10 bg-white p-5">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold uppercase tracking-wider text-orange-700" aria-live="polite">
-                {visited ? t("visited") : active.id === suggested?.id ? copy.proximity : selected ? copy.stop : t("nextStop")}
+                {visited ? t("visited") : active.id === suggested?.id ? copy.proximity : selected === active.id ? copy.stop : t("nextStop")}
               </p>
               <h2 className="mt-1 font-display text-3xl">{active.name}</h2>
               {distance !== null && distance > 10 && accurate && <p className="mt-1 text-sm text-navy-700">{t("distanceAway", { distance })}</p>}
@@ -108,6 +145,13 @@ export function SavedRouteWalker() {
             {active.image && <Image alt="" width={168} height={168} src={active.image} className="size-20 rounded-xl object-cover" />}
           </div>
           <p className="line-clamp-4 text-sm leading-6 text-gray-600">{active.shortDescription}</p>
+          {pause && <>
+            <TastingHours id={active.id} locale={locale} at={now} />
+            <p className="text-sm">{pause.disclosure}</p>
+          </>}
+          {route.family && <Challenge id={active.id} locale={locale} custom={pause?.family}
+            count={route.stars?.length ?? 0} earned={Boolean(route.stars?.includes(active.id))}
+            award={() => addRouteStar(id, active.id)} />}
           {suggested?.id === active.id && <p className="text-sm">{copy.confirm}</p>}
           <div className="flex flex-wrap gap-2">
             {visited ? <>
@@ -121,6 +165,7 @@ export function SavedRouteWalker() {
               <button className={action} onClick={() => {
                 setSelected(active.id);
                 markArrived(id, active.id);
+                if(active.hasStory)profile.choose(active.id,"seen");
               }}><Check size={18} /> {t("iArrived")}</button>
               <Directions place={active} locale={locale} cycling={source?.type==="cycling"} />
             </>}
@@ -128,7 +173,15 @@ export function SavedRouteWalker() {
           {visited && <TicketPanel id={active.id} placement="story" />}
         </article>}
 
-        <div className="flex flex-wrap items-center gap-2">
+        {skipped.length > 0 && <aside className="rounded-2xl bg-warm-100 p-5 text-sm">
+          <h2 className="font-semibold">{unavailable[locale].title}</h2>
+          <p className="mt-1 leading-6">{unavailable[locale].reason}</p>
+          {skipped.map((place) => <div key={place.id} className="mt-3">
+            <h3 className="font-semibold">{place.name}{route.arrivedLocationIds.includes(place.id) && " · " + t("visited")}</h3>
+            <TastingHours id={place.id} locale={locale} at={now} />
+          </div>)}
+        </aside>}
+        {(places.length > 0 || gps.enabled) && <div className="flex flex-wrap items-center gap-2">
           {gps.enabled ? <>
             {gps.status === "requesting" && <span role="status" className="text-sm">{gps.errorCode?gpsCopy[locale].retry:t("locating")}</span>}
             {pending.length > 1 && <button className={secondary} onClick={reorder} disabled={!accurate}>{t("resumeFromHere")}</button>}
@@ -136,7 +189,7 @@ export function SavedRouteWalker() {
           </> : <button className={secondary} onClick={gps.requestLocation}>
             <LocateFixed size={18} /> {t("useMyLocation")}
           </button>}
-        </div>
+        </div>}
         {(gps.status === "denied" || gps.status === "unavailable" || gps.status === "error") &&
           <p role="status" className="text-sm text-orange-700">{gps.status === "denied" ? t("gpsDenied") : t("gpsUnavailable")}</p>}
         {gps.position && !accurate && <p role="status" className="text-sm text-orange-700">{copy.inaccurate}</p>}
@@ -144,8 +197,8 @@ export function SavedRouteWalker() {
         <GuideMap cycling={source?.type === "cycling"} places={places} active={active?.id ?? null} loop={loop} position={gps.position} onSelect={setSelected} />
       </div>
       <div className="space-y-5">
-        <h2 className="font-display text-2xl">{t("liveRoute")}</h2>
-        <ol className="space-y-2">
+        {places.length > 0 && <h2 className="font-display text-2xl">{t("liveRoute")}</h2>}
+        {places.length > 0 && <ol className="space-y-2">
           {places.map((place, index) => {
             const done = route.arrivedLocationIds.includes(place.id);
             return <li key={place.id}>
@@ -163,8 +216,8 @@ export function SavedRouteWalker() {
               </button>
             </li>;
           })}
-        </ol>
-        <GuideExtras route={source} />
+        </ol>}
+        <GuideExtras route={source ?? undefined} at={now} available={available} savedIds={route.locationIds} />
       </div>
     </div>
   </section>;

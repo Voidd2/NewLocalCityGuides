@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { locationMediaManifest } from "../src/data/media-manifest";
+import { selectedFilmIds } from "../src/data/film-selection";
 import { locations } from "../src/data/locations";
 import { publishedVideos } from "../src/data/published-videos";
 import { existsSync } from "node:fs";
@@ -14,11 +15,12 @@ describe("media manifest", () => {
     expect(locationMediaManifest.map((entry) => entry.slug)).toEqual(locations.map((location) => location.slug));
   });
 
-  it("marks only the five approved video locations as planned", () => {
+  it("marks only the fourteen selected video locations as planned", () => {
     const planned = locationMediaManifest
       .filter((entry) => entry.video.status === "planned")
       .map((entry) => entry.locationId);
-    expect(planned).toEqual(["L001", "L003", "L006", "L009", "L010"].filter((id) => !publishedVideos[id]));
+    expect(new Set(selectedFilmIds).size).toBe(14);
+    expect(planned).toEqual([...selectedFilmIds].sort().filter((id) => !publishedVideos[id]));
   });
 
   it("requires explicit rights and keeps premium delivery identifiers out of public data", () => {

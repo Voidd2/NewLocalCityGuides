@@ -424,6 +424,26 @@ export const localSpots: LocalSpot[] = [
     seasonal: false,
     kidFriendly: true,
   },
+  {
+    id: "S051",
+    name: "Fromagerie Bon",
+    category: "winkel",
+    subcategory: "kaas",
+    address: "Oude Rijn 1, Leiden",
+    coords: { lat: 52.15944971, lng: 4.4916491 },
+    website: "https://www.fromageriebon.nl/",
+    phone: "+31 6 46 160 173",
+    description: {
+      nl: "Aan de Oude Rijn verkoopt Fromagerie Bon onder meer Boeren Leidsche kaas met komijn. Vraag welke rijpingen er vandaag zijn. Voor een aparte proeverij vanaf twee personen raadt de winkel aan te reserveren.",
+      en: "Fromagerie Bon on Oude Rijn sells Boeren Leidsche, a local farmhouse cheese with cumin. Ask which ages are in stock. The shop recommends booking ahead for a separate tasting for two or more people.",
+      de: "An der Oude Rijn verkauft die Fromagerie Bon unter anderem Boeren Leidsche, einen Bauernkäse mit Kreuzkümmel. Frag nach den heutigen Reifegraden. Für eine separate Verkostung ab zwei Personen empfiehlt das Geschäft eine Reservierung.",
+    },
+    tags: ["Leidse kaas", "Boeren Leidsche", "komijn", "kaaswinkel", "Oude Rijn"],
+    visitDuration: "10 min",
+    seasonal: false,
+    kidFriendly: true,
+    hours: ["Gesloten", "Gesloten", "10:00-19:00", "10:00-20:00", "10:00-20:00", "09:00-19:00", "12:00-17:00"],
+  },
   // ── BATCH 6: Markets ──
   {
     id: "S060",

@@ -1,6 +1,5 @@
 import { locations } from "../data/locations";
-import { getLeidenTimeParts } from "../data/route-conditions";
-import { schaapsvisLocations } from "../data/schaapsvis";
+import { tastingStops, tastingOpen, type TastingKind, type TastingStop } from "../data/tastings";
 import { haversineMeters, type GeoPoint } from "./route-engine";
 import { getRoutePlaceById } from "./route-places";
 import { improve, type WalkingNetwork } from "./walking-network";
@@ -45,24 +44,37 @@ export const interests = {
 };
 export type Interest = keyof typeof interests;
 export const pace = 70;
-const storyTime = 4,
-  tastingTime = 10;
-const tastingStops = [schaapsvisLocations.wednesday, schaapsvisLocations.saturday, schaapsvisLocations.shop];
-
-export function fishStopOpen(id: string, time: Date) {
-  const { weekday, hour } = getLeidenTimeParts(time);
-  const minutes = hour * 60 + time.getUTCMinutes();
-  if (id === "S031" || id === "S032")
-    return weekday === (id === "S031" ? "Wed" : "Sat") && minutes >= 510 && minutes < 1020;
-  return id === "S030" && !["Sun", "Mon"].includes(weekday) && hour >= 9 && hour < (weekday === "Sat" ? 17 : 18);
-}
-
+const storyTime = 4;
+export const fishStopOpen = (id: string, time: Date) => id !== "S051" && tastingOpen(id, time);
+export type VisitOffer = { id: string; extra: number; index: number; arrival: Date; additionalMinutes: number };
+const familyPicks = new Set([
+  "L001",
+  "L002",
+  "L003",
+  "L010",
+  "L015",
+  "L016",
+  "L017",
+  "L018",
+  "L019",
+  "L022",
+  "L023",
+  "L029",
+  "L031",
+  "L035",
+  "L036",
+  "L041",
+]);
 type Options = {
   start: string | GeoPoint;
   minutes: number;
   loop: boolean;
   interest: Interest;
   fish: boolean;
+  cheese?: boolean;
+  family?: boolean;
+  excluded?: string[];
+  preferred?: string[];
   now: Date;
   favourites?: string[];
 };
@@ -70,16 +82,35 @@ type Options = {
 // Use only reviewed places. Taste stops never influence the selection of historical sites.
 export function planWalk(
   graph: WalkingNetwork,
-  { start, minutes, interest, loop, fish, now, favourites = [] }: Options,
+  {
+    start,
+    minutes,
+    interest,
+    loop,
+    fish,
+    cheese = false,
+    family = false,
+    now,
+    favourites = [],
+    excluded = [],
+    preferred = [],
+  }: Options,
 ) {
-  const manual = typeof start === "string" ? getRoutePlaceById(start) : undefined;
-  const origin = typeof start === "string" ? manual?.coords : start;
+  const originPlace = typeof start === "string" ? getRoutePlaceById(start) : undefined;
+  const origin = typeof start === "string" ? originPlace?.coords : start;
+  const blocked = new Set(excluded);
+  const manual = originPlace && !blocked.has(originPlace.id) ? originPlace : undefined;
+  const budget = minutes || 90;
+  const speed = family ? 55 : pace;
+  const stopTime = family ? 5 : storyTime;
   if (!origin) return null;
   const originNode = graph.snap(origin);
   if (originNode < 0) return null;
   const candidates = locations
+    .filter((p) => !blocked.has(p.id))
     .flatMap((p) => (p.coords ? [{ ...p, coords: p.coords, node: graph.snap(p.coords) }] : []))
     .filter((p) => p.node >= 0);
+  if (!candidates.length) return null;
   const d = (a: number, b: number) => graph.distance(a, b);
   const closest = manual
     ? null
@@ -90,9 +121,9 @@ export function planWalk(
   const approach = d(originNode, first.node);
   if (!Number.isFinite(approach)) return null;
 
-  // Content-based recommendations from local favourites. No profile leaves the device.
+  // Content-based recommendations from local favourites. Scores are calculated on the device.
   const profile = new Map<string, number>();
-  for (const p of candidates.filter((p) => favourites.includes(p.id))) {
+  for (const p of candidates.filter((p) => favourites.includes(p.id) || preferred.includes(p.id))) {
     for (const tag of p.categories) profile.set(tag, 1 + (profile.get(tag) ?? 0));
   }
   const norm = Math.hypot(...profile.values());
@@ -103,8 +134,8 @@ export function planWalk(
     order.reduce((sum, k, i) => sum + (i ? between(order[i - 1], k) : 0), 0) +
     (loop ? between(order[order.length - 1], 0) : 0);
   const storyCount = () => stops.length - Number(!!manual && !manual.hasStory);
-  while (storyCount() < Math.min(14, Math.ceil(minutes / 6))) {
-    const available = (minutes - (storyCount() + 1) * storyTime) * pace - approach - length();
+  while (storyCount() < (minutes ? Math.min(14, Math.ceil(minutes / 6)) : 6)) {
+    const available = (budget - (storyCount() + 1) * stopTime) * speed - approach - length();
     if (available < 0 && stops.length >= 2) break;
     let best: { place: (typeof candidates)[number]; at: number; score: number } | undefined;
     for (const place of candidates) {
@@ -131,7 +162,9 @@ export function planWalk(
       const score =
         extra > available
           ? -10000 - extra
-          : (favourites.includes(place.id) ? 600 : 0) +
+          : (preferred.includes(place.id) ? 1100 : 0) +
+            (family && familyPicks.has(place.id) ? 440 : 0) +
+            (favourites.includes(place.id) ? 600 : 0) +
             similarity * 260 +
             (interests[interest].includes(place.id) ? 315 : 0) +
             (diverse ? 80 : 0) +
@@ -143,49 +176,86 @@ export function planWalk(
     order.splice(best.at, 0, stops.push(best.place) - 1);
     improve(order, between, loop);
   }
-  if (order.length < 2) return null;
-  const ids = order.map((i) => stops[i].id);
-  const points = order.map((i) => stops[i].coords);
-  if (loop) points.push(points[0]);
-  const path = graph.path(points);
-  if (!path) return null;
-  let offer: { id: string; extra: number; index: number; arrival: Date } | undefined;
-  const startTime = now.getTime();
-  for (const spot of tastingStops) {
-    if (ids.includes(spot.id) || tastingStops.some((s) => s.id === first.id)) continue;
-    const target = graph.snap(spot.coords);
-    let elapsed = approach / pace;
-    for (let i = 0; i < order.length; i++) {
-      if (i) elapsed += path.legs[i - 1] / pace;
-      if (!manual || i || manual.hasStory) elapsed += storyTime;
-      const detour = d(stops[order[i]].node, target);
-      const extra = Math.max(
-        0,
-        detour +
-          (path.legs[i] === undefined ? 0 : d(stops[order[(i + 1) % order.length]].node, target) - path.legs[i]),
-      );
-      if (extra > 1800 || (offer && extra >= offer.extra + 1)) continue;
-      const arrival = new Date(startTime + (elapsed + detour / pace) * 60000);
-      if (
-        !fishStopOpen(spot.id, arrival) ||
-        !fishStopOpen(spot.id, new Date(arrival.getTime() + tastingTime * 60000))
-      )
-        continue;
-      if (!offer || extra < offer.extra - 1) offer = { id: spot.id, extra, index: i + 1, arrival };
+  const base = order.map((i) => ({
+    ...stops[i],
+    pause: stops[i].id === manual?.id && !manual.hasStory ? 0 : stopTime,
+  }));
+  const metersBase = approach + length();
+  const baseDuration = Math.ceil(metersBase / speed + storyCount() * stopTime);
+  // Try the stall first, including its whole visit. A later tasting can change both arrival times.
+  const have = (kind: TastingKind) => tastingStops.some((t) => t.kind === kind && t.id === first.id);
+  const options = tastingStops.filter((t) => !have(t.kind));
+  type Itinerary = { ids: string[]; meters: number; duration: number; fish?: VisitOffer; cheese?: VisitOffer };
+  const plain: Itinerary = { ids: base.map((s) => s.id), meters: metersBase, duration: baseDuration };
+  function insert(stalls: TastingStop[]): Itinerary | undefined {
+    if (!stalls.length) return plain;
+    const stopsForBreak = stalls.map((t) => ({ ...t, node: graph.snap(t.coords) }));
+    let best: Itinerary | undefined;
+    const check = (indices: number[]) => {
+      const list: { id: string; node: number; pause: number; kind?: TastingKind }[] = [...base];
+      for (const [i, t] of stopsForBreak.entries())
+        list.splice(indices[i], 0, { id: t.id, node: t.node, pause: t.minutes, kind: t.kind });
+      let meters = approach,
+        pause = 0;
+      const item: Itinerary = { ids: list.map((p) => p.id), meters: 0, duration: 0 };
+      for (let i = 0; i < list.length; i++) {
+        const p = list[i];
+        if (i) meters += d(list[i - 1].node, p.node);
+        if (!Number.isFinite(meters)) return;
+        if (p.kind) {
+          const arrival = new Date(now.getTime() + (meters / speed + pause) * 60000);
+          if (!tastingOpen(p.id, arrival, p.pause)) return;
+          item[p.kind] = { id: p.id, index: i, extra: 0, arrival, additionalMinutes: p.pause };
+        }
+        pause += p.pause;
+      }
+      if (loop) meters += d(list[list.length - 1].node, list[0].node);
+      if (meters - metersBase > 1800 || (best && meters >= best.meters - 1)) return;
+      item.meters = meters;
+      item.duration = Math.ceil(meters / speed + pause);
+      best = item;
+    };
+    for (let i = 1; i <= base.length; i++) {
+      if (stalls.length === 1) check([i]);
+      else for (let j = 1; j <= base.length + 1; j++) check([i, j]);
     }
-    if (offer && spot.id !== "S030") break;
+    return best;
   }
-  const include = offer && fish;
-  if (offer && include) ids.splice(offer.index, 0, offer.id);
-  const meters = path.meters + approach + (offer && include ? offer.extra : 0);
-  const duration = Math.ceil(meters / pace + storyCount() * storyTime + (include ? tastingTime : 0));
+  const shop = options.find((t) => t.kind === "cheese");
+  const dairy = shop ? insert([shop]) : undefined;
+  let seafood: Itinerary | undefined;
+  let pair: Itinerary | undefined;
+  for (const t of options.filter((t) => t.kind === "fish")) {
+    seafood = insert([t]);
+    if (seafood) {
+      if (shop && dairy && (cheese || fish)) pair = insert([t, shop]);
+      break;
+    }
+  }
+  const selected =
+    (fish && cheese ? pair : undefined) ?? (fish ? seafood : undefined) ?? (cheese ? dairy : undefined) ?? plain;
+  function offerFor(kind: TastingKind, option: Itinerary | undefined, other: Itinerary | undefined) {
+    const source = other ? pair : option;
+    const offer = source?.[kind];
+    if (!offer || !source) return undefined;
+    const prev = other ?? plain;
+    const extra = Math.max(0, source.meters - prev.meters);
+    return { ...offer, extra, additionalMinutes: Math.max(10, source.duration - prev.duration) };
+  }
+  const offer = offerFor("fish", seafood, selected.cheese ? dairy : undefined);
+  const cheeseOffer = offerFor("cheese", dairy, selected.fish ? seafood : undefined);
   return {
-    ids,
+    ids: selected.ids,
+    fish: selected.fish,
+    cheese: selected.cheese,
     approach,
-    meters,
-    duration,
+    meters: selected.meters,
+    duration: selected.duration,
+    baseDuration,
     offer,
+    cheeseOffer,
     stories: storyCount(),
-    extraMinutes: offer ? Math.ceil(offer.extra / pace + tastingTime) : 0,
+    extraMinutes: offer?.additionalMinutes ?? 0,
+    originSkipped: !!originPlace && !manual,
   };
 }

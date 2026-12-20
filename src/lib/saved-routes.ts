@@ -1,4 +1,4 @@
-import { syncRoutes, type RouteState, type Scope } from "./route-sync";
+import { routeStars, syncRoutes, type RouteState, type Scope } from "./route-sync";
 
 const STORAGE_KEY = "ylcg_saved_routes";
 export const ROUTES_CHANGED_EVENT = "ylcg:routes-changed";
@@ -9,6 +9,8 @@ export interface SavedRoute {
   locationIds: string[];
   createdAt: string;
   arrivedLocationIds: string[];
+  family?: boolean;
+  stars?: string[];
   sourceRouteId?: string;
   isLoop?: boolean;
   featuredLocalStop?: "schaapsvis-daily";
@@ -121,15 +123,17 @@ export function getSavedRouteById(id: string): SavedRoute | undefined {
 export function saveRoute(
   name: string,
   locationIds: string[],
-  options: Pick<SavedRoute, "sourceRouteId" | "isLoop" | "featuredLocalStop"> = {},
+  options: Pick<SavedRoute, "sourceRouteId" | "isLoop" | "featuredLocalStop" | "family" | "stars"> = {},
 ): SavedRoute {
+  const { stars, ...settings } = options;
   const route: SavedRoute = {
     id: crypto.randomUUID(),
     name,
     locationIds,
     createdAt: new Date().toISOString(),
     arrivedLocationIds: [],
-    ...options,
+    ...settings,
+    ...(stars && { stars: routeStars(locationIds, stars) }),
   };
   const all = readAll();
   all.unshift(route);
@@ -159,6 +163,16 @@ export function markArrived(routeId: string, locationId: string): void {
     route.arrivedLocationIds.push(locationId);
     writeAll(all, routeId);
   }
+}
+
+// A challenge can be completed independently of confirming the visit.
+export function addRouteStar(routeId: string, placeId: string): boolean {
+  const routes = readAll();
+  const route = routes.find((entry) => entry.id === routeId);
+  if (!route?.locationIds.includes(placeId) || route.stars?.includes(placeId)) return false;
+  route.stars = [...(route.stars ?? []), placeId];
+  writeAll(routes, routeId);
+  return true;
 }
 
 export function getVisitedCount(route: SavedRoute): number {

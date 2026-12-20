@@ -1,11 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { getConditionalRouteStops } from "@/data/route-conditions";
-import { getSchaapsvisRouteCopy } from "@/data/schaapsvis";
+import { availableTastings, getConditionalRouteStops } from "@/data/route-conditions";
+import { getActiveSchaapsvisSpot } from "@/data/schaapsvis";
+import { tastingInfo, tastingStops } from "@/data/tastings";
+import { TastingHours } from "@/components/planner/TastingHours";
 import type { RouteData } from "@/data/routes";
 import type { Locale } from "@/i18n/config";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
@@ -119,21 +121,66 @@ export function GuideMap({
   );
 }
 
-export function GuideExtras({ route }: { route?: RouteData }) {
+// Recheck departures on the minute and immediately when returning from another maps app.
+export function useGuideClock(enabled: boolean) {
+  const [now, setNow] = useState<Date>();
+  useEffect(() => {
+    if (!enabled) return;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      const current = new Date();
+      setNow(current);
+      timer = window.setTimeout(refresh, 60_000 - (current.getTime() % 60_000));
+    }
+    let timer = window.setTimeout(refresh, 0);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pageshow", refresh);
+    };
+  }, [enabled]);
+  return now;
+}
+
+export function GuideExtras({ route, at, available, savedIds }: {
+  route?: RouteData;
+  at?: Date;
+  available?: ReturnType<typeof availableTastings>;
+  savedIds?: string[];
+}) {
   const t = useTranslations("routes");
   const locale = useLocale() as Locale;
-  const local = route?.featuredLocalStop ? getSchaapsvisRouteCopy(locale) : null;
-  const markets = getConditionalRouteStops(route, locale);
+  const clock = useGuideClock(!at && Boolean(route?.featuredLocalStop || route?.conditionalStops?.length));
+  const now = at ?? clock;
+  if (!now || !route) return null;
+  const showFish = route.featuredLocalStop && !tastingStops.some((s) => s.kind === "fish" && savedIds?.includes(s.id));
+  const fish = showFish && (available ?? availableTastings(now)).find((s) => s.kind === "fish");
+  const local = showFish ? tastingInfo(fish ? fish.id : getActiveSchaapsvisSpot(now).id, locale, now) : null;
+  const markets = getConditionalRouteStops(route, locale, now);
   if (!markets.length && !local) return null;
   return (
     <aside className="space-y-3 rounded-2xl bg-warm-100 p-5 text-sm leading-6">
       <h3 className="font-bold">{guideCopy[locale].extras}</h3>
       {local && (
         <div>
-          <Link href={`/ontdek/${local.spot.id}`} className="font-semibold underline underline-offset-4">
-            {t("localStop")} · {local.spot.name}
-          </Link>
-          <p>{local.description}</p>
+          {fish && !local.uncertain ? (
+            <>
+              <Link href={`/ontdek/${local.id}`} className="font-semibold underline underline-offset-4">
+                {t("localStop")} · {local.name}
+              </Link>
+              <p>{local.address} · {local.minutes} min</p>
+              <p>{local.disclosure}</p>
+            </>
+          ) : <h4 className="font-semibold">{local.name}</h4>}
+          {!fish && local.open && !local.uncertain && <p>{{
+            nl: "Er is te weinig tijd voor een pauze van tien minuten.",
+            en: "There isn’t enough time for a ten-minute stop.",
+            de: "Für eine Pause von zehn Minuten bleibt zu wenig Zeit.",
+          }[locale]}</p>}
+          <TastingHours id={local.id} locale={locale} at={now} />
         </div>
       )}
       {markets.map((item) => (

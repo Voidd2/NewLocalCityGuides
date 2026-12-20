@@ -6,7 +6,8 @@ import { validCredentials, sameOrigin } from "../src/lib/private-response";
 import { parseByteRange, resolveMedia, streamMedia } from "../src/lib/media-delivery";
 import { directions, nearbyCandidate } from "../src/lib/guide-navigation";
 import {
-  getSavedRoutes, importLegacyRoutes, markArrived, saveRoute, setRouteAccount, type SavedRoute,
+  addRouteStar, getSavedRouteById, getSavedRoutes, importLegacyRoutes, markArrived, saveRoute,
+  setRouteAccount, updateRouteOrder, type SavedRoute,
 } from "../src/lib/saved-routes";
 
 const walk: SavedRoute = {
@@ -84,6 +85,59 @@ describe("arrival and saved routes", () => {
       { arrivedLocationIds: ["L003"] }, { locationIds: ["L001", "L001"] }]) {
       expect(guideProgress.safeParse({ ...snapshot, routes: [{ ...walk, ...extra }] }).success).toBe(false);
     }
+  });
+
+  it("accepts family mode and unique stars on route stops without requiring a confirmed visit", () => {
+    const parse = (extra: object) => guideProgress.safeParse({ ...snapshot, routes: [{ ...walk, ...extra }] });
+    expect(parse({ family: true, stars: ["L002"] }).success).toBe(true);
+    expect(parse({ family: false, stars: [] }).success).toBe(true);
+    expect(parse({ family: true }).success).toBe(true);
+    for (const extra of [
+      { family: "true" }, { stars: 2 }, { stars: ["L002", "L002"] }, { stars: ["L003"] },
+      { stars: ["L999"] }, { stars: [{ placeId: "L001" }] }, { family: true, childName: "Example" },
+    ]) expect(parse(extra).success).toBe(false);
+  });
+
+  it("preserves stars when saving an active walk, awarding, reordering and switching accounts", () => {
+    const data = new Map<string, string>();
+    const write = vi.fn((key: string, value: string) => data.set(key, value));
+    vi.stubGlobal("localStorage", { getItem: (key: string) => data.get(key), setItem: write });
+    vi.stubGlobal("window", new EventTarget());
+    setRouteAccount({ owner: "family", sync: false });
+    try {
+      const saved = saveRoute("Walk", ["L001", "L002"], { family: true, stars: ["L001", "L001", "L003"] });
+      expect(saved.stars).toEqual(["L001"]);
+      expect(addRouteStar(saved.id, "L001")).toBe(false);
+      expect(addRouteStar(saved.id, "L003")).toBe(false);
+      expect(addRouteStar("unknown", "L002")).toBe(false);
+      expect(write).toHaveBeenCalledTimes(1);
+      expect(addRouteStar(saved.id, "L002")).toBe(true);
+      expect(addRouteStar(saved.id, "L002")).toBe(false);
+      expect(write).toHaveBeenCalledTimes(2);
+      updateRouteOrder(saved.id, ["L002", "L001"]);
+      setRouteAccount({ owner: "other", sync: false });
+      expect(addRouteStar(saved.id, "L001")).toBe(false);
+      setRouteAccount({ owner: "family", sync: false });
+      expect(getSavedRouteById(saved.id)).toMatchObject({
+        family: true, stars: ["L001", "L002"], arrivedLocationIds: [], locationIds: ["L002", "L001"],
+      });
+    } finally { setRouteAccount(null); }
+  });
+
+  it("keeps family mode from the other device and combines concurrent stars exactly once", () => {
+    const remote = { ...walk, family: true, stars: ["L001", "L002"] };
+    const local = {
+      ...walk, optimizedAt: "2026-10-19T13:00:00Z", locationIds: ["L003", "L002", "L001"],
+      family: true, stars: ["L003", "L002"],
+    };
+    const [merged] = mergeRoutes([remote], { routes: [local], pending: [walk.id] });
+    expect(merged.locationIds).toEqual(local.locationIds);
+    expect(merged.stars).toEqual(["L003", "L002", "L001"]);
+    expect(guideProgress.safeParse({ ...snapshot, routes: [merged] }).success).toBe(true);
+    const oldDevice = { ...walk, optimizedAt: "2026-10-20T13:00:00Z" };
+    const [again] = mergeRoutes([merged], { routes: [oldDevice], pending: [walk.id] });
+    expect(again).toMatchObject({ family: true, stars: merged.stars });
+    expect(mergeRoutes([again], { routes: [], pending: [walk.id] })).toEqual([]);
   });
 
   it("preserves concurrent visits, device additions, untouched routes and explicit deletes", () => {

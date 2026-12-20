@@ -440,3 +440,94 @@
     padding-inline: 14px;
   }
 }
+
+.duration {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.duration select {
+  background: #f2f0eb;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 14px;
+  min-height: 44px;
+  font-size: 16px;
+}
+.pauses {
+  margin-top: 24px;
+}
+.pauses > h3 {
+  font: 550 30px/1.1 var(--font-display);
+}
+.pauses aside {
+  margin: 14px 0;
+}
+.pauses aside[data-kind="cheese"] {
+  background: #e8eee6;
+}
+.pauses label {
+  width: 100%;
+  padding: 8px 10px;
+  background: #ffffffad;
+  border-radius: 12px;
+}
+.list li button.remove {
+  font-size: 14px;
+  background: #e6ede7;
+  min-height: 44px;
+  padding: 8px 12px;
+  width: auto;
+  border-radius: 24px;
+  margin-top: 8px;
+  display: inline-flex;
+}
+@media (max-width: 850px) {
+  .checks {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .checks label {
+    font-size: 14px;
+  }
+}
+
+.startTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: -8px;
+  margin-bottom: 2px;
+}
+.startTitle .label {
+  margin-bottom: 0;
+}
+.startTitle .gps {
+  font-size: 13px;
+}
+.controls fieldset legend {
+  margin: 0;
+}
+@media (max-width: 850px) {
+  .header > div > div:first-child {
+    display: none;
+  }
+  .header h1 {
+    margin-top: 0;
+  }
+  .header {
+    margin-bottom: 12px;
+  }
+  .wrap {
+    padding-top: 16px;
+  }
+  .grid {
+    gap: 16px;
+  }
+}

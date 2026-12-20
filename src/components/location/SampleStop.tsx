@@ -1,5 +1,6 @@
 "use client";
 
+import {SeenButton} from "@/components/planner/SwipePicker";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -181,6 +182,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           <p>{copy("lead")}</p>
           <p>{copy("story")}</p>
           <p>{copy("look")}</p>
+          <SeenButton id={stop.id} locale={locale}/>
           {next ? (
             <button className="walk-button" onClick={() => open(index + 1)}>
               {t("sample.next", { name: next.label })}

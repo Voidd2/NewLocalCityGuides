@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import {
-  createSession, createUser, getUserFromSession, sessionCookie, SESSION_COOKIE,
+  authRetryAfter, createSession, createUser, getUserFromSession, sessionCookie, SESSION_COOKIE,
   verifyCredentials, type AuthUser,
 } from "./auth-server";
 import { privateJson, sameOrigin, validCredentials } from "./private-response";
@@ -42,6 +42,12 @@ export async function authenticate(request: Request, mode: "login" | "register")
   const credentials = validCredentials(await request.json().catch(() => null), mode);
   if (!credentials) return privateJson({ error: "invalid_input" }, 400);
   try {
+    const retryAfter = await authRetryAfter(request, mode, credentials.email);
+    if (retryAfter) {
+      const response = privateJson({ error: "too_many_attempts", retryAfter }, 429);
+      response.headers.set("Retry-After", String(retryAfter));
+      return response;
+    }
     const user = mode === "register"
       ? await createUser(credentials)
       : await verifyCredentials(credentials.email, credentials.password);

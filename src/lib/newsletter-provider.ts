@@ -1,5 +1,4 @@
 import type { Locale } from "../i18n/config";
-import { newsletterCopy } from "./newsletter-copy";
 import { identity, suppressRemote, type D1Database, type Subscriber } from "./newsletter";
 
 export type MailerLite = {
@@ -7,27 +6,6 @@ export type MailerLite = {
   groups: Record<Locale, string>;
   future?: Record<Locale, string>;
 };
-export type Delivery = { key: string; from: string; origin: string };
-
-export async function sendConfirmation(
-  delivery: Delivery,
-  choice: { email: string; locale: Locale; futureCities: boolean },
-  links: { confirm: string; unsubscribe: string },
-) {
-  const copy = newsletterCopy[choice.locale];
-  const text = [
-    copy.explain, copy.consent, choice.futureCities ? copy.future : "",
-    copy.confirm, delivery.origin + links.confirm, copy.unsubscribe, delivery.origin + links.unsubscribe,
-    "CityWalkStories · " + delivery.origin + "/" + choice.locale + "/privacy",
-  ].filter(Boolean).join("\n\n");
-  const response = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + delivery.key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: delivery.from, to: [choice.email], subject: copy.subject, text }),
-    cache: "no-store", redirect: "error", signal: AbortSignal.timeout(6000),
-  });
-  return response.ok;
-}
 
 async function remoteRequest(config: MailerLite, endpoint: string, method = "GET", data?: object) {
   return fetch("https://connect.mailerlite.com/api/subscribers" + endpoint, {
@@ -47,13 +25,14 @@ async function unsubscribe(config: MailerLite, email: string) {
   return response.ok && (await response.json()).data?.status === "unsubscribed";
 }
 
-// Only subscribe after local confirmation. Never send resubscribe=true or force status=active.
+// Only sync an accepted, non-withdrawn signup. Never reactivate a provider opt-out.
 // Withdrawals win concurrent joins. Failed actions remain queued for the maintenance task.
 export async function syncMember(db: D1Database, entry: Subscriber, config?: MailerLite): Promise<boolean> {
   if (!entry.sync_action) return true;
   if (!config || !entry.email) return false;
   try {
-    const current = await db.prepare("SELECT sync_action FROM newsletter_subscriptions WHERE address_key = ?")
+    const current = await db.prepare(`SELECT sync_action FROM newsletter_subscriptions WHERE address_key = ?
+      AND (sync_action = 'remove' OR (confirmed_at IS NOT NULL AND withdrawn_at IS NULL))`)
       .bind(entry.address_key).first<{ sync_action: string | null }>();
     if (current?.sync_action !== entry.sync_action) return false;
     if (entry.sync_action === "remove") {

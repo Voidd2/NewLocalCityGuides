@@ -7,17 +7,22 @@ See [backend setup](backend-guide.md) and `wrangler.jsonc` for current bindings.
 | Variable | Visibility | Required | Purpose | Environments |
 |---|---|---:|---|---|
 | `CWS_AUTH_DB` | D1 binding | yes | accounts and sessions | local and production |
-| `CWS_PROGRESS_SYNC` | server | optional | set to `enabled` after installing the progress table | enabled automatically in local development |
+| `CWS_PROGRESS_SYNC` | server | optional | set to `enabled` after installing guide-progress.sql and walk-preferences.sql | enabled automatically in local development |
 | `CWS_MEDIA` | private R2 binding | with media | member recordings and subtitles | local and production |
 | `NEXT_PUBLIC_SITE_URL` | public | production | Canonical origin without trailing slash; drives metadata, canonicals and sitemap URLs | preview, production |
 | `GOOGLE_SITE_VERIFICATION` | public HTML token | at launch | Google Search Console verification token | production |
 | `REVIEW_WEBHOOK_URL` | secret | when reviews open | Private moderation destination for genuine review submissions | preview, production |
 | `REVIEW_WEBHOOK_TOKEN` | secret | when reviews open | Bearer token used to authenticate the moderation webhook | preview, production |
-| `RESEND_API_KEY` | secret | when newsletter opens | Resend API access | preview, production |
-| `RESEND_AUDIENCE_ID` | secret/config | optional fallback | Default newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_NL` | secret/config | optional | Dutch newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_EN` | secret/config | optional | English newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_DE` | secret/config | optional | German newsletter audience | preview, production |
+| `CWS_NEWSLETTER_ENABLED` | server config | when newsletter opens | Set to `1` for direct signup after setup | production |
+| `CWS_NEWSLETTER_ORIGIN` | server config | when newsletter opens | Exact HTTPS origin, without trailing slash | production |
+| `CWS_NEWSLETTER_SECRET` | secret | newsletter | Stable random key, at least 32 characters, also required for opt-outs | production |
+| `CWS_NEWSLETTER_MAINTENANCE_SECRET` | secret | newsletter | Separate random key of at least 32 characters for cleanup and retries | production |
+| `CWS_NEWSLETTER_DB` | D1 binding | optional | Dedicated store, otherwise separate tables on `CWS_AUTH_DB` | production |
+| `CWS_NEWSLETTER_DAILY_LIMIT` | server config | optional | Positive integer for accepted new addresses per UTC day. Empty means unlimited | local, production |
+| `CWS_NEWSLETTER_SYNC` | server config | optional | Empty for D1 only. Set to `mailerlite-single` only after [provider checks](NEWSLETTER.md) | production |
+| `MAILERLITE_API_KEY`, `MAILERLITE_WEBHOOK_SECRET` | secrets | MailerLite only | Dedicated account API access and signed opt-outs | production |
+| `MAILERLITE_GROUP_ID_NL`, `MAILERLITE_GROUP_ID_EN`, `MAILERLITE_GROUP_ID_DE` | server config | MailerLite only | One distinct group ID per language for Leiden | production |
+| `MAILERLITE_FUTURE_GROUP_ID_NL`, `MAILERLITE_FUTURE_GROUP_ID_EN`, `MAILERLITE_FUTURE_GROUP_ID_DE` | server config | optional | Three additional group IDs only for separate consent to new city news | production |
 
 `LEGAL_BUSINESS_NAME`, `LEGAL_BUSINESS_ADDRESS`, `LEGAL_REGISTRATION_NUMBER` and `PRIVACY_CONTACT_EMAIL` are reserved in `.env.example` for the launch/legal integration. The current pages still contain explicit launch placeholders, so setting these variables alone does not complete the legal launch gate.
 

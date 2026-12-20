@@ -1,3 +1,4 @@
+import {selectedFilmIds} from "./film-selection";
 import { locations } from "./locations";
 import { publishedVideos } from "./published-videos";
 
@@ -34,20 +35,19 @@ type Seed = {
   name: string;
   historicalBrief: string;
   aiAllowed?: boolean;
-  videoPlanned?: boolean;
 };
 
 const seeds: Seed[] = [
-  { id: "L001", slug: "de-burcht", name: "De Burcht van Leiden", historicalBrief: "historisch onderbouwde impressie van de Burchtheuvel als middeleeuwse motte", videoPlanned: true },
+  { id: "L001", slug: "de-burcht", name: "De Burcht van Leiden", historicalBrief: "historisch onderbouwde impressie van de Burchtheuvel als middeleeuwse motte" },
   { id: "L002", slug: "vismarkt", name: "Vismarkt", historicalBrief: "historisch onderbouwde impressie van de vismarkt aan het water, zonder moderne elementen" },
-  { id: "L003", slug: "koornbrug", name: "Koornbrug", historicalBrief: "historisch onderbouwde impressie van de graanhandel op de Koornbrug rond 1824", videoPlanned: true },
+  { id: "L003", slug: "koornbrug", name: "Koornbrug", historicalBrief: "historisch onderbouwde impressie van de graanhandel op de Koornbrug rond 1824" },
   { id: "L004", slug: "blauwe-steen", name: "De Blauwe Steen", historicalBrief: "historisch onderbouwde, niet-grafische impressie van de Blauwe Steen als plek van rechtspraak" },
   { id: "L005", slug: "gravensteen", name: "Gravensteen", historicalBrief: "historisch onderbouwde, niet-grafische impressie van het middeleeuwse Gravensteen" },
-  { id: "L006", slug: "pieterskerk", name: "Pieterskerk", historicalBrief: "historisch onderbouwde impressie van de Pieterskerk en het plein in de late middeleeuwen", videoPlanned: true },
+  { id: "L006", slug: "pieterskerk", name: "Pieterskerk", historicalBrief: "historisch onderbouwde impressie van de Pieterskerk en het plein in de late middeleeuwen" },
   { id: "L007", slug: "pilgrims-quarter", name: "Pilgrimswijk & Engelse Poort", historicalBrief: "historisch onderbouwde impressie van het dagelijks leven in de Pilgrimswijk rond 1610" },
   { id: "L008", slug: "jean-pesijnhofje", name: "Jean Pesijnhofje", historicalBrief: "historisch onderbouwde impressie van het Jean Pesijnhofje in de zeventiende eeuw" },
-  { id: "L009", slug: "buskruitramp-1807", name: "Buskruitramp 1807", historicalBrief: "rechtenvrije archiefprent of kaart van de Buskruitramp van 1807; geen verzonnen historische foto", aiAllowed: false, videoPlanned: true },
-  { id: "L010", slug: "hortus-botanicus", name: "Hortus botanicus", historicalBrief: "historisch onderbouwde impressie van Clusius' tuin in de Hortus rond 1595", videoPlanned: true },
+  { id: "L009", slug: "buskruitramp-1807", name: "Buskruitramp 1807", historicalBrief: "rechtenvrije archiefprent of kaart van de Buskruitramp van 1807; geen verzonnen historische foto", aiAllowed: false },
+  { id: "L010", slug: "hortus-botanicus", name: "Hortus botanicus", historicalBrief: "historisch onderbouwde impressie van Clusius' tuin in de Hortus rond 1595" },
   { id: "L011", slug: "weddesteeg", name: "Weddesteeg", historicalBrief: "historisch onderbouwde impressie van de Weddesteeg in de tijd van de jonge Rembrandt" },
   { id: "L012", slug: "leidens-ontzet", name: "Leidens Ontzet", historicalBrief: "rechtenvrije historische kaart of prent van het beleg en ontzet van Leiden in 1574", aiAllowed: false },
   { id: "L013", slug: "wevershuis", name: "Wevershuis", historicalBrief: "historisch onderbouwde impressie van een Leids weversgezin aan het werk bij het getouw" },
@@ -60,6 +60,7 @@ export const locationMediaManifest: LocationMediaManifest[] = locations.map((loc
     historicalBrief: `Geverifieerd historisch beeld van ${location.name} met duidelijke datering`,
   };
   const release = publishedVideos[location.id];
+  const planned = selectedFilmIds.includes(location.id);
   return {
     locationId: seed.id,
     slug: seed.slug,
@@ -89,8 +90,8 @@ export const locationMediaManifest: LocationMediaManifest[] = locations.map((loc
     },
     historicalAiAllowed: seed.aiAllowed ?? true,
     video: {
-      status: release ? "published" : seed.videoPlanned ? "planned" : "not-planned",
-      briefPath: seed.videoPlanned ? "content/video-briefs/README.md" : undefined,
+      status: release ? "published" : planned ? "planned" : "not-planned",
+      briefPath: planned ? "docs/FILMKEUZE.md" : undefined,
       previewReady: false,
       poster: release?.poster ?? null,
       durationSeconds: release?.durationSeconds ?? null,
@@ -98,9 +99,9 @@ export const locationMediaManifest: LocationMediaManifest[] = locations.map((loc
       aspectRatio: "16:9",
       delivery: "private-after-access-check",
       captions: release ? { nl: "ready", en: "ready", de: "ready" } : {
-        nl: seed.videoPlanned ? "planned" : "not-required",
-        en: seed.videoPlanned ? "planned" : "not-required",
-        de: seed.videoPlanned ? "planned" : "not-required",
+        nl: planned ? "planned" : "not-required",
+        en: planned ? "planned" : "not-required",
+        de: planned ? "planned" : "not-required",
       },
     },
   };

@@ -12,12 +12,15 @@ const route = z.strictObject({
   name: z.string().trim().min(1).max(160),
   locationIds: ids.refine((value) => value.length > 0),
   arrivedLocationIds: ids,
+  family: z.boolean().optional(),
+  stars: ids.optional(),
   createdAt: z.iso.datetime(),
   optimizedAt: z.iso.datetime().optional(),
   isLoop: z.boolean().optional(),
   featuredLocalStop: z.literal("schaapsvis-daily").optional(),
   sourceRouteId: z.string().refine((id) => routeSummaries.some((item) => item.id === id)).optional(),
-}).refine((value) => value.arrivedLocationIds.every((id) => value.locationIds.includes(id)));
+}).refine((value) => value.arrivedLocationIds.every((id) => value.locationIds.includes(id)))
+  .refine((value) => (value.stars ?? []).every((id) => value.locationIds.includes(id)));
 
 export const guideProgress = z.strictObject({
   owner: z.string().max(80),

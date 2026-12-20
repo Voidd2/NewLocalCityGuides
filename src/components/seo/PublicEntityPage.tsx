@@ -3,6 +3,9 @@ import { ticketFor } from "@/data/affiliate-offers";
 import { archivalImages } from "@/data/archival-images";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
+import { SeenButton } from "@/components/planner/SwipePicker";
+import { TastingHours } from "@/components/planner/TastingHours";
+import { isTastingStop } from "@/data/tastings";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Clock, Phone, Map, MapPin, Route } from "lucide-react";
@@ -38,7 +41,11 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
           {entity.visitDuration}
         </p>
       )}
-      <WeeklyHours hours={spot?.hours} />
+      {spot && isTastingStop(spot.id) ? (
+        <TastingHours id={spot.id} locale={locale} />
+      ) : (
+        <WeeklyHours hours={spot?.hours} />
+      )}
       {spot?.phone && (
         <div>
           <a className="walk-text-link" href={"tel:" + spot.phone.replace(/[^+0-9]/g, "")}>
@@ -113,6 +120,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
                 {t("walk.check")}
               </Link>
               <Directions place={entity} locale={locale} />
+              {(entity.aliasOf ?? entity.sourceId).startsWith("L") && <SeenButton id={entity.aliasOf ?? entity.sourceId} locale={locale}/> }
             </div>
           )}
           <TicketPanel id={entity.aliasOf ?? entity.sourceId} placement="place" />

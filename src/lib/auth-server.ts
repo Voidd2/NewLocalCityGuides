@@ -61,6 +61,33 @@ export async function database() {
   return env.CWS_AUTH_DB;
 }
 
+// Reserve an attempt before doing any password work. Use the same counters for
+// both URL prefixes. A full network bucket cannot create new email buckets.
+export async function authRetryAfter(
+  request: Request, mode: "login" | "register", email: string, now = Date.now(),
+) {
+  const db = await database();
+  const interval = 5 * 60_000;
+  const expires = now - (now % interval) + interval;
+  const seconds = Math.ceil((expires - now) / 1000);
+  const network = request.headers.get("cf-connecting-ip") || "local";
+  const reserve = async (label: string, limit: number) => {
+    const bucket = await sha256(`${expires}:${mode}:${label}`);
+    return db.prepare(`INSERT INTO auth_attempts (bucket, attempts, expires_at) VALUES (?, 1, ?)
+      ON CONFLICT(bucket) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?`)
+      .bind(bucket, expires, limit);
+  };
+  const networkLimit = await reserve(`network:${network}`, mode === "login" ? 60 : 20);
+  const [result] = await db.batch([
+    networkLimit,
+    db.prepare(`DELETE FROM auth_attempts WHERE bucket IN
+      (SELECT bucket FROM auth_attempts WHERE expires_at <= ? LIMIT 100)`).bind(now),
+  ]);
+  if (!result.meta.changes) return seconds;
+  const accountLimit = await reserve(`email:${email}`, mode === "login" ? 10 : 5);
+  return (await accountLimit.run()).meta.changes ? 0 : seconds;
+}
+
 function toUser(row: Pick<UserRow, "id" | "email" | "name" | "has_paid">): AuthUser {
   return { id: row.id, email: row.email, name: row.name, hasPaid: row.has_paid === 1 };
 }

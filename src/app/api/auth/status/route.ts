@@ -8,6 +8,6 @@ export async function GET() {
     const user = await currentUser();
     return privateJson({ user: user ? publicUser(user) : null });
   } catch {
-    return privateJson({ user: null }, 503);
+    return privateJson({ error: "service_unavailable" }, 503);
   }
 }

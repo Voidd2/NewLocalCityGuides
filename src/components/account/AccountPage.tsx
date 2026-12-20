@@ -1,27 +1,32 @@
 "use client";
 
-import { useEffect } from "react";
-import { useTranslations } from "next-intl";
+import { useEffect, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
-import { useAuth } from "@/lib/auth-context";
+import type { Locale } from "@/i18n/config";
+import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
 
 export function AccountPage() {
   const router = useRouter();
-  const { user, isLoggedIn, isLoading, hasPaid, logout } = useAuth();
+  const { user, isLoggedIn, isLoading, hasPaid, logout, isLoggingOut, sessionError } = useAuth();
+  const locale = useLocale() as Locale;
+  const leaving = useRef(false);
   const t = useTranslations("account");
   const tCommon = useTranslations("common");
 
   useEffect(() => {
-    if (!isLoading && !isLoggedIn) {
-      router.push("/login");
+    if (!isLoading && !isLoggedIn && !sessionError) {
+      router.replace(leaving.current ? "/" : "/login");
     }
-  }, [isLoading, isLoggedIn, router]);
+  }, [isLoading, isLoggedIn, sessionError, router]);
 
-  function handleLogout() {
-    logout();
-    router.push("/");
+  async function handleLogout() {
+    if (leaving.current) return;
+    leaving.current = true;
+    if ((await logout()).error) leaving.current = false;
   }
 
+  if (sessionError && !user) return <SessionNotice locale={locale} />;
   if (isLoading || !user) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -36,12 +41,12 @@ export function AccountPage() {
 
       <div className="bg-white rounded-xl border border-gray-200 p-5 mb-4">
         <div className="flex items-center gap-4 mb-4">
-          <div className="w-14 h-14 rounded-full bg-orange-100 flex items-center justify-center">
+          <div className="w-14 h-14 shrink-0 rounded-full bg-orange-100 flex items-center justify-center">
             <svg viewBox="0 0 24 24" fill="currentColor" className="w-7 h-7 text-orange-500">
               <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
             </svg>
           </div>
-          <div>
+          <div className="min-w-0 break-words">
             <h2 className="font-bold text-navy-800">{user.name}</h2>
             <p className="text-sm text-gray-500">{user.email}</p>
           </div>
@@ -129,11 +134,14 @@ export function AccountPage() {
         </Link>
       </div>
 
+      <SessionNotice locale={locale} />
       <button
+        type="button"
+        disabled={isLoggingOut}
         onClick={handleLogout}
-        className="w-full bg-red-50 border border-red-200 text-red-600 font-semibold py-3 rounded-xl text-sm hover:bg-red-100 transition-colors"
+        className="w-full bg-red-50 border border-red-200 text-red-700 font-semibold py-3 rounded-xl text-sm hover:bg-red-100 transition-colors disabled:opacity-60"
       >
-        {tCommon("logout")}
+        {isLoggingOut ? authFeedback[locale].signingOut : tCommon("logout")}
       </button>
     </div>
   );

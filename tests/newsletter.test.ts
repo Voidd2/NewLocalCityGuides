@@ -1,12 +1,12 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
-import { createHmac } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  allowRequest, applyAction, cancelDelivery, newsletterInput, purgeNewsletter,
-  requestSubscription, type D1Database, type Subscriber,
+  allowRequest, applyAction, dailyLimit, identity, newsletterAction, newsletterInput, purgeNewsletter,
+  requestSubscription, type D1Database,
 } from "../src/lib/newsletter";
-import { handleWebhook, sendConfirmation, syncMember, validSignature } from "../src/lib/newsletter-provider";
+import { handleWebhook, syncMember, validSignature } from "../src/lib/newsletter-provider";
 import { consentVersion, newsletterCopy } from "../src/lib/newsletter-copy";
 
 const secret = "local-test-secret";
@@ -35,11 +35,19 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("No external requests in tests")));
 });
 afterEach(() => { sql.close(); vi.unstubAllGlobals(); });
-const action = (action: "confirm" | "unsubscribe", token: string, now?: number) => applyAction(db, {action, token}, now);
-const remote = async () => {
-  const tokens = (await requestSubscription(db, secret, choice, "mailerlite"))!;
-  return { tokens, entry: (await action("confirm", tokens.confirm))! };
-};
+const unsubscribe = (now?: number) => applyAction(db, secret, {action:"unsubscribe", email, website:""}, now);
+const remote = async () => (await requestSubscription(db, secret, choice, "mailerlite")).member!;
+
+async function legacyPending() {
+  const priorToken = "1".repeat(64);
+  const oldLinkHash = createHash("sha256").update(priorToken).digest("hex");
+  sql.prepare(`INSERT INTO newsletter_subscriptions
+    (address_key, email, locale, future_cities, source, consent_version, consent_text, requested_at,
+     confirm_hash, unsubscribe_hash, provider)
+    VALUES (?, ?, 'en', 1, 'home', 'cws-leiden-1', 'legacy', 5, 'previous', ?, 'local')`)
+    .run(await identity(secret, email), email, oldLinkHash);
+  return priorToken;
+}
 
 describe("newsletter permissions", () => {
   it("requires explicit consent, supported source, language and current text", () => {
@@ -50,30 +58,56 @@ describe("newsletter permissions", () => {
     expect(choice.futureCities).toBe(false);
   });
 
-  it("records the exact choices and never treats an address as proof of control", async () => {
+  it("activates only on explicit form submission, without a verification token or mail", async () => {
     const initial = await requestSubscription(db, secret, { ...choice, futureCities: true }, "local", 1);
+    expect(initial.member?.email).toBe(email);
     expect(row()).toMatchObject({ email, requested_at: 1, city: "Leiden", locale: "nl", source: "footer",
-      confirmed_at: null, future_cities: 1, consent_text: newsletterCopy.nl.consent + " " + newsletterCopy.nl.future });
-    expect(JSON.stringify(row())).not.toContain(initial!.confirm);
-    expect(await requestSubscription(db, secret, choice, "local", 2)).toBeNull();
-    expect(await action("confirm", initial!.unsubscribe, 3)).toBeNull();
-    expect(await action("confirm", initial!.confirm, 4)).toBeTruthy();
-    expect(await action("confirm", initial!.confirm, 5)).toBeNull();
-    await action("unsubscribe", initial!.unsubscribe, 6);
-    await action("unsubscribe", initial!.unsubscribe, 7);
-    expect(row()).toMatchObject({ email: null, withdrawn_at: 6, confirmed_at: 4, confirm_hash: null });
-    expect(await requestSubscription(db, secret, choice, "local", 8)).toBeNull();
+      confirmed_at: 1, confirm_hash: null, sync_action: null, future_cities: 1,
+      consent_text: newsletterCopy.nl.consent + " " + newsletterCopy.nl.future });
+    expect((await requestSubscription(db, secret, choice, "local", 2)).member).toBeNull();
+    expect(row().future_cities).toBe(1);
+    await unsubscribe(6);
+    await unsubscribe(7);
+    expect(row()).toMatchObject({ email: null, withdrawn_at: 6, confirmed_at: 1, confirm_hash: null });
+    expect((await requestSubscription(db, secret, choice, "local", 8)).member).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it("expires pending records and frees failed deliveries for retry", async () => {
-    const first = (await requestSubscription(db, secret, choice, "local", 50))!;
-    await cancelDelivery(db, first.confirmHash);
-    expect(row()).toBeUndefined();
-    const item = (await requestSubscription(db, secret, choice, "local", 100))!;
-    expect(await action("confirm", item.confirm, 86400100)).toBeNull();
+  it("never activates old pending requests, including on schema rerun or old confirmation links", async () => {
+    await legacyPending();
+    sql.exec(readFileSync("scripts/newsletter.sql", "utf8"));
+    expect(newsletterAction.safeParse({ action:"confirm", token:"a".repeat(64) }).success).toBe(false);
+    expect(newsletterInput.safeParse({ ...choice, version:"cws-leiden-1" }).success).toBe(false);
+    await purgeNewsletter(db, 100);
+    expect(row().confirmed_at).toBeNull();
+    expect(row().sync_action).toBeNull();
     await purgeNewsletter(db, 86400100);
     expect(row()).toBeUndefined();
+  });
+
+  it("accepts a fresh choice over a legacy pending record and still honors the old unsubscribe link", async () => {
+    const token = await legacyPending();
+    const update = await requestSubscription(db, secret, choice, "local", 200);
+    expect(update.member?.locale).toBe("nl");
+    expect(row()).toMatchObject({confirmed_at:200, requested_at:200, consent_version:consentVersion,
+      source:"footer", future_cities:0, confirm_hash:null});
+    await applyAction(db, secret, { action:"unsubscribe", token }, 210);
+    expect(row().withdrawn_at).toBe(210);
+    expect((await requestSubscription(db, secret, choice, "local", 220)).member).toBeNull();
+  });
+
+  it("enforces the optional UTC signup cap including withdrawn contacts, without blocking unsubscribe", async () => {
+    expect(dailyLimit(undefined)).toBe(0);
+    for (const val of ["-1", "3.4", "lots", "0"]) expect(() => dailyLimit(val)).toThrow();
+    const capped = (address:string, now:number) => requestSubscription(db,secret,{...choice,email:address},"local",now,dailyLimit("1"));
+    const results = await Promise.all([capped(email, 10), capped("other@mail.invalid", 10)]);
+    expect(results.filter(result=>result.full)).toHaveLength(1);
+    expect(sql.prepare("SELECT COUNT(*) AS n FROM newsletter_subscriptions").get()?.n).toBe(1);
+    const first = row().email;
+    await applyAction(db, secret, {action:"unsubscribe",email:first,website:""}, 100);
+    expect(row().withdrawn_at).toBe(100);
+    expect((await capped("third@mail.invalid", 86399999)).full).toBe(true);
+    expect((await capped("third@mail.invalid", 86400000)).member?.email).toBe("third@mail.invalid");
   });
 
   it("throttles repeated requests without keeping the address of the connection", async () => {
@@ -88,30 +122,17 @@ describe("newsletter permissions", () => {
 });
 
 describe("newsletter delivery with simulated providers", () => {
-  it("sends a single transactional message containing both choices and no audience API call", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ id: "fixture" }));
-    expect(await sendConfirmation({ key: "test", from:"CWS", origin:"https://city.invalid" }, choice,
-      { confirm: "/nl/#yes", unsubscribe: "/nl/#no" })).toBe(true);
-    expect(fetch).toHaveBeenCalledTimes(1);
-    const [url, options] = vi.mocked(fetch).mock.calls[0];
-    expect(url).toBe("https://api.resend.com/emails");
-    const { text } = JSON.parse(String(options?.body));
-    expect(text).toContain("https://city.invalid/nl/#yes");
-    expect(text).toContain("https://city.invalid/nl/#no");
-    expect(text).not.toContain(newsletterCopy.nl.future);
-  });
-
-  it("synchronizes after confirmation and preserves a withdrawal through a provider outage", async () => {
-    const { tokens, entry } = await remote();
+  it("synchronizes accepted forms and preserves a withdrawal through a provider outage", async () => {
+    const entry = await remote();
     expect(fetch).not.toHaveBeenCalled();
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ data: { status: "active" } }));
     expect(await syncMember(db, entry, provider)).toBe(true);
     expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({ email, groups: ["100"] });
-    const removed = (await action("unsubscribe", tokens.unsubscribe))!;
+    const removed = (await unsubscribe())!;
     expect(await syncMember(db, removed, provider)).toBe(false);
     expect(row().withdrawn_at).toBeTruthy();
     expect(row().sync_action).toBe("remove");
-    expect(await requestSubscription(db, secret, choice, "mailerlite")).toBeNull();
+    expect((await requestSubscription(db, secret, choice, "mailerlite")).member).toBeNull();
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ data: { id: "22", status: "active" } }))
       .mockResolvedValueOnce(Response.json({ data: { status: "unsubscribed" } }));
     expect(await syncMember(db, removed, provider)).toBe(true);
@@ -120,14 +141,14 @@ describe("newsletter delivery with simulated providers", () => {
 
   it("only sends the extra group after separate consent in the matching language", async () => {
     const item = (await requestSubscription(db, secret, { ...choice, locale: "de", futureCities: true }, "mailerlite"))!;
-    const member = (await action("confirm", item.confirm))!;
+    const member = item.member!;
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ data: { status: "active" } }));
     expect(await syncMember(db, member, provider)).toBe(true);
     expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({ email, groups: ["300","600"] });
   });
 
   it("rejects forged webhooks and keeps an upstream unsubscribe final", async () => {
-    const { entry } = await remote();
+    const entry = await remote();
     const event = { event: "subscriber.unsubscribed", email };
     const raw = JSON.stringify(event);
     const signature = createHmac("sha256", secret).update(raw).digest("hex");
@@ -141,10 +162,10 @@ describe("newsletter delivery with simulated providers", () => {
   });
 
   it("refuses to override a remote suppression", async () => {
-    const { entry } = await remote();
+    const entry = await remote();
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, {status:422}))
       .mockResolvedValueOnce(Response.json({data:{status:"unsubscribed"}}));
-    expect(await syncMember(db, entry as Subscriber, provider)).toBe(false);
+    expect(await syncMember(db, entry, provider)).toBe(false);
     expect(row().withdrawn_at).toBeTruthy();
     expect(row().email).toBeNull();
   });

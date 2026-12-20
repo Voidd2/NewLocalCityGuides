@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, BookOpen, Heart, LogOut, Map, Plus, UserRound } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { useAuth } from "@/lib/auth-context";
+import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
 import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
 import { RouteCards } from "@/components/routes/RouteCards";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
@@ -13,15 +13,23 @@ import { guideCopy } from "@/components/location/guide-copy";
 
 export function Dashboard() {
   const t = useTranslations();
-  const copy = guideCopy[useLocale() as Locale];
+  const locale = useLocale() as Locale;
+  const copy = guideCopy[locale];
   const router = useRouter();
-  const { user, isLoading, hasPaid, logout } = useAuth();
+  const { user, isLoading, hasPaid, logout, sessionError, isLoggingOut } = useAuth();
+  const leaving = useRef(false);
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
   const favourites = useFavourites();
 
   useEffect(() => {
-    if (!isLoading && !user) router.replace("/login");
-  }, [isLoading, user, router]);
+    if (!isLoading && !user && !sessionError) router.replace(leaving.current ? "/" : "/login");
+  }, [isLoading, user, sessionError, router]);
+
+  async function handleLogout() {
+    if (leaving.current) return;
+    leaving.current = true;
+    if ((await logout()).error) leaving.current = false;
+  }
 
   useEffect(() => {
     const refresh = () => setSavedRoutes(getSavedRoutes());
@@ -35,16 +43,18 @@ export function Dashboard() {
     };
   }, []);
 
+  if (sessionError && !user) return <SessionNotice locale={locale} />;
   if (isLoading || !user) return <p className="p-12 text-center">{t("common.loading")}</p>;
   const active = hasPaid && savedRoutes.find((route) => getVisitedCount(route) > 0 && getVisitedCount(route) < route.locationIds.length);
 
   return <section className="walk-wrap guide-page text-navy-900">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link href="/account" className="walk-text-link min-h-11"><UserRound size={17} /> {t("nav.account")}</Link>
-      <button className="walk-text-link min-h-11" onClick={() => { logout(); router.replace("/"); }}>
-        {t("common.logout")} <LogOut size={17} />
+      <button type="button" className="walk-text-link min-h-11 disabled:opacity-60" disabled={isLoggingOut} onClick={handleLogout}>
+        {isLoggingOut ? authFeedback[locale].signingOut : t("common.logout")} <LogOut size={17} />
       </button>
     </div>
+    <SessionNotice locale={locale} />
     <h1 className="break-words">{t("dashboard.welcome", { name: user.name })}</h1>
     <div className="flex flex-wrap gap-3">
       {hasPaid && <Link href="/my-routes" className="walk-button">

@@ -1,7 +1,7 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { privateJson, sameOrigin } from "./private-response";
-import type { Delivery, MailerLite } from "./newsletter-provider";
+import type { MailerLite } from "./newsletter-provider";
 import type { D1Database } from "./newsletter";
 
 const local = process.env.NODE_ENV === "development";
@@ -19,13 +19,14 @@ export async function newsletterContext(request: Request) {
   return { db, secret, local };
 }
 
-export function deliveryConfig(request: Request): Delivery | null {
-  const key = env.RESEND_API_KEY;
-  const from = env.CWS_NEWSLETTER_FROM;
+export function signupsEnabled(request: Request) {
   const origin = env.CWS_NEWSLETTER_ORIGIN;
-  if (local || env.CWS_NEWSLETTER_DELIVERY !== "resend" || !key || !from || !origin?.startsWith("https://")
-    || request.headers.get("origin") !== origin || new URL(origin).origin !== origin) return null;
-  return { key, from, origin };
+  return local || (env.CWS_NEWSLETTER_ENABLED === "1" && origin?.startsWith("https://")
+    && request.headers.get("origin") === origin && new URL(origin).origin === origin);
+}
+
+export function mailerLiteSignupsEnabled() {
+  return !local && env.CWS_NEWSLETTER_ENABLED === "1" && env.CWS_NEWSLETTER_SYNC === "mailerlite-single";
 }
 
 export function mailerLiteConfig(): MailerLite | undefined {

@@ -3,8 +3,13 @@ import type { SavedRoute } from "./saved-routes";
 export type RouteState = { routes: SavedRoute[]; pending: string[] };
 export type Scope = { owner: string; sync: boolean };
 
+export function routeStars(locationIds: string[], stars: string[]): string[] {
+  const onRoute = new Set(locationIds);
+  return [...new Set(stars)].filter((id) => onRoute.has(id));
+}
+
 // Only replay locally edited routes. Missing dirty IDs are explicit deletions.
-// Keep visits from both devices and retain added stops during concurrent edits.
+// Keep visits, stars and added stops from both devices during concurrent edits.
 export function mergeRoutes(remote: SavedRoute[], local: RouteState) {
   const changed = new Set(local.pending);
   const routes = new Map(remote.map((item) => [item.id, item]));
@@ -21,9 +26,15 @@ export function mergeRoutes(remote: SavedRoute[], local: RouteState) {
     }
     const [first, second] = (previous.optimizedAt ?? "") > (incoming.optimizedAt ?? "")
       ? [previous, incoming] : [incoming, previous];
+    const locationIds = [...new Set([...first.locationIds, ...second.locationIds])];
+    const family = first.family ?? second.family;
     routes.set(id, {
       ...first,
-      locationIds: [...new Set([...first.locationIds, ...second.locationIds])],
+      locationIds,
+      ...(family !== undefined && { family }),
+      ...((first.stars || second.stars) && {
+        stars: routeStars(locationIds, [...(first.stars ?? []), ...(second.stars ?? [])]),
+      }),
       arrivedLocationIds: [...new Set([...first.arrivedLocationIds, ...second.arrivedLocationIds])],
     });
   }

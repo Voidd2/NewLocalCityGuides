@@ -9,6 +9,8 @@ import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
 import { RichDescription } from "@/components/ui/RichDescription";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { WeeklyHours } from "./WeeklyHours";
+import { TastingHours } from "@/components/planner/TastingHours";
+import { isTastingStop } from "@/data/tastings";
 import { useAuth } from "@/lib/auth-context";
 
 const MapLibreMap = dynamic(
@@ -251,7 +253,11 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   : l.no
               }
             />
-            <WeeklyHours hours={spot.hours} />
+            {isTastingStop(spot.id) ? (
+              <TastingHours id={spot.id} locale={locale} />
+            ) : (
+              <WeeklyHours hours={spot.hours} />
+            )}
             {spot.eventDates && (
               <InfoRow
                 icon={

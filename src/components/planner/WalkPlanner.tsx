@@ -9,7 +9,7 @@ import {
   Route,
   MapPin,
   RotateCcw,
-  Fish,
+  UsersRound,
   Heart,
   Pause,
   Check,
@@ -19,9 +19,15 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { publicEntities } from "@/data/public-entities";
 import { discoverPlaces } from "@/lib/discovery";
-import { localSpots } from "@/data/local-spots";
+import { tastingInfo, tastingOpen, tastingStops, isTastingStop } from "@/data/tastings";
+import { useWalkProfile } from "@/lib/use-walk-profile";
+import { historicalIds } from "@/lib/walk-preferences";
+import { SwipePicker } from "./SwipePicker";
+import { BreakOption } from "./Breaks";
+import { familyText, Challenge } from "./Family";
+import { TastingHours } from "./TastingHours";
 import { getRoutePlaceById, routePlaces } from "@/lib/route-places";
-import { planWalk, interests, fishStopOpen, type Interest } from "@/lib/walk-planner";
+import { planWalk, interests, type Interest } from "@/lib/walk-planner";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { nearbyCandidate, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
@@ -39,15 +45,16 @@ import { plannerCopy } from "./copy";
 import css from "./plan.module.css";
 
 const storageKey = "cws:walk:leiden:v1";
-type Walk = { ids: string[]; loop: boolean; step: number; key: string };
-function readWalk(): Walk | null {
+type Walk = { ids: string[]; loop: boolean; step: number; key: string; family?: boolean; stars?: string[] };
+function readWalk(key: string): Walk | null {
   try {
-    const w = JSON.parse(localStorage.getItem(storageKey) ?? "null");
+    const w = JSON.parse(localStorage.getItem(key) ?? "null");
     if (
       w &&
       Array.isArray(w.ids) &&
-      w.ids.length >= 2 &&
+      w.ids.length >= 1 &&
       w.ids.length <= 17 &&
+      (w.stars === undefined || (Array.isArray(w.stars) && w.stars.every((v: unknown) => w.ids.includes(v)))) &&
       w.ids.every((id: unknown) => typeof id === "string" && getRoutePlaceById(id)?.coords) &&
       Number.isInteger(w.step) &&
       w.step >= 0 &&
@@ -100,25 +107,33 @@ function GpsStatus({ gps, locale }: { gps: ReturnType<typeof useGeolocation>; lo
 }
 
 export function WalkPlanner({ initial }: { initial: string }) {
+  const { user, isLoading } = useAuth();
+  const key = user ? storageKey + ":" + user.id : storageKey;
+  return <ScopedPlanner key={key} initial={initial} storage={key} ready={!isLoading} />;
+}
+function ScopedPlanner({ initial, storage, ready }: { initial: string; storage: string; ready: boolean }) {
   const [walk, setWalk] = useState<Walk | null>(null);
+  const [score, setScore] = useState(0);
   const [walking, setWalking] = useState(false);
   const [lost, setLost] = useState(false);
   const locale = useLocale() as Locale;
   const t = plannerCopy[locale];
   useEffect(() => {
-    const frame = requestAnimationFrame(() => setWalk(readWalk()));
+    if (!ready) return;
+    const frame = requestAnimationFrame(() => setWalk(readWalk(storage)));
     return () => cancelAnimationFrame(frame);
-  }, []);
-  function move(next: Walk | null) {
+  }, [storage, ready]);
+  function move(next: Walk | null, stay = false) {
+    if (!next) setScore(walk?.stars?.length ?? 0);
     setWalk(next);
     setWalking(true);
     try {
-      if (next) localStorage.setItem(storageKey, JSON.stringify(next));
-      else localStorage.removeItem(storageKey);
+      if (next) localStorage.setItem(storage, JSON.stringify(next));
+      else localStorage.removeItem(storage);
     } catch {
       setLost(true);
     }
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!stay) window.scrollTo({ top: 0, behavior: "instant" });
   }
   return (
     <div className={"walk-wrap " + css.wrap}>
@@ -130,6 +145,11 @@ export function WalkPlanner({ initial }: { initial: string }) {
           <div className={css.finished}>
             <Check />
             <h1>{t.done}</h1>
+            {score > 0 && (
+              <p className="font-bold">
+                ★ {score} {familyText[locale].stars}
+              </p>
+            )}
             <button className="walk-button" onClick={() => setWalking(false)}>
               {t.newWalk}
               <ArrowRight size={18} />
@@ -170,6 +190,10 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
   const router = useRouter();
+  const profile = useWalkProfile();
+  const f = familyText[locale];
+  const [family, setFamily] = useState(false);
+  const [cheese, setCheese] = useState<string>();
   const { graph, reload } = useWalkingNetwork();
   const gps = useGeolocation();
   const now = useCurrentTime();
@@ -185,7 +209,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
     typeof choice !== "string" || starts.some((p) => p.id === choice)
       ? choice
       : (publicEntities.find((p) => p.sourceKind === "location" && p.spotId === choice)?.sourceId ?? "L023");
-  const [minutes, setMinutes] = useState(60);
+  const [minutes, setMinutes] = useState(0);
   const [interest, setInterest] = useState<Interest>("highlights");
   const [loop, setLoop] = useState(true);
   const [fish, setFish] = useState<string>();
@@ -200,6 +224,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
       setFixTime(new Date(position.timestamp).toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }));
       setStart({ lat: position.lat, lng: position.lng });
       setFish(undefined);
+      setCheese(undefined);
       select(null);
       disableLocation();
     });
@@ -215,21 +240,44 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
       loop,
       now,
       favourites: personal && favourites ? favourites.split(",") : [],
+      family,
+      preferred: profile.liked,
+      excluded: profile.excluded,
       fish: false,
+      cheese: false,
     };
     const route = planWalk(graph, options);
-    return fish && fish === route?.offer?.id ? planWalk(graph, { ...options, fish: true }) : route;
-  }, [graph, now, start, minutes, interest, loop, personal, favourites, fish]);
+    const addFish = !!fish && fish === route?.offer?.id;
+    const addCheese = !!cheese && cheese === route?.cheeseOffer?.id;
+    return addFish || addCheese ? planWalk(graph, { ...options, fish: addFish, cheese: addCheese }) : route;
+  }, [
+    graph,
+    now,
+    start,
+    minutes,
+    interest,
+    loop,
+    personal,
+    favourites,
+    fish,
+    cheese,
+    family,
+    profile.liked,
+    profile.excluded,
+  ]);
   const places = useMemo(() => routePlaces(result?.ids ?? [], locale), [result, locale]);
-  const offer = result?.offer;
-  const spot = localSpots.find((s) => s.id === offer?.id);
+  const empty = profile.excluded.length >= historicalIds.size;
   const first = places[0];
   const present = typeof start !== "string";
   const picked = places.find((p) => p.id === selected);
   const isPending = gps.enabled;
+  const disabled = isPending || profile.isLoading;
   const metric = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
   function save() {
-    const saved = saveRoute("Leiden · " + first.name, result!.ids, { isLoop: loop });
+    const saved = saveRoute("Leiden · " + first.name, result!.ids, {
+      isLoop: loop,
+      ...(family ? { family: true, stars: [] } : {}),
+    });
     router.push("/my-routes/" + saved.id);
   }
   return (
@@ -237,9 +285,26 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
       <div>
         <section className={css.controls} onChange={() => select(null)}>
           <div>
-            <label htmlFor="plan-start" className={css.label}>
-              {t.from}
-            </label>
+            <div className={css.startTitle}>
+              <label htmlFor="plan-start" className={css.label}>
+                {t.from}
+              </label>
+              <button
+                type="button"
+                className={css.gps}
+                onClick={
+                  isPending
+                    ? disableLocation
+                    : () => {
+                        if (present) setStart(first?.id ?? "L023");
+                        gps.requestLocation();
+                      }
+                }
+              >
+                <LocateFixed size={18} />
+                {isPending ? guideCopy[locale].stopGps : t.locate}
+              </button>
+            </div>
             <div className={css.start}>
               <MapPin size={18} />
               <select
@@ -249,6 +314,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                   disableLocation();
                   setStart(e.target.value);
                   setFish(undefined);
+                  setCheese(undefined);
                 }}
               >
                 {present && (
@@ -263,43 +329,28 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              className={css.gps}
-              onClick={
-                isPending
-                  ? disableLocation
-                  : () => {
-                      if (present) setStart(first?.id ?? "L023");
-                      gps.requestLocation();
-                    }
-              }
-            >
-              <LocateFixed size={18} />
-              {isPending ? guideCopy[locale].stopGps : t.locate}
-            </button>
             <GpsStatus gps={gps} locale={locale} />
           </div>
-          <fieldset>
-            <legend>{t.time}</legend>
-            <div className={css.options}>
-              {[30, 60, 90, 120].map((n) => (
-                <button
-                  type="button"
-                  key={n}
-                  aria-pressed={minutes === n}
-                  onClick={() => {
-                    setMinutes(n);
-                    select(null);
-                  }}
-                >
-                  {n} {t.minutes}
-                </button>
+          <SwipePicker profile={profile} locale={locale} />
+          <label className={css.duration}>
+            {f.time}
+            <select
+              aria-label={f.time}
+              value={minutes}
+              onChange={(e) => {
+                setMinutes(Number(e.target.value));
+                select(null);
+              }}
+            >
+              {[0, 30, 60, 90, 120].map((n) => (
+                <option key={n} value={n}>
+                  {n ? n + " " + t.minutes : f.flex}
+                </option>
               ))}
-            </div>
-          </fieldset>
+            </select>
+          </label>
           <fieldset>
-            <legend>{t.theme}</legend>
+            <legend className="sr-only">{t.theme}</legend>
             <div className={css.options}>
               {(Object.keys(interests) as Interest[]).map((k) => (
                 <button
@@ -318,6 +369,11 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
           </fieldset>
           <div className={css.checks}>
             <label>
+              <UsersRound size={17} />
+              {f.mode}
+              <input type="checkbox" checked={family} onChange={(e) => setFamily(e.target.checked)} />
+            </label>
+            <label>
               <RotateCcw size={17} />
               {t.loop}
               <input type="checkbox" checked={loop} onChange={(e) => setLoop(e.target.checked)} />
@@ -332,7 +388,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
           </div>
         </section>
       </div>
-      {!graph || !result ? (
+      {!graph || !result || profile.isLoading ? (
         <div role="status" className={css.wait}>
           {graph === null ? (
             <>
@@ -341,8 +397,12 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                 {t.retry}
               </button>
             </>
-          ) : graph && now ? (
-            t.outside
+          ) : graph && now && !profile.isLoading ? (
+            empty ? (
+              f.none
+            ) : (
+              t.outside
+            )
           ) : (
             t.loading
           )}
@@ -363,7 +423,8 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                   <MapPin size={16} /> {places.length} {t.stops}
                 </span>
               </div>
-              {present && result.approach >= 20 && (
+              {result.originSkipped && <p>{f.skipStart}</p>}
+              {(present || result.originSkipped) && result.approach >= 20 && (
                 <p>
                   {t.fromHere} · {Math.round(result.approach)} m
                 </p>
@@ -371,9 +432,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
             </div>
             {first.image && <Image alt="" src={first.image} width={176} height={176} className={css.cover} />}
           </div>
-          {result.duration - (fish === offer?.id ? result.extraMinutes : 0) > minutes && (
-            <p className={css.notice}>{t.over}</p>
-          )}
+          {minutes > 0 && result.baseDuration > minutes && <p className={css.notice}>{t.over}</p>}
           {isPending && (
             <button className={css.gps} type="button" onClick={disableLocation}>
               {guideCopy[locale].stopGps}
@@ -382,12 +441,14 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
           <div className={css.action}>
             <button
               className="walk-button"
-              disabled={isPending}
+              disabled={disabled}
               onClick={() =>
                 startWalk({
                   ids: result.ids,
-                  loop,
+                  loop: loop && places.length > 1,
                   step: 0,
+                  family,
+                  stars: [],
                   key: crypto.randomUUID?.() ?? Date.now().toString(36),
                 })
               }
@@ -395,8 +456,8 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
               {t.start}
               <ArrowRight size={19} />
             </button>
-            {hasPaid && (
-              <button className="walk-text-link" onClick={save} disabled={isPending}>
+            {hasPaid && places.length > 1 && (
+              <button className="walk-text-link" onClick={save} disabled={disabled}>
                 {t.save}
               </button>
             )}
@@ -407,36 +468,39 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
             places={places}
             onSelect={select}
             loop={loop}
-            approach={present ? start : undefined}
+            approach={
+              present ? start : result.originSkipped ? (getRoutePlaceById(start)?.coords ?? undefined) : undefined
+            }
           />
           <p className={css.hint}>
-            {t.calc} {t.startInfo}
+            {family ? f.pace : t.calc} {t.startInfo}
           </p>
-          {offer && spot && (
-            <aside className={css.fish}>
-              <div className={css.kicker}>
-                <Fish size={20} />
-                {t.ad}
-              </div>
-              <h3>{t.taste}</h3>
-              <p>{t.fish}</p>
-              <small>
-                {spot.address} · {t.estimate}{" "}
-                {offer.arrival.toLocaleTimeString(locale, {
-                  timeZone: "Europe/Amsterdam",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </small>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={fish === offer.id}
-                  onChange={(e) => setFish(e.target.checked ? offer.id : undefined)}
+          {now && (
+            <section className={css.pauses}>
+              <h3>{f.taste}</h3>
+              {!tastingStops.some((t) => t.id === first.id && t.kind === "fish") && (
+                <BreakOption
+                  kind="fish"
+                  locale={locale}
+                  offer={result.offer}
+                  now={now}
+                  included={!!result.fish}
+                  onToggle={setFish}
+                  family={family}
                 />
-                {t.tasteAction} · +{result.extraMinutes} {t.minutes}
-              </label>
-              {fish === offer.id && (
+              )}
+              {first.id !== "S051" && (
+                <BreakOption
+                  kind="cheese"
+                  locale={locale}
+                  offer={result.cheeseOffer}
+                  now={now}
+                  included={!!result.cheese}
+                  onToggle={setCheese}
+                  family={family}
+                />
+              )}
+              {(result.fish || result.cheese) && (
                 <button
                   type="button"
                   className="walk-text-link"
@@ -445,7 +509,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                   {t.route} · {result.duration} {t.minutes} ↑
                 </button>
               )}
-            </aside>
+            </section>
           )}
           <div className={css.list}>
             <h3>{t.route}</h3>
@@ -464,13 +528,26 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                   {selected === p.id && (
                     <div className={css.detail}>
                       <p>{p.shortDescription}</p>
+                      {p.hasStory && (
+                        <button
+                          type="button"
+                          className={css.remove}
+                          onClick={() => {
+                            profile.choose(p.id, "seen");
+                            select(null);
+                          }}
+                        >
+                          <Check size={16} />
+                          {f.done}
+                        </button>
+                      )}
                       <Directions place={p} locale={locale} compact /> <TicketLink id={p.id} />
                     </div>
                   )}
                 </li>
               ))}
             </ol>
-            {loop && (
+            {loop && places.length > 1 && (
               <div className={css.return}>
                 <RotateCcw size={16} />
                 {t.back} {first.name}
@@ -479,10 +556,12 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
           </div>
           <div className={css.action}>
             {hasPaid ? (
-              <button type="button" className="walk-text-link" onClick={save} disabled={isPending}>
-                {t.save}
-                <ArrowRight size={18} />
-              </button>
+              places.length < 2 ? null : (
+                <button type="button" className="walk-text-link" onClick={save} disabled={disabled}>
+                  {t.save}
+                  <ArrowRight size={18} />
+                </button>
+              )
             ) : (
               <Link href="/pricing" className="walk-text-link">
                 {t.price}
@@ -503,9 +582,10 @@ function Walker({
 }: {
   walk: Walk;
   onPause: () => void;
-  onMove: (walk: Walk | null) => void;
+  onMove: (walk: Walk | null, stay?: boolean) => void;
 }) {
   const { ids, step, loop } = walk;
+  const profile = useWalkProfile();
   const locale = useLocale() as Locale;
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
@@ -518,7 +598,15 @@ function Walker({
   const count = places.length + Number(loop);
   const nearby = nearbyCandidate([active], gps.position);
   const sample = sampleWalk.findIndex((s) => s.id === active.id);
-  const closed = now && ["S030", "S031", "S032"].includes(active.id) && !fishStopOpen(active.id, now);
+  const taste = now ? tastingInfo(active.id, locale, now) : undefined;
+  const closed =
+    !returning && isTastingStop(active.id) && (!now || !tastingOpen(active.id, now, taste?.minutes ?? 10));
+  const stars = walk.stars ?? [];
+  const openPlaces = useMemo(
+    () => places.filter((p) => !isTastingStop(p.id) || (now && tastingOpen(p.id, now, 10))),
+    [places, now],
+  );
+  const f = familyText[locale];
   function go(to: number) {
     setPin(null);
     if (to >= count) {
@@ -559,12 +647,31 @@ function Walker({
             {returning ? t.back + " " : ""}
             {active.name}
           </h1>
-          {closed && <p className={css.notice}>{t.closed}</p>}
-          <Directions
-            place={active.id === "L001" ? { ...active, coords: { lat: 52.1587506, lng: 4.4929145 } } : active}
-            locale={locale}
-          />
-          {!returning && <p className={css.story}>{active.shortDescription}</p>}
+          {taste && !returning && (
+            <>
+              <TastingHours id={active.id} locale={locale} at={now} />
+              <p className={css.hint}>{taste.disclosure}</p>
+            </>
+          )}
+          {closed && now && <p className={css.notice}>{f.closed}</p>}
+          {!closed && (
+            <Directions
+              place={active.id === "L001" ? { ...active, coords: { lat: 52.1587506, lng: 4.4929145 } } : active}
+              locale={locale}
+            />
+          )}
+          {!returning && !closed && <p className={css.story}>{taste?.description ?? active.shortDescription}</p>}
+          {walk.family && !returning && !closed && (
+            <Challenge
+              id={active.id}
+              locale={locale}
+              custom={taste?.family}
+              earned={stars.includes(active.id)}
+              count={stars.length}
+              award={() => onMove({ ...walk, stars: [...stars, active.id] }, true)}
+            />
+          )}
+
           {!returning && active.hasStory && (
             <Link
               className="walk-text-link"
@@ -581,11 +688,26 @@ function Walker({
                 {t.previous}
               </button>
             )}
-            <button className="walk-button" onClick={() => go(step + 1)}>
-              {step === count - 1 ? t.finish : closed ? t.skip : t.next}
+            <button
+              className="walk-button"
+              disabled={profile.isLoading}
+              onClick={() => {
+                if (!returning && active.hasStory) profile.choose(active.id, "seen");
+                go(step + 1);
+              }}
+            >
+              {closed
+                ? t.skip
+                : (active.hasStory && !returning ? f.done + " · " : "") +
+                  (step === count - 1 ? t.finish : t.continue)}
               <ArrowRight size={17} />
             </button>
           </div>
+          {!returning && active.hasStory && (
+            <button type="button" className="walk-text-link" onClick={() => go(step + 1)}>
+              {t.skip}
+            </button>
+          )}
         </div>
         <div>
           <button
@@ -599,19 +721,19 @@ function Walker({
           <GpsStatus gps={gps} locale={locale} />
           <GuideMap
             active={pin ?? active.id}
-            places={places}
+            places={openPlaces}
             position={gps.position}
             loop={loop}
             onSelect={setPin}
           />
-          {pin && pin !== active.id && (
+          {pin && pin !== active.id && openPlaces.some((p) => p.id === pin) && (
             <button className="walk-text-link" onClick={() => go(ids.indexOf(pin))}>
               {t.continue} · {getRoutePlaceById(pin)?.name}
               <ArrowRight size={16} />
             </button>
           )}
           <p className={css.hint}>{t.stopInfo}</p>
-          {!returning && <TicketPanel id={active.id} placement="route" />}
+          {!returning && !closed && <TicketPanel id={active.id} placement="route" />}
         </div>
       </div>
     </div>

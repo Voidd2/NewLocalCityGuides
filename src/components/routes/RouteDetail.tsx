@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import type { RouteData } from "@/data/routes";
 import { applyDateAwareRoute } from "@/data/route-conditions";
 import { getSavedRoutes, saveRoute, ROUTES_CHANGED_EVENT } from "@/lib/saved-routes";
+import { useWalkProfile } from "@/lib/use-walk-profile";
 import { routePlaces } from "@/lib/route-places";
 import { GuideMap, GuideExtras } from "./GuideMap";
 import { guideCopy } from "@/components/location/guide-copy";
@@ -17,7 +18,16 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
   const t = useTranslations("routes");
   const locale = useLocale() as Locale;
   const router = useRouter();
-  const route = useMemo(() => applyDateAwareRoute(base), [base]);
+  const profile = useWalkProfile();
+  const [includeAll, setIncludeAll] = useState(false);
+  const full = useMemo(() => applyDateAwareRoute(base), [base]);
+  const filtered = useMemo(() => full.locationIds.filter(id=>!profile.excluded.includes(id)),[full,profile.excluded]);
+  const route = useMemo(() => includeAll ? full : {...full,locationIds:filtered,stops:filtered.length},[includeAll,full,filtered]);
+  const copy = {
+    nl:{all:"Toon ook bezochte en afgewezen plekken",plan:"Een nieuwe wandeling plannen",empty:"Je hebt op deze route geen nieuwe plekken meer."},
+    en:{all:"Include visited and dismissed places",plan:"Plan another walk",empty:"No new stops left on this route."},
+    de:{all:"Auch besuchte und abgelehnte Orte zeigen",plan:"Neuen Spaziergang planen",empty:"Auf dieser Route gibt es keine neuen Orte mehr."}
+  }[locale];
   const places = useMemo(() => routePlaces(route.locationIds, locale), [route.locationIds, locale]);
   const [selected, setSelected] = useState<string | null>(null);
   const [savedRoutes, setSavedRoutes] = useState(getSavedRoutes);
@@ -28,11 +38,14 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
   }, []);
   const existing = savedRoutes.find((saved) =>
     (saved.sourceRouteId === route.id || saved.name === route.title) &&
-    saved.locationIds.length === route.locationIds.length &&
-    route.locationIds.every((id) => saved.locationIds.includes(id)),
+    saved.arrivedLocationIds.length<saved.locationIds.length &&
+    saved.locationIds.every(id=>full.locationIds.includes(id)) &&
+    saved.locationIds.filter(id=>!saved.arrivedLocationIds.includes(id)).length===route.locationIds.length &&
+    route.locationIds.every((id) => saved.locationIds.includes(id)&&!saved.arrivedLocationIds.includes(id)),
   );
 
   function start() {
+    if (!places.length || profile.isLoading) return;
     const saved = existing ?? saveRoute(route.title, route.locationIds, {
       sourceRouteId: route.id, isLoop: route.isLoop, featuredLocalStop: route.featuredLocalStop,
     });
@@ -42,12 +55,19 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
   return <section className="space-y-6 text-navy-900">
     <div className="flex flex-wrap items-center justify-between gap-4">
       <h2 className="font-display text-3xl">{t("routeAndStops")} · {places.length}</h2>
-      <button onClick={start} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-sm font-bold text-white hover:bg-navy-700">
+      {places.length>0&&<button disabled={profile.isLoading} onClick={start} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-navy-900 px-6 text-sm font-bold text-white hover:bg-navy-700">
         {existing?.arrivedLocationIds.length ? guideCopy[locale].resume : t("startRoute")} <ArrowRight size={17} />
-      </button>
+      </button>}
     </div>
+    {filtered.length<full.locationIds.length&&<label className="flex min-h-11 items-center gap-3 text-sm font-medium">
+      <input type="checkbox" className="size-5" checked={includeAll} onChange={event=>{setIncludeAll(event.target.checked);setSelected(null)}}/>
+      {copy.all} ({full.locationIds.length-filtered.length})
+    </label>}
+    {!places.length&&<div className="space-y-3 rounded-2xl bg-warm-100 p-5"><p>{copy.empty}</p>
+      <Link href="/plan" className="inline-flex min-h-11 items-center gap-2 font-semibold">{copy.plan}<ArrowRight size={18}/></Link>
+    </div>}
     {route.activeVariant && <p className="rounded-2xl bg-orange-50 p-4">3 Oktober · Leidens Ontzet</p>}
-    <div className="grid gap-6 lg:grid-cols-2">
+    {places.length>0&&<div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <GuideMap cycling={route.type === "cycling"} places={places} active={selected} loop={route.isLoop} onSelect={(id) => {
           setSelected(id);
@@ -68,7 +88,7 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
             : <MapPin className="mr-3 text-navy-700" size={20} />}
         </li>)}
       </ol>
-    </div>
+    </div>}
     {reviewsEnabled && <details>
       <summary className="cursor-pointer py-3 font-semibold">{t("reviews")}</summary>
       <ReviewsTab routeId={route.id} />

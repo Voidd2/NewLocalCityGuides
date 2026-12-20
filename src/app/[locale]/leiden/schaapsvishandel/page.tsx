@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, MapPin, Navigation } from "lucide-react";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { TastingHours } from "@/components/planner/TastingHours";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { schaapsvisPage as copy } from "@/data/city-pages";
 import { getSchaapsvishandelUrl } from "@/data/external-sites";
@@ -73,7 +74,7 @@ export default async function SchaapsvishandelPage({ params }: { params: Promise
             <section key={key} className="flex flex-col items-start rounded-2xl border border-warm-200 bg-white p-5 md:p-6">
               <h2 className="font-display text-2xl leading-tight">{copy[key][locale]}</h2>
               <p className="mt-3 font-semibold">{spot.address}</p>
-              <p className="mb-5 mt-1 text-sm text-slate-600">{key === "shop" ? copy.shopHours[locale] : copy.marketHours[locale]}</p>
+              <TastingHours id={spot.id} locale={locale} />
               <a
                 href={`https://www.google.com/maps/dir/?api=1&destination=${target}&travelmode=walking`}
                 target="_blank"

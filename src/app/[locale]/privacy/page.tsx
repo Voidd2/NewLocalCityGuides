@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { createPageMetadata } from "@/lib/seo";
 import { newsletterCopy } from "@/lib/newsletter-copy";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -61,7 +62,9 @@ export default async function PrivacyPage({
 
           <h2 id="newsletter" className="text-lg font-bold text-navy-800 mt-6">{newsletter.label}</h2>
           <p>{newsletter.data}</p>
+          <p>{newsletter.abuse}</p>
           <p>{newsletter.details}{" "}
+            <Link href="/privacy/newsletter" className="underline underline-offset-4">{newsletter.unsubscribe}</Link>{" · "}
             <a className="underline underline-offset-4" href="mailto:privacy@citywalkstories.com?subject=CityWalkStories%20newsletter">
               {newsletter.help}
             </a>

@@ -44,7 +44,7 @@ describe("CityWalkStories rebrand", () => {
     }
   });
   it("uses server-side sessions while preserving saved-route storage", () => {
-    expect(readFileSync("src/lib/auth-context.tsx", "utf8")).toContain('"/api/auth/status"');
+    expect(readFileSync("src/lib/auth-context.tsx", "utf8")).toContain('"/api/session/status"');
     expect(readFileSync("src/lib/saved-routes.ts", "utf8")).toContain('"ylcg_saved_routes"');
     expect(existsSync("src/lib/auth.ts")).toBe(false);
     expect(readFileSync("src/app/api/auth/login/route.ts", "utf8")).toContain('authenticate(request, "login")');
