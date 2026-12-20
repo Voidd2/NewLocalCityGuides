@@ -21,8 +21,7 @@ See [backend setup](backend-guide.md) and `wrangler.jsonc` for current bindings.
 | `CWS_NEWSLETTER_DAILY_LIMIT` | server config | optional | Positive integer for accepted new addresses per UTC day. Empty means unlimited | local, production |
 | `CWS_NEWSLETTER_SYNC` | server config | optional | Empty for D1 only. Set to `mailerlite-single` only after [provider checks](NEWSLETTER.md) | production |
 | `MAILERLITE_API_KEY`, `MAILERLITE_WEBHOOK_SECRET` | secrets | MailerLite only | Dedicated account API access and signed opt-outs | production |
-| `MAILERLITE_GROUP_ID_NL`, `MAILERLITE_GROUP_ID_EN`, `MAILERLITE_GROUP_ID_DE` | server config | MailerLite only | One distinct group ID per language for Leiden | production |
-| `MAILERLITE_FUTURE_GROUP_ID_NL`, `MAILERLITE_FUTURE_GROUP_ID_EN`, `MAILERLITE_FUTURE_GROUP_ID_DE` | server config | optional | Three additional group IDs only for separate consent to new city news | production |
+| `MAILERLITE_GROUP_ID_NL`, `MAILERLITE_GROUP_ID_EN`, `MAILERLITE_GROUP_ID_DE` | server config | MailerLite only | One fresh group per language for the CityWalkStories newsletter | production |
 
 `LEGAL_BUSINESS_NAME`, `LEGAL_BUSINESS_ADDRESS`, `LEGAL_REGISTRATION_NUMBER` and `PRIVACY_CONTACT_EMAIL` are reserved in `.env.example` for the launch/legal integration. The current pages still contain explicit launch placeholders, so setting these variables alone does not complete the legal launch gate.
 

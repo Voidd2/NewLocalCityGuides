@@ -18,7 +18,6 @@ export const newsletterInput = z.strictObject({
   source: z.enum(newsletterSources),
   version: z.literal(consentVersion),
   consent: z.literal(true),
-  futureCities: z.boolean().default(false),
 });
 
 export const newsletterAction = z.union([
@@ -28,7 +27,7 @@ export const newsletterAction = z.union([
 type Choice = z.infer<typeof newsletterInput>;
 type Action = z.infer<typeof newsletterAction>;
 export type Subscriber = {
-  address_key: string; email: string | null; locale: Choice["locale"]; future_cities: number;
+  address_key: string; email: string | null; locale: Choice["locale"];
   sync_action: "join" | "remove" | null;
 };
 
@@ -73,7 +72,7 @@ export function dailyLimit(value?: string) {
   return Number(value);
 }
 
-const fields = "address_key, email, locale, future_cities, sync_action";
+const fields = "address_key, email, locale, sync_action";
 // Only an explicit submission on the new form may replace a pending legacy request.
 // The historical confirmed_at column now marks acceptance, not proof of mailbox ownership.
 // Check the daily cap and write in the same statement so concurrent requests cannot exceed it.
@@ -85,10 +84,12 @@ export async function requestSubscription(
   const unsubscribe = await identity(secret, "unsubscribe:" + address + ":" + now);
   const start = Math.floor(now / day) * day;
   const count = "SELECT COUNT(*) AS n FROM newsletter_subscriptions WHERE requested_at >= ? AND requested_at < ? AND confirmed_at IS NOT NULL";
+  // future_cities recorded a separate choice on older forms only. The new
+  // newsletter covers all CityWalkStories offers under one versioned consent.
   const member = await db.prepare(`INSERT INTO newsletter_subscriptions
     (address_key, email, locale, future_cities, source, consent_version, consent_text, requested_at, confirmed_at,
      unsubscribe_hash, provider, sync_action)
-    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'mailerlite' THEN 'join' END
+    SELECT ?, ?, ?, 0, ?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'mailerlite' THEN 'join' END
     WHERE ? = 0 OR (${count}) < ?
     ON CONFLICT(address_key) DO UPDATE SET
       locale = excluded.locale, future_cities = excluded.future_cities, source = excluded.source,
@@ -97,8 +98,8 @@ export async function requestSubscription(
       provider = excluded.provider, sync_action = excluded.sync_action
     WHERE confirmed_at IS NULL AND withdrawn_at IS NULL AND consent_version = 'cws-leiden-1'
     RETURNING ${fields}`)
-    .bind(address, input.email, input.locale, Number(input.futureCities), input.source, consentVersion,
-      copy.consent + (input.futureCities ? " " + copy.future : ""), now, now, await digest(unsubscribe), provider,
+    .bind(address, input.email, input.locale, input.source, consentVersion,
+      copy.consent, now, now, await digest(unsubscribe), provider,
       provider, limit, start, start + day, limit).first<Subscriber>();
   const full = !member && limit > 0 && ((await db.prepare(count).bind(start, start + day).first<{ n: number }>())?.n ?? 0) >= limit;
   return { member, full };

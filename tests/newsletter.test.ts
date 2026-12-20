@@ -12,7 +12,7 @@ import { consentVersion, newsletterCopy } from "../src/lib/newsletter-copy";
 const secret = "local-test-secret";
 const email = "test@mail.invalid";
 const choice = newsletterInput.parse({ email, source: "footer", consent: true, locale: "nl", version: consentVersion });
-const provider = { key: "test", groups: { nl: "100", en: "200", de: "300" }, future: { nl: "400", en: "500", de: "600" } };
+const provider = { key: "test", groups: { nl: "100", en: "200", de: "300" } };
 let sql: DatabaseSync;
 let db: D1Database;
 const row = () => sql.prepare("SELECT * FROM newsletter_subscriptions").get();
@@ -52,25 +52,40 @@ async function legacyPending() {
 describe("newsletter permissions", () => {
   it("requires explicit consent, supported source, language and current text", () => {
     for (const bad of [{ email: "wrong" }, { consent: 1 }, { consent: false }, { consent: undefined },
-      { version: "old" }, { locale: "fr" }, { source: "unknown" }, { city: "Madrid" }, { futureCities: "yes" }]) {
+      { version: "old" }, { locale: "fr" }, { source: "unknown" }, { city: "Madrid" }, { futureCities: true }, { futureCities: false }, { version: "cws-leiden-single-2" }]) {
       expect(newsletterInput.safeParse({ ...choice, ...bad }).success).toBe(false);
     }
-    expect(choice.futureCities).toBe(false);
+    expect(choice).not.toHaveProperty("futureCities");
   });
 
   it("activates only on explicit form submission, without a verification token or mail", async () => {
-    const initial = await requestSubscription(db, secret, { ...choice, futureCities: true }, "local", 1);
+    const initial = await requestSubscription(db, secret, choice, "local", 1);
     expect(initial.member?.email).toBe(email);
     expect(row()).toMatchObject({ email, requested_at: 1, city: "Leiden", locale: "nl", source: "footer",
-      confirmed_at: 1, confirm_hash: null, sync_action: null, future_cities: 1,
-      consent_text: newsletterCopy.nl.consent + " " + newsletterCopy.nl.future });
+      confirmed_at: 1, confirm_hash: null, sync_action: null, future_cities: 0,
+      consent_version: "cws-marketing-3", consent_text: newsletterCopy.nl.consent });
     expect((await requestSubscription(db, secret, choice, "local", 2)).member).toBeNull();
-    expect(row().future_cities).toBe(1);
+    expect(row().future_cities).toBe(0);
     await unsubscribe(6);
     await unsubscribe(7);
     expect(row()).toMatchObject({ email: null, withdrawn_at: 6, confirmed_at: 1, confirm_hash: null });
     expect((await requestSubscription(db, secret, choice, "local", 8)).member).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 1])("preserves an existing Leiden subscription and its cities choice %s", async (cities) => {
+    const member = await remote();
+    sql.prepare(`UPDATE newsletter_subscriptions SET consent_version = 'cws-leiden-single-2',
+      consent_text = 'Leiden', future_cities = ?`).run(cities);
+    const previous = row();
+    expect((await requestSubscription(db, secret, choice, "mailerlite")).member).toBeNull();
+    expect(row()).toEqual(previous);
+    expect(await syncMember(db, member, provider)).toBe(false);
+    expect(fetch).not.toHaveBeenCalled();
+    const removed = await unsubscribe();
+    vi.mocked(fetch).mockResolvedValueOnce(new Response(null, {status:404}));
+    expect(await syncMember(db, removed!, provider)).toBe(true);
+    expect(row().withdrawn_at).toBeTruthy();
   });
 
   it("never activates old pending requests, including on schema rerun or old confirmation links", async () => {
@@ -139,12 +154,12 @@ describe("newsletter delivery with simulated providers", () => {
     expect(row()).toMatchObject({ email: null, sync_action: null });
   });
 
-  it("only sends the extra group after separate consent in the matching language", async () => {
-    const item = (await requestSubscription(db, secret, { ...choice, locale: "de", futureCities: true }, "mailerlite"))!;
+  it("syncs one newsletter group for the chosen language", async () => {
+    const item = (await requestSubscription(db, secret, { ...choice, locale: "de" }, "mailerlite"))!;
     const member = item.member!;
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ data: { status: "active" } }));
     expect(await syncMember(db, member, provider)).toBe(true);
-    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({ email, groups: ["300","600"] });
+    expect(JSON.parse(String(vi.mocked(fetch).mock.calls[0][1]?.body))).toEqual({ email, groups: ["300"] });
   });
 
   it("rejects forged webhooks and keeps an upstream unsubscribe final", async () => {

@@ -1,10 +1,10 @@
+import { consentVersion } from "./newsletter-copy";
 import type { Locale } from "../i18n/config";
 import { identity, suppressRemote, type D1Database, type Subscriber } from "./newsletter";
 
 export type MailerLite = {
   key: string;
   groups: Record<Locale, string>;
-  future?: Record<Locale, string>;
 };
 
 async function remoteRequest(config: MailerLite, endpoint: string, method = "GET", data?: object) {
@@ -32,8 +32,8 @@ export async function syncMember(db: D1Database, entry: Subscriber, config?: Mai
   if (!config || !entry.email) return false;
   try {
     const current = await db.prepare(`SELECT sync_action FROM newsletter_subscriptions WHERE address_key = ?
-      AND (sync_action = 'remove' OR (confirmed_at IS NOT NULL AND withdrawn_at IS NULL))`)
-      .bind(entry.address_key).first<{ sync_action: string | null }>();
+      AND (sync_action = 'remove' OR (confirmed_at IS NOT NULL AND withdrawn_at IS NULL AND consent_version = ?))`)
+      .bind(entry.address_key, consentVersion).first<{ sync_action: string | null }>();
     if (current?.sync_action !== entry.sync_action) return false;
     if (entry.sync_action === "remove") {
       if (!await unsubscribe(config, entry.email)) return false;
@@ -41,7 +41,6 @@ export async function syncMember(db: D1Database, entry: Subscriber, config?: Mai
       return true;
     }
     const groups = [config.groups[entry.locale]];
-    if (entry.future_cities && config.future) groups.push(config.future[entry.locale]);
     const response = await remoteRequest(config, "", "POST", { email: entry.email, groups });
     if (response.status === 422) {
       const existing = await remoteRequest(config, "/" + encodeURIComponent(entry.email));

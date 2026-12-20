@@ -35,14 +35,9 @@ export function mailerLiteConfig(): MailerLite | undefined {
   const groups = {
     nl: env.MAILERLITE_GROUP_ID_NL ?? "", en: env.MAILERLITE_GROUP_ID_EN ?? "", de: env.MAILERLITE_GROUP_ID_DE ?? "",
   };
-  const future = {
-    nl: env.MAILERLITE_FUTURE_GROUP_ID_NL ?? "", en: env.MAILERLITE_FUTURE_GROUP_ID_EN ?? "",
-    de: env.MAILERLITE_FUTURE_GROUP_ID_DE ?? "",
-  };
-  const useFuture = Object.values(future).some(Boolean);
-  const ids = [...Object.values(groups), ...(useFuture ? Object.values(future) : [])];
+  const ids = Object.values(groups);
   if (local || !key || !webhookSecret || !ids.every(id => /^\d+$/.test(id)) || new Set(ids).size !== ids.length) return;
-  return { key, groups, future: useFuture ? future : undefined };
+  return { key, groups };
 }
 
 export async function newsletterBody(request: Request) {

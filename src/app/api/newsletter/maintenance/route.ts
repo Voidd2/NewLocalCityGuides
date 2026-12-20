@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { consentVersion } from "@/lib/newsletter-copy";
 import { identity, purgeNewsletter, withdraw, type Subscriber } from "@/lib/newsletter";
 import { syncMember } from "@/lib/newsletter-provider";
 import { mailerLiteConfig, mailerLiteSignupsEnabled, newsletterContext, unavailable } from "@/lib/newsletter-server";
@@ -22,14 +23,17 @@ export async function POST(request: Request) {
       return privateJson({ pending }, pending ? 202 : 200);
     }
     await purgeNewsletter(db);
-    const batch = await db.prepare(`SELECT address_key, email, locale, future_cities, sync_action
+    const batch = await db.prepare(`SELECT address_key, email, locale, sync_action
       FROM newsletter_subscriptions WHERE sync_action = 'remove'
-        OR (? = 1 AND sync_action = 'join' AND confirmed_at IS NOT NULL AND withdrawn_at IS NULL)
-      ORDER BY withdrawn_at IS NOT NULL DESC, requested_at LIMIT 5`).bind(Number(mailerLiteSignupsEnabled())).all<Subscriber>();
+        OR (? = 1 AND sync_action = 'join' AND consent_version = ? AND confirmed_at IS NOT NULL AND withdrawn_at IS NULL)
+      ORDER BY withdrawn_at IS NOT NULL DESC, requested_at LIMIT 5`).bind(Number(mailerLiteSignupsEnabled()), consentVersion).all<Subscriber>();
     const config = mailerLiteConfig();
     await Promise.all(batch.results.map(entry => syncMember(db, entry, config)));
-    const remaining = await db.prepare("SELECT COUNT(*) AS count FROM newsletter_subscriptions WHERE sync_action IS NOT NULL")
-      .first<{ count: number }>();
-    return privateJson({ remaining: remaining?.count });
+    const queue = await db.prepare(`SELECT
+      COUNT(*) FILTER (WHERE sync_action = 'remove' OR (sync_action = 'join' AND consent_version = ?)) AS remaining,
+      COUNT(*) FILTER (WHERE sync_action = 'join' AND consent_version <> ?) AS legacy
+      FROM newsletter_subscriptions WHERE sync_action IS NOT NULL`)
+      .bind(consentVersion, consentVersion).first<{ remaining: number; legacy: number }>();
+    return privateJson({ remaining: queue?.remaining, legacy: queue?.legacy });
   } catch { return unavailable(); }
 }

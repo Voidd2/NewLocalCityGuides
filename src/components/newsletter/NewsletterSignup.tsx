@@ -30,7 +30,7 @@ export function NewsletterSignup({ variant = "compact", source }: SignupProps) {
         credentials: "omit",
         signal: AbortSignal.timeout(14000),
         body: JSON.stringify({
-          email: data.get("email"), website: data.get("website"), consent: data.has("consent"), futureCities: data.has("futureCities"),
+          email: data.get("email"), website: data.get("website"), consent: data.has("consent"),
           source: source ?? (wide ? "home" : "footer"), version: consentVersion, locale,
         }),
       });
@@ -57,7 +57,6 @@ export function NewsletterSignup({ variant = "compact", source }: SignupProps) {
           <input aria-label={copy.email} name="email" type="email" maxLength={254} required autoComplete="email" placeholder={copy.email} />
         </div>
         <label><input name="consent" type="checkbox" required /><span>{copy.consent}</span></label>
-        <label><input name="futureCities" type="checkbox" /><span>{copy.future}</span></label>
         <div className={styles.row}>
           <button type="submit" disabled={status === "busy"}>
             {status === "busy" ? copy.busy : copy.submit} <ArrowRight size={17} />
