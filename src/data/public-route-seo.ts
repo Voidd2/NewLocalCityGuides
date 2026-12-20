@@ -45,7 +45,7 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         intro: "Hoe ziet Leiden eruit vanaf een middeleeuwse vesting? En wat zie je als je tussen de klinkers van de Breestraat kijkt? Op deze wandeling wisselen vergezichten en kleine sporen van het verleden elkaar af.",
         whyChoose: "Reken op anderhalf tot twee uur voor negen verhalen, met de terugweg naar het beginpunt. De Burcht heeft trappen. Je kunt ook beneden blijven. Neem bij bewoonde hofjes de tijd om vanaf de straat te kijken.",
         highlights: [
-          { name: "De Burcht van Leiden", summary: "Een verhoogde plek midden in de stad met uitzicht over de historische daken.", entitySlug: "de-burcht" },
+          { name: "De Burcht van Leiden", summary: "Ontdek waarom gravin Ada in 1203 op deze heuvel bescherming zocht tegen haar eigen oom.", entitySlug: "de-burcht" },
           { name: "Pieterskerk en omgeving", summary: "Een buurt vol universiteitsgeschiedenis, hofjes en verhalen over Leidse inwoners.", entitySlug: "pieterskerk" },
           { name: "Rembrandts geboorteomgeving", summary: "Ontdek waar Rembrandt opgroeide en hoe Leiden zijn jonge jaren vormde.", entitySlug: "weddesteeg" },
         ],
@@ -57,7 +57,7 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         intro: "What does Leiden look like from a medieval fortress? And what can you spot between the paving stones of Breestraat? On this walk, broad views alternate with tiny clues to the past.",
         whyChoose: "Allow an hour and a half to two hours for nine stories and the walk back to the start. De Burcht has steps. You can also stay at street level. View residential courtyards from the street.",
         highlights: [
-          { name: "De Burcht of Leiden", summary: "A raised historic stronghold with views across the old city roofs.", entitySlug: "de-burcht" },
+          { name: "De Burcht of Leiden", summary: "Discover why Countess Ada fled to this hill in 1203 to escape her own uncle.", entitySlug: "de-burcht" },
           { name: "Pieterskerk quarter", summary: "University history, hidden courtyards and stories about Leiden's residents.", entitySlug: "pieterskerk" },
           { name: "Rembrandt's early neighbourhood", summary: "See where Rembrandt grew up and how Leiden shaped his early years.", entitySlug: "weddesteeg" },
         ],
@@ -69,7 +69,7 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         intro: "Wie sieht Leiden von einer mittelalterlichen Festung aus? Und was verbirgt sich zwischen den Pflastersteinen der Breestraat? Auf diesem Spaziergang wechseln sich weite Ausblicke und kleine Spuren der Vergangenheit ab.",
         whyChoose: "Plane für neun Geschichten und den Rückweg zum Ausgangspunkt anderthalb bis zwei Stunden ein. Zur Burcht führen Treppen. Du kannst auch unten bleiben. Betrachte bewohnte Hofjes von der Straße aus.",
         highlights: [
-          { name: "De Burcht van Leiden", summary: "Eine historische Anhöhe mit Blick über die Dächer der Altstadt.", entitySlug: "de-burcht" },
+          { name: "De Burcht van Leiden", summary: "Erfahre, warum Gräfin Ada 1203 auf diesem Hügel Schutz vor ihrem eigenen Onkel suchte.", entitySlug: "de-burcht" },
           { name: "Pieterskerk-Viertel", summary: "Universitätsgeschichte, Hofjes und Geschichten über Leidener Bewohner.", entitySlug: "pieterskerk" },
           { name: "Rembrandts frühes Viertel", summary: "Entdecke, wo Rembrandt aufwuchs und wie Leiden seine Jugend prägte.", entitySlug: "weddesteeg" },
         ],

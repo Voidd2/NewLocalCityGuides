@@ -8,6 +8,8 @@ CityWalkStories helpt toeristen op hun eigen tempo een stad te ontdekken. Begin 
 
 De terugkerende proef is een toerist bij de Waag. Na een bewuste locatiekeuze begint het bezoek daar. Wie geen locatie deelt kan ieder vast startpunt zelf aanwijzen. Laat de tijdkeuze op Vrij staan tot de wandelaar een duur kiest. Stem de stops af op interesses en eventuele favorieten en kies een volgorde via straten en bruggen. Geef de extra tijd van een omweg aan. Maak terugkeren, overslaan en hervatten makkelijk. Klikken op de bestemming moet keuze bieden tussen Google Maps en Apple Kaarten. De gebruiker bevestigt een bezoek.
 
+Leg op een swipkaart meteen uit waarom de plek er is of wat er gebeurde. Kies waar mogelijk één concreet menselijk verhaal. Bij de Burcht is dat de vlucht van gravin Ada in 1203. Ga uit van bezoekers die geen Leidse straatnamen kennen. Gebruik herkenbare details voor de weg naar de ingang. Bewaar straatnamen voor adres en navigatie.
+
 ## Wat er lokaal is gebouwd
 
 - Open [de planner](http://localhost:3123/nl/plan?start=L023). De lokale aanbevelingen gebruiken gelijkenis met bewaarde favorieten, de gekozen interesse, swipevoorkeuren en loopafstanden. Voor het plannen is geen taalmodel nodig. De [technische verantwoording](WANDELNETWERK.md) beschrijft de aannames en de [GPS-handleiding](GPS-ROUTES-AND-MAPS.md) het herstel na uitval.

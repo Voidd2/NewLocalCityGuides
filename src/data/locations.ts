@@ -24,9 +24,9 @@ const records: Omit<LocationData, "shortDescription">[] = [
     slug: "de-burcht",
     name: "De Burcht van Leiden",
     shortDescriptionLocalized: {
-      nl: "Loop vanaf de Burgsteeg naar de heuvel. Onder de ronde muur van De Burcht ligt een berg aarde die mensen hier laag voor laag hebben opgeworpen.",
-      en: "Approach the hill from Burgsteeg. The circular wall of De Burcht stands on a mound built by hand, layer upon layer.",
-      de: "Geh von der Burgsteeg zum Hügel. Unter der Ringmauer der Burcht liegt ein Hügel, den Menschen hier Schicht für Schicht aufgeschüttet haben.",
+      nl: "Bij een aanval konden mensen op deze heuvel schuilen. In 1203 vluchtte gravin Ada hierheen voor haar eigen oom.",
+      en: "People took shelter on this hill during attacks. In 1203, Countess Ada fled here to escape her own uncle.",
+      de: "Bei Angriffen bot dieser Hügel Schutz. 1203 floh Gräfin Ada vor ihrem eigenen Onkel hierher.",
     },
     mainTheme: "Origins of the city",
     categories: ["macht", "middeleeuwen"],

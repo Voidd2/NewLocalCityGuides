@@ -11,79 +11,46 @@ function edition(text: LocalizedStory, transcript?: LocalizedStory): LocationSto
   return { readingText: text, voiceOver: transcript ?? text };
 }
 
+const burcht: LocalizedStory = {
+  nl: `Bij een aanval konden de mensen die hier woonden met hun vee de heuvel op vluchten. Kijk eens naar de helling. Wie hen wilde bereiken, moest omhoog, in het volle zicht van de verdedigers.
+
+Waarom juist hier? Vlak bij de heuvel komen twee armen van de Rijn samen. Vanaf de top kon je in de gaten houden wie er over het water aankwam. Rond het jaar 900 maakten mensen op deze plek een heuvel met een omheining van houten palen. Ze maakten de heuvel steeds hoger. Uiteindelijk stak hij zo’n tien meter boven de omgeving uit.
+
+In de twaalfde eeuw maakte het hout plaats voor een stenen muur. Hoeveel bescherming bood die? Dat ondervond gravin Ada van Holland in 1203.
+
+Na de dood van haar vader maakte ook haar oom Willem aanspraak op het graafschap Holland. Ada vluchtte naar de Burcht. Stel je voor dat je naast haar boven op de muur staat. Je kunt de mannen van Willem zien aankomen. Maar als ze de heuvel omsingelen, hoe kom je dan zelf nog weg?
+
+Na een kort beleg viel de Burcht. Ada werd gevangengenomen en naar het eiland Texel gebracht.
+
+Kijk nu naar de huizen rond de heuvel. Terwijl Leiden groeide, kwam de Burcht midden tussen de straten te liggen. In de veertiende eeuw had de stad haar eigen muren en verloor de Burcht haar rol in de verdediging. Wie nu naar boven klimt, ziet vooral de daken van de stad die eromheen groeide.`,
+  en: `When attackers approached, people living here could take their livestock up this hill to safety. Look at the slope. Anyone coming after them had to climb it in full view of the defenders.
+
+Why here? Two branches of the Rhine meet near the hill. From the top, you could watch who was coming along either waterway. Around the year 900, people built a mound here and surrounded the top with wooden stakes. Over time they raised the mound until it stood about ten metres above the surrounding land.
+
+In the twelfth century, a stone wall replaced the timber fence. How much protection did it offer? In 1203, Countess Ada of Holland found out.
+
+When her father died, her uncle William also laid claim to the county of Holland. Ada fled to this stronghold. Imagine standing beside her on the wall. You can see William’s men approaching. But once they surround the hill, how do you get out?
+
+The stronghold fell after a short siege. Ada was captured and taken to the island of Texel.
+
+Look at the houses around the hill today. As Leiden grew, streets closed in on the stronghold. By the fourteenth century, the city had walls of its own and the Burcht had lost its defensive role. Climb up today and you look out over the rooftops of the city that grew around it.`,
+  de: `Bei einem Angriff konnten die Menschen aus der Umgebung mit ihrem Vieh auf diesen Hügel fliehen. Schau dir den Hang an. Wer ihnen folgte, musste vor den Augen der Verteidiger den steilen Hang hinauf.
+
+Warum gerade hier? Ganz in der Nähe treffen zwei Rheinarme aufeinander. Von oben konnte man sehen, wer sich auf dem Wasser näherte. Um das Jahr 900 schütteten die Menschen hier einen Hügel auf und umgaben die Kuppe mit einem Zaun aus Holzpfählen. Mit der Zeit erhöhten sie den Hügel, bis er seine Umgebung um etwa zehn Meter überragte.
+
+Im zwölften Jahrhundert ersetzte eine Steinmauer den Holzzaun. Wie viel Schutz bot sie? Das erlebte Gräfin Ada von Holland im Jahr 1203.
+
+Nach dem Tod ihres Vaters erhob auch ihr Onkel Wilhelm Anspruch auf die Grafschaft Holland. Ada floh in die Burcht. Stell dir vor, du stehst neben ihr auf der Mauer. Du siehst Wilhelms Männer kommen. Aber wie kommst du selbst noch hinaus, wenn sie den Hügel umzingeln?
+
+Nach kurzer Belagerung fiel die Burg. Ada geriet in Gefangenschaft und wurde auf die Insel Texel gebracht.
+
+Schau dir die Häuser rund um den Hügel an. Als Leiden wuchs, rückten die Straßen immer näher an die Burg heran. Im vierzehnten Jahrhundert hatte die Stadt eigene Mauern und die Burcht verlor ihre Bedeutung für die Verteidigung. Wer heute hinaufsteigt, blickt über die Dächer der Stadt, die um die Burg herum gewachsen ist.`,
+};
+
 const locationStories: Record<string, LocationStory> = {
-  L001: edition({
-    nl: `Kijk eens omhoog. Die heuvel waarop de Burcht staat? Die hoort hier eigenlijk niet. Hij is door mensen gemaakt. Laag voor laag. Aarde die naar deze plek werd gebracht en opgestapeld, totdat er midden tussen het water een veilige hoogte ontstond.
-
-En om te begrijpen waarom... moet je bijna alles wat je nu om je heen ziet wegdenken. Geen winkels. Geen terrassen. Geen universiteit. Geen stenen grachtenpanden. Zelfs Leiden als echte stad bestaat nog niet.
-
-Je staat in een nat landschap van rivieren, modder, riet en kleine nederzettingen. Juist hier komen belangrijke waterwegen bij elkaar. En ergens in de negende of tiende eeuw beginnen mensen deze heuvel op te werpen. Archeologisch onderzoek laat zien dat de motte volledig kunstmatig is. Rond het jaar 1000 stond hier waarschijnlijk al een houten bouwwerk en de heuvel werd uiteindelijk ongeveer tien meter boven zijn omgeving gebracht.
-
-Stel je voor dat er gevaar dreigt. Je pakt wat je kunt dragen. Misschien neem je vee mee. Je klimt omhoog, achter een houten palissade, en kijkt vanaf deze plek naar het vlakke land beneden.
-
-Later verandert hout in steen. Onder graaf Dirk VI wordt een stenen ringmuur aangelegd. De Burcht wordt een plaats van macht. Hier zetelen burggraven die rechten hebben waar gewone Leidenaren weinig tegen kunnen beginnen: belastingen innen, bestuurders benoemen, controle uitoefenen over grond en handel.
-
-Maar kijk goed naar de Burcht. Je ziet geen enorm kasteel met torens, slaapzalen en ridderzalen. Dat is belangrijk. Dit was geen sprookjeskasteel zoals je dat misschien voor je ziet wanneer je het woord “burcht” hoort. Het was een versterkte plek op een motte: een verdedigbaar punt dat boven de omgeving uitstak.
-
-En dan groeit Leiden. Huizen verschijnen. Straten ontstaan. Kerken steken boven de daken uit. Grachten vormen zich rondom de bebouwing. Langzaam gebeurt iets merkwaardigs: de vesting die ooit boven een kleine nederzetting lag, komt midden in een stad te liggen.
-
-Loop straks naar boven. Draai op de weergang langzaam een rondje. De Pieterskerk. De Hooglandse Kerk. De daken. De grachten. Bijna alles wat je ziet kwam ná deze heuvel. En misschien is dat het mooiste aan de Burcht: je kijkt hier niet alleen óver Leiden.
-
-Je kijkt vanaf een plek waar het verhaal van Leiden al begon voordat Leiden de stad werd die je nu ziet.`,
-    en: `Look up for a moment. That hill beneath the Burcht does not naturally belong here. People built it. Layer by layer, earth was carried to this spot and piled up until a defensive mound rose above a landscape dominated by water. Now try to remove modern Leiden from your view.
-
-No cafés. No university. No brick canal houses. No busy shopping streets. In fact, Leiden is not yet a city at all.
-
-Around you is a wet landscape of rivers, reeds, mud and scattered settlement. Several waterways meet nearby, making this a strategically important place. Archaeological research shows that the mound was entirely man-made and that its earliest phases date to roughly the ninth or tenth century. By around the year 1000 there was already a wooden structure here. Over time, the mound was raised until it stood roughly ten metres above its surroundings.
-
-Imagine danger approaching. You take what you can carry. Livestock may be driven uphill with you. Behind a wooden palisade, this elevated ground offers something precious in a flat landscape: protection.
-
-Eventually, timber gives way to stone. Under Count Dirk VI a stone ring wall replaces an earlier wooden enclosure. The site also becomes a centre of local power. Medieval castellans based here possessed significant rights, including collecting taxes and influencing local administration.
-
-But do not picture a giant fairy-tale castle. There were no huge royal apartments or dramatic towers like those of later castles. This was a motte stronghold: a fortified position built around an artificial mound. Then Leiden began to grow around it.
-
-Houses multiplied. Streets formed. Churches rose above the rooftops. Waterways became part of an increasingly dense urban landscape. A fortress that had once stood above a small settlement slowly found itself surrounded by a city. When you climb to the top, walk around the circular wall.
-
-Look for the Pieterskerk. Find the Hooglandse Kerk. Follow the canals through the roofs below you. Almost everything in that panorama belongs to chapters that came later. And that may be the most powerful thing about standing here. The Burcht is not simply a viewpoint over Leiden.
-
-It is a viewpoint from almost before Leiden itself. People stood on this mound when the skyline around you did not yet exist. The city you see below grew around this place. So as you look out over modern Leiden, remember: you are standing on one of the places from which its story began.`,
-    de: `Schauen Sie einmal nach oben. Dieser Hügel unter der Burcht ist nicht natürlich entstanden. Menschen haben ihn geschaffen. Schicht für Schicht wurde Erde herangeschafft und aufgeschüttet, bis sich mitten in einer wasserreichen Landschaft ein geschützter, erhöhter Ort befand.
-
-Versuchen Sie nun, das heutige Leiden gedanklich verschwinden zu lassen. Keine Cafés. Keine Universität. Keine prächtigen Grachtenhäuser. Keine Einkaufsstraßen. Leiden ist noch nicht einmal die Stadt, die wir heute kennen.
-
-Um Sie herum liegen Wasserläufe, Schilf, feuchter Boden und kleine Ansiedlungen. Gerade hier treffen wichtige Wasserwege aufeinander. Archäologische Untersuchungen zeigen, dass die Motte vollständig künstlich angelegt wurde und ihre ersten Bauphasen wahrscheinlich in das 9. oder 10. Jahrhundert zurückreichen. Um das Jahr 1000 befand sich bereits ein hölzernes Bauwerk auf dem Hügel. Später wurde er weiter erhöht – bis ungefähr zehn Meter über seine Umgebung.
-
-Stellen Sie sich vor, Gefahr nähert sich. Sie nehmen mit, was Sie tragen können. Vielleicht wird sogar das Vieh mit auf den Hügel getrieben. Hinter einer hölzernen Palisade bietet die Höhe Schutz.
-
-Später wird aus Holz Stein. Unter Graf Dirk VI entsteht eine steinerne Ringmauer. Gleichzeitig wird die Burcht zu einem Ort politischer Macht. Burggrafen besitzen hier wichtige Rechte, erheben Abgaben und haben Einfluss auf die Verwaltung der jungen Siedlung.
-
-Doch stellen Sie sich kein riesiges Märchenschloss vor. Die Burcht war vor allem eine befestigte Anlage auf einer Motte – ein strategisch erhöhter und verteidigbarer Punkt. Dann wächst Leiden. Häuser entstehen. Straßen entwickeln sich. Kirchen ragen über die Dächer. Wasserläufe werden Teil einer immer dichter bebauten Stadt.
-
-Die Befestigung, die einst über einer kleinen Siedlung lag, befindet sich plötzlich mitten in Leiden. Gehen Sie nachher hinauf und laufen Sie langsam über den Wehrgang. Suchen Sie die Pieterskerk. Die Hooglandse Kerk. Folgen Sie mit den Augen den Grachten.
-
-Fast alles, was Sie dort sehen, entstand später. Und genau darin liegt die besondere Wirkung dieses Ortes. Von hier oben sehen Sie nicht nur Leiden. Sie stehen an einem Ort, dessen Geschichte älter ist als ein großer Teil der Stadt unter Ihnen.
-
-Menschen haben hier hinuntergeblickt, als die heutige Skyline noch nicht existierte. Die Stadt ist gewissermaßen um diesen Hügel herumgewachsen.`,
-  }, {
-    nl: `Kijk eens omhoog.
-Die heuvel waarop de Burcht staat? Die hoort hier eigenlijk niet.
-Hij is door mensen gemaakt. Laag voor laag. Aarde die naar deze plek werd gebracht en opgestapeld, totdat er midden tussen het water een veilige hoogte ontstond.
-En om te begrijpen waarom... moet je bijna alles wat je nu om je heen ziet wegdenken.
-Geen winkels. Geen terrassen. Geen universiteit. Geen stenen grachtenpanden. Zelfs Leiden als echte stad bestaat nog niet.
-Je staat in een nat landschap van rivieren, modder, riet en kleine nederzettingen. Juist hier komen belangrijke waterwegen bij elkaar. En ergens in de negende of tiende eeuw beginnen mensen deze heuvel op te werpen. Archeologisch onderzoek laat zien dat de motte volledig kunstmatig is. Rond het jaar 1000 stond hier waarschijnlijk al een houten bouwwerk en de heuvel werd uiteindelijk ongeveer tien meter boven zijn omgeving gebracht.
-Stel je voor dat er gevaar dreigt.
-Je pakt wat je kunt dragen. Misschien neem je vee mee. Je klimt omhoog, achter een houten palissade, en kijkt vanaf deze plek naar het vlakke land beneden.
-Later verandert hout in steen. Onder graaf Dirk VI wordt een stenen ringmuur aangelegd. De Burcht wordt een plaats van macht. Hier zetelen burggraven die rechten hebben waar gewone Leidenaren weinig tegen kunnen beginnen: belastingen innen, bestuurders benoemen, controle uitoefenen over grond en handel.
-Maar kijk goed naar de Burcht.
-Je ziet geen enorm kasteel met torens, slaapzalen en ridderzalen. Dat is belangrijk. Dit was geen sprookjeskasteel zoals je dat misschien voor je ziet wanneer je het woord “burcht” hoort. Het was een versterkte plek op een motte: een verdedigbaar punt dat boven de omgeving uitstak.
-En dan groeit Leiden.
-Huizen verschijnen. Straten ontstaan. Kerken steken boven de daken uit. Grachten vormen zich rondom de bebouwing. Langzaam gebeurt iets merkwaardigs: de vesting die ooit boven een kleine nederzetting lag, komt midden in een stad te liggen.
-Loop straks naar boven.
-Draai op de weergang langzaam een rondje.
-De Pieterskerk. De Hooglandse Kerk. De daken. De grachten.
-Bijna alles wat je ziet kwam ná deze heuvel.
-En misschien is dat het mooiste aan de Burcht: je kijkt hier niet alleen óver Leiden.
-Je kijkt vanaf een plek waar het verhaal van Leiden al begon voordat Leiden de stad werd die je nu ziet.`,
+  // The existing English recording has its own verbatim transcript.
+  L001: edition(burcht, {
+    ...burcht,
     en: `Look up for a moment.
 That hill beneath the Burcht does not naturally belong here.
 People built it.
@@ -109,31 +76,6 @@ It is a viewpoint from almost before Leiden itself.
 People stood on this mound when the skyline around you did not yet exist. The city you see below grew around this place.
 So as you look out over modern Leiden, remember:
 you are standing on one of the places from which its story began.`,
-    de: `Schauen Sie einmal nach oben.
-Dieser Hügel unter der Burcht ist nicht natürlich entstanden.
-Menschen haben ihn geschaffen.
-Schicht für Schicht wurde Erde herangeschafft und aufgeschüttet, bis sich mitten in einer wasserreichen Landschaft ein geschützter, erhöhter Ort befand.
-Versuchen Sie nun, das heutige Leiden gedanklich verschwinden zu lassen.
-Keine Cafés. Keine Universität. Keine prächtigen Grachtenhäuser. Keine Einkaufsstraßen. Leiden ist noch nicht einmal die Stadt, die wir heute kennen.
-Um Sie herum liegen Wasserläufe, Schilf, feuchter Boden und kleine Ansiedlungen. Gerade hier treffen wichtige Wasserwege aufeinander. Archäologische Untersuchungen zeigen, dass die Motte vollständig künstlich angelegt wurde und ihre ersten Bauphasen wahrscheinlich in das 9. oder 10. Jahrhundert zurückreichen. Um das Jahr 1000 befand sich bereits ein hölzernes Bauwerk auf dem Hügel. Später wurde er weiter erhöht – bis ungefähr zehn Meter über seine Umgebung.
-Stellen Sie sich vor, Gefahr nähert sich.
-Sie nehmen mit, was Sie tragen können. Vielleicht wird sogar das Vieh mit auf den Hügel getrieben. Hinter einer hölzernen Palisade bietet die Höhe Schutz.
-Später wird aus Holz Stein. Unter Graf Dirk VI entsteht eine steinerne Ringmauer. Gleichzeitig wird die Burcht zu einem Ort politischer Macht. Burggrafen besitzen hier wichtige Rechte, erheben Abgaben und haben Einfluss auf die Verwaltung der jungen Siedlung.
-Doch stellen Sie sich kein riesiges Märchenschloss vor.
-Die Burcht war vor allem eine befestigte Anlage auf einer Motte – ein strategisch erhöhter und verteidigbarer Punkt.
-Dann wächst Leiden.
-Häuser entstehen. Straßen entwickeln sich. Kirchen ragen über die Dächer. Wasserläufe werden Teil einer immer dichter bebauten Stadt.
-Die Befestigung, die einst über einer kleinen Siedlung lag, befindet sich plötzlich mitten in Leiden.
-Gehen Sie nachher hinauf und laufen Sie langsam über den Wehrgang.
-Suchen Sie die Pieterskerk.
-Die Hooglandse Kerk.
-Folgen Sie mit den Augen den Grachten.
-Fast alles, was Sie dort sehen, entstand später.
-Und genau darin liegt die besondere Wirkung dieses Ortes.
-Von hier oben sehen Sie nicht nur Leiden.
-Sie stehen an einem Ort, dessen Geschichte älter ist als ein großer Teil der Stadt unter Ihnen.
-Menschen haben hier hinuntergeblickt, als die heutige Skyline noch nicht existierte.
-Die Stadt ist gewissermaßen um diesen Hügel herumgewachsen.`,
   }),
   L002: edition({
     nl: `Luister eens naar de markt om je heen. Stemmen. Tassen. Fietsbellen. Een verkoper die iets roept. Misschien ruik je gebakken vis, brood of koffie. Het klinkt modern. Maar het idee achter deze plek is dat helemaal niet.

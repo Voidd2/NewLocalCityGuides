@@ -20,9 +20,9 @@ const departures: Partial<Record<string, Departure>> = {
     // The gate, before the stairs. https://www.openstreetmap.org/node/473208777
     coords: { lat: 52.1587506, lng: 4.4929145 },
     tip: {
-      nl: "Je kunt het eerste verhaal al bij de poort aan de Burgsteeg openen, vóór de trap.",
-      en: "You can open the first story at the gate on Burgsteeg, before the steps.",
-      de: "Du kannst die erste Geschichte schon am Tor in der Burgsteeg vor der Treppe öffnen.",
+      nl: "Zoek de poort met de leeuw erboven. Je kunt het eerste verhaal al beneden lezen, vóór de trap.",
+      en: "Look for the gate with a lion on top. You can read the first story here without climbing the steps.",
+      de: "Such das Tor mit dem Löwen darüber. Du kannst die erste Geschichte schon unten vor der Treppe lesen.",
     },
   },
   "buiten-de-stad": {

@@ -83,9 +83,9 @@ function locationCopy(location: LocationData): Pick<PublicEntity, "intro" | "why
 // Standalone public observations authored for a visitor standing at each landmark.
 const stopDetails: Record<string, LocalizedCopy> = {
   L001: {
-    nl: "Klim de trap op en kijk tussen de kantelen door. Hier, tussen twee armen van de Rijn, lag al een houten omheining voordat er een stenen muur stond. Probeer vanaf de muur de loop van het water te volgen tussen de daken.",
-    en: "Climb the steps and look between the battlements. A wooden enclosure stood here between two branches of the Rhine before the stone wall was built. See if you can trace the water through the rooftops.",
-    de: "Steig die Treppe hinauf und schau zwischen den Zinnen hindurch. Zwischen zwei Rheinarmen stand hier schon vor der Steinmauer eine hölzerne Umzäunung. Kannst du den Verlauf des Wassers zwischen den Dächern erkennen?",
+    nl: "Hier komen twee armen van de Rijn samen. Wie de heuvel verdedigde, kon beide waterwegen in de gaten houden. Kun je tussen de daken het water nog zien?",
+    en: "Two branches of the Rhine meet here. From this hill the defenders could watch both waterways. Can you still see the water between the rooftops?",
+    de: "Hier treffen zwei Rheinarme aufeinander. Vom Hügel aus konnten die Verteidiger beide Wasserwege im Blick behalten. Entdeckst du zwischen den Dächern noch das Wasser?",
   },
   L003: {
     nl: "Ga aan de kant van de Nieuwe Rijn staan en kijk onder het dak door. De open zijkanten geven de brug iets van een markthal. Stel je voor dat je met een zak graan van de kade komt. Waar zou je die bij regen neerzetten?",

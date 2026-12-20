@@ -107,7 +107,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
               <ArrowUpRight size={18} />
             </Link>
           )}
-          {hasDetail && entity.sourceId !== "L001" && <p>{entity.whyVisit[locale]}</p>}
+          {hasDetail && <p>{entity.whyVisit[locale]}</p>}
           {spot?.eventDates && <p>{formatEventDates(spot.eventDates, locale)}</p>}
           {entity.coords && (
             <div className="walk-actions">
