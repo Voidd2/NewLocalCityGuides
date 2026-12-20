@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps) {
   const t = plannerCopy[locale];
   return createDynamicMetadata({
     locale,
-    title: t.title + " · Leiden",
+    title: t.title,
     description: t.intro,
     path: "/plan",
     image: "/images/leiden/koornbrug.webp",

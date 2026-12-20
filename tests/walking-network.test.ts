@@ -11,7 +11,7 @@ import { schaapsvisLocations } from "../src/data/schaapsvis";
 const data = JSON.parse(readFileSync("public/routing/leiden.json", "utf8"));
 const graph = new WalkingNetwork(data);
 const now = new Date("2026-12-19T10:00:00Z");
-const base = { start: "L023", interest: "highlights", minutes: 60, loop: true, fish: false, now } as const;
+const base = { start: "L023", minutes: 60, loop: true, fish: false, now } as const;
 const pin = (id: string) => getRoutePlaceById(id)!.coords!;
 
 describe("Leiden walking graph", () => {
@@ -49,6 +49,37 @@ describe("Leiden walking graph", () => {
       expect(walk.meters).toBeGreaterThan(0);
     }
   }, 30000);
+  it("keeps the complete Leiden circuit from every featured start, including when walking with children", () => {
+    const ids = [
+      "L023", "L002", "L001", "L019", "L003", "L031", "L006",
+      "L010", "L039", "L016", "L017", "L015", "L024",
+    ];
+    const standard = { ...base, minutes: 0 };
+    for (const [index, start] of ids.entries()) {
+      const expected = [...ids.slice(index), ...ids.slice(0, index)];
+      const walk = planWalk(graph, { ...standard, start })!;
+      expect(walk.ids).toEqual(expected);
+      expect(walk.meters).toBeCloseTo(graph.path([...expected.map(pin), pin(start)])!.meters);
+      expect(planWalk(graph, { ...standard, start: pin(start), family: true })!.ids).toEqual(expected);
+    }
+    const fromStation = planWalk(graph, { ...standard, start: { lat: 52.16618, lng: 4.48217 } })!;
+    expect(fromStation.ids[0]).toBe("L015");
+    expect(new Set(fromStation.ids)).toEqual(new Set(ids));
+    expect(fromStation.approach).toBeGreaterThan(300);
+    for (const start of ["L029", "S060", "S061", "S032", "S097"]) {
+      const walk = planWalk(graph, { ...standard, start })!;
+      expect(walk.ids[0]).toBe(start);
+      expect(walk.ids).toEqual(expect.arrayContaining(ids));
+      expect(walk.stories).toBe(start === "L029" ? 14 : 13);
+    }
+    expect(planWalk(graph, { ...standard, excluded: ids })!.ids.every((id) => !ids.includes(id))).toBe(true);
+    for (const minutes of [30, 60, 90, 120]) {
+      const short = planWalk(graph, { ...standard, minutes })!;
+      expect(short.ids.every((id) => ids.includes(id))).toBe(true);
+      expect(short.ids).toEqual(expect.arrayContaining(["L023", "L001", "L003"]));
+      expect(short.duration).toBeLessThanOrEqual(minutes);
+    }
+  });
   it("maps GPS at the Waag to the Waag and approaches via a street when further away", () => {
     const a = planWalk(graph, { ...base, start: pin("L023") })!;
     expect(a.ids[0]).toEqual("L023");
@@ -61,14 +92,13 @@ describe("Leiden walking graph", () => {
     expect(planWalk(graph, { ...base, start: { lat: 52.37, lng: 4.89 } })).toBeNull();
     expect(planWalk(graph, { ...base, start: { lat: NaN, lng: 4.89 } })).toBeNull();
   });
-  it("changes with time budget, interests, and saved places, and counts the last leg only on loops", () => {
+  it("changes with time budget and saved places, and counts the last leg only on loops", () => {
     for (const minutes of [30, 60, 90, 120]) {
       const route = planWalk(graph, { ...base, minutes, loop: false })!;
       expect(route.duration).toBeLessThanOrEqual(minutes);
       expect(route.meters).toBeCloseTo(graph.path(route.ids.map(pin))!.meters);
     }
     const a = planWalk(graph, base)!;
-    expect(planWalk(graph, { ...base, interest: "canals" })!.ids).not.toEqual(a.ids);
     const favourite = planWalk(graph, { ...base, favourites: ["L026"] })!;
     expect(favourite.ids).toContain("L026");
     expect(favourite.ids).not.toEqual(a.ids);

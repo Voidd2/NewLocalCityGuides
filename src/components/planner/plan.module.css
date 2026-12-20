@@ -80,8 +80,7 @@
 .stage > * {
   min-width: 0;
 }
-.label,
-.controls legend {
+.label {
   display: block;
   font-size: 15px;
   font-weight: 700;
@@ -114,30 +113,6 @@
   font-weight: 650;
   font-size: 14px;
   color: #a93615;
-}
-.options {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.options button {
-  flex: 1 1 auto;
-  padding: 10px 8px;
-  min-height: 45px;
-  border: 1px solid #d5dad6;
-  background: white;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.2;
-  border-radius: 14px;
-}
-.options button[aria-pressed="true"] {
-  color: white;
-  background: #163732;
-  border-color: transparent;
-}
-.options button:hover {
-  border-color: var(--ink);
 }
 .checks {
   border-top: 1px solid var(--line);
@@ -218,6 +193,7 @@
   opacity: 0.6;
 }
 .output figure > div {
+  height: clamp(312px, 94vw, 390px);
   border-radius: 20px;
 }
 .fish {
@@ -365,7 +341,6 @@
     gap: 10px;
     border-radius: 20px;
   }
-  .controls legend,
   .label {
     font-size: 14px;
     margin-bottom: 7px;
@@ -404,10 +379,6 @@
   .metrics svg {
     width: 14px;
   }
-  .options button {
-    font-size: 13px;
-    padding: 8px 5px;
-  }
   .fish {
     padding: 18px;
   }
@@ -429,10 +400,6 @@
   .metrics {
     gap: 5px 8px;
   }
-  .options button {
-    font-size: 12px;
-    padding: 8px 4px;
-  }
   .summary h2 {
     font-size: 28px;
   }
@@ -450,6 +417,7 @@
   font-weight: 650;
 }
 .duration select {
+  max-width: 62%;
   background: #f2f0eb;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -511,14 +479,12 @@
 .startTitle .gps {
   font-size: 13px;
 }
-.controls fieldset legend {
-  margin: 0;
-}
 @media (max-width: 850px) {
   .header > div > div:first-child {
     display: none;
   }
   .header h1 {
+    font-size: clamp(29px, 9.2vw, 48px);
     margin-top: 0;
   }
   .header {

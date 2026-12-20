@@ -120,7 +120,9 @@ export function MapLibreMap({
       return () => cancelAnimationFrame(frame);
     }
     const timeout = setTimeout(() => setMapStatus("error"), 14000);
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+    // Leave space between consecutive numbers and keep controls clear of the old town.
+    const denseRoute = routeCoordinates.length > 0 && pins.length >= 10;
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), denseRoute ? "top-right" : "bottom-right");
 
     map.on("error", () => {
       if (!map.isStyleLoaded()) setMapStatus((current) => (current === "loading" ? "error" : current));
@@ -178,10 +180,10 @@ export function MapLibreMap({
             "case",
             ["==", ["get", "selected"], 1],
             17,
-            routeCoordinates.length ? ["case", [">", ["length", ["get", "icon"]], 2], 16, 11] : 8,
+            routeCoordinates.length ? ["case", [">", ["length", ["get", "icon"]], 2], 16, denseRoute ? 10 : 11] : 8,
           ],
           "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": 3,
+          "circle-stroke-width": denseRoute ? 2 : 3,
         },
       });
       map.addLayer({
@@ -191,7 +193,7 @@ export function MapLibreMap({
         filter: ["!", ["has", "point_count"]],
         layout: {
           "text-field": ["get", "icon"],
-          "text-size": routeCoordinates.length ? 12 : 15,
+          "text-size": denseRoute ? 11 : routeCoordinates.length ? 12 : 15,
           "text-font": ["Noto Sans Regular"],
           "text-allow-overlap": true,
           "text-ignore-placement": true,
@@ -268,7 +270,9 @@ export function MapLibreMap({
           new maplibregl.LngLatBounds(coordinates[0], coordinates[0]),
         );
         map.fitBounds(bounds, {
-          padding: routeCoordinates.length ? { left: 29, right: 74, top: 28, bottom: 61 } : 48,
+          padding: routeCoordinates.length
+            ? { left: denseRoute ? 20 : 29, right: denseRoute ? 60 : 74, top: 28, bottom: 61 }
+            : 48,
           maxZoom: 16,
           duration: 0,
         });

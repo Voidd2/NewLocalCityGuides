@@ -4,49 +4,29 @@ import { haversineMeters, type GeoPoint } from "./route-engine";
 import { getRoutePlaceById } from "./route-places";
 import { improve, type WalkingNetwork } from "./walking-network";
 
-export const interests = {
-  highlights: ["L001", "L003", "L006", "L010", "L015", "L016", "L017", "L018", "L019", "L023", "L024", "L039"],
-  culture: [
-    "L006",
-    "L010",
-    "L011",
-    "L013",
-    "L014",
-    "L024",
-    "L025",
-    "L026",
-    "L027",
-    "L028",
-    "L029",
-    "L031",
-    "L032",
-    "L033",
-    "L043",
-  ],
-  canals: [
-    "L002",
-    "L003",
-    "L009",
-    "L012",
-    "L015",
-    "L016",
-    "L018",
-    "L023",
-    "L034",
-    "L035",
-    "L036",
-    "L037",
-    "L039",
-    "L040",
-    "L041",
-    "L042",
-  ],
-};
-export type Interest = keyof typeof interests;
+// One circuit, in walking order on the Leiden street network. Rotate it at the
+// visitor's first stop so starting elsewhere doesn't change the sights.
+const leidenCircuit = [
+  "L023", // De Waag
+  "L002", // Vismarkt
+  "L001", // De Burcht
+  "L019", // Hooglandse Kerk
+  "L003", // Koornbrug
+  "L031", // Young Rembrandt Studio
+  "L006", // Pieterskerk
+  "L010", // Hortus botanicus
+  "L039", // Rapenburg
+  "L016", // Molen De Put
+  "L017", // Morspoort
+  "L015", // Molen De Valk
+  "L024", // Museum De Lakenhal
+];
 export const pace = 70;
 const storyTime = 4;
 export const fishStopOpen = (id: string, time: Date) => id !== "S051" && tastingOpen(id, time);
 export type VisitOffer = { id: string; extra: number; index: number; arrival: Date; additionalMinutes: number };
+// The Waag, castle and covered bridge anchor the short city-centre walk.
+const shortWalkPicks = new Set(["L023", "L001", "L003"]);
 const familyPicks = new Set([
   "L001",
   "L002",
@@ -69,7 +49,6 @@ type Options = {
   start: string | GeoPoint;
   minutes: number;
   loop: boolean;
-  interest: Interest;
   fish: boolean;
   cheese?: boolean;
   family?: boolean;
@@ -85,7 +64,6 @@ export function planWalk(
   {
     start,
     minutes,
-    interest,
     loop,
     fish,
     cheese = false,
@@ -100,7 +78,6 @@ export function planWalk(
   const origin = typeof start === "string" ? originPlace?.coords : start;
   const blocked = new Set(excluded);
   const manual = originPlace && !blocked.has(originPlace.id) ? originPlace : undefined;
-  const budget = minutes || 90;
   const speed = family ? 55 : pace;
   const stopTime = family ? 5 : storyTime;
   if (!origin) return null;
@@ -112,9 +89,20 @@ export function planWalk(
     .filter((p) => p.node >= 0);
   if (!candidates.length) return null;
   const d = (a: number, b: number) => graph.distance(a, b);
-  const closest = manual
-    ? null
-    : candidates.reduce((a, b) => (d(originNode, a.node) <= d(originNode, b.node) ? a : b));
+  const circuit = leidenCircuit.flatMap((id) => candidates.filter((place) => place.id === id));
+  const nearestToOrigin = (places: typeof candidates) =>
+    places.reduce((a, b) => (d(originNode, a.node) <= d(originNode, b.node) ? a : b));
+  // Honour a GPS fix at a landmark. Between sights, join the circuit directly.
+  const nearby = manual ? null : nearestToOrigin(candidates);
+  const entry = !manual && circuit.length ? nearestToOrigin(circuit) : null;
+  // At shared entrances (e.g. Rapenburg / Bibliotheca Thysiana) prefer the
+  // circuit story over the order in which the stories appear in the data.
+  const closest =
+    nearby &&
+    entry &&
+    (d(entry.node, nearby.node) < 15 || (circuit.length >= 2 && !minutes && d(originNode, nearby.node) > 75))
+      ? entry
+      : nearby;
   const first = manual
     ? { id: manual.id, node: originNode, coords: origin, categories: manual.categories }
     : closest!;
@@ -134,15 +122,47 @@ export function planWalk(
     order.reduce((sum, k, i) => sum + (i ? between(order[i - 1], k) : 0), 0) +
     (loop ? between(order[order.length - 1], 0) : 0);
   const storyCount = () => stops.length - Number(!!manual && !manual.hasStory);
-  while (storyCount() < (minutes ? Math.min(14, Math.ceil(minutes / 6)) : 6)) {
+  const requested = new Set([...preferred, ...favourites]);
+  const revisit = circuit.filter((place) => place.id !== first.id).length < 2;
+  const budget = minutes || (revisit ? 90 : Infinity);
+  const limit = minutes ? Math.min(14, Math.ceil(minutes / 6)) : revisit ? 6 : 14;
+  // A café or market can be the meeting point at a landmark. Only filter
+  // near-duplicates when two stories would be told at the same entrance.
+  const distinct = (place: (typeof candidates)[number]) =>
+    stops.every((s) =>
+      s === first && manual?.hasStory === false
+        ? true
+        : s.id !== place.id && haversineMeters(s.coords, place.coords) >= 50 && d(s.node, place.node) >= 55,
+    );
+
+  // Keep the entire walk whenever it fits. On a shorter visit, select a subset
+  // with the same landmarks and allow a nearby alternative for distant starts.
+  if (!revisit && (!minutes || (!requested.size && minutes >= circuit.length * stopTime))) {
+    const index = circuit.findIndex((place) => place.id === first.id);
+    const ordered = index < 0 ? circuit : [...circuit.slice(index + 1), ...circuit.slice(0, index)];
+    for (const place of ordered) {
+      if (distinct(place)) {
+        order.push(stops.push(place) - 1);
+      }
+    }
+    improve(order, between, loop);
+    if (approach + length() > (budget - storyCount() * stopTime) * speed) {
+      stops.length = 1;
+      order.length = 1;
+    }
+  }
+
+  while (storyCount() < limit) {
     const available = (budget - (storyCount() + 1) * stopTime) * speed - approach - length();
     if (available < 0 && stops.length >= 2) break;
     let best: { place: (typeof candidates)[number]; at: number; score: number } | undefined;
     for (const place of candidates) {
-      if (stops.some((s) => s.id === place.id || haversineMeters(s.coords, place.coords) < 50)) continue;
+      const onCircuit = leidenCircuit.includes(place.id);
+      if (!revisit && !onCircuit && !requested.has(place.id) && (!minutes || stops.length > 1)) continue;
+      if (!distinct(place)) continue;
       const distances = order.map((i) => d(stops[i].node, place.node));
       const nearest = Math.min(...distances);
-      if (!Number.isFinite(nearest) || nearest < 55) continue;
+      if (!Number.isFinite(nearest)) continue;
       let extra = Infinity,
         at = -1;
       for (let j = 1; j <= order.length; j++) {
@@ -166,7 +186,8 @@ export function planWalk(
             (family && familyPicks.has(place.id) ? 440 : 0) +
             (favourites.includes(place.id) ? 600 : 0) +
             similarity * 260 +
-            (interests[interest].includes(place.id) ? 315 : 0) +
+            (onCircuit ? 500 : 0) +
+            (minutes && shortWalkPicks.has(place.id) ? 220 : 0) +
             (diverse ? 80 : 0) +
             Math.min(nearest, 200) * 0.72 -
             extra * 0.52;

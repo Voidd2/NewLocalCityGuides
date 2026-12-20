@@ -27,7 +27,7 @@ import { BreakOption } from "./Breaks";
 import { familyText, Challenge } from "./Family";
 import { TastingHours } from "./TastingHours";
 import { getRoutePlaceById, routePlaces } from "@/lib/route-places";
-import { planWalk, interests, type Interest } from "@/lib/walk-planner";
+import { planWalk } from "@/lib/walk-planner";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { nearbyCandidate, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
@@ -210,7 +210,6 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
       ? choice
       : (publicEntities.find((p) => p.sourceKind === "location" && p.spotId === choice)?.sourceId ?? "L023");
   const [minutes, setMinutes] = useState(0);
-  const [interest, setInterest] = useState<Interest>("highlights");
   const [loop, setLoop] = useState(true);
   const [fish, setFish] = useState<string>();
   const [selected, select] = useState<string | null>(null);
@@ -236,7 +235,6 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
     const options = {
       start,
       minutes,
-      interest,
       loop,
       now,
       favourites: personal && favourites ? favourites.split(",") : [],
@@ -255,7 +253,6 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
     now,
     start,
     minutes,
-    interest,
     loop,
     personal,
     favourites,
@@ -349,24 +346,6 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
               ))}
             </select>
           </label>
-          <fieldset>
-            <legend className="sr-only">{t.theme}</legend>
-            <div className={css.options}>
-              {(Object.keys(interests) as Interest[]).map((k) => (
-                <button
-                  type="button"
-                  key={k}
-                  aria-pressed={interest === k}
-                  onClick={() => {
-                    setInterest(k);
-                    select(null);
-                  }}
-                >
-                  {t[k]}
-                </button>
-              ))}
-            </div>
-          </fieldset>
           <div className={css.checks}>
             <label>
               <UsersRound size={17} />

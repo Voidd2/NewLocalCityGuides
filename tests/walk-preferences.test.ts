@@ -19,7 +19,6 @@ const base = {
   start: "L023",
   now: new Date("2026-12-19T10:00:00Z"),
   minutes: 0,
-  interest: "highlights",
   loop: true,
   fish: false,
 } as const;
@@ -66,7 +65,7 @@ describe("Personalised visits", () => {
       expect(route.ids).not.toContain("L023");
       expect(route.ids).not.toContain("L003");
       expect(route.approach).toBeGreaterThan(0);
-      expect(route.stories).toBe(6);
+      expect(route.ids).toEqual(expect.arrayContaining(["L001", "L006", "L010", "L015"]));
       expect(route.originSkipped).toBe(typeof start === "string");
     }
   });
@@ -91,7 +90,7 @@ describe("Personalised visits", () => {
     expect(preferred.ids).toContain("L026");
     const family = planWalk(network, { ...base, family: true })!;
     expect(family.duration).toBe(Math.ceil(family.meters / 55 + family.stories * 5));
-    expect(family.stories).toBe(6);
+    expect(family.ids).toEqual(planWalk(network, base)!.ids);
   });
   it("offers a market before the shop, checks both visits and doesn't change the underlying stories", () => {
     for (const [stamp, seafood] of [
