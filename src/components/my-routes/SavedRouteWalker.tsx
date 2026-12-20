@@ -12,9 +12,9 @@ import { ArrowLeft, ArrowUpRight, Check, LocateFixed, MapPin, Play } from "lucid
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { addRouteStar, getSavedRouteById, markArrived, ROUTES_CHANGED_EVENT, updateRouteOrder, type SavedRoute } from "@/lib/saved-routes";
-import { routePlaces } from "@/lib/route-places";
+import { useGuideData } from "@/components/guide/GuideData";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
-import { isLocationVideoPublished } from "@/data/media-manifest";
+import { isLocationVideoPublished } from "@/data/video-status";
 import { availableTastings, reorderAvailableStops } from "@/data/route-conditions";
 import { isTastingStop, tastingSchedule } from "@/data/tastings";
 import { haversineMeters, optimizeRouteOrder, rotateLoopFromNearest } from "@/lib/route-engine";
@@ -47,6 +47,7 @@ const unavailable = {
 };
 
 export function SavedRouteWalker() {
+  const { routePlaces } = useGuideData();
   const { routes } = usePremiumRoutes();
   const t = useTranslations("walker");
   const tCommon = useTranslations("common");
@@ -78,7 +79,7 @@ export function SavedRouteWalker() {
     };
   }, [id]);
 
-  const saved = useMemo(() => routePlaces(route?.locationIds ?? [], locale), [route, locale]);
+  const saved = useMemo(() => routePlaces(route?.locationIds ?? []), [route, routePlaces]);
   const accurate = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY;
   const origin = accurate ? gps.position : saved.find((p) => p.id === route?.arrivedLocationIds.at(-1))?.coords;
   const available = useMemo(() => now && origin ? availableTastings(now, origin, graph) : open, [now, origin, graph, open]);

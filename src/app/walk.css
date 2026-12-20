@@ -420,6 +420,7 @@ body:has(.walk-hero) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(14px, 1.6vw, 25px);
 }
+.feature-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .place-card {
   position: relative;
   isolation: isolate;
@@ -727,7 +728,7 @@ body:has(.walk-hero) {
     min-height: 44px;
     width: 36px;
   }
-  .walk-cards {
+  .walk-cards:not(.feature-cards) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .place-card {

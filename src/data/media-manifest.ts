@@ -1,4 +1,5 @@
-import {selectedFilmIds} from "./film-selection";
+import "server-only";
+import { selectedFilmIds } from "./film-selection";
 import { locations } from "./locations";
 import { publishedVideos } from "./published-videos";
 
@@ -111,11 +112,4 @@ export function getLocationMediaManifest(locationId: string): LocationMediaManif
   return locationMediaManifest.find((entry) => entry.locationId === locationId);
 }
 
-export function isLocationVideoPlanned(locationId: string): boolean {
-  const status = getLocationMediaManifest(locationId)?.video.status;
-  return status === "planned" || status === "filmed" || status === "published";
-}
-
-export function isLocationVideoPublished(locationId: string): boolean {
-  return getLocationMediaManifest(locationId)?.video.status === "published";
-}
+export { isLocationVideoPlanned, isLocationVideoPublished } from "./video-status";

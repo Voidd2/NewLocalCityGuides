@@ -1,12 +1,12 @@
 import type { Locale } from "../i18n/config";
 import { getSchaapsvishandelUrl } from "./external-sites";
-import { localSpots } from "./local-spots";
+import { tastingSpots } from "./tasting-spots";
 
 export type TastingKind = "fish" | "cheese";
 export type TastingId = "S030" | "S031" | "S032" | "S051";
 
 function stop(id: TastingId, kind: TastingKind) {
-  const spot = localSpots.find((item) => item.id === id);
+  const spot = tastingSpots.find((item) => item.id === id);
   if (!spot?.coords || !spot.phone || !spot.website || spot.hours?.length !== 7) {
     throw new Error(`Incomplete tasting stop ${id}`);
   }

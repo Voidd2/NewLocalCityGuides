@@ -8,10 +8,11 @@ import { getSavedRoutes, deleteSavedRoute, getVisitedCount, ROUTES_CHANGED_EVENT
 import { legacyRoutes, importLegacyRoutes, pendingSync, refreshSavedRoutes } from "@/lib/saved-routes";
 import { guideCopy } from "@/components/location/guide-copy";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
-import { getRoutePlaceById } from "@/lib/route-places";
+import { useGuideData } from "@/components/guide/GuideData";
 import type { SupportedLocale } from "@/data/schaapsvis";
 
 export function MyRoutesList() {
+  const { getRoutePlaceById } = useGuideData();
   const { routes: standardRoutes } = usePremiumRoutes();
   const [routes, setRoutes] = useState<SavedRoute[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -87,7 +88,7 @@ export function MyRoutesList() {
       ) : (
         <div className="space-y-4">
           {routes.map((route) => {
-            const locs = route.locationIds.map((id) => getRoutePlaceById(id, locale)).filter(Boolean);
+            const locs = route.locationIds.map((id) => getRoutePlaceById(id)).filter(Boolean);
             const progress = getVisitedCount(route);
             const total = route.locationIds.length;
             const pct = total > 0 ? Math.round((progress / total) * 100) : 0;

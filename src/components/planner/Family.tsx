@@ -1,6 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import { Star, Search } from "lucide-react";
-import { familyClues } from "@/data/family-clues";
+import { useGuideData } from "@/components/guide/GuideData";
 
 const more = [
   [
@@ -92,9 +92,10 @@ export function Challenge({
   award: () => void;
   custom?: string;
 }) {
+  const { clues } = useGuideData();
   const t = familyText[locale];
   const task =
-    custom ?? (familyClues[id] ?? more[Number(id.slice(1)) % more.length])[{ nl: 0, en: 1, de: 2 }[locale]];
+    custom ?? clues[id] ?? more[Number(id.slice(1)) % more.length][{ nl: 0, en: 1, de: 2 }[locale]];
   return (
     <section className="my-4 rounded-2xl bg-[#f7ead4] p-4 text-sm">
       <h2 className="flex items-center gap-2 font-sans font-bold">

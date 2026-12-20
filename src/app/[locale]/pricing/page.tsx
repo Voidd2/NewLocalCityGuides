@@ -1,4 +1,5 @@
 import { setRequestLocale } from "next-intl/server";
+import { locations } from "@/data/locations";
 import { PricingPage } from "@/components/pricing/PricingPage";
 import { createPageMetadata } from "@/lib/seo";
 
@@ -17,7 +18,7 @@ export default async function Pricing({
 
   return (
     <>
-      <PricingPage />
+      <PricingPage count={locations.length} />
     </>
   );
 }

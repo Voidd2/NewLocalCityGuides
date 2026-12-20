@@ -2,7 +2,7 @@
 
 ## De gids op je eigen computer testen
 
-De [openbare proefwandeling](http://localhost:3123/nl/sample) kan zonder testaccount worden bekeken. De drie korte verhalen staan in de vertaalbestanden onder `sample`. De volgorde en juiste antwoorden staan in `src/lib/sample-walk.ts`. De [beeldvergelijking bij de Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug) gebruikt de websitefoto’s van L003. Voor een openbare voorfilm is een afzonderlijke publicatiestap nodig. Houd de volledige opnamen in privéopslag.
+De [openbare proefwandeling](http://localhost:3123/nl/sample) kan zonder testaccount worden bekeken. De planner en de volledige gids vereisen ook lokaal een testaccount met toegang. De drie korte verhalen staan in de vertaalbestanden onder `sample`. De volgorde en juiste antwoorden staan in `src/lib/sample-walk.ts`. De [beeldvergelijking bij de Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug) gebruikt de websitefoto’s van L003. Voor een openbare voorfilm is een afzonderlijke publicatiestap nodig. Houd de volledige opnamen in privéopslag.
 
 Gebruik Node 24. Voer de volgende opdrachten uit vanuit de projectmap.
 
@@ -77,7 +77,7 @@ Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn A
 
 ## Voorkeuren
 
-De openbare planner bewaart gastkeuzes op het apparaat, apart van elk account. De bezoeker kan gastkeuzes bewust overnemen. Ingelogde bezoekers kunnen hun keuzes ook zonder aanschaf bij hun account bewaren als synchronisatie is aangezet. De beveiligde GET en PUT op `/api/walk/preferences` verwerken per gebruiker een keuze per historische locatie. De server bepaalt de eigenaar uit de sessie en controleert bij schrijven ook de opgegeven eigenaar. Updates bevatten alleen de gewijzigde plekken. Bij gelijktijdige keuzes voor één plek geldt de laatste ontvangen wijziging. Na een storing probeert de browser het opnieuw bij terugkeer of herstel van de verbinding.
+De proefwandeling bewaart gastkeuzes op het apparaat, apart van elk account. De bezoeker kan gastkeuzes bewust overnemen. Ingelogde bezoekers kunnen hun keuzes ook zonder aanschaf bij hun account bewaren als synchronisatie is aangezet. De beveiligde GET en PUT op `/api/walk/preferences` verwerken per gebruiker een keuze per historische locatie. De server bepaalt de eigenaar uit de sessie en controleert bij schrijven ook de opgegeven eigenaar. Updates bevatten alleen de gewijzigde plekken. Bij gelijktijdige keuzes voor één plek geldt de laatste ontvangen wijziging. Na een storing probeert de browser het opnieuw bij terugkeer of herstel van de verbinding.
 
 Een historische aankomst in een eerder opgeslagen wandeling telt als gezien. 'Weer voorstellen' bewaart een neutrale keuze zodat die aankomst de uitsluiting niet opnieuw oplegt. Een verwijdering van het account dient ook de voorkeuren te verwijderen. Controleer na het aanmaken van de lokale testdatabase met `node tests/walk-preferences-local.mjs 3123` terwijl de lokale ontwikkelserver draait. Dit gebruikt uitsluitend tijdelijke lokale proefaccounts.
 

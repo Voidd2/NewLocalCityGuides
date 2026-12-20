@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
+import { hasGuideAccess } from "@/lib/guide-access";
+import { highlightCopy } from "@/lib/place-previews";
 import { Link } from "@/i18n/navigation";
 import { BlogPlaces } from "@/components/seo/BlogPlaces";
-import { getBlogPlaces } from "@/data/blog-places";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { blogPosts, getBlogPost } from "@/data/seo-content";
@@ -13,6 +14,16 @@ import { locales } from "@/i18n/config";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const dynamicParams = false;
+
+// These sections contain walking directions. Retain the editorial articles and
+// their practical tips publicly, and substitute the sample walk for the itinerary.
+const guideSection: Record<string, number> = {
+  "leiden-in-one-day": 0,
+  "leiden-market-days-schaapsvishandel": 3,
+  "leiden-with-children": 1,
+  "free-things-to-do-leiden": 0,
+  "weekend-in-leiden": 0,
+};
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => blogPosts.map((post) => ({ locale, slug: post.slug })));
@@ -37,11 +48,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
     : locale === "de"
       ? { back: "Alle Artikel", min: "Minuten Lesezeit", updated: "Aktualisiert", faq: "Häufig gestellte Fragen", sources: "Aktuelle Informationen prüfen" }
       : { back: "All articles", min: "minute read", updated: "Updated", faq: "Frequently asked questions", sources: "Check current information" };
-  const places = getBlogPlaces(post.slug);
+  const member = await hasGuideAccess();
   const url = localizedUrl(locale, `/blog/${post.slug}`);
   return (
     <>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title[locale], description: post.description[locale], image: `${SITE_URL}${post.image}`, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: locale, mainEntityOfPage: url, author: { "@type": "Organization", name: SITE_NAME }, publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/citywalkstories-logo.svg` } }, contentLocation: places.map(place => ({ "@type": "Place", name: place.name, geo: { "@type": "GeoCoordinates", latitude: place.coords.lat, longitude: place.coords.lng } })) }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title[locale], description: post.description[locale], image: `${SITE_URL}${post.image}`, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: locale, mainEntityOfPage: url, author: { "@type": "Organization", name: SITE_NAME }, publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/citywalkstories-logo.svg` } }, contentLocation: { "@type": "City", name: "Leiden" } }} />
       {post.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: post.faq.map((item) => ({ "@type": "Question", name: item.question[locale], acceptedAnswer: { "@type": "Answer", text: item.answer[locale] } })) }} />}
       <article>
         <header className="bg-navy-900 px-4 py-10 text-white md:py-16">
@@ -58,7 +69,13 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
         </div>
         <div className="mx-auto max-w-3xl px-4 py-12 md:py-16">
           <Breadcrumbs locale={locale} items={[{ label: labels.back, href: "/blog" }, { label: post.title[locale] }]} />
-          {post.sections.map((section, index) => (
+          {post.sections.map((section, index) => !member && guideSection[slug] === index ? (
+            <section key={post.slug} className="mt-10">
+              <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
+              <p className="my-4 leading-7 text-slate-600">{highlightCopy[locale].description}</p>
+              <Link href="/sample" className="walk-text-link">{highlightCopy[locale].title} →</Link>
+            </section>
+          ) : (
             <section key={section.heading[locale]} className={index ? "mt-12" : "mt-10"}>
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
               <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">{section.paragraphs[locale].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
@@ -78,7 +95,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
               </div>
             </aside>
           )}
-          <BlogPlaces slug={post.slug} locale={locale} />
+          <BlogPlaces slug={post.slug} locale={locale} member={member} />
           {post.faq && (
             <section className="mt-12 rounded-3xl bg-navy-900 p-6 text-white md:p-8">
               <h2 className="text-2xl font-extrabold md:text-3xl">{labels.faq}</h2>

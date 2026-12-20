@@ -4,8 +4,9 @@ import { useState, useCallback, useMemo } from "react";
 import Image from "next/image";
 import { useTranslations, useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
-import { locations, type LocationData } from "@/data/locations";
-import { isLocationVideoPublished } from "@/data/media-manifest";
+import type { LocationData } from "@/data/locations";
+import { useGuideData } from "@/components/guide/GuideData";
+import { isLocationVideoPublished } from "@/data/video-status";
 import { MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
 import { guideCopy } from "@/components/location/guide-copy";
 import { saveRoute } from "@/lib/saved-routes";
@@ -180,6 +181,7 @@ function LocationCard({
 }
 
 export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { initialStops?: string[]; initialName?: string }) {
+  const { locations } = useGuideData();
   const tRoutes = useTranslations("routes");
   const tCustom = useTranslations("customRoute");
   const locale = useLocale() as "nl" | "en" | "de";
@@ -201,7 +203,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
 
   const selectedLocations = useMemo(() => selected
     .map((id) => locations.find((l) => l.id === id))
-    .filter(Boolean) as LocationData[], [selected]);
+    .filter(Boolean) as LocationData[], [selected, locations]);
 
   const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : undefined;
   const { graph } = useWalkingNetwork();

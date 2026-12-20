@@ -1,5 +1,5 @@
 "use client";
-import { Map, Compass, Route, House, UserRound } from "lucide-react";
+import { Map, LockKeyhole, Compass, Route, House, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -13,7 +13,7 @@ export function BottomNav() {
     [hasPaid ? "/dashboard" : "/", House, "home"],
     ["/ontdek", Compass, "ontdek"],
     ["/routes", Route, "routes"],
-    ["/map", Map, "map"],
+    ["/map", hasPaid ? Map : LockKeyhole, "map"],
     [isLoggedIn ? "/account" : "/login", UserRound, isLoggedIn ? "account" : "login"],
   ] as const;
   return (

@@ -2,7 +2,7 @@ import { haversineMeters } from "../lib/route-engine";
 import type { Locale } from "../i18n/config";
 import { locations, type LocationData } from "./locations";
 import { localSpots, type LocalSpot, type SpotCategory } from "./local-spots";
-import { isLocationVideoPlanned } from "./media-manifest";
+import { isLocationVideoPlanned } from "./video-status";
 
 export type PublicEntitySection = "museums" | "attractions" | "markets" | "local";
 

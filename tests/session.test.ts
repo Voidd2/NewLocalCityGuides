@@ -4,18 +4,33 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSessionClient } from "../src/lib/auth-context";
 import { setRouteAccount } from "../src/lib/saved-routes";
 import { authRetryAfter } from "../src/lib/auth-server";
+import { hasGuideAccess } from "../src/lib/guide-access";
+import { loginDestination } from "../src/lib/login-destination";
 import { POST as login } from "../src/app/api/session/login/route";
 import { POST as register } from "../src/app/api/session/register/route";
 import { POST as logout } from "../src/app/api/session/logout/route";
 import { GET as status } from "../src/app/api/session/status/route";
 import { POST as legacyLogin } from "../src/app/api/auth/login/route";
 import { GET as legacyStatus } from "../src/app/api/auth/status/route";
+import { GET as premiumStatus } from "../src/app/api/premium/status/route";
+import { GET as routes } from "../src/app/api/premium/routes/route";
+import { GET as story } from "../src/app/api/premium/stories/[id]/route";
+import { GET as media, HEAD as mediaHead } from "../src/app/api/premium/media/[id]/[name]/route";
+import { GET as progress, PUT as saveProgress } from "../src/app/api/premium/progress/route";
 
 vi.mock("../src/lib/saved-routes", () => ({ setRouteAccount: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/session-server", () => import("../src/lib/session-server"));
 vi.mock("@/lib/auth-server", () => import("../src/lib/auth-server"));
 vi.mock("@/lib/private-response", () => import("../src/lib/private-response"));
+vi.mock("@/lib/guide-progress", () => import("../src/lib/guide-progress"));
+vi.mock("@/lib/media-delivery", () => import("../src/lib/media-delivery"));
+vi.mock("@/data/routes", () => ({ routes: [{ id: "members-only" }] }));
+vi.mock("@/data/locations", () => import("../src/data/locations"));
+vi.mock("@/data/stories", () => ({
+  getLocationStory: () => ({ readingText: { nl: "members-only" }, voiceOver: { en: "members-only" } }),
+}));
+vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
 const env = vi.hoisted(() => ({ CWS_AUTH_DB: {} }));
 const store = vi.hoisted(() => new Map<string, {value: string; maxAge: number}>());
@@ -62,6 +77,72 @@ describe("session route compatibility", () => {
     };
   });
   afterEach(() => { db.close(); store.clear(); });
+
+  const place = { params: Promise.resolve({ id: "L001" }) };
+  const file = { params: Promise.resolve({ id: "L001", name: "audio-en.mp3" }) };
+  const storyUrl = "https://local.test/api/premium/stories/L001?locale=nl";
+  const mediaUrl = "https://local.test/api/premium/media/L001/audio-en.mp3";
+  async function expectDenied(expected: 401 | 403 | 503) {
+    expect(await hasGuideAccess()).toBe(false);
+    const responses = await Promise.all([
+      routes(),
+      story(new Request(storyUrl), place),
+      story(new Request(storyUrl.replace("nl", "en") + "&kind=transcript"), place),
+      media(new Request(mediaUrl, { headers: { Range: "bytes=0-63" } }), file),
+      mediaHead(new Request(mediaUrl, { method: "HEAD" }), file),
+      progress(),
+      saveProgress(new Request("https://local.test/api/premium/progress", { method: "PUT" })),
+    ]);
+    for (const response of responses) {
+      expect(response.status).toBe(expected);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(await response.json()).toEqual({ error: expect.any(String) });
+    }
+    expect((await (await premiumStatus()).json()).hasPaid).toBe(false);
+  }
+
+  it("uses the same current D1 grant for pages and private APIs, even with no checkout configured", async () => {
+    await expectDenied(401);
+    const credentials = { ...user, password: crypto.randomUUID(), has_paid: 1 };
+    const made = await register(post("register", credentials));
+    expect((await made.json()).user.hasPaid).toBe(false);
+    await expectDenied(403);
+    await logout(post("logout", {}));
+    const signedIn = await login(post("login", credentials));
+    expect((await signedIn.json()).user.hasPaid).toBe(false);
+    await expectDenied(403);
+
+    db.exec("UPDATE users SET has_paid = 1");
+    expect(await hasGuideAccess()).toBe(true);
+    expect((await (await status()).json()).user.hasPaid).toBe(true);
+    for (const response of [await routes(), await story(new Request(storyUrl), place)]) {
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(await response.text()).toContain("members-only");
+    }
+    db.exec("UPDATE users SET has_paid = 0");
+    await expectDenied(403);
+    db.exec("UPDATE users SET has_paid = 1");
+    expect(await hasGuideAccess()).toBe(true);
+    await logout(post("logout", {}));
+    await expectDenied(401);
+  });
+
+  it("closes every entry point when the session is invalid, expired or cannot be verified", async () => {
+    await register(post("register", { ...user, password: crypto.randomUUID() }));
+    db.exec("UPDATE users SET has_paid = 1");
+    const session = store.get("cws_session")!;
+    store.set("cws_session", { ...session, value: "invalid" });
+    await expectDenied(401);
+    store.set("cws_session", session);
+    expect(await hasGuideAccess()).toBe(true);
+    db.exec("UPDATE sessions SET expires_at = 0");
+    await expectDenied(401);
+    db.exec("UPDATE sessions SET expires_at = 'invalid'");
+    await expectDenied(401);
+    db.exec("DROP TABLE sessions");
+    await expectDenied(503);
+  });
 
   it("uses one account and one cookie across the two URL prefixes", async () => {
     expect(legacyLogin).toBe(login);
@@ -132,6 +213,41 @@ describe("session route compatibility", () => {
 });
 
 describe("mobile session transitions", () => {
+  it("returns to the requested internal guide page or the dashboard", () => {
+    expect(loginDestination("/nl/plan?start=L023")).toBe("/plan?start=L023");
+    expect(loginDestination("/routes/centrum-route")).toBe("/routes/centrum-route");
+    expect(loginDestination("/map")).toBe("/map");
+    for (const next of [null, "//elsewhere.test", "https://elsewhere.test", "/login", "/api/premium/routes",
+      "/plan?start=L023&other=1", "/plan?start=bad", "/routes/../login", "/nl//elsewhere.test"]) {
+      expect(loginDestination(next)).toBe("/dashboard");
+    }
+  });
+
+  it("refreshes the server page on paid login, revocation, restoration and confirmed logout", async () => {
+    const refresh = vi.fn();
+    const api = createSessionClient(() => {}, refresh);
+    const ok = (paid: boolean) => Response.json({ user: { ...user, hasPaid: paid } });
+    const network = vi.fn()
+      .mockResolvedValueOnce(Response.json({ user: null }))
+      .mockResolvedValueOnce(ok(true))
+      .mockResolvedValueOnce(ok(true))
+      .mockResolvedValueOnce(ok(false))
+      .mockResolvedValueOnce(ok(true))
+      .mockResolvedValueOnce(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", network);
+    await api.refreshSession();
+    expect(refresh).not.toHaveBeenCalled();
+    await api.login(user.email, crypto.randomUUID());
+    await api.refreshSession();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    await api.refreshSession();
+    expect(refresh).toHaveBeenCalledTimes(2);
+    expect(setRouteAccount).toHaveBeenLastCalledWith(null);
+    await api.refreshSession();
+    await api.logout();
+    expect(refresh).toHaveBeenCalledTimes(4);
+    expect(setRouteAccount).toHaveBeenLastCalledWith(null);
+  });
   function client() {
     const state: Record<string, unknown> = {};
     const api = createSessionClient(patch => Object.assign(state, patch));

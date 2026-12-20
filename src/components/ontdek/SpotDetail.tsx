@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import dynamic from "next/dynamic";
 import { Link } from "@/i18n/navigation";
-import { formatEventDates, SPOT_CATEGORIES, type LocalSpot } from "@/data/local-spots";
+import type { LocalSpot } from "@/data/local-spots";
 import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
 import { RichDescription } from "@/components/ui/RichDescription";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
@@ -39,13 +39,11 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
   );
 }
 
-export function SpotDetail({ spot }: { spot: LocalSpot }) {
+export function SpotDetail({ spot, catLabel, eventDateLabel }: { spot: LocalSpot; catLabel: string; eventDateLabel?: string }) {
   const locale = useLocale() as "nl" | "en" | "de";
   const { hasPaid } = useAuth();
   const canAddToRoute = hasPaid && Boolean(spot.coords);
   const desc = spot.description[locale] || spot.description.nl;
-  const catLabel =
-    SPOT_CATEGORIES.find((c) => c.key === spot.category)?.label[locale] || spot.category;
 
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -258,7 +256,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
             ) : (
               <WeeklyHours hours={spot.hours} />
             )}
-            {spot.eventDates && (
+            {eventDateLabel && (
               <InfoRow
                 icon={
                   <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
@@ -266,7 +264,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   </svg>
                 }
                 label={l.eventDates}
-                value={formatEventDates(spot.eventDates, locale)}
+                value={eventDateLabel}
               />
             )}
           </div>

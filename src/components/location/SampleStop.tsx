@@ -1,6 +1,6 @@
 "use client";
 
-import {SeenButton} from "@/components/planner/SwipePicker";
+import { SeenButton } from "./SeenButton";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -10,7 +10,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, LocateFixed, MapPin, ScanEye } 
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
-import { getStoryMedia } from "@/data/story-media";
+import type { comparisonFor } from "./display-media";
 import { MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
 import { Directions, gpsCopy } from "@/components/map/Directions";
 import { useGeolocation } from "@/lib/use-geolocation";
@@ -20,7 +20,9 @@ import { Favourite } from "@/components/ontdek/PlaceCard";
 import { BeforeAfterSlider } from "@/components/story/BeforeAfterSlider";
 import styles from "./SampleStop.module.css";
 
-type Stop = Pick<LocationData, "name" | "id" | "image" | "coords">;
+type Stop = Pick<LocationData, "name" | "id" | "image" | "coords"> & {
+  comparison: ReturnType<typeof comparisonFor>;
+};
 const choices = ["a", "b", "c"] as const;
 
 function Question({ index }: { index: number }) {
@@ -97,7 +99,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           : gps.status !== "idle"
             ? t("walk.blocked")
             : "";
-  const media = getStoryMedia(stop.id, stop.name);
+  const media = stop.comparison;
   const next = sampleWalk[index + 1];
   const copy = (key: string) => t("sample." + stop.id + "." + key);
 
@@ -130,8 +132,8 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           </button>
         ))}
       </nav>
-      {media.current.src && media.historical.src ? (
-        <BeforeAfterSlider current={media.current} historical={media.historical} locale={locale} />
+      {media ? (
+        <BeforeAfterSlider {...media} locale={locale} />
       ) : (
         !reading &&
         stop.image && (

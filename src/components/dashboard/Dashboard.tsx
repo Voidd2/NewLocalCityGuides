@@ -61,10 +61,10 @@ export function Dashboard() {
         <BookOpen size={18} /> {t("dashboard.myRoutes")} ({savedRoutes.length})
       </Link>}
       {hasPaid && <Link className="walk-text-link min-h-11 px-2" href="/routes/custom"><Plus size={18} /> {t("dashboard.createOwnRoute")}</Link>}
-      <Link className="walk-text-link min-h-11 px-2" href="/map"><Map size={18} /> {t("dashboard.mapOfLeiden")}</Link>
-      <Link className="walk-text-link min-h-11 px-2" href="/ontdek?category=saved">
+      {hasPaid && <Link className="walk-text-link min-h-11 px-2" href="/map"><Map size={18} /> {t("dashboard.mapOfLeiden")}</Link>}
+      {hasPaid ? <Link className="walk-text-link min-h-11 px-2" href="/ontdek?category=saved">
         <Heart size={18} /> {t("walk.saved")} ({favourites.size})
-      </Link>
+      </Link> : <Link className="walk-button" href="/sample">{t("guideGate.sample")} <ArrowRight size={17} /></Link>}
     </div>
     {active && <div className="guide-band">
       <div>

@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { sampleWalk, sampleLink, sampleView } from "../src/lib/sample-walk";
 import { getLocationById } from "../src/data/locations";
 import { photography } from "../src/data/place-photography";
@@ -8,6 +8,8 @@ import { nearbyCandidate } from "../src/lib/guide-navigation";
 import nl from "../messages/nl.json";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
+
+vi.mock("server-only", () => ({}));
 
 describe("Free mini walk", () => {
   it("uses three unique geocoded public stops, separate from the paid API", () => {

@@ -1,10 +1,11 @@
-import { localSpots, type LocalSpot } from "./local-spots";
+import type { LocalSpot } from "./local-spots";
+import { tastingSpots } from "./tasting-spots";
 import { getLeidenTimeParts } from "./route-conditions";
 
 export type SupportedLocale = "nl" | "en" | "de";
 
 function spotById(id: string) {
-  const spot = localSpots.find((item) => item.id === id);
+  const spot = tastingSpots.find((item) => item.id === id);
   if (!spot?.coords) throw new Error(`Missing Schaapsvishandel location: ${id}`);
   return { ...spot, coords: spot.coords };
 }

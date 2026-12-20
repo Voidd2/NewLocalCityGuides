@@ -14,16 +14,16 @@ export function RoutesOverview() {
   return (
     <div className="walk-wrap guide-page">
       <div className="walk-label">{t("walk.city")}</div>
-      <h1>{t("walk.routes")}</h1>
+      <h1>{t(hasPaid ? "walk.routes" : "guideGate.routesTitle")}</h1>
       <p className="guide-intro">{t("walk.routesIntro")}</p>
       <div className="mb-5 flex flex-wrap items-center gap-5">
-        <Link href="/plan" className="walk-button">
-          {{ nl: "Plan vanaf je locatie", en: "Plan from your location", de: "Ab deinem Standort planen" }[locale]}{" "}
+        <Link href={hasPaid ? "/plan" : "/sample"} className="walk-button">
+          {hasPaid ? { nl: "Plan vanaf je locatie", en: "Plan from your location", de: "Ab deinem Standort planen" }[locale] : t("guideGate.sample")}
           <ArrowRight size={18} />
         </Link>
-        <Link href="/sample" className="walk-text-link">
+        <Link href={hasPaid ? "/sample" : "/pricing"} className="walk-text-link">
           <span>
-            <strong>{t("sample.try")}</strong>
+            <strong>{t(hasPaid ? "sample.try" : "guideGate.see")}</strong>
           </span>
           <ArrowRight size={21} />
         </Link>
@@ -39,10 +39,10 @@ export function RoutesOverview() {
           <ArrowRight size={18} />
         </Link>
       </div>
-      <Link href="/map" className="walk-text-link">
+      {hasPaid && <Link href="/map" className="walk-text-link">
         <Map size={19} />
         {t("home.openMap")}
-      </Link>
+      </Link>}
       <div className="mt-10">
         <NewsletterSignup source="routes" variant="wide" />
       </div>

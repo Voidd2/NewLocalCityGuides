@@ -150,7 +150,12 @@ export async function createSession(userId: string) {
 export async function getUserFromSession(token: string | undefined) {
   if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
   const db = await database();
-  const row = await db.prepare("SELECT users.id, users.email, users.name, users.has_paid FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?")
+  // SQLite can store text in an INTEGER column and sorts it after every number.
+  // A malformed expiry must never leave a session valid indefinitely.
+  const row = await db.prepare(`SELECT users.id, users.email, users.name, users.has_paid
+    FROM sessions JOIN users ON users.id = sessions.user_id
+    WHERE sessions.token_hash = ? AND typeof(sessions.expires_at) = 'integer'
+      AND sessions.expires_at > ?`)
     .bind(await sha256(token), Date.now()).first<Pick<UserRow, "id" | "email" | "name" | "has_paid">>();
   return row ? toUser(row) : null;
 }

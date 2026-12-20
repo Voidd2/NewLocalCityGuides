@@ -17,17 +17,14 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { publicEntities } from "@/data/public-entities";
-import { discoverPlaces } from "@/lib/discovery";
+import { useGuideData } from "@/components/guide/GuideData";
 import { tastingInfo, tastingOpen, tastingStops, isTastingStop } from "@/data/tastings";
 import { useWalkProfile } from "@/lib/use-walk-profile";
-import { historicalIds } from "@/lib/walk-preferences";
 import { SwipePicker } from "./SwipePicker";
 import { BreakOption } from "./Breaks";
 import { familyText, Challenge } from "./Family";
 import { TastingHours } from "./TastingHours";
-import { getRoutePlaceById, routePlaces } from "@/lib/route-places";
-import { planWalk } from "@/lib/walk-planner";
+import { calculateWalk } from "@/lib/calculate-walk";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { nearbyCandidate, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
@@ -46,7 +43,7 @@ import css from "./plan.module.css";
 
 const storageKey = "cws:walk:leiden:v1";
 type Walk = { ids: string[]; loop: boolean; step: number; key: string; family?: boolean; stars?: string[] };
-function readWalk(key: string): Walk | null {
+function readWalk(key: string, getRoutePlaceById: ReturnType<typeof useGuideData>["getRoutePlaceById"]): Walk | null {
   try {
     const w = JSON.parse(localStorage.getItem(key) ?? "null");
     if (
@@ -112,6 +109,7 @@ export function WalkPlanner({ initial }: { initial: string }) {
   return <ScopedPlanner key={key} initial={initial} storage={key} ready={!isLoading} />;
 }
 function ScopedPlanner({ initial, storage, ready }: { initial: string; storage: string; ready: boolean }) {
+  const { getRoutePlaceById } = useGuideData();
   const [walk, setWalk] = useState<Walk | null>(null);
   const [score, setScore] = useState(0);
   const [walking, setWalking] = useState(false);
@@ -120,9 +118,9 @@ function ScopedPlanner({ initial, storage, ready }: { initial: string; storage: 
   const t = plannerCopy[locale];
   useEffect(() => {
     if (!ready) return;
-    const frame = requestAnimationFrame(() => setWalk(readWalk(storage)));
+    const frame = requestAnimationFrame(() => setWalk(readWalk(storage, getRoutePlaceById)));
     return () => cancelAnimationFrame(frame);
-  }, [storage, ready]);
+  }, [storage, ready, getRoutePlaceById]);
   function move(next: Walk | null, stay = false) {
     if (!next) setScore(walk?.stars?.length ?? 0);
     setWalk(next);
@@ -190,7 +188,9 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
   const router = useRouter();
-  const profile = useWalkProfile();
+  const guide = useGuideData();
+  const { locations, aliases, starts, routePlaces, getRoutePlaceById } = guide;
+  const profile = useWalkProfile(locations);
   const f = familyText[locale];
   const [family, setFamily] = useState(false);
   const [cheese, setCheese] = useState<string>();
@@ -198,17 +198,10 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
   const gps = useGeolocation();
   const now = useCurrentTime();
   const [choice, setStart] = useState<GeoPoint | string>(initial);
-  const starts = useMemo(
-    () =>
-      discoverPlaces(locale, now ?? new Date(0))
-        .filter((p) => p.coords)
-        .sort((a, b) => a.name.localeCompare(b.name, "nl")),
-    [now, locale],
-  );
   const start =
     typeof choice !== "string" || starts.some((p) => p.id === choice)
       ? choice
-      : (publicEntities.find((p) => p.sourceKind === "location" && p.spotId === choice)?.sourceId ?? "L023");
+      : (aliases[choice] ?? "L023");
   const [minutes, setMinutes] = useState(0);
   const [loop, setLoop] = useState(true);
   const [fish, setFish] = useState<string>();
@@ -244,12 +237,13 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
       fish: false,
       cheese: false,
     };
-    const route = planWalk(graph, options);
+    const route = calculateWalk(graph, options, guide);
     const addFish = !!fish && fish === route?.offer?.id;
     const addCheese = !!cheese && cheese === route?.cheeseOffer?.id;
-    return addFish || addCheese ? planWalk(graph, { ...options, fish: addFish, cheese: addCheese }) : route;
+    return addFish || addCheese ? calculateWalk(graph, { ...options, fish: addFish, cheese: addCheese }, guide) : route;
   }, [
     graph,
+    guide,
     now,
     start,
     minutes,
@@ -262,8 +256,8 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
     profile.liked,
     profile.excluded,
   ]);
-  const places = useMemo(() => routePlaces(result?.ids ?? [], locale), [result, locale]);
-  const empty = profile.excluded.length >= historicalIds.size;
+  const places = useMemo(() => routePlaces(result?.ids ?? []), [result, routePlaces]);
+  const empty = profile.excluded.length >= locations.length;
   const first = places[0];
   const present = typeof start !== "string";
   const picked = places.find((p) => p.id === selected);
@@ -564,13 +558,14 @@ function Walker({
   onMove: (walk: Walk | null, stay?: boolean) => void;
 }) {
   const { ids, step, loop } = walk;
-  const profile = useWalkProfile();
+  const { getRoutePlaceById, routePlaces, locations } = useGuideData();
+  const profile = useWalkProfile(locations);
   const locale = useLocale() as Locale;
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
   const gps = useGeolocation({ resumeKey: walk.key });
   const now = useCurrentTime();
-  const places = useMemo(() => routePlaces(ids, locale), [ids, locale]);
+  const places = useMemo(() => routePlaces(ids), [ids, routePlaces]);
   const [pin, setPin] = useState<string | null>(null);
   const returning = step === places.length;
   const active = places[step] ?? places[0];

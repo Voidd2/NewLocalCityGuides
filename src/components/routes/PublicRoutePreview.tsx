@@ -1,11 +1,13 @@
 import Image from "next/image";
-import { TicketShelf } from "@/components/activiteiten/Tickets";
+import { TicketShelf } from "@/components/activiteiten/TicketShelf";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Bike, Clock, Footprints, MapPin, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BeforeDeparture } from "./BeforeDeparture";
-import { PremiumRouteBoundary } from "./PremiumRouteBoundary";
+import { ProtectedGuide } from "@/components/guide/ProtectedGuide";
+import { GuideGate } from "@/components/guide/GuideGate";
+import { PremiumRouteExperience } from "./PremiumRouteExperience";
 import { localizedUrl, SITE_URL } from "@/lib/seo";
 import type { Locale } from "@/i18n/config";
 import type { PublicRoutePreviewData } from "@/data/public-route-seo";
@@ -64,32 +66,34 @@ export function PublicRoutePreview({ route, locale }: { route: PublicRoutePrevie
           />
         </div>
       </div>
-      <BeforeDeparture route={route} locale={locale} />
-      <PremiumRouteBoundary slug={route.slug} />
-      <section className="related-stops">
-        <h2>{t("routePreview.highlights")}</h2>
-        <div className="route-grid">
-          {copy.highlights.map((stop) => {
-            const entity = publicEntities.find((e) => e.slug === stop.entitySlug);
-            const content = (
-              <>
-                <h3>
-                  {stop.name}
-                  {entity && <ArrowUpRight size={20} />}
-                </h3>
-                <p>{stop.summary}</p>
-              </>
-            );
-            return entity ? (
-              <Link key={stop.name} href={publicEntityPath(entity)}>
-                {content}
-              </Link>
-            ) : (
-              <div key={stop.name}>{content}</div>
-            );
-          })}
-        </div>
-      </section>
+      <ProtectedGuide fallback={<GuideGate compact />}>
+        <BeforeDeparture route={route} locale={locale} />
+        <PremiumRouteExperience slug={route.slug} />
+        <section className="related-stops">
+          <h2>{t("routePreview.highlights")}</h2>
+          <div className="route-grid">
+            {copy.highlights.map((stop) => {
+              const entity = publicEntities.find((e) => e.slug === stop.entitySlug);
+              const content = (
+                <>
+                  <h3>
+                    {stop.name}
+                    {entity && <ArrowUpRight size={20} />}
+                  </h3>
+                  <p>{stop.summary}</p>
+                </>
+              );
+              return entity ? (
+                <Link key={stop.name} href={publicEntityPath(entity)}>
+                  {content}
+                </Link>
+              ) : (
+                <div key={stop.name}>{content}</div>
+              );
+            })}
+          </div>
+        </section>
+      </ProtectedGuide>
       <TicketShelf context={route.slug} />
     </div>
   );

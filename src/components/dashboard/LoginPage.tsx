@@ -8,6 +8,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
+import { loginDestination } from "@/lib/login-destination";
 
 export function LoginPage() {
   const router = useRouter();
@@ -21,7 +22,9 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => { if (isLoggedIn) router.replace("/dashboard"); }, [isLoggedIn, router]);
+  useEffect(() => {
+    if (isLoggedIn) router.replace(loginDestination(new URLSearchParams(window.location.search).get("next")));
+  }, [isLoggedIn, router]);
   if (isLoggedIn) return null;
 
   async function handleSubmit(e: React.FormEvent) {

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, Check, Eye, Heart, History, Layers, RotateCcw, X } from "lucide-react";
-import { locations, getLocationById } from "@/data/locations";
-import { useWalkProfile, type WalkProfile } from "@/lib/use-walk-profile";
+import { useGuideData } from "@/components/guide/GuideData";
+import type { WalkProfile } from "@/lib/use-walk-profile";
 import type { Preference } from "@/lib/walk-preferences";
 import type { Locale } from "@/i18n/config";
 import styles from "./personal.module.css";
@@ -105,26 +105,8 @@ const first = [
   "L035",
   "L006",
 ];
-const deck = [...new Set([...first, ...locations.map((l) => l.id)])];
-export function SeenButton({ id, locale }: { id: string; locale: Locale }) {
-  const profile = useWalkProfile();
-  const t = labels[locale];
-  if (!getLocationById(id)) return null;
-  const seen = profile.preferences[id] === "seen";
-  return (
-    <button
-      type="button"
-      className={styles.mark}
-      aria-pressed={seen}
-      disabled={profile.isLoading}
-      onClick={() => profile.choose(id, seen ? "neutral" : "seen")}
-    >
-      {seen ? <Check size={17} /> : <Eye size={17} />}
-      {seen ? t.seen : t.show}
-    </button>
-  );
-}
 export function SwipePicker({ profile, locale }: { profile: WalkProfile; locale: Locale }) {
+  const { locations } = useGuideData();
   const t = labels[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<"deck" | "list">("deck");
@@ -134,12 +116,12 @@ export function SwipePicker({ profile, locale }: { profile: WalkProfile; locale:
   const [leaving, setLeaving] = useState(false);
   const drag = useRef<{ x: number; y: number; id: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const place = getLocationById(batch[step]);
+  const place = locations.find((p) => p.id === batch[step]);
   const edited = locations.filter((p) => profile.preferences[p.id] && profile.preferences[p.id] !== "neutral");
   const hasVoted = edited.length > 0;
   useEffect(() => () => clearTimeout(timer.current), []);
   function show(type: "deck" | "list") {
-    const choices = deck
+    const choices = [...new Set([...first, ...locations.map((l) => l.id)])]
       .filter((id) => !profile.preferences[id] || profile.preferences[id] === "neutral")
       .slice(0, 8);
     setBatch(choices);

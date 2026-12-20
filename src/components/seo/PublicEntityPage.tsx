@@ -3,7 +3,7 @@ import { ticketFor } from "@/data/affiliate-offers";
 import { archivalImages } from "@/data/archival-images";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
-import { SeenButton } from "@/components/planner/SwipePicker";
+import { SeenButton } from "@/components/location/SeenButton";
 import { TastingHours } from "@/components/planner/TastingHours";
 import { isTastingStop } from "@/data/tastings";
 import Image from "next/image";
@@ -16,7 +16,7 @@ import { Favourite } from "@/components/ontdek/PlaceCard";
 import { localizedUrl, SITE_URL } from "@/lib/seo";
 import { Directions, startHere } from "@/components/map/Directions";
 import { nearbyPublicEntities, publicEntityPath, type PublicEntity } from "@/data/public-entities";
-import { isLocationVideoPublished } from "@/data/media-manifest";
+import { isLocationVideoPublished } from "@/data/video-status";
 import { formatEventDates, localSpots } from "@/data/local-spots";
 import type { Locale } from "@/i18n/config";
 

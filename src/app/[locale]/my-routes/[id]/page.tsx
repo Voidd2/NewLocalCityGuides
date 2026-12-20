@@ -1,6 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { SavedRouteWalker } from "@/components/my-routes/SavedRouteWalker";
-import { PaywallGuard } from "@/components/auth/PaywallGuard";
+import { ProtectedGuide } from "@/components/guide/ProtectedGuide";
 import { createPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -18,9 +18,9 @@ export default async function SavedRoutePage({
 
   return (
     <>
-      <PaywallGuard>
+      <ProtectedGuide>
         <SavedRouteWalker />
-      </PaywallGuard>
+      </ProtectedGuide>
     </>
   );
 }

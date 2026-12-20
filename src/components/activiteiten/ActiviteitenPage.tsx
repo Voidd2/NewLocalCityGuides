@@ -1,23 +1,22 @@
 "use client";
 
-import { Suspense, useRef, useEffect } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { Suspense, useRef, useEffect, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { CircleHelp, ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
-import { ticketFor, ticketOrder } from "@/data/affiliate-offers";
-import type { Locale } from "@/i18n/config";
-import { TicketCard } from "./Tickets";
 import styles from "./Tickets.module.css";
+
+type Props = { offers: { id: string; kind: string; card: ReactNode }[] };
 
 const types = ["everything", "duo", "water", "museum", "garden", "tour"];
 
-function Filtered() {
+function Filtered({ offers }: Props) {
   const type = useSearchParams().get("type") || "everything";
-  return <Catalogue type={types.includes(type) ? type : "everything"} />;
+  return <Catalogue offers={offers} type={types.includes(type) ? type : "everything"} />;
 }
 
-function Catalogue({ type }: { type: string }) {
+function Catalogue({ type, offers }: Props & { type: string }) {
   const current = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
     const selected = current.current;
@@ -25,8 +24,6 @@ function Catalogue({ type }: { type: string }) {
     if (parent && selected) parent.scrollLeft = selected.offsetLeft - parent.offsetLeft - 20;
   }, [type]);
   const t = useTranslations("tickets");
-  const locale = useLocale() as Locale;
-  const offers = ticketOrder.map((id) => ticketFor(id, locale, "tickets")).filter((item) => item !== null);
   const filters = types.filter((k) => k === "everything" || offers.some((o) => o.kind === k));
   const active = filters.includes(type) ? type : "everything";
   const items = offers.filter((item) => active === "everything" || active === item.kind);
@@ -49,23 +46,23 @@ function Catalogue({ type }: { type: string }) {
         {t("count", { count: items.length })}
       </div>
       <div className={styles.grid}>
-        {items.map((item, index) => (
+        {items.map((item) => (
           <div id={item.id} key={item.id} className={styles.target}>
-            <TicketCard offer={item} eager={index === 0} />
+            {item.card}
           </div>
         ))}
       </div>
     </>
   );
 }
-export function ActiviteitenPage() {
+export function ActiviteitenPage({ offers }: Props) {
   const t = useTranslations();
   return (
     <div className={"walk-wrap guide-page " + styles.page}>
       <h1>{t("tickets.title")}</h1>
       <p className="guide-intro">{t("tickets.intro")}</p>
-      <Suspense fallback={<Catalogue type="everything" />}>
-        <Filtered />
+      <Suspense fallback={<Catalogue type="everything" offers={offers} />}>
+        <Filtered offers={offers} />
       </Suspense>
       <p className={styles.note}>{t("tickets.hint")}</p>
       <Link className="walk-text-link" href="/activiteiten/hulp">

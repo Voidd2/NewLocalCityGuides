@@ -1,16 +1,19 @@
+import { PaywallGuard } from "@/components/auth/PaywallGuard";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
-import { JsonLd } from "@/components/seo/JsonLd";
 import { publicEntities, publicEntityPath, type PublicEntitySection } from "@/data/public-entities";
-import { asLocale, createDynamicMetadata, localizedUrl } from "@/lib/seo";
+import { asLocale, createDynamicMetadata } from "@/lib/seo";
 import type { Locale } from "@/i18n/config";
+import { PlaceHighlights } from "@/components/ontdek/PlaceHighlights";
+import { hasGuideAccess } from "@/lib/guide-access";
+import { highlightCopy } from "@/lib/place-previews";
 
 const copy = {
   nl: {
     title: "Plekken in Leiden: musea, historie en lokale favorieten",
     description:
-      "Ontdek musea, historische plekken, markten en lokale adressen in Leiden. Elke plek heeft een gratis introductie en praktische informatie.",
+      highlightCopy.nl.description,
     eyebrow: "Ontdek Leiden per plek",
     intro: "Plan je bezoek met de verhalen en praktische informatie bij elke plek.",
     sections: {
@@ -24,7 +27,7 @@ const copy = {
   en: {
     title: "Places in Leiden: museums, history and local favourites",
     description:
-      "Discover museums, historic places, markets and local addresses in Leiden. Every place includes a free introduction and practical information.",
+      highlightCopy.en.description,
     eyebrow: "Explore Leiden place by place",
     intro: "Plan your visit with stories and practical details for each place.",
     sections: {
@@ -38,7 +41,7 @@ const copy = {
   de: {
     title: "Orte in Leiden: Museen, Geschichte und lokale Favoriten",
     description:
-      "Entdecke Museen, historische Orte, Märkte und lokale Adressen in Leiden. Jeder Ort bietet eine kostenlose Einführung und praktische Informationen.",
+      highlightCopy.de.description,
     eyebrow: "Leiden Ort für Ort entdecken",
     intro: "Plane deinen Besuch mit Geschichten und praktischen Tipps zu jedem Ort.",
     sections: { museums: "Museen", attractions: "Historische Orte", markets: "Märkte", local: "Lokale Favoriten" },
@@ -69,22 +72,11 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
   setRequestLocale(localeValue);
   const locale = asLocale(localeValue);
   const text = copy[locale];
+  if (!(await hasGuideAccess())) return <PlaceHighlights locale={locale} />;
   const directory = publicEntities.filter((entity) => !entity.aliasOf && !entity.seasonal);
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: text.title,
-    itemListElement: directory.map((entity, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: entity.name,
-      url: localizedUrl(locale, publicEntityPath(entity)),
-    })),
-  };
 
   return (
-    <>
-      <JsonLd data={schema} />
+    <PaywallGuard>
       <header className="walk-wrap guide-page !pb-0">
         <div className="max-w-5xl">
           <Breadcrumbs
@@ -132,6 +124,6 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
           );
         })}
       </div>
-    </>
+    </PaywallGuard>
   );
 }

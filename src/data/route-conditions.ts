@@ -1,6 +1,6 @@
 import type { Locale } from "../i18n/config";
 import type { RouteData } from "./routes";
-import { localSpots } from "./local-spots";
+import { marketCoords } from "./market-coords";
 import { regularMarketCancelled, tastingOpen, tastingStops } from "./tastings";
 import { haversineMeters, type GeoPoint } from "../lib/route-engine";
 import type { WalkingNetwork } from "../lib/walking-network";
@@ -93,12 +93,10 @@ export function getConditionalRouteStops(
   now: Date = new Date(),
 ): ConditionalRouteStop[] {
   if (!route?.conditionalStops?.includes("nieuwe-rijn-market") || !isLeidenMarketOpen(now)) return [];
-  const verifiedMarketPoint = localSpots.find((spot) => spot.id === "S060")?.coords;
-  if (!verifiedMarketPoint) return [];
   const copy = {
     nl: { name: "Nieuwe Rijn-markt", description: "Op woensdag en zaterdag is hier doorgaans markt van 08.00 tot 17.00 uur. Op feestdagen kan dat anders zijn." },
     en: { name: "Nieuwe Rijn market", description: "The market usually runs from 08:00 to 17:00 on Wednesdays and Saturdays. Holidays may affect the schedule." },
     de: { name: "Markt an der Nieuwe Rijn", description: "Mittwochs und samstags ist hier meist von 8 bis 17 Uhr Markt. An Feiertagen sind Änderungen möglich." },
   }[locale];
-  return [{ id: "C052", name: copy.name, description: copy.description, coords: verifiedMarketPoint, category: "markt" }];
+  return [{ id: "C052", name: copy.name, description: copy.description, coords: marketCoords, category: "markt" }];
 }

@@ -4,13 +4,14 @@ import { useAuth } from "./auth-context";
 import { getSavedRoutes, ROUTES_CHANGED_EVENT } from "./saved-routes";
 import {
   historicalIds,
-  omittedStops,
+  excludeNearby,
   parsePreferences,
   validPreferences,
   unpack,
   type Preference,
   type Preferences,
-} from "./walk-preferences";
+} from "./preference-values";
+import type { LocationData } from "../data/locations";
 
 type Snapshot = { preferences: Preferences; pending: Preferences };
 const prefix = "cws:leiden:preferences:v1:";
@@ -100,7 +101,7 @@ async function sync(scope: string, owner: string) {
   }
 }
 
-export function useWalkProfile() {
+export function useWalkProfile(locations?: LocationData[]) {
   const { user, isLoading } = useAuth();
   const owner = user?.id;
   const scope = owner ? "account-" + owner : "guest";
@@ -120,7 +121,7 @@ export function useWalkProfile() {
   const { preferences, pending } = useMemo(() => decode(personal), [personal]);
   const guestData = useMemo(() => decode(guest).preferences, [guest]);
   const lists = useMemo(() => unpack(preferences), [preferences]);
-  const excluded = useMemo(() => omittedStops(lists.seen, lists.passed), [lists]);
+  const excluded = useMemo(() => excludeNearby(lists.seen, lists.passed, locations ?? []), [lists, locations]);
   const apply = useCallback(
     (updates: Preferences) => {
       if (isLoading || !validPreferences(updates)) return;

@@ -1,11 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { locationMediaManifest } from "../src/data/media-manifest";
 import { selectedFilmIds } from "../src/data/film-selection";
 import { locations } from "../src/data/locations";
 import { publishedVideos } from "../src/data/published-videos";
+import { isLocationVideoPlanned, isLocationVideoPublished } from "../src/data/video-status";
 import { existsSync } from "node:fs";
 
+vi.mock("server-only", () => ({}));
+
 describe("media manifest", () => {
+  it("uses the same availability status on cards without sending the production manifest", () => {
+    for (const { locationId, video } of locationMediaManifest) {
+      expect(isLocationVideoPlanned(locationId)).toBe(video.status !== "not-planned");
+      expect(isLocationVideoPublished(locationId)).toBe(video.status === "published");
+    }
+    expect(isLocationVideoPublished("toString")).toBe(false);
+    expect(isLocationVideoPlanned("unknown")).toBe(false);
+  });
+
   it("covers every Leiden story location exactly once", () => {
     const ids = locationMediaManifest.map((entry) => entry.locationId);
     expect(ids).toEqual(locations.map((location) => location.id));

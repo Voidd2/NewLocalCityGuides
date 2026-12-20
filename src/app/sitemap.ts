@@ -4,6 +4,7 @@ import { localizedUrl } from "@/lib/seo";
 import { blogPosts } from "@/data/seo-content";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
+import { placePreview } from "@/lib/place-previews";
 
 const publicPaths = [
   "",
@@ -22,7 +23,7 @@ const publicPaths = [
   "/leiden/schaapsvishandel",
   "/blog",
   ...publicRoutePreviews.map((route) => `/routes/${route.slug}`),
-  ...publicEntities.filter(e=>!e.aliasOf && !e.seasonal).map(publicEntityPath),
+  ...publicEntities.filter(e => !e.aliasOf && !e.seasonal && placePreview(e.sourceId)).map(publicEntityPath),
   ...blogPosts.map((post) => `/blog/${post.slug}`),
 ];
 

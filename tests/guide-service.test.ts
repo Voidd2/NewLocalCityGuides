@@ -10,6 +10,8 @@ import {
   setRouteAccount, updateRouteOrder, type SavedRoute,
 } from "../src/lib/saved-routes";
 
+vi.mock("server-only", () => ({}));
+
 const walk: SavedRoute = {
   id: "d3de94db-ad76-4140-ae48-c78f538ef7ab", name: "Leiden", createdAt: "2026-10-19T10:00:00Z",
   locationIds: ["L001", "L002"], arrivedLocationIds: ["L001"],

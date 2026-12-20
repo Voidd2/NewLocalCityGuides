@@ -1,6 +1,6 @@
 # Vis en kaas tijdens een wandeling in Leiden
 
-Broncontrole op 20 december 2026. De planner kan zonder account een optionele winkel- of marktpauze van tien minuten voorstellen. De bezoeker kiest zelf of die de omweg wil maken. De tijd voor het lopen komt erbij. Een aankoop, een plaats in het proeflokaal en een kortingsbon zijn niet inbegrepen.
+Broncontrole op 20 december 2026. De planner kan met toegang tot de gids een optionele winkel- of marktpauze van tien minuten voorstellen. De bezoeker kiest zelf of die de omweg wil maken. De tijd voor het lopen komt erbij. Een aankoop, een plaats in het proeflokaal en een kortingsbon zijn niet inbegrepen.
 
 ## Adressen en reguliere uren
 

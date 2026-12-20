@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Globe2, Menu, UserRound, X } from "lucide-react";
+import { ChevronDown, Globe2, LockKeyhole, Menu, UserRound, X } from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -78,7 +78,7 @@ export function Header() {
   const menuLinks = [
     ...links,
     ["/#how", t("home.howItWorks")],
-    ["/ontdek?category=saved", t("walk.saved")],
+    ...(hasPaid ? [["/ontdek?category=saved", t("walk.saved")]] : []),
     ["/sample", t("sample.try")],
     ["/blog", t("nav.blog")],
     ["/pricing", t("nav.pricing")],
@@ -87,7 +87,7 @@ export function Header() {
   const account = isLoggedIn ? "/dashboard" : "/login";
   const nav = ([href, label]: string[]) => (
     <Link key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
-      {label}
+      {href === "/map" && !hasPaid && <LockKeyhole className="mr-1 inline-block align-text-bottom" size={14} />}{label}
     </Link>
   );
 

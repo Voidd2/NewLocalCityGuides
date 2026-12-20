@@ -1,6 +1,6 @@
 "use client";
 
-import {SeenButton} from "@/components/planner/SwipePicker";
+import { SeenButton } from "./SeenButton";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Directions } from "@/components/map/Directions";
 import { useEffect, useState } from "react";
@@ -11,8 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
-import { getLocationMediaManifest, isLocationVideoPublished } from "@/data/media-manifest";
-import { getStoryMedia } from "@/data/story-media";
+import type { comparisonFor, playerFor } from "./display-media";
 import { parseStoryText } from "@/lib/story-format";
 import { BeforeAfterSlider } from "@/components/story/BeforeAfterSlider";
 import { guideCopy } from "./guide-copy";
@@ -23,22 +22,19 @@ const secondary =
   "inline-flex min-h-12 items-center justify-center rounded-full border border-navy-800/20 bg-white px-6 py-3 text-sm font-bold text-navy-800 hover:border-navy-800";
 
 type View = "arrival" | "choices" | "audio" | "story" | "video";
-type Props = { location: LocationData; intro: string; details: string; hasStory: boolean };
+type GuideLocation = Pick<LocationData, "id" | "name" | "image" | "coords" | "audioGuide"> & {
+  comparison: ReturnType<typeof comparisonFor>;
+  player: ReturnType<typeof playerFor>;
+};
+type Props = { location: GuideLocation; intro: string; details: string; hasStory: boolean };
 
-function Story({ text, location, locale }: { text: string; location: LocationData; locale: Locale }) {
+function Story({ text, location, locale }: { text: string; location: GuideLocation; locale: Locale }) {
   const { sections, facts, sources } = parseStoryText(text);
-  const media = getStoryMedia(location.id, location.name);
+  const media = location.comparison;
   const copy = guideCopy[locale];
   return (
     <article className="space-y-7 break-words leading-8 text-navy-900">
-      {media.current.src && media.historical.src && (
-        <BeforeAfterSlider
-          current={media.current}
-          historical={media.historical}
-          locale={locale}
-          isAiImpression={getLocationMediaManifest(location.id)?.historical.rights === "ai-impression"}
-        />
-      )}
+      {media && <BeforeAfterSlider {...media} locale={locale} />}
       {sections.map(({ heading, paragraphs }, index) => (
         <section key={index} className="space-y-4">
           {heading && <h2 className="font-display text-3xl leading-tight">{heading}</h2>}
@@ -77,7 +73,7 @@ function GuideText({
   locale,
   transcript = false,
 }: {
-  location: LocationData;
+  location: GuideLocation;
   locale: Locale;
   transcript?: boolean;
 }) {
@@ -143,9 +139,9 @@ function GuideText({
   return <Story text={text} location={location} locale={locale} />;
 }
 
-function Player({ location, locale, video }: { location: LocationData; locale: Locale; video: boolean }) {
+function Player({ location, locale, video }: { location: GuideLocation; locale: Locale; video: boolean }) {
   const base = `/api/premium/media/${location.id}/`;
-  const manifest = getLocationMediaManifest(location.id);
+  const options = location.player;
   const copy = guideCopy[locale];
   const [error, setError] = useState(false);
   if (error)
@@ -166,13 +162,13 @@ function Player({ location, locale, video }: { location: LocationData; locale: L
           controls
           playsInline
           preload="metadata"
-          poster={manifest?.video.poster ?? undefined}
+          poster={options?.poster ?? undefined}
           aria-label={location.name}
           onError={() => setError(true)}
         >
           {locales.map(
             (language) =>
-              manifest?.video.captions[language] === "ready" && (
+              options?.captions[language] === "ready" && (
                 <track
                   key={language}
                   kind="captions"
@@ -184,7 +180,7 @@ function Player({ location, locale, video }: { location: LocationData; locale: L
               ),
           )}
         </video>
-        {manifest?.video.aiImpression && <p className="mt-3 text-sm text-gray-600">{copy.impression}</p>}
+        {options?.aiImpression && <p className="mt-3 text-sm text-gray-600">{copy.impression}</p>}
       </>
     );
   return (
@@ -212,7 +208,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   const search = useSearchParams();
   const back = search.get("back") ?? "";
   const fromRoute = /^\/my-routes\/[a-zA-Z0-9-]{1,80}$/.test(back);
-  const video = isLocationVideoPublished(location.id);
+  const video = Boolean(location.player);
   const [audio, setAudio] = useState(false);
   const walk = useTranslations("walk");
   const [view, setView] = useState<View>(() => {

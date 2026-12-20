@@ -20,7 +20,7 @@ export function HowItWorks() {
   const current = screens[index];
   const count = t("step", { number: index + 1, count: screens.length });
   const title = t(`${current}Title`);
-  const src = (screen: (typeof screens)[number]) => `/images/how/${locale}-${screen}.webp`;
+  const src = (screen: (typeof screens)[number]) => `/images/how/${locale}-${screen}.webp?v=sample`;
   const move = (offset: number) => setIndex((n) => (n + offset + screens.length) % screens.length);
 
   function keyDown(event: KeyboardEvent) {

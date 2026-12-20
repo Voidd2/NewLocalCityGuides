@@ -3,13 +3,12 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, Ticket } from "lucide-react";
-import { locations } from "@/data/locations";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import { formatGuidePrice } from "@/lib/product";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
-export function PricingPage() {
+export function PricingPage({ count }: { count: number }) {
   const t = useTranslations();
   const locale = useLocale();
   const { isLoggedIn, hasPaid } = useAuth();
@@ -20,7 +19,7 @@ export function PricingPage() {
           <span className="walk-label">{t("walk.city")}</span>
           <h1 className="story-heading">{t("nav.cityGuide")}</h1>
           <p className="story-intro">
-            {t("walk.guideIntro", { count: locations.length, routes: publicRoutePreviews.length })}
+            {t("walk.guideIntro", { count, routes: publicRoutePreviews.length })}
           </p>
           {!hasPaid && (
             <div className="guide-price">

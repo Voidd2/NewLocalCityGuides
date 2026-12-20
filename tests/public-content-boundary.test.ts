@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { blogPosts } from "../src/data/seo-content";
 import { publicEntities } from "../src/data/public-entities";
 import { publicRoutePreviews } from "../src/data/public-route-seo";
 import { locationMediaManifest } from "../src/data/media-manifest";
+
+vi.mock("server-only", () => ({}));
 
 function collectKeys(value: unknown, keys = new Set<string>()): Set<string> {
   if (Array.isArray(value)) {

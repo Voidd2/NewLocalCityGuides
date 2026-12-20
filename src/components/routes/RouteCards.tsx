@@ -1,6 +1,9 @@
+"use client";
+
+import { useAuth } from "@/lib/auth-context";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import { ArrowUpRight, Bike, Clock, Footprints, Route } from "lucide-react";
+import { ArrowUpRight, Bike, Clock, Footprints, LockKeyhole, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import type { Locale } from "@/i18n/config";
@@ -8,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 export function RouteCards() {
   const locale = useLocale() as Locale;
   const t = useTranslations();
+  const { hasPaid } = useAuth();
   return (
     <div className="route-grid">
       {publicRoutePreviews.map((route) => {
@@ -24,7 +28,7 @@ export function RouteCards() {
                 className="object-cover"
               />
               <span>
-                <Mode size={16} /> {t("routePreview." + route.type)}
+                {hasPaid ? <Mode size={16} /> : <LockKeyhole size={15} />} {t("routePreview." + route.type)}{!hasPaid && " · " + t("guideGate.preview")}
               </span>
             </div>
             <div className="tour-copy">

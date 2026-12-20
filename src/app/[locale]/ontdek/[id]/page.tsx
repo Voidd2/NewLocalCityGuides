@@ -1,27 +1,15 @@
-import { setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
-import { localSpots } from "@/data/local-spots";
-import { SpotDetail } from "@/components/ontdek/SpotDetail";
 import { PaywallGuard } from "@/components/auth/PaywallGuard";
-import { asLocale, createDynamicMetadata } from "@/lib/seo";
-
-export function generateStaticParams() {
-  return localSpots.map((spot) => ({ id: spot.id }));
-}
+import { setRequestLocale } from "next-intl/server";
+import { notFound, redirect } from "next/navigation";
+import { formatEventDates, localSpots, SPOT_CATEGORIES } from "@/data/local-spots";
+import { SpotDetail } from "@/components/ontdek/SpotDetail";
+import { GuideGate } from "@/components/guide/GuideGate";
+import { hasGuideAccess } from "@/lib/guide-access";
+import { asLocale, createPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
-  const spot = localSpots.find((item) => item.id === id);
-  if (!spot) return {};
-  const safeLocale = asLocale(locale);
-  return createDynamicMetadata({
-    locale,
-    title: spot.name,
-    description: spot.description[safeLocale].replace(/\*\*/g, "").split("\n")[0],
-    path: `/ontdek/${spot.id}`,
-    image: spot.image,
-    index: false,
-  });
+  return createPageMetadata(locale, "discover", `/ontdek/${id}`, { index: false });
 }
 
 export default async function SpotPage({
@@ -32,13 +20,14 @@ export default async function SpotPage({
   const { locale, id } = await params;
   setRequestLocale(locale);
 
+  const language = asLocale(locale);
+  if (!(await hasGuideAccess())) {
+    if (["S030", "S031", "S032"].includes(id)) redirect(`/${language}/leiden/schaapsvishandel`);
+    return <GuideGate />;
+  }
   const spot = localSpots.find((s) => s.id === id);
   if (!spot) notFound();
 
-  if (spot.category === "evenement") return <SpotDetail spot={spot} />;
-  return (
-    <PaywallGuard>
-      <SpotDetail spot={spot} />
-    </PaywallGuard>
-  );
+  const category = SPOT_CATEGORIES.find((c) => c.key === spot.category)?.label[language] ?? spot.category;
+  return <PaywallGuard><SpotDetail spot={spot} catLabel={category} eventDateLabel={spot.eventDates && formatEventDates(spot.eventDates, language)} /></PaywallGuard>;
 }

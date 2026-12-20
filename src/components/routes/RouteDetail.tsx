@@ -10,7 +10,7 @@ import type { RouteData } from "@/data/routes";
 import { applyDateAwareRoute } from "@/data/route-conditions";
 import { getSavedRoutes, saveRoute, ROUTES_CHANGED_EVENT } from "@/lib/saved-routes";
 import { useWalkProfile } from "@/lib/use-walk-profile";
-import { routePlaces } from "@/lib/route-places";
+import { useGuideData } from "@/components/guide/GuideData";
 import { GuideMap, GuideExtras } from "./GuideMap";
 import { guideCopy } from "@/components/location/guide-copy";
 
@@ -18,7 +18,8 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
   const t = useTranslations("routes");
   const locale = useLocale() as Locale;
   const router = useRouter();
-  const profile = useWalkProfile();
+  const { routePlaces, locations } = useGuideData();
+  const profile = useWalkProfile(locations);
   const [includeAll, setIncludeAll] = useState(false);
   const full = useMemo(() => applyDateAwareRoute(base), [base]);
   const filtered = useMemo(() => full.locationIds.filter(id=>!profile.excluded.includes(id)),[full,profile.excluded]);
@@ -28,7 +29,7 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
     en:{all:"Include visited and dismissed places",plan:"Plan another walk",empty:"No new stops left on this route."},
     de:{all:"Auch besuchte und abgelehnte Orte zeigen",plan:"Neuen Spaziergang planen",empty:"Auf dieser Route gibt es keine neuen Orte mehr."}
   }[locale];
-  const places = useMemo(() => routePlaces(route.locationIds, locale), [route.locationIds, locale]);
+  const places = useMemo(() => routePlaces(route.locationIds), [route.locationIds, routePlaces]);
   const [selected, setSelected] = useState<string | null>(null);
   const [savedRoutes, setSavedRoutes] = useState(getSavedRoutes);
   useEffect(() => {

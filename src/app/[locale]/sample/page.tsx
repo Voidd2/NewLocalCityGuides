@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getLocationById } from "@/data/locations";
 import { SampleStop } from "@/components/location/SampleStop";
+import { comparisonFor } from "@/components/location/display-media";
 import { createDynamicMetadata } from "@/lib/seo";
 import { sampleWalk } from "@/lib/sample-walk";
 
@@ -22,7 +23,7 @@ export default async function SamplePage({ params }: { params: Promise<{ locale:
   setRequestLocale(locale);
   const stops = sampleWalk.map(stop => {
     const { name, id, image, coords } = getLocationById(stop.id)!;
-    return { name, id, image, coords };
+    return { name, id, image, coords, comparison: comparisonFor(id) };
   });
   return <SampleStop stops={stops} />;
 }

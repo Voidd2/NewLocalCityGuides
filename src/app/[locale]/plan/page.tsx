@@ -1,3 +1,5 @@
+import { ProtectedGuide } from "@/components/guide/ProtectedGuide";
+import { GuideGate } from "@/components/guide/GuideGate";
 import { setRequestLocale } from "next-intl/server";
 import { asLocale, createDynamicMetadata } from "@/lib/seo";
 import { WalkPlanner } from "@/components/planner/WalkPlanner";
@@ -21,5 +23,9 @@ export default async function PlannerPage({ params, searchParams }: PageProps) {
   setRequestLocale(locale);
   const { start } = await searchParams;
   const id = typeof start === "string" && /^[LS]\d{3}$/.test(start) ? start : "L023";
-  return <WalkPlanner key={id} initial={id} />;
+  return (
+    <ProtectedGuide fallback={<GuideGate start={id} />}>
+      <WalkPlanner key={id} initial={id} />
+    </ProtectedGuide>
+  );
 }

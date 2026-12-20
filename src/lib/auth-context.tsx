@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { setRouteAccount } from "./saved-routes";
 import type { Locale } from "@/i18n/config";
 
@@ -65,14 +66,21 @@ async function requestSession(path: string, payload?: Record<string, string>) {
 
 // A refresh can only replace an account if no newer request has started.
 // Mutations own the session until their response arrives, even after a focus change.
-export function createSessionClient(update: (patch: Partial<SessionState>) => void) {
+export function createSessionClient(update: (patch: Partial<SessionState>) => void, refreshGuide?: () => void) {
   let version = 0;
+  let guideOwner: string | null | undefined;
   let writing = false;
   let queued = false;
   let channel: BroadcastChannel | null = null;
 
   function apply(user: User | null) {
+    const owner = user?.hasPaid ? user.id : null;
+    const changed = (guideOwner !== undefined || writing) && guideOwner !== owner;
+    guideOwner = owner;
     setRouteAccount(user?.hasPaid ? { owner: user.id, sync: user.progressEnabled } : null);
+    // Login/logout use Route Handlers, so Next doesn't invalidate the current
+    // Server Component payload for us. Refresh before the login redirect.
+    if (changed) refreshGuide?.();
     update({ user, isLoading: false, sessionError: false, ...(!user && { logoutFailed: false }) });
   }
 
@@ -165,13 +173,17 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [session, setSession] = useState(initialSession);
-  const [client] = useState(() => createSessionClient((patch) => setSession((state) => ({ ...state, ...patch }))));
+  const [client] = useState(() => createSessionClient(
+    (patch) => setSession((state) => ({ ...state, ...patch })),
+    () => router.refresh(),
+  ));
   useEffect(() => client.connect(), [client]);
 
   return (
     <AuthContext.Provider value={{
-      ...session, isLoggedIn: !!session.user, hasPaid: session.user?.hasPaid ?? false,
+      ...session, isLoggedIn: !!session.user, hasPaid: !session.sessionError && session.user?.hasPaid === true,
       login: client.login, register: client.register, logout: client.logout, refreshSession: client.refreshSession,
     }}>
       {children}

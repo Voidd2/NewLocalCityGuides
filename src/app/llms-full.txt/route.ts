@@ -1,5 +1,5 @@
 import { blogPosts } from "@/data/seo-content";
-import { publicEntities, publicEntityPath } from "@/data/public-entities";
+import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -12,10 +12,10 @@ function articles() {
 }
 
 function places() {
-  return publicEntities.filter(entity=>!entity.aliasOf && !entity.seasonal).map((entity) => {
-    const path = publicEntityPath(entity);
+  return sampleWalk.map((stop, index) => {
+    const path = sampleLink(index);
     const urls = ["nl", "en", "de"].map((locale) => `${SITE_URL}/${locale}${path}`).join(" | ");
-    return `### ${entity.name}\nCanonical language variants: ${urls}\nCategory: ${entity.section}\n${entity.address ? `Address: ${entity.address}\n` : ""}NL: ${entity.intro.nl}\nEN: ${entity.intro.en}\nDE: ${entity.intro.de}`;
+    return `### ${stop.label}\n${urls}`;
   }).join("\n\n");
 }
 
@@ -30,7 +30,7 @@ CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, En
 ## Public articles
 ${articles()}
 
-## Public places
+## Free three-stop sample walk
 ${places()}
 
 ## Attribution
