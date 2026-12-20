@@ -1,26 +1,27 @@
 import type { Locale } from "../i18n/config";
+import type { TicketOffer } from "./affiliate-offers";
 
-// Reviewed 2026-12-20. Prices in cents. Direct rates and the reseller's
-// starting price have different sources, see docs/research/leiden-ticket-check.md.
-export const hortusAdmission = {
-  online: 1350,
-  desk: 1400,
-  children: 600,
-  little: 0,
-  pass: 0,
-  students: 600,
-  leiden: 0,
-  staff: 600,
-  friends: 0,
-  vip: 1120,
-  observatory: 750,
-  getYourGuideFrom: 1400,
+// Cents, checked 20 Dec 2026. GetYourGuide's final quote for 22 Dec differs
+// from the rounded search price and the boat operator's rules for infants.
+// See docs/research/leiden-ticket-check.md.
+const partnerRates = {
+  t416619: { adult: 1400, gardenChild: 600, gardenLittle: 0 },
+  t856364: { adult: 1350, boatChild: 850 },
 } as const;
 
-export const otherAdmission = {
-  L041: { boatAdult: 1350, senior: 1250, boatChild: 850, boatBaby: 0 },
-  L024: { adult: 1600, museumChild: 0, pass: 0, cjp: 950 },
+const venueRates = {
+  L010: { adult: 1350, gardenChild: 600, gardenLittle: 0 },
+  L041: { adult: 1350, boatChildDirect: 850, boatLittle: 0 },
+  L024: { adult: 1600, museumChild: 0 },
+  L032: { adult: 750, gardenChild: 750, gardenLittle: 0 },
 } as const;
+
+export function admissionFor({ id, product }: Pick<TicketOffer, "id" | "product">) {
+  // Unknown reseller products must never inherit the venue's prices.
+  if (product) return product === "t416619" || product === "t856364" ? partnerRates[product] : null;
+  if (id === "L010" || id === "L041" || id === "L024" || id === "L032") return venueRates[id];
+  return null;
+}
 
 export function ticketPrice(locale: Locale, cents: number) {
   return new Intl.NumberFormat(locale, {

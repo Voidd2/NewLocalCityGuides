@@ -14,7 +14,6 @@ export type TicketOffer = {
   provider: string;
   href: string;
   sponsored: boolean;
-  direct?: string;
   directLanguage?: string;
 };
 
@@ -69,8 +68,7 @@ export function ticketFor(id: string, locale: Locale, placement: Placement): Tic
     href: merchant?.href ?? direct,
     product: merchant ? product?.product : undefined,
     sponsored: merchant?.sponsored ?? false,
-    direct: !bundle && merchant ? direct : undefined,
-    directLanguage: !bundle && directLanguage !== locale ? directLanguage.toUpperCase() : undefined,
+    directLanguage: !merchant && directLanguage !== locale ? directLanguage.toUpperCase() : undefined,
   };
 }
 

@@ -5,7 +5,6 @@ import type { Locale } from "@/i18n/config";
 import { ticketFor, type Placement, type TicketOffer } from "@/data/affiliate-offers";
 import styles from "./Tickets.module.css";
 import { TicketRates } from "./TicketRates";
-import { hortusAdmission, ticketPrice } from "@/data/ticket-rates";
 
 export function useTitle(offer: TicketOffer) {
   const t = useTranslations("tickets");
@@ -17,7 +16,6 @@ export function useTitle(offer: TicketOffer) {
 
 export function Book({ offer }: { offer: TicketOffer }) {
   const t = useTranslations("tickets");
-  const locale = useLocale() as Locale;
   const label =
     offer.kind === "water" || offer.kind === "duo"
       ? "check"
@@ -37,22 +35,16 @@ export function Book({ offer }: { offer: TicketOffer }) {
         rel={offer.sponsored ? "sponsored noopener noreferrer" : "noopener noreferrer"}
         className={styles.book}
       >
-        <span>
-          {t(label)}
-          {!offer.direct && lang}
-          <small>
-            {offer.provider}
-            {offer.product === "t416619" && " · " + t("hortus.partner", { price: ticketPrice(locale, hortusAdmission.getYourGuideFrom) })}
-          </small>
-        </span>
-        <ArrowUpRight size={20} />
+        {offer.provider === "GetYourGuide" ? (
+          <span>{t("partnerCta")}</span>
+        ) : (
+          <span>
+            {t(label)}{lang}
+            <small>{offer.provider}</small>
+          </span>
+        )}
+        <ArrowUpRight size={20} aria-hidden />
       </a>
-      {offer.direct && (
-        <a href={offer.direct} className={styles.direct} target="_blank" rel="noopener noreferrer">
-          {t("direct", { place: offer.title })}
-          {lang} <ArrowUpRight size={15} />
-        </a>
-      )}
     </div>
   );
 }
@@ -75,7 +67,7 @@ function OfferPanel({ offer }: { offer: TicketOffer }) {
       </div>
       <h3>{offer.id === "L010" ? t("hortus.title") : offer.kind === "water" || offer.kind === "tour" ? title : t("heading")}</h3>
       <p>{t("desc." + offer.id)}</p>
-      <TicketRates id={offer.id} full />
+      <TicketRates offer={offer} full />
       <Book offer={offer} />
       {bundleId && ticketFor(bundleId, locale, "tickets") && (
         <Link className={styles.info} href={"/activiteiten?type=duo#" + bundleId}>

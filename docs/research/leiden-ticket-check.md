@@ -1,6 +1,6 @@
 # Leiden | controle van ticketlinks
 
-Controle op 20 december 2026. De zes openbare productpagina’s hieronder tonen de juiste activiteit, een prijs en een datumkiezer. De interactieve kalender kon ik niet uitlezen. Er is dus geen specifieke datum, afvaart of voorraad bevestigd. Na de controle zijn beide verwijzingen ook in de linkgenerator van het eigen partneraccount aangemaakt. Er is geen boeking gestart.
+Controle op 20 december 2026. De zes openbare productpagina’s tonen de juiste activiteit. De Nederlandse GetYourGuide-prijsopgaven zijn in de browser gecontroleerd voor dinsdag 22 december 2026, inclusief belastingen en toeslagen. Er is niets gereserveerd of betaald.
 
 ## Twee geschikte activiteiten
 
@@ -13,14 +13,17 @@ Beide activiteiten stonden in de Nederlandse en Duitse versie vanaf €14 per pe
 
 - De [Hortus](https://hortusleiden.nl/bezoek-info) vermeldt online €13,50 voor volwassenen en gratis toegang met Museumkaart. De tuin is gesloten op 3 oktober en van 25 december tot en met 1 januari.
 - [Bootjes en Broodjes](https://www.bootjesenbroodjes.nl/rondvaart/) bevestigt de opstapplaats, duur en talen en vermeldt €13,50 voor volwassenen. De rondvaart is een aparte excursie. De boot vaart langs de Hortus.
-- Houd de rechtstreekse bezoekerslinks beschikbaar. Een vanafprijs op het platform kan afgerond zijn en kortingen kunnen verschillen.
+### Prijzen bij GetYourGuide na datumkeuze
+
+- [Hortus](https://www.getyourguide.com/nl-nl/leiden-l1275/leiden-toegangsbewijs-hortus-botanicus-leiden-t416619/) toonde één volwassene van 19 jaar of ouder voor € 14, één kind van 4 t/m 18 jaar voor € 6 en één kind van 0 t/m 3 jaar voor € 0. De totaalprijs was € 20.
+- [Rondvaart](https://www.getyourguide.com/nl-nl/leiden-l1275/leiden-boottocht-door-het-historische-stadscentrum-met-gids-t856364/) toonde voor een volwassene en kinderen van 2, 3, 12 en 13 jaar twee kaartjes van € 13,50 voor 13 t/m 64 jaar en drie van € 8,50 voor 0 t/m 12 jaar. De totaalprijs was € 52,50. De prijs vóór de datumkeuze rondde het reguliere ticket af op € 14. Bij GetYourGuide telt dus ook een tweejarige mee voor € 8,50. Bij de rederij is de vaart t/m 2 jaar gratis.
+- Toon alleen volwassenen en kinderen. Houd op de site de verwijzing naar de rederij voor ouders met de jongste kinderen kort. Gebruik de eigen prijzen van de locatie alleen als de verkoper de locatie zelf is. De internationale versie kan een andere munteenheid weergeven. De uiteindelijke prijs hangt af van datum, gezelschap en verkoper.
 
 ## Tarieven en bezoekinformatie op de site
 
 Controle op 20 december 2026. De prijzen in [ticket-rates.ts](../../src/data/ticket-rates.ts) zijn handmatig gecontroleerd. De aanbieders leveren geen live prijs aan deze pagina. Controleer wijzigingen bij de bron, vooral bij de jaarwisseling. Houd de tarieven van de kassa en de eigen ticketwinkel gescheiden van die van GetYourGuide.
 
 - De [eigen ticketwinkel van de Hortus](https://tickets.hortusleiden.nl/nl/tickets) en [bezoekersinformatie](https://hortusleiden.nl/bezoek-info) vermelden € 13,50 voor volwassenen online, € 14 aan de kassa, € 6 voor 4 t/m 18 jaar en gratis toegang t/m 3 jaar of met Museumkaart. Daar staan ook de kaartkortingen en seizoensuren. Zie [Clusiustuin](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/tuinen/clusiustuin), [collectie](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/collectie) en [tropische kassen](https://hortusleiden.nl/zien-en-doen/ontdek-de-botanische-tuin/kassen/tropische-kassen).
-- De [GetYourGuide-pagina met europrijzen](https://www.getyourguide.com/de-de/leiden-l1275/leiden-eintrittskarte-fur-den-hortus-botanicus-leiden-t416619/) liet voor het Hortus-product € 14 vanaf per persoon zien. De Nederlandse GetYourGuide-link kon bij de hercontrole niet geautomatiseerd worden uitgelezen.
 - Een [reguliere inlooprondleiding Oude Sterrewacht](https://tickets.hortusleiden.nl/nl/oudesterrewacht/tickets) kost € 7,50 vanaf 4 jaar plus entree voor de tuin. De speciale kinder- en zomerrondleidingen zijn andere producten.
 - [Museum De Lakenhal](https://www.lakenhal.nl/nl/verhaal/bezoekersinformatie-praktische-informatie) vermeldt € 16 per volwassene, € 9,50 met CJP en gratis toegang t/m 17 jaar of met Museumkaart.
 - [Bootjes en Broodjes](https://www.bootjesenbroodjes.nl/rondvaart/) vermeldt € 13,50 voor volwassenen, € 12,50 voor 65-plussers, € 8,50 voor 3 t/m 12 jaar en gratis tot 3 jaar.

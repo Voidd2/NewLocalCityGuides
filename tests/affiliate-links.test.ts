@@ -6,7 +6,7 @@ import config from "../content/affiliate-links.json";
 import offices from "../content/ticket-offices.json";
 import { publicEntities } from "../src/data/public-entities";
 import { localSpots } from "../src/data/local-spots";
-import { hortusAdmission, otherAdmission, ticketPrice } from "../src/data/ticket-rates";
+import { admissionFor, ticketPrice } from "../src/data/ticket-rates";
 import { locations } from "../src/data/locations";
 import nl from "../messages/nl.json";
 import de from "../messages/de.json";
@@ -16,11 +16,31 @@ const languages = { nl, en, de };
 describe("Ticket products and partner approval", () => {
   it.each(["nl", "de", "en"] as const)("keeps venue prices and reseller prices separate for %s", (locale) => {
     const labels = languages[locale].tickets;
-    expect(ticketPrice(locale, hortusAdmission.online)).toContain(locale === "en" ? "13.50" : "13,50");
-    expect(hortusAdmission).toMatchObject({ desk: 1400, pass: 0, little: 0, children: 600, getYourGuideFrom: 1400 });
-    for (const offer of Object.values(otherAdmission))
-      for (const key of Object.keys(offer)) expect(labels.rates).toHaveProperty(key);
-    expect(labels.hortus.partner).toContain("{price}");
+    const garden = ticketFor("L010", locale, "tickets")!;
+    const boat = ticketFor("L041", locale, "tickets")!;
+    expect(admissionFor(garden)).toEqual({ adult: 1400, gardenChild: 600, gardenLittle: 0 });
+    expect(admissionFor(boat)).toEqual({ adult: 1350, boatChild: 850 });
+    expect(admissionFor({ id: "L010" })?.adult).toBe(1350);
+    expect(admissionFor({ id: "L041" })).toEqual({ adult: 1350, boatChildDirect: 850, boatLittle: 0 });
+    expect(admissionFor({ id: "L024" })).toEqual({ adult: 1600, museumChild: 0 });
+    expect(admissionFor({ id: "L032" })).toEqual({ adult: 750, gardenChild: 750, gardenLittle: 0 });
+    expect(admissionFor({ id: "L010", product: "b13768" })).toBeNull();
+    expect(ticketPrice(locale, 850)).toContain(locale === "en" ? "8.50" : "8,50");
+    for (const id of ticketOrder) {
+      for (const offer of [{ id }, ticketFor(id, locale, "tickets")!]) {
+        for (const key of Object.keys(admissionFor(offer) ?? {})) {
+          expect(labels.rates).toHaveProperty(key);
+        }
+      }
+    }
+    expect(labels.partnerCta).toContain("GetYourGuide");
+    expect(JSON.stringify(labels)).not.toMatch(/VriendenLoterij|CJP|LU-Card|Museumkaart|ICOM|65\+/i);
+    for (const offer of [garden, boat]) {
+      expect(offer.provider).toBe("GetYourGuide");
+      expect(offer).not.toHaveProperty("direct");
+      expect(offer.directLanguage).toBeUndefined();
+      expect(new URL(offer.href).pathname).toContain("-" + offer.product + "/");
+    }
   });
   it("accepts verified destination links and an empty catalog", () => {
     expect(validateAffiliateConfig(config)).toEqual([]);

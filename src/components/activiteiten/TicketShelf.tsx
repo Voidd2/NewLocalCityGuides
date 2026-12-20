@@ -51,7 +51,7 @@ export function TicketCard({ offer, eager = false }: { offer: TicketOffer; eager
       <div className={styles.body}>
         <h3>{title}</h3>
         <p>{t("tickets.desc." + offer.id)}</p>
-        <TicketRates id={offer.id} />
+        <TicketRates offer={offer} />
         <Book offer={offer} />
         {place && offer.kind !== "duo" && (
           <Link className={styles.info} href={publicEntityPath(place)}>
