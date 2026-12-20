@@ -9,6 +9,7 @@ export function PaywallGuard({ children }: { children: React.ReactNode }) {
   const { user, hasPaid, isLoggedIn, isLoading } = useAuth();
   const t = useTranslations("paywall");
   const tCommon = useTranslations("common");
+  const sample = useTranslations("sample");
 
   if (isLoading) {
     return (
@@ -32,12 +33,14 @@ export function PaywallGuard({ children }: { children: React.ReactNode }) {
           <p className="text-sm text-gray-600 mb-6">
             {!isLoggedIn ? t("loginDesc") : t("buyDesc")}
           </p>
-          <Link
-            href={!isLoggedIn ? "/login" : "/pricing"}
-            className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-full text-sm transition-colors"
-          >
-            {!isLoggedIn ? t("loginButton") : tCommon("viewPricing")}
-          </Link>
+          <div className="flex flex-col items-center gap-2">
+            <Link href={!isLoggedIn ? "/login" : "/sample"} className="walk-button">
+              {!isLoggedIn ? t("loginButton") : sample("try")}
+            </Link>
+            <Link href={!isLoggedIn ? "/sample" : "/pricing"} className="walk-text-link">
+              {!isLoggedIn ? sample("try") : tCommon("viewPricing")}
+            </Link>
+          </div>
         </div>
       </div>
     );

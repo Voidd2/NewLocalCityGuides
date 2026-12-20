@@ -1,4 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { createPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -57,9 +58,7 @@ export default async function TermsPage({
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("contactTitle")}</h2>
           <p>
             {t("contactText")}{" "}
-            <a href="mailto:info@citywalkstories.com" className="text-orange-600 underline underline-offset-4 hover:text-orange-700">
-              info@citywalkstories.com
-            </a>
+            <Link href="/contact" className="underline underline-offset-4">{t("form")}</Link>.
           </p>
 
           <p className="text-xs text-gray-500 mt-8">{t("updated")}</p>

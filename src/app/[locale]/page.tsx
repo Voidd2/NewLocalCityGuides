@@ -20,7 +20,7 @@ export default async function HomePage({
       name: "CityWalkStories",
       url: SITE_URL,
       logo: `${SITE_URL}/brand/citywalkstories-logo.svg`,
-      email: "info@citywalkstories.com",
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: localizedUrl(locale === "en" || locale === "de" ? locale : "nl", "/contact") },
     },
     {
       "@context": "https://schema.org",

@@ -905,7 +905,10 @@ body:has(.walk-hero) {
     min-height: 50px;
   }
   .walk-cards:not(.feature-cards) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .walk-cards:not(.feature-cards) .place-card {
+    width: 100%;
   }
   .place-card {
     aspect-ratio: 1.4;
@@ -1456,18 +1459,29 @@ body:has(.walk-hero) {
 }
 .pricing-guide .walk-actions {
   margin-top: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
 }
 .pricing-guide .guide-price {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
   margin-top: 12px;
 }
+.pricing-guide .guide-price span {
+  font-weight: 600;
+}
 .pricing-guide .sale-note {
+  margin-top: 4px;
   font-size: 15px;
   line-height: 1.55;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 24px;
+}
+.pricing-guide .walk-text-link {
+  white-space: normal;
+}
+.pricing-guide .check-list svg {
+  flex-shrink: 0;
 }
 @media (max-width: 767px) {
   .guide-page.pricing-guide {
@@ -1496,11 +1510,38 @@ body:has(.walk-hero) {
 }
 
 @media (max-width: 370px) {
+  .pricing-guide .detail-photo {
+    height: 100px;
+  }
+  .pricing-guide .story-layout {
+    gap: 16px;
+  }
+  .pricing-guide .walk-actions {
+    gap: 5px;
+  }
   .pricing-guide .walk-button {
-    width: 100%;
+    padding-inline: 14px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .pricing-guide .walk-button svg {
+    display: none;
   }
   .pricing-guide .walk-actions .walk-text-link {
-    display: none;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .pricing-guide .guide-price {
+    font-size: 14px;
+    column-gap: 6px;
+  }
+  .pricing-guide .guide-price strong {
+    font-size: 28px;
+  }
+  .place-tools .locate {
+    gap: 0;
+    width: 46px;
+    font-size: 0;
   }
 }
 @media (max-width: 767px) {

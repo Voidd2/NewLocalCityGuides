@@ -16,7 +16,7 @@ See [backend setup](backend-guide.md) and `wrangler.jsonc` for current bindings.
 | `CWS_NEWSLETTER_ENABLED` | server config | when newsletter opens | Set to `1` for direct signup after setup | production |
 | `CWS_NEWSLETTER_ORIGIN` | server config | when newsletter opens | Exact HTTPS origin, without trailing slash | production |
 | `CWS_NEWSLETTER_SECRET` | secret | newsletter | Stable random key, at least 32 characters, also required for opt-outs | production |
-| `CWS_NEWSLETTER_MAINTENANCE_SECRET` | secret | newsletter | Separate random key of at least 32 characters for cleanup and retries | production |
+| `CWS_NEWSLETTER_MAINTENANCE_SECRET` | secret | optional | Separate random key of at least 32 characters for the HTTP cleanup endpoint and provider retries | production |
 | `CWS_NEWSLETTER_DB` | D1 binding | optional | Dedicated store, otherwise separate tables on `CWS_AUTH_DB` | production |
 | `CWS_NEWSLETTER_DAILY_LIMIT` | server config | optional | Positive integer for accepted new addresses per UTC day. Empty means unlimited | local, production |
 | `CWS_NEWSLETTER_SYNC` | server config | optional | Empty for D1 only. Set to `mailerlite-single` only after [provider checks](NEWSLETTER.md) | production |

@@ -26,7 +26,7 @@ export function Footer() {
             <Link href="/city-guide-leiden">{t("nav.cityGuide")}</Link>
             <Link href="/pricing">{t("nav.pricing")}</Link>
             <Link href="/blog">{t("nav.blog")}</Link>
-            <a href="mailto:info@citywalkstories.com">{t("footer.contact")}</a>
+            <Link href="/contact">{t("footer.contact")}</Link>
           </nav>
         </div>
         <div className="footer-meta">

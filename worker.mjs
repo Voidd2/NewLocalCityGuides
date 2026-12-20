@@ -1,0 +1,21 @@
+import app from "./.open-next/worker.js";
+import { purgeNewsletter } from "./src/lib/newsletter.ts";
+
+export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
+
+const worker = {
+  fetch: app.fetch,
+  async scheduled(event, env) {
+    // Daily run. Start at day 89 so the normal maximum retention is 90 days.
+    const now = event.scheduledTime;
+    const db = env.CWS_AUTH_DB;
+    await db.batch([
+      db.prepare("DELETE FROM contact_messages WHERE received_at <= ?").bind(now - 89 * 86_400_000),
+      db.prepare("DELETE FROM auth_attempts WHERE expires_at <= ?").bind(now),
+      db.prepare("DELETE FROM newsletter_rate WHERE expires_at <= ?").bind(now),
+    ]);
+    await purgeNewsletter(env.CWS_NEWSLETTER_DB ?? db, now);
+  },
+};
+
+export default worker;

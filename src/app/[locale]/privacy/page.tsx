@@ -34,6 +34,7 @@ export default async function PrivacyPage({
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("storedTitle")}</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li>{t("storedAccount")}</li>
+            <li>{t("storedContact")}</li>
             <li>{t("storedRoutes")}</li>
             <li>{t("storedConsent")}</li>
           </ul>
@@ -65,9 +66,7 @@ export default async function PrivacyPage({
           <p>{newsletter.abuse}</p>
           <p>{newsletter.details}{" "}
             <Link href="/privacy/newsletter" className="underline underline-offset-4">{newsletter.unsubscribe}</Link>{" · "}
-            <a className="underline underline-offset-4" href="mailto:privacy@citywalkstories.com?subject=CityWalkStories%20newsletter">
-              {newsletter.help}
-            </a>
+            <Link className="underline underline-offset-4" href="/contact">{newsletter.help}</Link>
           </p>
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("retentionTitle")}</h2>
           <p>{newsletter.retention}</p>
@@ -88,9 +87,7 @@ export default async function PrivacyPage({
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("contactTitle")}</h2>
           <p>
             {t("contactText")}{" "}
-            <a href="mailto:privacy@citywalkstories.com" className="text-orange-600 underline underline-offset-4 hover:text-orange-700">
-              privacy@citywalkstories.com
-            </a>
+            <Link href="/contact" className="underline underline-offset-4">{t("form")}</Link>.
           </p>
 
           <p className="text-xs text-gray-400 mt-8">{t("updated")}</p>

@@ -58,7 +58,7 @@ export function NewsletterManage() {
           {status === "busy" ? copy.busy : copy.unsubscribe}
         </button>
       </form>}
-      <p><a className="underline" href="mailto:privacy@citywalkstories.com?subject=CityWalkStories%20newsletter">{copy.help}</a></p>
+      <p><Link className="underline" href="/contact">{copy.help}</Link></p>
       <Link className="walk-text-link" href="/privacy#newsletter">{copy.privacy}</Link>
     </div>
   </section>;

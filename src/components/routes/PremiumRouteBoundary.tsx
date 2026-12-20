@@ -1,11 +1,10 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { formatGuidePrice } from "@/lib/product";
 
 const PremiumRouteExperience = dynamic(
   () => import("./PremiumRouteExperience").then((m) => m.PremiumRouteExperience),
@@ -13,33 +12,21 @@ const PremiumRouteExperience = dynamic(
 );
 
 export function PremiumRouteBoundary({ slug }: { slug: string }) {
-  const { hasPaid, isLoggedIn, isLoading } = useAuth();
+  const { hasPaid } = useAuth();
   const t = useTranslations();
-  const locale = useLocale();
   if (hasPaid) return <PremiumRouteExperience slug={slug} />;
   return (
     <section className="guide-band">
       <div>
-        <h2>
-          {t("nav.cityGuide")} · {formatGuidePrice(locale)}
-        </h2>
+        <h2>{t("nav.cityGuide")}</h2>
         <p>{t("walk.priceNote")}</p>
-        {slug === "centrum-route" ? (
-          <Link className="walk-text-link" href="/sample">
-            {t("sample.try")}
-            <ArrowRight size={16} />
-          </Link>
-        ) : (
-          !isLoggedIn &&
-          !isLoading && (
-            <Link href="/login" className="walk-text-link">
-              {t("routePreview.loginCta")} <ArrowRight size={16} />
-            </Link>
-          )
-        )}
+        <Link className="walk-text-link" href="/pricing">
+          {t("walk.unlock")}
+          <ArrowRight size={16} />
+        </Link>
       </div>
-      <Link href="/pricing" className="walk-button">
-        {t("walk.unlock")}
+      <Link href="/sample" className="walk-button">
+        {t("sample.try")}
         <ArrowRight size={17} />
       </Link>
     </section>

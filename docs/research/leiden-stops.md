@@ -59,6 +59,20 @@ Bureauresearch op 19 december 2026. De naam in de tabel verwijst naar de informa
 | L043 | [Latijnse School](https://www.visitleiden.nl/nl/locaties/2327246822/latijnse-school) | 52.158352, 4.487298 | BAG Lokhorststraat 16, [Universiteitsbibliotheek](https://webpresentations.universiteitleiden.nl/s/Rembrandt/item/951) |
 | L044 | [Leids Weeshuis](https://www.visitleiden.nl/nl/locaties/3630849546/het-weeshuis) | 52.158864, 4.494198 | BAG Hooglandse Kerkgracht 17A, [Heilige Geest Weeshuis](https://www.utopa-weeshuis.nl/over-het-weeshuis/) |
 
+## Korte introducties voor de keuzekaarten
+
+Op 20 december 2026 zijn alle 44 introducties in het Nederlands, Engels en Duits nagelezen. De teksten tellen 79 tot 124 tekens. Ze vertellen wat er op die plek gebeurde of wat er te zien is. De vlucht van Ada bij L001 is onderbouwd bij de proefwandeling hieronder. Bij L004 blijft de precieze rol van de steen in de rechtspraak uitdrukkelijk een vermoeden.
+
+Naast de bronnen in de tabel zijn de volgende details gecontroleerd.
+
+- L005. De [Canon van Nederland](https://www.canonvannederland.nl/nl/zuid-holland/leiden/burcht-en-gravensteen) en [Erfgoed Leiden](https://collecties.erfgoedleiden.nl/collecties/uw-verhalen/uw-verhalen/gravensteen-433) beschrijven de toren en de gevangenis van de graven van Holland.
+- L006, L007 en L030. De [Pieterskerk](https://pieterskerk.com/pilgrimmuseum/) beschrijft de beroepen van de Engelse vluchtelingen en de begrafenis van hun predikant in 1625.
+- L014. In zijn [protestrede van 26 november 1940](https://www.universiteitleiden.nl/binaries/content/assets/algemeen/oraties/cleveringa-oratie/teksten/protestrede-rudolph-cleveringa.pdf) noemt Cleveringa Meijers zijn leermeester.
+- L025. Het [Rijksmuseum van Oudheden](https://www.rmo.nl/collectie/topstukken/tempel-van-taffeh/) beschrijft de herbouw van de tempel van Taffeh uit 657 zandsteenblokken.
+- L027. De [museumgeschiedenis](https://leiden.wereldmuseum.nl/nl/over-wereldmuseum-leiden/geschiedenis-wereldmuseum-leiden) bevat een opname van de vijf bronzen Boeddha’s in de tuin rond 1920.
+- L029. [Naturalis](https://www.naturalis.nl/over-ons/media/persdossier-t-rex-van-naturalis) noemt Montana en een afgeronde ouderdom van 67 miljoen jaar voor Trix.
+- L039. [Erfgoedhuis Zuid-Holland](https://www.erfgoedhuis-zh.nl/media/rynaococ/wandelroute-in-het-spoor-van-de-graven-van-holland-leiden.pdf#page=8) noemt het Rapenburg een middeleeuwse verdedigingsgracht.
+
 ## Afstanden en routekeuzes
 
 Wegcontrole met [OSRM, OpenStreetMap Deutschland](https://routing.openstreetmap.de/) op de vaste punten inclusief de verbinding terug naar het vertrekpunt. Bron van het wegennet en de apart gekoppelde kaartobjecten is [© OpenStreetMap-bijdragers, ODbL](https://www.openstreetmap.org/copyright). De website hoeft voor deze vaste afstandsindicaties geen locatiegegevens door te sturen. De kortste weg kan wijzigen door werkzaamheden, sluitingen en evenementen. Tijden zijn redactionele schattingen voor het lopen of fietsen en het lezen, zonder museumbezoek, winkelomweg of uitgebreide pauze.

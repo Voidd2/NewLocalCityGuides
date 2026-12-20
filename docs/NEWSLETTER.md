@@ -15,9 +15,9 @@ Het formulier stuurt geen verificatie- of welkomstmail. Een nieuwe inschrijving 
 
 ## In productie inschakelen
 
-1. Controleer bedrijfsidentiteit, privacycontact, verwerkingsafspraken, eventuele internationale doorgiften en bewaartermijnen. Verifieer dat de mailbox voor privacyverzoeken werkt. Houd afmelden mogelijk als je aanmeldingen pauzeert.
+1. Controleer bedrijfsidentiteit, privacycontact, verwerkingsafspraken, eventuele internationale doorgiften en bewaartermijnen. Privacyverzoeken komen binnen via /contact totdat het e-mailadres van Haascom werkt. Controleer de tabel contact_messages regelmatig. Houd afmelden mogelijk als je aanmeldingen pauzeert.
 2. Maak een back-up. Pas [het schema](../scripts/newsletter.sql) toe op de bedoelde D1-database. Een eigen binding `CWS_NEWSLETTER_DB` krijgt voorrang. Zonder deze binding gebruikt de app afzonderlijke tabellen in `CWS_AUTH_DB`. Neem bestaande afmeldingen mee bij iedere verhuizing.
-3. Stel twee afzonderlijke willekeurige servergeheimen in van minimaal 32 tekens. Bewaar `CWS_NEWSLETTER_SECRET` ongewijzigd voor de herkenning van eerdere adressen en afmeldingen. Met `CWS_NEWSLETTER_MAINTENANCE_SECRET` beveilig je de onderhoudstaak. Plaats beide uitsluitend in de serveromgeving.
+3. Bewaar `CWS_NEWSLETTER_SECRET` als een stabiel versleuteld Worker-geheim van minimaal 32 tekens. Wijzig dit niet bij gewone releases. Het beschermt de herkenning van eerdere adressen, afmeldingen en tijdelijke tellers. Alleen bij gebruik van de aparte HTTP-onderhoudstaak is ook een eigen `CWS_NEWSLETTER_MAINTENANCE_SECRET` nodig.
 4. Zet `CWS_NEWSLETTER_ORIGIN` op de exacte publieke HTTPS-herkomst zonder afsluitende slash. Kies eventueel `CWS_NEWSLETTER_DAILY_LIMIT=100` voor honderd nieuwe contacten per UTC-dag. Leeg betekent geen daglimiet. Gebruik een positief geheel getal van maximaal negen cijfers. Een afmelding maakt die dag geen extra plaats vrij. Bij een volle lijst blijft afmelden beschikbaar.
 5. Richt de onderhoudstaak hieronder in. Zet `CWS_NEWSLETTER_ENABLED=1` om directe aanmeldingen toe te laten. Zonder die instelling is aanmelden buiten de ontwikkelserver uitgeschakeld. Laat `CWS_NEWSLETTER_SYNC` leeg voor uitsluitend D1. De oude Resend-variabelen worden niet meer gebruikt.
 
@@ -48,7 +48,7 @@ Gebruik een eigen omgeving voor CityWalkStories. Afmelden geldt daar voor de hel
 
 ## Onderhoud
 
-- Plan minimaal dagelijks een lege `POST /api/newsletter/maintenance` met `Authorization: Bearer <CWS_NEWSLETTER_MAINTENANCE_SECRET>`. Deze taak is niet automatisch ingepland. Hij ruimt verlopen gegevens op en probeert maximaal vijf koppelingen per keer, met afmeldingen eerst. Herhaal totdat `remaining` nul is. Zonder taak gebeurt opschonen alleen bij een geldige nieuwe aanvraag.
+- [De Worker](../worker.mjs) ruimt dagelijks om 03.13 UTC verlopen tellers, verouderde afmeldingen en oude openstaande inschrijvingen op. Er is geen externe maildienst geactiveerd. Bij activering van MailerLite is ook de HTTP-onderhoudstaak nodig. Doe dan regelmatig een lege `POST /api/newsletter/maintenance` met `Authorization: Bearer <CWS_NEWSLETTER_MAINTENANCE_SECRET>`. Deze verwerkt maximaal vijf koppelingen per keer, met afmeldingen eerst. Herhaal totdat `remaining` nul is.
 - Controleer openstaande fouten bij de dienst. Pauzeer verzendingen zolang er afmeldingen openstaan. Houd de koppeling voor afmeldingen beschikbaar als je inschrijvingen pauzeert. Een afmelding blijft lokaal gelden terwijl een externe update opnieuw wordt geprobeerd.
 - Bij een verzoek per e-mail kan een bevoegde beheerder met dezelfde autorisatie JSON sturen naar het onderhoudseindpunt met `{"unsubscribe":"adres@voorbeeld.invalid"}`. Zet adressen en sleutels nooit in URL’s, logs of gedeelde scripts. Bij `pending: true` staat de blokkade lokaal vast en moet de maildienst nog worden bijgewerkt.
 - De tabel bevat de opgegeven taal, stad, keuze voor nieuwe steden, bron, exacte toestemmingstekst, versie en tijdstippen in UTC-milliseconden. Verhoog bij wijzigingen aan de toestemmingsvraag ook de versie in [newsletter-copy.ts](../src/lib/newsletter-copy.ts).

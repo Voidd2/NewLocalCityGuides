@@ -1,7 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "newlocalcityguides",
-  "main": ".open-next/worker.js",
+  "main": "worker.mjs",
+  "keep_vars": true,
+  "vars": {
+    "CWS_PROGRESS_SYNC": "enabled",
+    "CWS_NEWSLETTER_ENABLED": "1",
+    "CWS_NEWSLETTER_ORIGIN": "https://citywalkstories.com"
+  },
+  "triggers": { "crons": ["13 3 * * *"] },
   "compatibility_date": "2026-10-11",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
@@ -21,6 +28,8 @@
   },
   "env": {
     "local": {
+      "triggers": { "crons": [] },
+      "vars": { "CWS_PROGRESS_SYNC": "enabled", "CWS_NEWSLETTER_ENABLED": "0", "CWS_NEWSLETTER_ORIGIN": "http://localhost:3123" },
       "d1_databases": [
         {
           "binding": "CWS_AUTH_DB",

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Ticket } from "lucide-react";
 import { locations } from "@/data/locations";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import { formatGuidePrice } from "@/lib/product";
@@ -24,21 +24,21 @@ export function PricingPage() {
           </p>
           {!hasPaid && (
             <div className="guide-price">
+              <span>{t("pricing.estimate")}</span>
               <strong>{formatGuidePrice(locale)}</strong> {t("pricing.perPerson")}
             </div>
           )}
+          <p className="sale-note">{hasPaid ? t("home.packageActive") : t("walk.priceNote")}</p>
           <div className="walk-actions">
             <Link className="walk-button" href={hasPaid ? "/routes" : "/sample"}>
               {t(hasPaid ? "home.viewRoutes" : "sample.try")}
               <ArrowRight size={18} />
             </Link>
-            {!isLoggedIn && (
-              <Link href="/login" className="walk-text-link">
-                {t("nav.login")}
-              </Link>
-            )}
+            <Link href="/activiteiten" className="walk-text-link">
+              <Ticket size={18} />
+              {t("tickets.nav")}
+            </Link>
           </div>
-          <p className="sale-note">{hasPaid ? t("home.packageActive") : t("walk.priceNote")}</p>
           <h2>{t("pricing.includes")}</h2>
           <ul className="check-list">
             {[
@@ -55,6 +55,13 @@ export function PricingPage() {
             ))}
           </ul>
           <p>{t("walk.videoNote")}</p>
+          <p>{t("tickets.a1")}</p>
+          {!isLoggedIn && (
+            <Link href="/login" className="walk-text-link mt-3">
+              {t("routePreview.loginCta")}
+              <ArrowRight size={17} />
+            </Link>
+          )}
         </div>
         <div className="detail-photo">
           <Image

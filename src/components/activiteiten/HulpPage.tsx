@@ -18,10 +18,10 @@ export function HulpPage() {
           <p>{t("a" + n)}</p>
         </section>
       ))}
-      <a className="walk-text-link" href="mailto:info@citywalkstories.com">
+      <Link className="walk-text-link" href="/contact">
         <Mail size={18} />
         {t("contact")}
-      </a>
+      </Link>
     </div>
   );
 }
