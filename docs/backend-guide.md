@@ -2,6 +2,8 @@
 
 ## De gids op je eigen computer testen
 
+De [openbare proefwandeling](http://localhost:3123/nl/sample) kan zonder testaccount worden bekeken. De drie korte verhalen staan in de vertaalbestanden onder `sample`. De volgorde en juiste antwoorden staan in `src/lib/sample-walk.ts`. De [beeldvergelijking bij de Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug) gebruikt de websitefoto’s van L003. Voor een openbare voorfilm is een afzonderlijke publicatiestap nodig. Houd de volledige opnamen in privéopslag.
+
 Gebruik Node 24. Voer de volgende opdrachten uit vanuit de projectmap.
 
 ```powershell

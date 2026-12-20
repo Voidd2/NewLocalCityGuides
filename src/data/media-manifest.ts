@@ -63,13 +63,25 @@ export const locationMediaManifest: LocationMediaManifest[] = locations.map((loc
   return {
     locationId: seed.id,
     slug: seed.slug,
-    current: {
+    current: seed.id === "L003" ? {
+      src: "/images/leiden/koornbrug.webp",
+      alt: "Koornbrug aan de Nieuwe Rijn bij avond, 2024",
+      brief: "Avondaanzicht over het water met de drie brugbogen.",
+      rights: "licensed",
+      sourceNote: "Kleon3, CC BY-SA 4.0 · see place-photography.ts",
+    } : {
       src: null,
       alt: `${seed.name} in het huidige Leiden`,
       brief: `actuele liggende foto van ${seed.name}, zonder zwaar filter, bij voorkeur vanaf dezelfde kijkhoek als het historische beeld`,
       rights: "pending",
     },
-    historical: {
+    historical: seed.id === "L003" ? {
+      src: "/images/leiden/koornbrug-archief.webp",
+      alt: "Fotochroom van de Koornbrug tussen 1890 en 1905",
+      brief: "De Koornbrug met karren langs de kade, circa 1900.",
+      rights: "public-domain",
+      sourceNote: "Library of Congress · LC-DIG-ppmsc-05825",
+    } : {
       src: null,
       alt: `${seed.name} in een historische periode`,
       brief: seed.historicalBrief,

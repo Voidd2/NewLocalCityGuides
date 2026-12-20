@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Bike, Clock, Footprints, MapPin, Route } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { BeforeDeparture } from "./BeforeDeparture";
 import { PremiumRouteBoundary } from "./PremiumRouteBoundary";
 import { localizedUrl, SITE_URL } from "@/lib/seo";
 import type { Locale } from "@/i18n/config";
@@ -62,6 +63,7 @@ export function PublicRoutePreview({ route, locale }: { route: PublicRoutePrevie
           />
         </div>
       </div>
+      <BeforeDeparture route={route} locale={locale} />
       <PremiumRouteBoundary slug={route.slug} />
       <section className="related-stops">
         <h2>{t("routePreview.highlights")}</h2>

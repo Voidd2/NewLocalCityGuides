@@ -74,6 +74,16 @@ De centrumronde kruist de Koornbrug vóór de Vismarkt zodat je niet opnieuw het
 
 De winkel en de [weekmarkt op woensdag en zaterdag](https://gemeente.leiden.nl/inwoners-en-ondernemers/ondernemers/winkels-en-markten/marktstandplaatsvergunning/) zijn aanvullende tips en tellen niet mee voor afronding. De markt gebruikt het punt van de Nieuwe Rijn. Het tijdvenster is 08.00 tot 17.00 uur in de tijdzone Europe/Amsterdam. Hieraan valt niet af te lezen of de markt tijdens een feestdag of door weersomstandigheden daadwerkelijk doorgaat.
 
+## Gratis proefwandeling
+
+Toegevoegd op 20 december 2026. De [proefwandeling](http://localhost:3123/nl/sample) is een eigen korte route. De volgorde verbindt de drie verhalen.
+
+1. De Burcht. [Visit Leiden](https://www.visitleiden.nl/nl/locaties/2380897422/de-burcht) beschrijft de opgeworpen heuvel, de vluchtplaats en de houten palissade. De vraag verwijst naar de periode vóór de stenen muur.
+2. Vismarkt. Wandel vanuit de Burgsteeg over de Koornbrug en sla rechtsaf. Zie ook de [Leidse Dierenroute](https://dierenmuseum.nl/onewebmedia/Leidse%20Dierenroute%20van%20het%20Dierenmuseum%202022.pdf#page=9). [Het onderzoek naar de Visfontein](https://copingwithdrought.com/2021/05/20/op-bezoek-bij-de-visfontein-in-leiden/) beschrijft de opening in 1693, de visverkopers en de leiding onder de Nieuwe Rijn. [Sleutelstad](https://sleutelstad.nl/2023/03/18/taalsafari-leiden/) laat de winterbescherming zien. De [foto van de Vismarkt](https://commons.wikimedia.org/wiki/File:ErfgoedLeiden_LEI001016443_Vismarkt.jpg) dateert uit de late negentiende eeuw.
+3. Koornbrug. Loop langs het water een stukje terug om de brug van opzij te bekijken. [Visit Leiden](https://www.visitleiden.nl/nl/locaties/2666699515/koornbrug) beschrijft de graanhandel. Vergelijk het [fotochroom uit 1890–1905](https://commons.wikimedia.org/wiki/File:Leiden_-_Korenbeurs_1900.jpg) met het [avondbeeld uit 2024](https://commons.wikimedia.org/wiki/File:2024_Leiden,_Nieuwe_Rijn_%26_Koornbrug.jpg). De twee uitsneden hebben dezelfde kijkrichting. De bogen liggen bij benadering op dezelfde hoogte, maar de camera stond op een andere plek.
+
+De [berekening met het voetgangersprofiel van OSRM](https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.492430,52.158986;4.491314,52.158402;4.491988,52.157995?overview=false&steps=true) geeft ongeveer 264 en 84 meter. De raming van 15 minuten is inclusief lezen en kijken. Controleer op straat het beste standpunt voor de foto, de zichtlijnen tussen de marktkramen en de benodigde tijd. De bezoeker hoeft voor het eerste verhaal de trap niet op.
+
 ## Beeld op de website
 
-De [fotolijst](../../src/data/place-photography.ts) koppelt alle 44 haltes aan een bestandspagina, maker of collectie en gebruiksvoorwaarden. De website vermeldt dit in de rubriek Beeldbronnen. Dit betreft uitsluitend de websitefoto’s. De eerste openingsfoto is gelokaliseerd aan de Turfmarkt via de zichtbare naam van [Rodos](https://rodosgoodtaste.nl/contact/). Het gratis leesvoorbeeld steunt op [Visit Leiden over de Burcht](https://www.visitleiden.nl/nl/locaties/2380897422/de-burcht).
+De [fotolijst](../../src/data/place-photography.ts) koppelt alle 44 haltes aan een bestandspagina, maker of collectie en gebruiksvoorwaarden. De website vermeldt dit in de rubriek Beeldbronnen. Dit betreft uitsluitend de websitefoto’s. De eerste openingsfoto is gelokaliseerd aan de Turfmarkt via de zichtbare naam van [Rodos](https://rodosgoodtaste.nl/contact/).

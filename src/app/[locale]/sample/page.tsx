@@ -2,14 +2,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getLocationById } from "@/data/locations";
 import { SampleStop } from "@/components/location/SampleStop";
 import { createDynamicMetadata } from "@/lib/seo";
+import { sampleWalk } from "@/lib/sample-walk";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "sample" });
   return createDynamicMetadata({
     locale,
-    title: t("title"),
-    description: t("intro"),
+    title: t("headline"),
+    description: t("description"),
     path: "/sample",
     image: getLocationById("L001")?.image,
     index: true,
@@ -19,6 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function SamplePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const stop = getLocationById("L001")!;
-  return <SampleStop stop={{ name: stop.name, id: stop.id, image: stop.image, coords: stop.coords }} />;
+  const stops = sampleWalk.map(stop => {
+    const { name, id, image, coords } = getLocationById(stop.id)!;
+    return { name, id, image, coords };
+  });
+  return <SampleStop stops={stops} />;
 }

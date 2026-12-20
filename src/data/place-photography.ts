@@ -1,5 +1,11 @@
 // Website photography only. This register does not grant rights for video production.
 export const photography: Record<string, { by: string; src: string; license: string; link?: string }> = {
+  "Koornbrug · 1890–1905": {
+    by: "Unknown / Library of Congress · LC-DIG-ppmsc-05825",
+    src: "https://commons.wikimedia.org/wiki/File:Leiden_-_Korenbeurs_1900.jpg",
+    license: "Public domain",
+    link: "https://creativecommons.org/publicdomain/mark/1.0/",
+  },
   "Koornbrug · Nieuwe Rijn": {
     by: "Kleon3",
     src: "https://commons.wikimedia.org/wiki/File:2024_Leiden,_Nieuwe_Rijn_%26_Koornbrug.jpg",

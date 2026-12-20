@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { PlaceCard, AllPlacesLink } from "@/components/ontdek/PlaceCard";
 import { RouteCards } from "@/components/routes/RouteCards";
+import { sampleLink, sampleWalk } from "@/lib/sample-walk";
 
 export function HomeContent() {
   const t = useTranslations();
@@ -17,16 +18,25 @@ export function HomeContent() {
           <AllPlacesLink />
         </div>
         <div className="walk-cards feature-cards">
-          {featured.map((place) => (
-            <PlaceCard
-              key={place.key}
-              id={place.sourceId}
-              name={place.name}
-              href={place.sourceId === "L001" ? "/sample" : publicEntityPath(place)}
-              label={place.sourceId === "L001" ? t("walk.free") : t("entityPage.sections." + place.section)}
-              image={place.image}
-            />
-          ))}
+          {featured.map((place) => {
+            const index = sampleWalk.findIndex((s) => s.id === place.sourceId);
+            return (
+              <PlaceCard
+                key={place.key}
+                id={place.sourceId}
+                name={place.name}
+                href={index >= 0 ? sampleLink(index) : publicEntityPath(place)}
+                label={
+                  place.sourceId === "L001"
+                    ? t("walk.free")
+                    : place.sourceId === "L003"
+                      ? t("compare.past") + " & " + t("compare.present")
+                      : t("entityPage.sections." + place.section)
+                }
+                image={place.image}
+              />
+            );
+          })}
         </div>
       </section>
       <section id="how" className="walk-how">

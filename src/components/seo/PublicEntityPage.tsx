@@ -1,4 +1,5 @@
 import { archivalImages } from "@/data/archival-images";
+import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
@@ -17,6 +18,7 @@ import type { Locale } from "@/i18n/config";
 export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; locale: Locale }) {
   const t = useTranslations();
   const nearby = nearbyPublicEntities(entity);
+  const freeStop = sampleWalk.findIndex((s) => s.id === entity.sourceId);
   const spot = entity.spotId ? localSpots.find((s) => s.id === entity.spotId) : null;
   const hasDetail = entity.intro[locale] !== entity.whyVisit[locale];
   const practicalInfo = (
@@ -88,9 +90,9 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
           </div>
           <h1 className="story-heading">{entity.name}</h1>
           <p className="story-intro">{entity.intro[locale]}</p>
-          {entity.sourceId === "L001" && (
-            <Link className="walk-text-link mt-3" href="/sample">
-              {t("sample.try")}
+          {freeStop >= 0 && (
+            <Link className="walk-text-link mt-3" href={sampleLink(freeStop)}>
+              {t(entity.sourceId === "L003" ? "sample.seeBridge" : "sample.try")}
               <ArrowUpRight size={18} />
             </Link>
           )}

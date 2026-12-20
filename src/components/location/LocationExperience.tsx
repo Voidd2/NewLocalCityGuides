@@ -33,7 +33,7 @@ function Story({ text, location, locale }: { text: string; location: LocationDat
           current={media.current}
           historical={media.historical}
           locale={locale}
-          historicalIsAiAllowed={getLocationMediaManifest(location.id)?.historical.rights === "ai-impression"}
+          isAiImpression={getLocationMediaManifest(location.id)?.historical.rights === "ai-impression"}
         />
       )}
       {sections.map(({ heading, paragraphs }, index) => (

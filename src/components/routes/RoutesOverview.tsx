@@ -14,6 +14,13 @@ export function RoutesOverview() {
       <div className="walk-label">{t("walk.city")}</div>
       <h1>{t("walk.routes")}</h1>
       <p className="guide-intro">{t("walk.routesIntro")}</p>
+      <Link href="/sample" className="free-walk-link">
+        <span>
+          <strong>{t("sample.try")}</strong>
+          <small>{t("sample.hint")}</small>
+        </span>
+        <ArrowRight size={21} />
+      </Link>
       <RouteCards />
       <div className="guide-band">
         <div>

@@ -12,7 +12,7 @@ export function GET() {
 > Multilingual self-guided city guide for Leiden, the Netherlands. Public pages provide practical travel planning and concise local context. Full stories, available audio, guided routes and saved progress require guide access. The guide is not on sale yet. Videos are in preparation.
 
 ## Primary public pages
-- ${SITE_URL}/en/sample — free stop at De Burcht
+- ${SITE_URL}/en/sample — free three-stop mini walk from De Burcht to Koornbrug, with a historical image comparison
 - ${SITE_URL}/en/leiden — Leiden visitor hub
 - ${SITE_URL}/en/city-guide-leiden — practical Leiden city guide
 - ${SITE_URL}/en/leiden-tours — self-guided Leiden tours

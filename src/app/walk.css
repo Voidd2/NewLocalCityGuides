@@ -247,6 +247,49 @@ body:has(.walk-hero) {
   flex-wrap: wrap;
   margin-top: 31px;
 }
+.hero-sample {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 9px;
+  font-size: 15px;
+  font-weight: 650;
+  color: white;
+  text-shadow: 0 1px 5px #000b;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: #ffffff92;
+}
+.hero-sample:hover {
+  text-decoration-color: white;
+}
+.free-walk-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  background: #e6ede7;
+  color: var(--ink);
+  border-radius: 16px;
+  margin: -12px 0 25px;
+  padding: 13px 18px;
+  font-size: 16px;
+}
+.free-walk-link small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.free-walk-link:hover {
+  background: #d9e8dc;
+}
+@media (max-width: 600px) {
+  .free-walk-link {
+    display: flex;
+  }
+}
 .walk-button,
 .walk-text-link,
 .filter-option {
@@ -1324,9 +1367,10 @@ body:has(.walk-hero) {
   overflow: hidden;
   border-radius: 20px;
   aspect-ratio: 2;
-  margin: 16px 0 24px;
+  margin: 14px 0 16px;
 }
 .sample-stop .story-heading {
+  margin-block: 10px 12px;
   font-size: clamp(36px, 5vw, 60px);
   text-wrap: balance;
   outline: none;
@@ -1356,10 +1400,13 @@ body:has(.walk-hero) {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-block: 14px;
+  margin-block: 10px 4px;
 }
 .sample-tools button[aria-pressed="true"] {
   color: var(--red);
+}
+.sample-stop [role="status"]:empty + .walk-button {
+  margin-top: 8px;
 }
 .sample-stop [role="status"] {
   font-size: 15px;

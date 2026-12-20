@@ -52,6 +52,9 @@ export function HeroSection() {
               {t("home.openMap")}
             </Link>
           </div>
+          <Link className="hero-sample" href="/sample">
+            {t("sample.hero")} · 15 min <ArrowRight size={17} />
+          </Link>
         </div>
         <div className="hero-switch">
           <div className="hero-indicator">

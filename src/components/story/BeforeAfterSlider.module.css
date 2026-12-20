@@ -1,0 +1,98 @@
+.figure {
+  margin: 16px 0;
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 20px;
+  aspect-ratio: 1.55;
+  background: #15382e;
+}
+.modern,
+.period,
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+.frame img {
+  object-fit: cover;
+}
+/* The viewpoints differ. Crop around the arches without stretching either image. */
+.frame[data-bridge="true"] .modern {
+  inset: -47% auto auto -51.5%;
+  width: 204%;
+  aspect-ratio: 1280/906;
+}
+.frame[data-bridge="true"] .period {
+  inset: -11% auto auto 0;
+  width: 100%;
+  aspect-ratio: 1200/868;
+}
+.frame input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.frame:has(input:focus-visible) {
+  outline: 3px solid var(--red);
+  outline-offset: 4px;
+}
+.line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  width: 2px;
+  transform: translateX(-1px);
+  background: white;
+  box-shadow: 0 0 8px #0006;
+}
+.line span {
+  position: absolute;
+  left: 1px;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  box-shadow: 0 2px 12px #0004;
+}
+
+.frame button {
+  position: absolute;
+  top: 8px;
+  min-height: 44px;
+  padding: 0 15px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 650;
+  color: white;
+  background: #0e2823df;
+  border-radius: 24px;
+}
+.frame button[aria-pressed="true"] {
+  color: var(--ink);
+  background: white;
+}
+.left {
+  left: 10px;
+}
+.right {
+  right: 10px;
+}
+.figure figcaption {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}

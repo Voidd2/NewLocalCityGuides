@@ -47,7 +47,8 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 - [ ] Lucas maakt de films. Voeg ze met gecontroleerde NL/EN/DE-ondertitels en poster toe volgens [de handleiding](docs/backend-guide.md).
 - [ ] Controleer beeld, ondertitels en afspelen op een echt toestel bij beperkt bereik.
-- [ ] Een eventuele openbare voorfilm vraagt een afzonderlijke vrijgave. Het gratis voorbeeld bevat nu een leesverhaal.
+- [ ] Kies na de proef op straat of je een korte film bij de Koornbrug wilt vrijgeven. De [gratis wandeling](http://localhost:3123/nl/sample) heeft drie leesverhalen, kijkvragen en een beeldvergelijking.
+- [ ] Test met duo’s of het aanbod en de totale prijs duidelijk zijn. Zie [de vergelijking met andere wandelingen](docs/CONCURRENTEN-LEIDEN.md).
 
 ### Accounts en betalen
 
@@ -130,7 +131,7 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ## Afgerond in het nieuwe ontwerp
 
-- [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, proefstop en prijsweergave in drie talen.
+- [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, proefwandeling en prijsweergave in drie talen.
 - [x] Alle historische haltes en lokale vermeldingen nagelopen, beeldregister toegevoegd.
 - [x] Aanmelding, routevoortgang, servertoegang, ledenverhalen en afspelen via privéopslag lokaal getest.
 

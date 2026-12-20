@@ -5,10 +5,10 @@ Deze versie draait op je eigen computer. Een lokale test verandert niets aan cit
 ## Bekijk de gids
 
 1. Open [de startpagina](http://localhost:3123/nl). Als de site niet draait, start dan de lokale server met de opdracht hieronder.
-2. Probeer [De Burcht](http://localhost:3123/nl/sample). Kies **Lees alvast mee** of doe alsof je er staat. Je kunt je positie ook laten controleren. Als je geen locatie deelt, kun je verder met de hand.
+2. Probeer [de gratis wandeling](http://localhost:3123/nl/sample). Kies **Lees alvast mee** of **Ik ben er**. Je kunt door naar de Vismarkt en de [Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug). Verschuif daar de lijn tussen de beelden of tik op een datum. De kijkvragen en de locatiecheck zijn optioneel.
 3. Bewaar een plek met het hartje. Open [je favorieten](http://localhost:3123/nl/ontdek?category=saved) of [de kaart](http://localhost:3123/nl/map).
 4. Voor de volledige wandeling heb je een lokaal testaccount met toegang nodig. Op de oorspronkelijke ontwikkelcomputer staan de testgegevens in `.wrangler/TOEGANG-LOKAAL.md`. [Log in](http://localhost:3123/nl/login), open [de centrumwandeling](http://localhost:3123/nl/routes/centrum-route) en kies **Start route**. Je kunt halverwege stoppen en later verdergaan.
-5. [De prijspagina](http://localhost:3123/nl/pricing) toont de voorgestelde prijs. Er is nog geen kassa.
+5. [De prijspagina](http://localhost:3123/nl/pricing) toont de voorgestelde prijs. Er is nog geen kassa. Bekijk [de concurrenten in Leiden en het voorstel voor een prijsproef](docs/CONCURRENTEN-LEIDEN.md).
 
 ## Opnieuw starten
 

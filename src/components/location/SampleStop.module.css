@@ -1,0 +1,137 @@
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin: 6px 0 16px;
+}
+.steps button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  border-bottom: 2px solid var(--line);
+  padding: 4px 0 9px;
+}
+.steps button[aria-current] {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 12px;
+  background: #e8ebe6;
+}
+.steps [aria-current] span {
+  color: white;
+  background: var(--ink);
+}
+.stats {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.quiz {
+  padding: clamp(16px, 4vw, 25px) clamp(16px, 4vw, 25px) 7px;
+  border-radius: 18px;
+  background: #e5eee7;
+}
+.quiz h2,
+.end h2 {
+  margin: 8px 0 14px;
+  text-wrap: pretty;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font: 560 clamp(21px, 3vw, 26px) / 1.2 var(--font-display);
+}
+.quiz .options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: var(--paper);
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: 15px;
+  text-align: left;
+  font-weight: 550;
+  border: 1px solid #0e312921;
+}
+.options button:hover {
+  border-color: var(--ink);
+}
+.options button[aria-pressed="true"] {
+  border-color: var(--red);
+}
+.options button[data-answer="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+.response {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.response button {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.end {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.end h2 {
+  font-size: 32px;
+}
+.back {
+  display: flex;
+  margin: 14px auto 0;
+}
+@media (max-width: 560px) {
+  .steps button {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .steps {
+    gap: 4px;
+  }
+  .steps span {
+    width: 18px;
+    height: 18px;
+    font-size: 11px;
+  }
+  .options:not([data-short="true"]) button {
+    width: 100%;
+  }
+  .options[data-short="true"] button {
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+    justify-content: center;
+  }
+}
+@media (max-width: 365px) {
+  .steps button {
+    font-size: 12px;
+  }
+}

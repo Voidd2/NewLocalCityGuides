@@ -26,7 +26,7 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 ## Product routes
 
 - `/[locale]` — homepage
-- `/[locale]/sample` — public arrival and story at De Burcht
+- `/[locale]/sample` — public mini walk with three stops, optional questions and a photo comparison. Use `?stop=koornbrug` for the bridge or append `&view=story` for its reading view.
 - `/[locale]/photos` — website photography register
 - `/[locale]/dashboard` — personal starting point
 - `/[locale]/routes` and `/[locale]/routes/[slug]` — route discovery and details
