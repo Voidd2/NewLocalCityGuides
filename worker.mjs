@@ -4,7 +4,16 @@ import { purgeNewsletter } from "./src/lib/newsletter.ts";
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 const worker = {
-  fetch: app.fetch,
+  fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    if (url.hostname === "www.citywalkstories.com") {
+      url.protocol = "https:";
+      url.hostname = "citywalkstories.com";
+      url.port = "";
+      return Response.redirect(url, 308);
+    }
+    return app.fetch(request, env, ctx);
+  },
   async scheduled(event, env) {
     // Daily run. Start at day 89 so the normal maximum retention is 90 days.
     const now = event.scheduledTime;

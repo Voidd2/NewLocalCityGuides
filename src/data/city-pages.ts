@@ -23,7 +23,15 @@ export const thingsToDo = {
     { title: t("Loop door het historische centrum", "Walk through the historic centre", "Durch die Altstadt spazieren"), text: t("Verbind De Burcht, de Vismarkt, Pieterskerk en het Rapenburg in een compacte wandeling.", "Link De Burcht, the fish market, Pieterskerk and Rapenburg in one compact walk.", "Verbinde Burcht, Fischmarkt, Pieterskerk und Rapenburg zu einem kompakten Rundgang."), href: "/routes" },
     { title: t("Kies één museum", "Choose one museum", "Ein Museum auswählen"), text: t("Plan voldoende tijd voor een museum en houd de rest van de dag flexibel met de interactieve kaart.", "Allow enough time for one museum and keep the rest of your day flexible with the interactive map.", "Plane genug Zeit für ein Museum ein und bleibe mit der interaktiven Karte flexibel."), href: "/map" },
     { title: t("Bezoek de markt", "Visit the market", "Den Markt besuchen"), text: t("De centrum­markt vindt normaal plaats op woensdag en zaterdag. Rond feestdagen kunnen tijden veranderen.", "The city-centre market normally takes place on Wednesday and Saturday. Times may change around public holidays.", "Der Innenstadtmarkt findet normalerweise mittwochs und samstags statt. Rund um Feiertage können sich Zeiten ändern."), href: "/blog/leiden-market-days-schaapsvishandel" },
-    { title: t("Ontdek lokale verhalen", "Discover local stories", "Lokale Geschichten entdecken"), text: t("Lees gratis de introducties en ontgrendel de volledige verhalen, audio en routebeleving met het Leiden-pakket.", "Read the introductions for free, then unlock the full stories, audio and route experience with the Leiden package.", "Lies die Einführungen kostenlos und schalte vollständige Geschichten, Audio und Routenerlebnis mit dem Leiden-Paket frei."), href: "/pricing" },
+    {
+      title: t("Een gratis wandeling van 15 minuten", "Take a free 15-minute walk", "Kostenloser Rundgang in 15 Minuten"),
+      text: t(
+        "Lees drie verhalen op weg van de Burcht naar de Koornbrug. Vergelijk bij de brug een oude prent met het uitzicht van nu. Je hebt geen account nodig.",
+        "Read three stories on the way from De Burcht to the Koornbrug. At the bridge, compare an old print with the view today. No account needed.",
+        "Lies auf dem Weg von der Burcht zur Koornbrug drei Geschichten. Vergleiche an der Brücke eine alte Ansicht mit dem Blick von heute. Du brauchst kein Konto.",
+      ),
+      href: "/sample",
+    },
   ],
 };
 

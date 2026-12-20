@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -8,6 +8,24 @@ import { leidenHub } from "@/data/city-pages";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_URL } from "@/lib/seo";
 
 const image = "/images/leiden/avond.jpg";
+
+const freeWalk = {
+  nl: {
+    title: "Waarom heeft de Koornbrug een dak?",
+    intro: "Wandel in 15 minuten van de Burcht via de Vismarkt naar de Koornbrug. Lees onderweg drie verhalen, gratis en zonder account.",
+    status: "De eerste korte films zijn in de maak. De volledige stadsgids is nog niet te koop.",
+  },
+  en: {
+    title: "Why does the Koornbrug have a roof?",
+    intro: "Walk from De Burcht via the Vismarkt to the Koornbrug in 15 minutes. Read three stories along the way for free, no account needed.",
+    status: "We’re making the first short films. The full city guide is not on sale yet.",
+  },
+  de: {
+    title: "Warum hat die Koornbrug ein Dach?",
+    intro: "Spaziere in 15 Minuten von der Burcht über den Vismarkt zur Koornbrug. Lies unterwegs drei Geschichten, kostenlos und ohne Konto.",
+    status: "Die ersten Kurzfilme sind in Arbeit. Der vollständige Stadtführer ist noch nicht erhältlich.",
+  },
+};
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale: value } = await params;
@@ -19,6 +37,8 @@ export default async function LeidenPage({ params }: { params: Promise<{ locale:
   const { locale: value } = await params;
   const locale = asLocale(value);
   setRequestLocale(locale);
+  const t = await getTranslations({ locale });
+  const walk = freeWalk[locale];
 
   return (
     <>
@@ -44,9 +64,13 @@ export default async function LeidenPage({ params }: { params: Promise<{ locale:
           ))}
         </div>
         <section className="mt-12 rounded-3xl bg-orange-50 p-6 md:p-10">
-          <h2 className="text-2xl font-extrabold text-navy-800">{locale === "nl" ? "Gratis oriënteren, daarna verder beleven" : locale === "de" ? "Kostenlos planen, dann mehr erleben" : "Plan for free, then unlock more"}</h2>
-          <p className="mt-4 max-w-3xl leading-7 text-slate-600">{locale === "nl" ? "De stadsgids, artikelen en route-overzichten zijn vrij te lezen. Het Leiden-pakket ontgrendelt de volledige verhalen, audio, video, GPS-routebegeleiding en opgeslagen voortgang." : locale === "de" ? "Reiseführer, Artikel und Routenübersichten sind frei lesbar. Das Leiden-Paket schaltet vollständige Geschichten, Audio, Video, GPS-Navigation und gespeicherten Fortschritt frei." : "The city guide, articles and route overviews are free to read. The Leiden package unlocks full stories, audio, video, GPS guidance and saved progress."}</p>
-          <Link href="/pricing" className="mt-6 inline-flex rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600">{locale === "nl" ? "Bekijk het Leiden-pakket" : locale === "de" ? "Leiden-Paket ansehen" : "View the Leiden package"}</Link>
+          <h2 className="text-2xl font-extrabold text-navy-800">{walk.title}</h2>
+          <p className="mt-4 max-w-3xl leading-7 text-slate-600">{walk.intro}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/sample" className="walk-button">{t("sample.try")}</Link>
+            <Link href="/pricing" className="walk-text-link">{t("walk.unlock")} →</Link>
+          </div>
+          <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{walk.status}</p>
         </section>
       </main>
     </>
