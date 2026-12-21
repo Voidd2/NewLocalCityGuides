@@ -1,5 +1,6 @@
 import app from "./.open-next/worker.js";
 import { purgeNewsletter } from "./src/lib/newsletter.ts";
+import { serveFilm } from "./src/lib/media-worker.ts";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -12,6 +13,7 @@ const worker = {
       url.port = "";
       return Response.redirect(url, 308);
     }
+    if (url.pathname.startsWith("/api/premium/media/")) return serveFilm(request, env);
     return app.fetch(request, env, ctx);
   },
   async scheduled(event, env) {

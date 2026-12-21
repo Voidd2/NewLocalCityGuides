@@ -6,6 +6,7 @@ import { setRouteAccount } from "../src/lib/saved-routes";
 import { authRetryAfter } from "../src/lib/auth-server";
 import { hasGuideAccess } from "../src/lib/guide-access";
 import { loginDestination } from "../src/lib/login-destination";
+import { serveFilm } from "../src/lib/media-worker";
 import { POST as login } from "../src/app/api/session/login/route";
 import { POST as register } from "../src/app/api/session/register/route";
 import { POST as logout } from "../src/app/api/session/logout/route";
@@ -90,6 +91,15 @@ describe("session route compatibility", () => {
   const transcriptUrl = "https://local.test/api/premium/stories/L001?locale=en&kind=transcript";
   const mediaUrl = "https://local.test/api/premium/media/L001/audio-en.mp3";
   async function expectMedia(session: "valid" | 401 | 503) {
+    const cookie = "other=1; cws_session=" + (store.get("cws_session")?.value ?? "");
+    const edge = (url: string, headers: HeadersInit = {}) =>
+      serveFilm(new Request(url, { headers: { cookie, ...headers } }), env as CloudflareEnv);
+    const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+    expect((await edge(mediaUrl, { Range: "bytes=0-63" })).status)
+      .toBe(session === "valid" ? (released ? 206 : 404) : session);
+    expect((await edge(mediaUrl, { cookie: cookie + "; cws_session=bad" })).status).toBe(401);
+    expect((await edge(mediaUrl.replace("audio-en.mp3", "voice-en.mp3"))).status)
+      .toBe(session === "valid" ? 404 : session);
     const responses = await Promise.all([
       mediaHead(new Request(mediaUrl, { method: "HEAD" }), file),
       media(new Request(mediaUrl, { headers: { Range: "bytes=0-63" } }), file),
@@ -99,7 +109,6 @@ describe("session route compatibility", () => {
         }), { params: Promise.resolve({ id: "WELCOME", name }) })),
     ]);
     for (const [index, response] of responses.entries()) {
-      const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
       const expected = session === "valid" ? (released ? (index ? 206 : 200) : 404) : session;
       expect(response.status).toBe(expected);
       expect(response.headers.get("cache-control")).toBe("private, no-store");

@@ -1,4 +1,5 @@
-import { getLocationMediaManifest } from "../data/media-manifest";
+import { filmLengths, historicalPhotoOnly } from "../data/film-selection";
+import { publishedVideos } from "../data/published-videos";
 import { isLocationVideoPublished } from "../data/video-status";
 import { privateHeaders, privateJson } from "./private-response";
 
@@ -15,16 +16,15 @@ type MediaBucket = {
 export function resolveMedia(id: string, name: string): Media | null {
   // The intro is a release in its own right, not a stop on the map.
   if (!isLocationVideoPublished(id)) return null;
-  const manifest = getLocationMediaManifest(id);
-  if (id !== "WELCOME" && manifest?.video.status !== "published") return null;
-  if (manifest && !manifest.historicalAiAllowed && manifest.video.aiImpression) return null;
+  if (!Object.hasOwn(filmLengths, id)) return null;
+  if (historicalPhotoOnly.includes(id) && publishedVideos[id]?.aiImpression) return null;
   const key = `leiden/${id}/${name}`;
   if (name === "video.mp4") return { key, mime: "video/mp4" };
   if (name === "audio-en.mp3") return { key, mime: "audio/mpeg" };
   if (name === "poster.webp") return { key, mime: "image/webp" };
   const locale = name.split(".")[0];
   if ((locale === "nl" || locale === "en" || locale === "de") &&
-      name === locale + ".vtt" && (id === "WELCOME" || manifest?.video.captions[locale] === "ready")) {
+      name === locale + ".vtt") {
     return { key, mime: "text/vtt; charset=utf-8" };
   }
   return null;

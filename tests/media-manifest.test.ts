@@ -5,11 +5,19 @@ import { leidenCircuit } from "../src/lib/walk-planner";
 import { locations } from "../src/data/locations";
 import { publishedVideos } from "../src/data/published-videos";
 import { isLocationVideoPlanned, isLocationVideoPublished } from "../src/data/video-status";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 vi.mock("server-only", () => ({}));
 
 describe("media manifest", () => {
+  it("uses the same release switch for the native Worker and the production Next build", () => {
+    const config = JSON.parse(readFileSync("wrangler.jsonc", "utf8"));
+    const enabled = readFileSync(".env.production", "utf8").match(/^NEXT_PUBLIC_LEIDEN_FILMS=([01])$/m)?.[1];
+    expect(enabled).toBeDefined();
+    expect(config.define["process.env.NEXT_PUBLIC_LEIDEN_FILMS"]).toBe(JSON.stringify(enabled));
+    expect(config.r2_buckets[0].bucket_name).not.toBe(config.env.local.r2_buckets[0].bucket_name);
+  });
+
   it("uses the same availability status on cards without sending the production manifest", () => {
     for (const { locationId, video } of locationMediaManifest) {
       expect(isLocationVideoPlanned(locationId)).toBe(video.status !== "not-planned");

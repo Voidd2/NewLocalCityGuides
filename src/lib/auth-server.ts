@@ -2,7 +2,8 @@ import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-export const SESSION_COOKIE = "cws_session";
+import { SESSION_COOKIE, bytesToBase64Url, sha256, lookupSession } from "./session-lookup";
+export { SESSION_COOKIE };
 const SESSION_LIFETIME_SECONDS = 60 * 60 * 24 * 30;
 
 export type AuthUser = {
@@ -21,21 +22,10 @@ type UserRow = {
   password_salt: string;
 };
 
-function bytesToBase64Url(bytes: Uint8Array) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
 function base64UrlToBytes(value: string) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
   const binary = atob(base64);
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return bytesToBase64Url(new Uint8Array(digest));
 }
 
 async function passwordHash(password: string, salt: string) {
@@ -148,15 +138,7 @@ export async function createSession(userId: string) {
 }
 
 export async function getUserFromSession(token: string | undefined) {
-  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
-  const db = await database();
-  // SQLite can store text in an INTEGER column and sorts it after every number.
-  // A malformed expiry must never leave a session valid indefinitely.
-  const row = await db.prepare(`SELECT users.id, users.email, users.name, users.has_paid
-    FROM sessions JOIN users ON users.id = sessions.user_id
-    WHERE sessions.token_hash = ? AND typeof(sessions.expires_at) = 'integer'
-      AND sessions.expires_at > ?`)
-    .bind(await sha256(token), Date.now()).first<Pick<UserRow, "id" | "email" | "name" | "has_paid">>();
+  const row = await lookupSession(token, database);
   return row ? toUser(row) : null;
 }
 

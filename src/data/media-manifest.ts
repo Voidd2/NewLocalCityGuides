@@ -1,5 +1,5 @@
 import "server-only";
-import { selectedFilmIds } from "./film-selection";
+import { historicalPhotoOnly, selectedFilmIds } from "./film-selection";
 import { locations } from "./locations";
 import { publishedVideos } from "./published-videos";
 
@@ -35,7 +35,6 @@ type Seed = {
   slug: string;
   name: string;
   historicalBrief: string;
-  aiAllowed?: boolean;
 };
 
 const seeds: Seed[] = [
@@ -47,12 +46,12 @@ const seeds: Seed[] = [
   { id: "L006", slug: "pieterskerk", name: "Pieterskerk", historicalBrief: "historisch onderbouwde impressie van de Pieterskerk en het plein in de late middeleeuwen" },
   { id: "L007", slug: "pilgrims-quarter", name: "Pilgrimswijk & Engelse Poort", historicalBrief: "historisch onderbouwde impressie van het dagelijks leven in de Pilgrimswijk rond 1610" },
   { id: "L008", slug: "jean-pesijnhofje", name: "Jean Pesijnhofje", historicalBrief: "historisch onderbouwde impressie van het Jean Pesijnhofje in de zeventiende eeuw" },
-  { id: "L009", slug: "buskruitramp-1807", name: "Buskruitramp 1807", historicalBrief: "rechtenvrije archiefprent of kaart van de Buskruitramp van 1807; geen verzonnen historische foto", aiAllowed: false },
+  { id: "L009", slug: "buskruitramp-1807", name: "Buskruitramp 1807", historicalBrief: "rechtenvrije archiefprent of kaart van de Buskruitramp van 1807; geen verzonnen historische foto" },
   { id: "L010", slug: "hortus-botanicus", name: "Hortus botanicus", historicalBrief: "historisch onderbouwde impressie van Clusius' tuin in de Hortus rond 1595" },
   { id: "L011", slug: "weddesteeg", name: "Weddesteeg", historicalBrief: "historisch onderbouwde impressie van de Weddesteeg in de tijd van de jonge Rembrandt" },
-  { id: "L012", slug: "leidens-ontzet", name: "Leidens Ontzet", historicalBrief: "rechtenvrije historische kaart of prent van het beleg en ontzet van Leiden in 1574", aiAllowed: false },
+  { id: "L012", slug: "leidens-ontzet", name: "Leidens Ontzet", historicalBrief: "rechtenvrije historische kaart of prent van het beleg en ontzet van Leiden in 1574" },
   { id: "L013", slug: "wevershuis", name: "Wevershuis", historicalBrief: "historisch onderbouwde impressie van een Leids weversgezin aan het werk bij het getouw" },
-  { id: "L014", slug: "cleveringa-1940", name: "Cleveringa 1940", historicalBrief: "rechtenvrije archieffoto of document bij de Cleveringa-toespraak en Jodenvervolging; geen AI-reconstructie", aiAllowed: false },
+  { id: "L014", slug: "cleveringa-1940", name: "Cleveringa 1940", historicalBrief: "rechtenvrije archieffoto of document bij de Cleveringa-toespraak en Jodenvervolging; geen AI-reconstructie" },
 ];
 
 export const locationMediaManifest: LocationMediaManifest[] = locations.map((location) => {
@@ -89,7 +88,7 @@ export const locationMediaManifest: LocationMediaManifest[] = locations.map((loc
       brief: seed.historicalBrief,
       rights: "pending",
     },
-    historicalAiAllowed: seed.aiAllowed ?? true,
+    historicalAiAllowed: !historicalPhotoOnly.includes(seed.id),
     video: {
       status: release ? "published" : planned ? "planned" : "not-planned",
       briefPath: planned ? "docs/FILMKEUZE.md" : undefined,

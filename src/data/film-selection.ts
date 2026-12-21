@@ -8,3 +8,5 @@ export const filmLengths = {
 } as const;
 
 export const selectedFilmIds = Object.keys(filmLengths).filter((id) => id !== "WELCOME");
+
+export const historicalPhotoOnly = ["L009", "L012", "L014"];

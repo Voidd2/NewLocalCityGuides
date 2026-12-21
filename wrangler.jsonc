@@ -2,6 +2,9 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "newlocalcityguides",
   "main": "worker.mjs",
+  "define": {
+    "process.env.NEXT_PUBLIC_LEIDEN_FILMS": "\"1\""
+  },
   "keep_vars": true,
   "vars": {
     "CWS_PROGRESS_SYNC": "enabled",
@@ -31,6 +34,7 @@
   },
   "env": {
     "local": {
+      "define": { "process.env.NEXT_PUBLIC_LEIDEN_FILMS": "\"1\"" },
       "triggers": { "crons": [] },
       "vars": { "CWS_PROGRESS_SYNC": "enabled", "CWS_NEWSLETTER_ENABLED": "0", "CWS_NEWSLETTER_ORIGIN": "http://localhost:3123" },
       "d1_databases": [
