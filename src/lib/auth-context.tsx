@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { setRouteAccount } from "./saved-routes";
 import type { Locale } from "@/i18n/config";
@@ -194,9 +194,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Next can hydrate the navigation after the status request has already resolved.
+// Each streamed boundary must initially match its own anonymous HTML, then read
+// the current account. The provider continues to handle all session updates.
+const subscribeHydration = () => () => {};
+const clientSnapshot = () => false;
+const serverSnapshot = () => true;
+
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
+  const hydrating = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");
+  if (hydrating && !ctx.isLoading) return { ...ctx, ...initialSession, isLoggedIn: false, hasPaid: false };
   return ctx;
 }
 

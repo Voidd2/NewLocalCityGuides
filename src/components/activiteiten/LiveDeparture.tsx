@@ -29,8 +29,8 @@ export function LiveDeparture({ trip }: { trip: BusTrip }) {
       let value: Departure | null = null;
       try {
         // The entire Leiden feed is shared. Never send the stop, trip or location.
-        const response = await fetch("/api/bus-departures", { credentials: "omit", signal: request.signal });
-        if (response.ok && response.status === 200) {
+        const response = await fetch("/api/bus-departures", { cache: "no-store", credentials: "omit", signal: request.signal });
+        if (response.status === 200) {
           value = liveDeparture(await response.json(), { lineCode, number, serviceDay, boardIndex, leaves }, Date.now());
         }
       } catch { /* The scheduled route remains available offline. */ }

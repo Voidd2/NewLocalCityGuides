@@ -76,12 +76,26 @@ describe("Leiden live bus departures", () => {
     expect((await busDepartures(new Request(endpoint + "?stop=any"))).status).toBe(400);
     expect((await busDepartures(new Request(endpoint, { method: "POST" }))).status).toBe(405);
     expect(network).not.toHaveBeenCalled();
-    const response = await busDepartures(new Request(endpoint, { headers: { Cookie: "example=1" } }));
+    let cached: Response | undefined;
+    const edge = {
+      match: async () => cached,
+      put: async (key: Request, response: Response) => {
+        expect(key.headers.has("cookie")).toBe(false);
+        expect(response.headers.get("cache-control")).toContain("s-maxage=60");
+        cached = new Response(response.body, { headers: { "Cache-Control": "public, max-age=14400" } });
+      },
+    } as Cache;
+    const response = await busDepartures(new Request(endpoint, { headers: { Cookie: "example=1" } }), edge);
     expect(liveDeparture(await response.json(), trip, now)?.kind).toBe("expected");
-    expect(response.headers.get("cache-control")).toContain("s-maxage=60");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(cached).toBeDefined();
+    const hit = await busDepartures(new Request(endpoint), edge);
+    expect(hit.headers.get("cache-control")).toBe("private, no-store");
+    expect(liveDeparture(await hit.json(), trip, now)?.kind).toBe("expected");
     await busDepartures(new Request(endpoint));
     expect(network).toHaveBeenCalledTimes(1);
     const [url, options] = network.mock.calls[0];
+    expect(options).toMatchObject({ redirect: "manual", cache: "no-store" });
     expect(url).toBe("https://gtfs.ovapi.nl/nl/tripUpdates.pb");
     expect(Object.keys(options.headers).sort()).toEqual(["Accept-Encoding", "If-Modified-Since", "User-Agent"]);
     vi.setSystemTime(now + 61_000);

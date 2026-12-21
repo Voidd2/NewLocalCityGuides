@@ -87,7 +87,9 @@ async function load(): Promise<LiveFeed | null> {
   let feed: LiveFeed | null = null;
   try {
     const response = await fetch(source, {
-      redirect: "error", signal: AbortSignal.timeout(6000),
+      // Earlier workerd compatibility dates reject redirect: "error".
+      // Do not follow redirects or accept their response bodies.
+      redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(6000),
       headers: {
         "User-Agent": "CityWalkStories.com/1 (https://citywalkstories.com/nl/contact)",
         "Accept-Encoding": "gzip",
@@ -97,7 +99,7 @@ async function load(): Promise<LiveFeed | null> {
     if (response.status === 304 && recent?.feed && Date.now() - recent.feed.timestamp * 1000 <= 150_000) {
       feed = recent.feed;
     }
-    if (response.ok) {
+    if (response.status === 200) {
       const bytes = await response.arrayBuffer();
       if (bytes.byteLength <= 16_000_000) {
         const result = extractDepartures(bytes);
@@ -114,13 +116,16 @@ export async function busDepartures(request: Request, edgeCache?: Cache) {
   if (request.method !== "GET") return new Response(null, { status: 405, headers: { ...headers, Allow: "GET" } });
   if (new URL(request.url).search) return new Response(null, { status: 400, headers });
   // Use one shared cache key, without client cookies, route IDs or GPS coordinates.
-  const key = new Request(request.url);
+  const key = new Request(request.url + "?v=2");
   const cached = await edgeCache?.match(key).catch(() => undefined);
-  if (cached) return cached;
+  // Cloudflare may rewrite a cached public response to a four-hour browser
+  // lifetime. Only the internal edge copy is cacheable, even on a cache hit.
+  const clientHeaders = { ...headers, "Content-Type": "application/json", "Cache-Control": "private, no-store" };
+  if (cached) return new Response(cached.body, { headers: clientHeaders });
   const result = await load();
-  const response = Response.json(result, {
-    headers: { ...headers, "Cache-Control": "public, max-age=30, s-maxage=60" },
-  });
-  if (edgeCache) await edgeCache.put(key, response.clone()).catch(() => undefined);
-  return response;
+  const payload = JSON.stringify(result);
+  if (edgeCache) await edgeCache.put(key, new Response(payload, {
+    headers: { ...clientHeaders, "Cache-Control": "public, max-age=60, s-maxage=60" },
+  })).catch(() => undefined);
+  return new Response(payload, { headers: clientHeaders });
 }
