@@ -15,7 +15,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("Combineer één echte publiekstrekker met een korte stadsroute en genoeg ruimte om te spelen.", "Combine one major attraction with a short city walk and enough time to play.", "Eine große Attraktion, ein kurzer Stadtrundgang und genügend Zeit zum Spielen."),
     category: lt("Met kinderen", "Family travel", "Mit Kindern"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-09-27",
+    updatedAt: "2026-12-21",
     readingMinutes: 7,
     image: "/images/locations/10020-de-burcht-leiden.jpg",
     sections: [
@@ -30,9 +30,9 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       {
         heading: lt("Een haalbare familieroute", "A realistic family route", "Eine entspannte Familienroute"),
         paragraphs: {
-          nl: ["Start bij Leiden Centraal en kies óf Naturalis óf het centrum. In het centrum vormen de Burcht, Nieuwe Rijn, Koornbrug en Pieterskerk een korte lus zonder lange afstanden. Op woensdag en zaterdag kun je de markt toevoegen, maar reken dan op meer drukte.", "Plan geen volledige volwassen wandelroute tussen twee musea. Laat kinderen onderweg een brug, gevelsteen of hofjespoort zoeken. De digitale route kan na een pauze opnieuw vanaf de huidige locatie worden gestart."],
-          en: ["Start at Leiden Centraal and choose either Naturalis or the historic centre. In the centre, De Burcht, Nieuwe Rijn, Koornbrug and Pieterskerk form a compact loop. Add the market on Wednesday or Saturday, but expect larger crowds.", "Avoid squeezing a full adult walking tour between two museums. Instead, ask children to spot a bridge, wall plaque or courtyard gate. The digital route can be resumed from your current position after a break."],
-          de: ["Beginne am Bahnhof Leiden Centraal und entscheide dich entweder für Naturalis oder für die Altstadt. Im Zentrum bilden Burcht, Nieuwe Rijn, Koornbrug und Pieterskerk eine kurze Runde. Mittwochs und samstags kannst du den Markt ergänzen, musst aber mit mehr Betrieb rechnen.", "Plane nicht zwei Museen und zusätzlich einen langen Erwachsenen-Rundgang. Kinder können unterwegs Brücken, Hauszeichen oder Hofeingänge suchen. Nach einer Pause lässt sich die digitale Route am aktuellen Standort fortsetzen."],
+          nl: ["Start bij Leiden Centraal en kies óf Naturalis óf het centrum. In het centrum vormen de Burcht, Nieuwe Rijn, Koornbrug en Pieterskerk een korte lus zonder lange afstanden. Op woensdag en zaterdag kun je de markt toevoegen, maar reken dan op meer drukte.", "Laat kinderen onderweg een brug, gevelsteen of hofjespoort zoeken. Wie ziet als eerste de twee gekruiste sleutels van Leiden?"],
+          en: ["Start at Leiden Centraal and choose either Naturalis or the historic centre. In the centre, De Burcht, Nieuwe Rijn, Koornbrug and Pieterskerk form a compact loop. Add the market on Wednesday or Saturday, but expect larger crowds.", "Ask children to find a bridge, a carved plaque or the entrance to a courtyard. Who can spot Leiden’s two crossed keys first?"],
+          de: ["Beginne am Bahnhof Leiden Centraal und entscheide dich entweder für Naturalis oder für die Altstadt. Im Zentrum bilden Burcht, Nieuwe Rijn, Koornbrug und Pieterskerk eine kurze Runde. Mittwochs und samstags kannst du den Markt ergänzen, musst aber mit mehr Betrieb rechnen.", "Lasst die Kinder nach einer Brücke, einem Hauszeichen oder einem Hoftor suchen. Wer entdeckt zuerst die beiden gekreuzten Schlüssel von Leiden?"],
         },
         bullets: {
           nl: ["Kies één groot museum", "Houd de stadswandeling kort en speels", "Controleer actuele kinderactiviteiten vooraf"],
@@ -43,7 +43,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     ],
     faq: [
       { question: lt("Welk museum in Leiden is leuk voor kinderen?", "Which Leiden museum is good for children?", "Welches Museum in Leiden eignet sich für Kinder?"), answer: lt("Naturalis past bij natuur- en dinofans, Boerhaave bij nieuwsgierige kinderen die van wetenschap houden en het Rijksmuseum van Oudheden bij liefhebbers van Egyptenaren en Romeinen.", "Naturalis suits nature and dinosaur fans, Boerhaave curious children interested in science, and the National Museum of Antiquities young visitors fascinated by Egyptians and Romans.", "Naturalis passt zu Natur- und Dinosaurierfans, Boerhaave zu neugierigen Kindern mit Interesse an Wissenschaft und das Rijksmuseum van Oudheden zu Fans von Ägyptern und Römern.") },
-      { question: lt("Kun je Leiden met een kinderwagen bezoeken?", "Can you visit Leiden with a pushchair?", "Kann man Leiden mit Kinderwagen besuchen?"), answer: lt("Veel centrumstraten zijn beloopbaar, maar bruggen, klinkers en historische gebouwen kunnen minder praktisch zijn. Controleer toegankelijkheid per museum en kies op de kaart een korte route.", "Much of the centre is walkable, although bridges, cobbles and historic buildings can be less convenient. Check accessibility with each museum and choose a short route on the map.", "Viele Wege im Zentrum sind gut begehbar, doch Brücken, Pflaster und historische Gebäude können umständlicher sein. Prüfe die Barrierefreiheit beim jeweiligen Museum und wähle eine kurze Route.") },
+      { question: lt("Kun je Leiden met een kinderwagen bezoeken?", "Can you visit Leiden with a pushchair?", "Kann man Leiden mit Kinderwagen besuchen?"), answer: lt("Veel centrumstraten zijn beloopbaar, maar bruggen, klinkers en historische gebouwen kunnen minder praktisch zijn. Controleer toegankelijkheid per museum en kies een korte wandeling.", "Much of the centre is walkable, although bridges, cobbles and historic buildings can be less convenient. Check accessibility with each museum and keep your walk short.", "Viele Wege im Zentrum sind gut begehbar, doch Brücken, Pflaster und historische Gebäude können umständlicher sein. Prüfe die Barrierefreiheit beim jeweiligen Museum und wähle eine kurze Route.") },
     ],
     sources: [visitLeidenSource, { label: lt("Visit Leiden: informatie voor gezinnen", "Visit Leiden: family information", "Visit Leiden: Informationen für Familien"), url: "https://www.visitleiden.nl/en/what-to-do/With-children" }],
   },
@@ -54,7 +54,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("Een regendag hoeft geen verloren dag te zijn: Leiden heeft genoeg musea en compacte binnenroutes.", "A rainy day need not be lost: Leiden has plenty of museums and compact indoor-friendly routes.", "Ein Regentag ist nicht verloren: Leiden bietet viele Museen und kurze Wege."),
     category: lt("Slecht weer", "Rainy day", "Bei Regen"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-09-27",
+    updatedAt: "2026-12-21",
     readingMinutes: 6,
     image: "/images/locations/10025-pieterskerk-leiden.jpg",
     sections: [
@@ -69,9 +69,9 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       {
         heading: lt("Slim plannen zonder verouderde openingstijden", "Plan without relying on outdated hours", "Planen ohne veraltete Öffnungszeiten"),
         paragraphs: {
-          nl: ["Openingstijden, tijdelijke tentoonstellingen en beschikbare tijdsloten veranderen. Gebruik deze gids daarom om te kiezen, maar controleer op de bezoekdag de officiële museumsite. Reserveer bij populaire weekenden vooraf als het museum met tijdsloten werkt.", "Bewaar hofjes, parken en langere singelwandelingen voor een droge periode. De routekaart helpt om het programma onderweg in te korten en alleen de dichtstbijzijnde onbezochte plekken te behouden."],
-          en: ["Opening hours, temporary exhibitions and available time slots change. Use this guide to choose, then check the museum's official website on the day of your visit. Book ahead on busy weekends when timed entry applies.", "Save courtyards, parks and the longer canal walk for a dry spell. The route map lets you shorten the plan and continue with only the nearest unvisited places."],
-          de: ["Öffnungszeiten, Sonderausstellungen und verfügbare Zeitfenster ändern sich. Nutze diesen Guide zur Auswahl und prüfe am Besuchstag die offizielle Museumsseite. An beliebten Wochenenden solltest du bei Zeitfenstern vorab buchen.", "Höfe, Parks und die längere Singel-Runde hebst du am besten für eine trockene Phase auf. Auf der Routenkarte kannst du den Plan unterwegs verkürzen und nur die nächsten unbesuchten Orte behalten."],
+          nl: ["Openingstijden, tijdelijke tentoonstellingen en beschikbare tijdsloten veranderen. Gebruik deze gids daarom om te kiezen, maar controleer op de bezoekdag de officiële museumsite. Reserveer bij populaire weekenden vooraf als het museum met tijdsloten werkt.", "Bewaar de hofjes en het Singelpark voor een droge periode. Loop bij een korte bui even onder het dak van de Koornbrug en kijk of je de bloemvormige openingen in het plafond kunt vinden."],
+          en: ["Opening hours, temporary exhibitions and available time slots change. Use this guide to choose, then check the museum's official website on the day of your visit. Book ahead on busy weekends when timed entry applies.", "Save the courtyards and Singelpark for a dry spell. During a quick shower, shelter under the roof of the Koornbrug and look for the flower-shaped openings in the ceiling."],
+          de: ["Öffnungszeiten, Sonderausstellungen und verfügbare Zeitfenster ändern sich. Nutze diesen Guide zur Auswahl und prüfe am Besuchstag die offizielle Museumsseite. An beliebten Wochenenden solltest du bei Zeitfenstern vorab buchen.", "Hebe dir die Höfe und den Singelpark für eine trockene Stunde auf. Bei einem kurzen Schauer kannst du dich unter dem Dach der Koornbrug unterstellen. Findest du die blütenförmigen Öffnungen in der Decke?"],
         },
       },
     ],
@@ -88,7 +88,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("De historische binnenstad is zelf al de belangrijkste gratis bezienswaardigheid.", "The historic city centre is the city's most important free attraction in its own right.", "Die historische Innenstadt ist selbst Leidens wichtigste kostenlose Sehenswürdigkeit."),
     category: lt("Budgettips", "Budget travel", "Kostenlos"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-09-27",
+    updatedAt: "2026-12-21",
     readingMinutes: 6,
     image: "/images/leiden/avond.jpg",
     sections: [
@@ -115,6 +115,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       },
     ],
     faq: [
+      { question: lt("Is de stadswandeling van CityWalkStories gratis?", "Is the CityWalkStories walking tour free?", "Ist der Rundgang von CityWalkStories kostenlos?"), answer: lt("Je leest het verhaal bij De Burcht zonder account. Met een gratis account bekijk je de introductiefilm en de film bij deze eerste halte. Voor de volledige wandeling en de overige films heb je de betaalde gids nodig.", "Read the story at De Burcht without signing up. With a free account you can watch the introduction and the film at this first stop. The full walk and the rest of the films require the paid guide.", "Die Geschichte an der Burcht kannst du ohne Anmeldung lesen. Mit einem kostenlosen Konto siehst du die Einführung und den Film zur ersten Station. Für die ganze Runde und die übrigen Filme brauchst du den kostenpflichtigen Stadtführer.") },
       { question: lt("Kun je de Burcht van Leiden gratis bezoeken?", "Can you visit De Burcht in Leiden for free?", "Kann man die Burcht in Leiden kostenlos besuchen?"), answer: lt("De Burcht is normaal vrij toegankelijk. Controleer ter plaatse of er door werkzaamheden of evenementen tijdelijke beperkingen zijn.", "De Burcht is normally free to enter. Check locally for temporary restrictions caused by works or events.", "Die Burcht ist normalerweise frei zugänglich. Prüfe vor Ort, ob Arbeiten oder Veranstaltungen den Zugang vorübergehend einschränken.") },
       { question: lt("Zijn alle hofjes in Leiden openbaar?", "Are all Leiden courtyards public?", "Sind alle Höfe in Leiden öffentlich?"), answer: lt("Nee. Toegang en tijden verschillen en bewoners moeten rust houden. Ga alleen naar binnen wanneer een hofje duidelijk geopend is voor bezoekers.", "No. Access and hours vary and residents need privacy. Enter only when a courtyard is clearly open to visitors.", "Nein. Zugang und Zeiten unterscheiden sich, und Bewohner brauchen Ruhe. Betritt einen Hof nur, wenn er eindeutig für Besucher geöffnet ist.") },
     ],
@@ -127,24 +128,24 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("Verdeel centrum en singels over twee dagen; zo voelt Leiden niet als een afvinklijst.", "Split the centre and outer canals across two days so Leiden never feels like a checklist.", "Verteile Altstadt und Singelpark auf zwei Tage, damit Leiden nicht zur Checkliste wird."),
     category: lt("Weekend", "Weekend trip", "Wochenende"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-09-27",
+    updatedAt: "2026-12-21",
     readingMinutes: 8,
     image: "/images/leiden/haven.jpg",
     sections: [
       {
         heading: lt("Dag één: historische binnenstad en markt", "Day one: historic centre and market", "Tag eins: Altstadt und Markt"),
         paragraphs: {
-          nl: ["Begin bij de Burcht en loop via Nieuwe Rijn, Koornbrug en Vismarkt naar de Pieterskerk. Daarna passen Rapenburg, Academiegebouw en eventueel de Hortus in dezelfde centrumdag. Kies maximaal één groot museum, anders blijft er weinig tijd over om de stad zelf te ervaren.", "Valt de eerste dag op woensdag of zaterdag, plan dan de markt voor de lunch. De Markt & Ambacht-route kan langs de juiste kraam van een echte lokale visboer, versgebakken stroopwafels en kaasverkopers lopen. Op andere dagen leidt de visstop naar de vaste winkel."],
-          en: ["Start at De Burcht and walk via Nieuwe Rijn, Koornbrug and the fish market to Pieterskerk. Rapenburg, the Academy Building and possibly the botanical garden fit into the same city-centre day. Choose no more than one major museum or you will leave too little time for the city itself.", "If day one falls on Wednesday or Saturday, plan the market around lunch. The Market & Craft route can include the correct stall of a true local fishmonger, freshly made stroopwafels and cheese vendors. On other days, the fish stop leads to the permanent shop."],
-          de: ["Beginne an der Burcht und gehe über Nieuwe Rijn, Koornbrug und Fischmarkt zur Pieterskerk. Rapenburg, Akademiegebäude und eventuell der Botanische Garten passen in denselben Altstadttag. Wähle höchstens ein großes Museum, damit genug Zeit für die Stadt selbst bleibt.", "Fällt der erste Tag auf Mittwoch oder Samstag, plane den Markt zur Mittagszeit. Die Route Markt & Handwerk kann zum richtigen Stand eines echten lokalen Fischhändlers, zu frisch gebackenen Stroopwafeln und zu Käsehändlern führen. An anderen Tagen führt der Fisch-Stopp zum festen Geschäft."],
+          nl: ["Begin bij de Burcht en loop via Nieuwe Rijn, Koornbrug en Vismarkt naar de Pieterskerk. Daarna passen Rapenburg, Academiegebouw en eventueel de Hortus in dezelfde centrumdag. Kies maximaal één groot museum, anders blijft er weinig tijd over om de stad zelf te ervaren.", "Op zaterdag is de markt aan de Nieuwe Rijn een goede plek voor de lunch. Proef haring of kibbeling bij de Waag en neem een warme stroopwafel mee voor onderweg."],
+          en: ["Start at De Burcht and walk via Nieuwe Rijn, Koornbrug and the fish market to Pieterskerk. Rapenburg, the Academy Building and possibly the botanical garden fit into the same city-centre day. Choose no more than one major museum or you will leave too little time for the city itself.", "On Saturdays, the market along the Nieuwe Rijn is a good lunch stop. Try herring or battered fish bites called kibbeling by De Waag, then pick up a warm stroopwafel for later."],
+          de: ["Beginne an der Burcht und gehe über Nieuwe Rijn, Koornbrug und Fischmarkt zur Pieterskerk. Rapenburg, Akademiegebäude und eventuell der Botanische Garten passen in denselben Altstadttag. Wähle höchstens ein großes Museum, damit genug Zeit für die Stadt selbst bleibt.", "Samstags bietet sich der Markt am Nieuwe Rijn für eine Mittagspause an. Probiere Hering oder Kibbeling an der Waag und hol dir für unterwegs eine warme Stroopwafel."],
         },
       },
       {
         heading: lt("Dag twee: museum, Singelpark en eigen keuzes", "Day two: museum, Singelpark and personal choices", "Tag zwei: Museum, Singelpark und eigene Auswahl"),
         paragraphs: {
-          nl: ["Gebruik de tweede ochtend voor een museum buiten je eerste route. Kies op interesse: kunst en stadsgeschiedenis, oudheid, wetenschap of natuur. Loop daarna een deel van het Singelpark of bouw een eigen route met alleen de plekken die je nog wilt zien.", "Laat ruimte voor slecht weer en openingstijden. Wissel de dagen om wanneer dat praktischer is en controleer de actuele agenda voor tentoonstellingen en evenementen. De digitale routes hebben geen vaste vertrektijd."],
-          en: ["Use the second morning for a museum outside your first route. Choose by interest: art and city history, antiquity, science or nature. Afterwards, walk part of Singelpark or build a custom route containing only the places you still want to see.", "Keep the plan flexible for weather and opening hours. Swap the days when practical and check current exhibitions and events. The digital routes have no fixed departure time."],
-          de: ["Nutze den zweiten Vormittag für ein Museum außerhalb der ersten Route. Entscheide nach Interesse: Kunst und Stadtgeschichte, Antike, Wissenschaft oder Natur. Danach kannst du einen Teil des Singelparks gehen oder eine eigene Route nur mit den noch gewünschten Orten erstellen.", "Bleibe wegen Wetter und Öffnungszeiten flexibel. Tausche die Tage bei Bedarf und prüfe aktuelle Ausstellungen und Veranstaltungen. Die digitalen Routen haben keine feste Startzeit."],
+          nl: ["Kies voor zondagochtend één museum. Bekijk kunst en stadsgeschiedenis in De Lakenhal of duik in de wetenschap bij Rijksmuseum Boerhaave.", "Bewaar het tweede dagdeel voor een wandeling door het Singelpark. Bij regen kun je de volgorde omdraaien en eerst een tentoonstelling bezoeken. Controleer de openingstijden voor zondag bij het museum zelf."],
+          en: ["Choose one museum for Sunday morning. Try De Lakenhal for art and local history or Rijksmuseum Boerhaave for science.", "Leave the afternoon for a walk in Singelpark. If rain is forecast, switch the order and fit in an exhibition during the showers. Check Sunday opening hours with the museum."],
+          de: ["Wähle für den Sonntagvormittag ein Museum. Entdecke Kunst und Stadtgeschichte in De Lakenhal oder tauche im Rijksmuseum Boerhaave in die Welt der Wissenschaft ein.", "Plane am Nachmittag einen Spaziergang durch den Singelpark ein. Sollte es regnen, kannst du die Reihenfolge tauschen und während des Schauers eine Ausstellung besuchen. Prüfe die Sonntagsöffnungszeiten direkt beim Museum."],
         },
         bullets: {
           nl: ["Dag 1: centrum, markt en één museum", "Dag 2: tweede museum of Singelpark", "Plan pauzes en wissel de dagen indien nodig"],

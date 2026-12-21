@@ -52,20 +52,21 @@ export function Book({ offer }: { offer: TicketOffer }) {
 export function TicketPanel({ id, placement }: { id: string; placement: Placement }) {
   const locale = useLocale() as Locale;
   const offer = ticketFor(id, locale, placement);
-  return offer ? <OfferPanel offer={offer} /> : null;
+  return offer ? <OfferPanel offer={offer} placement={placement} /> : null;
 }
-function OfferPanel({ offer }: { offer: TicketOffer }) {
+function OfferPanel({ offer, placement }: { offer: TicketOffer; placement: Placement }) {
   const locale = useLocale() as Locale;
   const bundleId = offer.id === "L010" ? "b13768" : offer.id === "L027" ? "b263387" : null;
   const t = useTranslations("tickets");
   const title = useTitle(offer);
+  const Heading = placement === "place" ? "h2" : "h3";
   return (
     <aside className={styles.panel}>
       <div className={styles.kicker}>
         <Ticket size={17} />
         {t("separate")}
       </div>
-      <h3>{offer.id === "L010" ? t("hortus.title") : offer.kind === "water" || offer.kind === "tour" ? title : t("heading")}</h3>
+      <Heading>{offer.id === "L010" ? t("hortus.title") : offer.kind === "water" || offer.kind === "tour" ? title : t("heading")}</Heading>
       <p>{t("desc." + offer.id)}</p>
       <TicketRates offer={offer} full />
       <Book offer={offer} />

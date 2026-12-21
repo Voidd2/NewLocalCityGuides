@@ -26,11 +26,11 @@ type PageKey =
 
 const pageCopy: Record<Locale, Record<PageKey, { title: string; description: string }>> = {
   nl: {
-    home: { title: "Ontdek Leiden op jouw tempo", description: "Zelfgeleide stadstours door Leiden met routes, verhalen op locatie en lokale tips. Ontdek de stad op jouw tempo." },
-    routes: { title: "Wandel- en fietsroutes door Leiden", description: "Bekijk samengestelde wandel- en fietsroutes door Leiden, van het historische centrum tot de groene singels." },
+    home: { title: "Stadswandeling Leiden met je telefoon", description: "Plan zelf een dagje uit in Leiden. Wandel langs de grachten met verhalen en korte films op je telefoon. Speur met de kinderen naar details en pauzeer waar je wilt." },
+    routes: { title: "Wandelroutes en fietsroutes in Leiden", description: "Bekijk de afstand en duur van routes door de binnenstad en langs de singels van Leiden. Probeer de eerste halte bij De Burcht gratis." },
     map: { title: "Interactieve kaart van Leiden", description: "Vind historische locaties, musea, markten en lokale plekken op de interactieve kaart van Leiden." },
     discover: { title: "Musea en lokale plekken in Leiden", description: "Ontdek musea, winkels, markten, restaurants en verborgen parels in Leiden." },
-    activities: { title: "Tickets en uitstapjes in Leiden", description: "Bekijk musea, rondleidingen en vaartochten en kies een ticket bij de aanbieder." },
+    activities: { title: "Tickets in Leiden voor musea en rondvaarten", description: "Vergelijk tickets voor de Hortus, Leidse musea en rondvaarten. Bekijk prijzen voor volwassenen en kinderen en kies wat bij je dag in Leiden past." },
     help: { title: "Hulp bij activiteiten in Leiden", description: "Krijg hulp bij het plannen van activiteiten en een bezoek aan Leiden." },
     pricing: { title: "Prijzen voor de Leiden stadsgids", description: "Bekijk de prijzen en inhoud van het Leiden-pakket van CityWalkStories." },
     login: { title: "Inloggen", description: "Log in op CityWalkStories om je routes en stadspakket te openen." },
@@ -42,11 +42,11 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Gebruiksvoorwaarden", description: "Lees de gebruiksvoorwaarden van CityWalkStories." },
   },
   en: {
-    home: { title: "Discover Leiden at your own pace", description: "Self-guided city tours through Leiden with routes, on-location stories and local tips. Explore the city at your own pace." },
-    routes: { title: "Walking and cycling routes in Leiden", description: "Browse curated walking and cycling routes through Leiden, from the historic centre to the green canals." },
+    home: { title: "Leiden city guide on your phone", description: "Plan a day out in Leiden at your pace. Explore the historic centre with short films and stories on your phone, spot clues with the kids and take a break by the water." },
+    routes: { title: "Walking and cycling routes in Leiden", description: "Compare the distance and duration of Leiden’s city walks and bike route. Try the first stop at De Burcht for free." },
     map: { title: "Interactive map of Leiden", description: "Find historic locations, museums, markets and local places on the interactive Leiden map." },
     discover: { title: "Museums and local places in Leiden", description: "Discover museums, shops, markets, restaurants and hidden gems in Leiden." },
-    activities: { title: "Tickets and days out in Leiden", description: "Explore museums, guided visits and canal cruises and book with the provider." },
+    activities: { title: "Leiden museum tickets and canal cruises", description: "Compare tickets for the botanical garden, museums and canal cruises in Leiden. Check adult and child prices and plan a stop along your walk." },
     help: { title: "Help planning activities in Leiden", description: "Get help planning activities and your visit to Leiden." },
     pricing: { title: "Leiden city guide pricing", description: "View the price and contents of the CityWalkStories Leiden package." },
     login: { title: "Log in", description: "Log in to CityWalkStories to access your routes and city package." },
@@ -58,19 +58,19 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Terms of use", description: "Read the CityWalkStories terms of use." },
   },
   de: {
-    home: { title: "Leiden im eigenen Tempo entdecken", description: "Selbstgeführte Stadttouren durch Leiden mit Routen, Geschichten vor Ort und lokalen Tipps." },
-    routes: { title: "Wander- und Fahrradrouten durch Leiden", description: "Entdecke ausgewählte Wander- und Fahrradrouten durch Leiden, vom historischen Zentrum bis zu den grünen Grachten." },
-    map: { title: "Interaktive Karte von Leiden", description: "Finde historische Orte, Museen, Märkte und lokale Plätze auf der interaktiven Leiden-Karte." },
-    discover: { title: "Museen und lokale Orte in Leiden", description: "Entdecke Museen, Geschäfte, Märkte, Restaurants und versteckte Schätze in Leiden." },
-    activities: { title: "Tickets und Ausflüge in Leiden", description: "Entdecke Museen, Führungen und Grachtenfahrten und buche direkt beim Anbieter." },
-    help: { title: "Hilfe bei Aktivitäten in Leiden", description: "Erhalte Hilfe bei der Planung von Aktivitäten und deinem Besuch in Leiden." },
-    pricing: { title: "Preise für den Leiden-Stadtführer", description: "Preise und Inhalte des Leiden-Pakets von CityWalkStories." },
-    login: { title: "Anmelden", description: "Melde dich an, um deine Routen und dein Stadtpaket zu öffnen." },
+    home: { title: "Stadtrundgang durch Leiden auf eigene Faust", description: "Plane deinen Ausflug nach Leiden. Entdecke mit kurzen Filmen und Geschichten auf dem Handy die Altstadt, löse mit den Kindern Rätsel und mach Pause, wann du willst." },
+    routes: { title: "Spaziergänge und Fahrradrouten in Leiden", description: "Vergleiche Länge und Dauer der Routen durch Leiden. Die erste Station an der Burcht kannst du kostenlos ausprobieren." },
+    map: { title: "Interaktive Karte von Leiden", description: "Finde historische Orte, Museen, MÃ¤rkte und lokale PlÃ¤tze auf der interaktiven Leiden-Karte." },
+    discover: { title: "Museen und lokale Orte in Leiden", description: "Entdecke Museen, GeschÃ¤fte, MÃ¤rkte, Restaurants und versteckte SchÃ¤tze in Leiden." },
+    activities: { title: "Leiden-Tickets für Museen und Grachtenfahrten", description: "Vergleiche Tickets für den Hortus, Museen und Grachtenfahrten in Leiden. Finde Preise für Erwachsene und Kinder und plane deinen Besuch." },
+    help: { title: "Hilfe bei AktivitÃ¤ten in Leiden", description: "Erhalte Hilfe bei der Planung von AktivitÃ¤ten und deinem Besuch in Leiden." },
+    pricing: { title: "Preise fÃ¼r den Leiden-StadtfÃ¼hrer", description: "Preise und Inhalte des Leiden-Pakets von CityWalkStories." },
+    login: { title: "Anmelden", description: "Melde dich an, um deine Routen und dein Stadtpaket zu Ã¶ffnen." },
     account: { title: "Mein Konto", description: "Verwalte dein CityWalkStories-Konto und deinen Zugang." },
-    dashboard: { title: "Übersicht", description: "Öffne deine Routen, deinen Fortschritt und dein Stadtpaket." },
+    dashboard: { title: "Ãœbersicht", description: "Ã–ffne deine Routen, deinen Fortschritt und dein Stadtpaket." },
     myRoutes: { title: "Meine Routen", description: "Sieh dir deine gespeicherten Routen durch Leiden an." },
-    customRoute: { title: "Eigene Leiden-Route erstellen", description: "Wähle Orte und erstelle eine persönliche Route durch Leiden." },
-    privacy: { title: "Datenschutzerklärung", description: "Erfahre, wie CityWalkStories personenbezogene Daten verarbeitet." },
+    customRoute: { title: "Eigene Leiden-Route erstellen", description: "WÃ¤hle Orte und erstelle eine persÃ¶nliche Route durch Leiden." },
+    privacy: { title: "DatenschutzerklÃ¤rung", description: "Erfahre, wie CityWalkStories personenbezogene Daten verarbeitet." },
     terms: { title: "Nutzungsbedingungen", description: "Lies die Nutzungsbedingungen von CityWalkStories." },
   },
 };
@@ -80,7 +80,7 @@ export function asLocale(locale: string): Locale {
 }
 
 export function localizedUrl(locale: Locale, path = ""): string {
-  return `${SITE_URL}/${locale}${path}`;
+  return `${SITE_URL}/${locale}${path === "/" ? "" : path}`;
 }
 
 function languageAlternates(path = "") {

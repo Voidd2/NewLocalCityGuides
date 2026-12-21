@@ -17,8 +17,9 @@ vi.mock("../src/data/published-videos", async (original) => {
 });
 vi.mock("@/lib/private-response", () => import("../src/lib/private-response"));
 vi.mock("@/lib/media-delivery", () => import("../src/lib/media-delivery"));
+const user = vi.hoisted(() => ({ id: "local", hasPaid: false }));
 vi.mock("@/lib/session-server", () => ({
-  requireSession: async () => ({ id: "local", hasPaid: false }),
+  requireSession: async () => user,
 }));
 
 const bucket = vi.hoisted(() => ({ head: vi.fn(), get: vi.fn() }));
@@ -28,6 +29,7 @@ const vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nBrücke am Café\n";
 const bytes = new TextEncoder().encode(vtt);
 const metadata = { etag: "v1", size: bytes.length };
 beforeEach(() => {
+  user.hasPaid = true;
   bucket.head.mockReset().mockResolvedValue(metadata);
   bucket.get.mockReset().mockImplementation(async (_key, { range }) => {
     const data = range ? bytes.slice(range.offset, range.offset + range.length) : bytes;
@@ -63,12 +65,23 @@ describe("private film releases", () => {
   });
 
   it("streams UTF-8 WebVTT intact to a signed-in free account", async () => {
+    user.hasPaid = false;
     const response = await request("WELCOME", "de.vtt");
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("text/vtt; charset=utf-8");
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     expect(response.headers.get("content-length")).toBe(String(bytes.length));
     expect(await response.text()).toBe(vtt);
+  });
+
+  it("denies every other film asset before touching storage on a free account", async () => {
+    user.hasPaid = false;
+    for (const asset of ["video.mp4", "audio-en.mp3", "poster.webp", "de.vtt", "nl.vtt", "en.vtt"]) {
+      expect((await request("L023", asset, { method: "HEAD" })).status).toBe(403);
+      expect((await request("L023", asset, { headers: { Range: "bytes=0-5" } })).status).toBe(403);
+    }
+    expect(bucket.head).not.toHaveBeenCalled();
+    expect((await request("L001", "video.mp4")).status).toBe(200);
   });
 
   it("serves metadata and rejects multiple ranges without loading any bytes", async () => {

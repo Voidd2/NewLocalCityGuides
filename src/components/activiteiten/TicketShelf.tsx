@@ -13,7 +13,7 @@ import { TicketRates } from "./TicketRates";
 import { Book, useTitle } from "./Tickets";
 
 const icons = { water: Ship, duo: Tickets, tour: Footprints, museum: Landmark, garden: Leaf };
-export function TicketCard({ offer, eager = false }: { offer: TicketOffer; eager?: boolean }) {
+export function TicketCard({ offer, eager = false, heading: Heading = "h3" }: { offer: TicketOffer; eager?: boolean; heading?: "h2" | "h3" }) {
   const t = useTranslations();
   const title = useTitle(offer);
   const place = publicEntities.find((e) => e.sourceId === offer.place);
@@ -49,7 +49,7 @@ export function TicketCard({ offer, eager = false }: { offer: TicketOffer; eager
         </span>
       </div>
       <div className={styles.body}>
-        <h3>{title}</h3>
+        <Heading>{title}</Heading>
         <p>{t("tickets.desc." + offer.id)}</p>
         <TicketRates offer={offer} />
         <Book offer={offer} />

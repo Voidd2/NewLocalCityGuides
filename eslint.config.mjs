@@ -12,6 +12,7 @@ const eslintConfig = defineConfig([
     ".open-next/**",
     ".wrangler/**",
     "out/**",
+    "output/**",
     "build/**",
     "public/maplibre/**",
     "next-env.d.ts",

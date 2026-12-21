@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps) {
     description: t.intro,
     path: "/plan",
     image: "/images/leiden/koornbrug.webp",
-    index: true,
+    index: false,
   });
 }
 export default async function PlannerPage({ params, searchParams }: PageProps) {

@@ -104,7 +104,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
           <p className="story-intro">{entity.intro[locale]}</p>
           {freeStop >= 0 && (
             <Link className="walk-text-link mt-3" href={sampleLink(freeStop)}>
-              {t(entity.sourceId === "L003" ? "sample.seeBridge" : "sample.try")}
+              {t("sample.try")}
               <ArrowUpRight size={18} />
             </Link>
           )}

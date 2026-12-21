@@ -23,6 +23,7 @@ export function Footer() {
             <Link href="/leiden/places">{t("entityPage.allPlaces")}</Link>
           </nav>
           <nav>
+            <Link href="/leiden">Leiden</Link>
             <Link href="/city-guide-leiden">{t("nav.cityGuide")}</Link>
             <Link href="/pricing">{t("nav.pricing")}</Link>
             <Link href="/blog">{t("nav.blog")}</Link>

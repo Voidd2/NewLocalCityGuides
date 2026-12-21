@@ -7,7 +7,8 @@ export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-nex
 const worker = {
   fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.hostname === "www.citywalkstories.com") {
+    if (url.hostname === "www.citywalkstories.com" ||
+        (url.hostname === "citywalkstories.com" && url.protocol === "http:")) {
       url.protocol = "https:";
       url.hostname = "citywalkstories.com";
       url.port = "";

@@ -1,8 +1,6 @@
-// Standalone public tour. The member route definitions never enter this module.
+// Only this first stop is public. Stale links to later stops must fall back to it.
 export const sampleWalk = [
   { id: "L001", key: "de-burcht", label: "De Burcht", answer: 1 },
-  { id: "L002", key: "vismarkt", label: "Vismarkt", answer: 2 },
-  { id: "L003", key: "koornbrug", label: "Koornbrug", answer: 0 },
 ] as const;
 
 export function sampleView(search: string) {

@@ -2,7 +2,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeContent } from "@/components/home/HomeContent";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { localizedUrl, SITE_URL } from "@/lib/seo";
+import { filmCopy } from "@/components/location/film-copy";
+import { isLocationVideoPublished } from "@/data/video-status";
+import { asLocale, localizedUrl, SITE_URL } from "@/lib/seo";
 
 export default async function HomePage({
   params,
@@ -13,27 +15,31 @@ export default async function HomePage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "home" });
 
+  const lang = asLocale(locale);
   const structuredData = [
     {
       "@context": "https://schema.org",
       "@type": "Organization",
       name: "CityWalkStories",
+      legalName: "Haascom",
+      "@id": SITE_URL + "/#organization",
       url: SITE_URL,
       logo: `${SITE_URL}/brand/citywalkstories-logo.svg`,
-      contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: localizedUrl(locale === "en" || locale === "de" ? locale : "nl", "/contact") },
+      contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: localizedUrl(lang, "/contact") },
     },
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "CityWalkStories",
-      url: localizedUrl(locale === "en" || locale === "de" ? locale : "nl"),
-      inLanguage: locale,
+      url: SITE_URL,
+      publisher: { "@id": SITE_URL + "/#organization" },
+      inLanguage: ["nl", "en", "de"],
     },
     {
       "@context": "https://schema.org",
       "@type": "City",
       name: "Leiden",
-      url: localizedUrl(locale === "en" || locale === "de" ? locale : "nl"),
+      url: localizedUrl(lang, "/leiden"),
       image: `${SITE_URL}/images/leiden/avond.jpg`,
     },
     {
@@ -42,7 +48,7 @@ export default async function HomePage({
       mainEntity: [1, 2, 3, 4].map((number) => ({
         "@type": "Question",
         name: t(`faq${number}Q`),
-        acceptedAnswer: { "@type": "Answer", text: t(`faq${number}A`) },
+        acceptedAnswer: { "@type": "Answer", text: number === 2 && isLocationVideoPublished("WELCOME") ? filmCopy[lang].note : t(`faq${number}A`) },
       })),
     },
   ];

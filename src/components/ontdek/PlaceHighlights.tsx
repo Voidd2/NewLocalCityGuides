@@ -10,8 +10,10 @@ import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { sampleLink, sampleWalk } from "@/lib/sample-walk";
-import { highlightCopy, placePreview } from "@/lib/place-previews";
-import { localizedUrl } from "@/lib/seo";
+import { featuredPlaces, highlightCopy, placePreview, previewName } from "@/lib/place-previews";
+import { localizedUrl, SITE_URL } from "@/lib/seo";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { publicVisitTips } from "@/data/public-visit-tips";
 
 function More({ locale }: { locale: Locale }) {
   const t = useTranslations();
@@ -31,7 +33,7 @@ function More({ locale }: { locale: Locale }) {
 export function PlaceHighlights({ locale }: { locale: Locale }) {
   const t = useTranslations();
   const copy = highlightCopy[locale];
-  const stops = sampleWalk.map((stop) => publicEntities.find((e) => e.sourceId === stop.id)!);
+  const stops = featuredPlaces.map((id) => publicEntities.find((e) => e.sourceId === id)!);
   return (
     <div className="walk-wrap guide-page">
       <JsonLd data={{
@@ -42,7 +44,7 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
           "@type": "ListItem", position: i + 1, name: place.name, url: localizedUrl(locale, publicEntityPath(place)),
         })),
       }} />
-      <p className="walk-label">{t("walk.free")}</p>
+      <p className="walk-label">{t("nav.ontdek")}</p>
       <h1 className="story-heading">{copy.title}</h1>
       <p className="guide-intro">{copy.description}</p>
       <Link href="/sample" className="walk-button mt-5">{t("sample.try")} <ArrowRight size={18} /></Link>
@@ -57,7 +59,7 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
               <h2 className="flex items-center justify-between gap-2 font-display text-2xl">
                 {place.name} <ArrowRight size={18} />
               </h2>
-              <p className="mt-2 text-sm leading-6">{place.intro[locale]}</p>
+              <p className="mt-2 text-sm leading-6">{placePreview(place.sourceId) === "highlight" ? place.intro[locale] : t("tickets.desc." + place.sourceId)}</p>
             </div>
           </Link>
         ))}
@@ -73,14 +75,29 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
   const entity = publicEntities.find((e) => e.sourceId === id);
   if (!preview || !entity) return null;
   const index = sampleWalk.findIndex((s) => s.id === id);
+  const name = previewName(id, entity.name, locale);
+  const tip = publicVisitTips[id]?.[locale];
   const offer = preview === "ticket" && ticketFor(id, locale, "place");
   return (
     <div className="walk-wrap detail-preview">
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name, inLanguage: locale, url: localizedUrl(locale, publicEntityPath(entity)),
+        description: tip, image: entity.image ? SITE_URL + entity.image : undefined,
+        about: id === "L041" ? { "@type": "TouristTrip", name } : { "@type": "Place", name },
+      }} />
+      <Breadcrumbs locale={locale} className="mb-5" items={[
+        { label: "Leiden", href: "/leiden" },
+        { label: t("entityPage.allPlaces"), href: "/leiden/places" },
+        { label: name },
+      ]} />
       <div className="story-layout">
         <section>
           <p className="walk-label">{t("entityPage.sections." + entity.section)}</p>
-          <h1 className="story-heading">{entity.name}</h1>
+          <h1 className="story-heading">{name}</h1>
           {preview === "highlight" && <p className="story-intro">{entity.intro[locale]}</p>}
+          {tip && <p className="my-4 max-w-prose text-base leading-7 text-slate-700">{tip}</p>}
           {offer && offer.sponsored && <p className="mb-4 text-base text-navy-900">{t("tickets.independent")}</p>}
           {offer && <TicketPanel id={entity.sourceId} placement="place" />}
           <div className="walk-actions">

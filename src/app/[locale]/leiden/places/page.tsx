@@ -1,19 +1,18 @@
 import { PaywallGuard } from "@/components/auth/PaywallGuard";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { publicEntities, publicEntityPath, type PublicEntitySection } from "@/data/public-entities";
-import { asLocale, createDynamicMetadata } from "@/lib/seo";
+import { asLocale, createDynamicMetadata, localizedUrl } from "@/lib/seo";
 import type { Locale } from "@/i18n/config";
-import { PlaceHighlights } from "@/components/ontdek/PlaceHighlights";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { hasGuideAccess } from "@/lib/guide-access";
-import { highlightCopy } from "@/lib/place-previews";
+import { placePreview, previewName } from "@/lib/place-previews";
 
 const copy = {
   nl: {
-    title: "Plekken in Leiden: musea, historie en lokale favorieten",
-    description:
-      highlightCopy.nl.description,
+    title: "Bezienswaardigheden en musea in Leiden",
+    description: "Kies een plek in Leiden voor je dagje uit. Probeer de eerste halte bij De Burcht gratis of vergelijk een museumbezoek, de Hortus en een rondvaart.",
     eyebrow: "Ontdek Leiden per plek",
     intro: "Plan je bezoek met de verhalen en praktische informatie bij elke plek.",
     sections: {
@@ -25,9 +24,8 @@ const copy = {
     read: "Bekijk deze plek",
   },
   en: {
-    title: "Places in Leiden: museums, history and local favourites",
-    description:
-      highlightCopy.en.description,
+    title: "Leiden attractions and museums to visit",
+    description: "Choose what to see in Leiden. Try the first stop at De Burcht for free or plan a museum visit, a trip to the botanical garden or a canal cruise.",
     eyebrow: "Explore Leiden place by place",
     intro: "Plan your visit with stories and practical details for each place.",
     sections: {
@@ -39,9 +37,8 @@ const copy = {
     read: "View this place",
   },
   de: {
-    title: "Orte in Leiden: Museen, Geschichte und lokale Favoriten",
-    description:
-      highlightCopy.de.description,
+    title: "Sehenswürdigkeiten und Museen in Leiden",
+    description: "Finde ein Ausflugsziel in Leiden. Teste die erste Station an der Burcht kostenlos oder plane einen Museumsbesuch, den Hortus oder eine Grachtenfahrt.",
     eyebrow: "Leiden Ort für Ort entdecken",
     intro: "Plane deinen Besuch mit Geschichten und praktischen Tipps zu jedem Ort.",
     sections: { museums: "Museen", attractions: "Historische Orte", markets: "Märkte", local: "Lokale Favoriten" },
@@ -72,7 +69,61 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
   setRequestLocale(localeValue);
   const locale = asLocale(localeValue);
   const text = copy[locale];
-  if (!(await hasGuideAccess())) return <PlaceHighlights locale={locale} />;
+  if (!(await hasGuideAccess())) {
+    const t = await getTranslations({ locale });
+    // Only public summaries and ticket descriptions, never the paid directory or walk order.
+    const entries = publicEntities.filter((e) => !e.aliasOf && !e.seasonal && placePreview(e.sourceId));
+    const groups = [
+      { title: { nl: "Gratis eerste halte", en: "Free first stop", de: "Kostenlose erste Station" }[locale],
+        places: entries.filter((e) => placePreview(e.sourceId) === "highlight") },
+      { title: { nl: "Musea en tuinen", en: "Museums and gardens", de: "Museen und Gärten" }[locale],
+        places: entries.filter((e) => e.section === "museums" && placePreview(e.sourceId) === "ticket") },
+      { title: { nl: "Monumenten en rondvaarten", en: "Historic sights and canal cruises", de: "Baudenkmäler und Grachtenfahrten" }[locale],
+        places: entries.filter((e) => e.section !== "museums" && placePreview(e.sourceId) === "ticket") },
+    ];
+    return (
+      <div className="walk-wrap pt-5 pb-14 md:py-12">
+        <Breadcrumbs locale={locale} items={[{ label: "Leiden", href: "/leiden" }, { label: text.title }]} />
+        <JsonLd data={{
+          "@context": "https://schema.org", "@type": "ItemList",
+          name: text.title, url: localizedUrl(locale, "/leiden/places"),
+          itemListElement: groups.flatMap((group) => group.places).map((e, i) => ({
+            "@type": "ListItem", position: i + 1,
+            name: previewName(e.sourceId, e.name, locale), url: localizedUrl(locale, publicEntityPath(e)),
+          })),
+        }} />
+        <header className="mt-8 max-w-4xl">
+          <h1 className="story-heading" style={{ fontSize: "clamp(1.625rem, 8.6vw, 4.5rem)" }}>{text.title}</h1>
+          <p className="guide-intro">{text.description}</p>
+          <Link className="walk-button mt-5" href="/sample">{t("sample.try")} →</Link>
+        </header>
+        {groups.map(({ title, places }) => (
+          <section className="mt-10" key={title}>
+            <h2 className="font-display text-3xl text-navy-800">{title}</h2>
+            <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {places.map((e) => (
+                <li key={e.key}>
+                  <Link href={publicEntityPath(e)} prefetch={false}
+                    className="block h-full rounded-2xl border border-navy-800/15 bg-white p-5 hover:border-orange-600">
+                    <h3 className="flex items-start justify-between gap-3 font-display text-2xl leading-tight">
+                      {previewName(e.sourceId, e.name, locale)} <span aria-hidden="true">→</span>
+                    </h3>
+                    <p className="mt-2 leading-6 text-slate-600">
+                      {placePreview(e.sourceId) === "highlight" ? e.intro[locale] : t("tickets.desc." + e.sourceId)}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <nav className="mt-8 flex flex-wrap gap-5">
+          <Link href="/activiteiten" className="walk-text-link">{t("tickets.title")} →</Link>
+          <Link href="/activiteiten/hulp" className="walk-text-link">{t("tickets.help")} →</Link>
+        </nav>
+      </div>
+    );
+  }
   const directory = publicEntities.filter((entity) => !entity.aliasOf && !entity.seasonal);
 
   return (

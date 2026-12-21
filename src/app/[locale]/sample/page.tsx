@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getLocationById } from "@/data/locations";
 import { SampleStop } from "@/components/location/SampleStop";
 import { comparisonFor } from "@/components/location/display-media";
-import { createDynamicMetadata } from "@/lib/seo";
+import { asLocale, createDynamicMetadata } from "@/lib/seo";
 import { sampleWalk } from "@/lib/sample-walk";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -10,7 +10,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: "sample" });
   return createDynamicMetadata({
     locale,
-    title: t("headline"),
+    title: {
+      nl: "De Burcht in Leiden – probeer de eerste halte gratis",
+      en: "Try the first stop at De Burcht in Leiden for free",
+      de: "Erste Station gratis – die Burcht in Leiden",
+    }[asLocale(locale)],
     description: t("description"),
     path: "/sample",
     image: getLocationById("L001")?.image,

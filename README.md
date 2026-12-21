@@ -1,8 +1,8 @@
 # CityWalkStories
 
-Mobile-first city guide for Leiden with public SEO pages, curated routes, local businesses, MapLibre maps and a member experience for on-location stories, video and GPS guidance.
+CityWalkStories helps visitors plan a self-guided day out in Leiden on their phone. Choose where to start, follow the stories as you walk, try observation challenges with children and pause whenever you like.
 
-The redesign is based on the Cloudflare deployment branch. Visitors can try a three-stop walk from De Burcht to the Koornbrug with optional questions and a historical photo comparison. The member flow uses D1 sessions and checks guide access on the server. Payments are disabled. The owner will supply videos later.
+The first stop at De Burcht is available without signing in. A free account adds the welcome film and the De Burcht film, including their audio guides. The rest of the walk, map, planner and other films require paid guide access. The server checks D1 sessions and access on each request. Checkout is disabled.
 
 ## Start locally
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev -- --port 3123 --hostname localhost
 ```
 
-Open [the guide](http://localhost:3123/nl), [the free walk](http://localhost:3123/nl/sample) or [the map](http://localhost:3123/nl/map). The same paths work with `/en` and `/de`. See [the local guide and video instructions](docs/backend-guide.md) for private test access.
+Open [the guide](http://localhost:3123/nl), [the first stop](http://localhost:3123/nl/sample) or [the film library](http://localhost:3123/nl/films). The same paths work with `/en` and `/de`. See [the local guide and video instructions](docs/backend-guide.md) for private test access and local media setup.
 
 Before committing:
 

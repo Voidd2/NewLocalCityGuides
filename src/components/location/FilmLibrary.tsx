@@ -41,7 +41,7 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
         </div>
       </section>
       <section>
-        <h2 className="mb-3 font-display text-2xl">{t.list} <span className="ml-1 font-sans text-sm font-semibold">({films.length})</span></h2>
+        <h2 className="mb-3 font-display text-2xl">{hasPaid ? t.list : t.preview} <span className="ml-1 font-sans text-sm font-semibold">({films.length})</span></h2>
         <ul className="space-y-1">
           {films.map(({ id, name, thumbnail }) => {
             const film = publishedVideos[id]!;
@@ -61,6 +61,7 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
             );
           })}
         </ul>
+        {!hasPaid && <Link href="/pricing" className="walk-text-link mt-5">{t.upgrade} <ArrowRight size={16} aria-hidden /></Link>}
       </section>
     </div>
   );

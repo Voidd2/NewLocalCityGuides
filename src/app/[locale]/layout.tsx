@@ -49,16 +49,6 @@ export async function generateMetadata({
     applicationName: "CityWalkStories",
     creator: "CityWalkStories",
     publisher: "CityWalkStories",
-    keywords: [
-      "Leiden",
-      "city guide Leiden",
-      "self-guided tour Leiden",
-      "stadstour Leiden",
-      "Stadtführung Leiden",
-      "walking route Leiden",
-      "Leiden museums",
-      "Leiden hidden gems",
-    ],
   };
 }
 

@@ -90,11 +90,13 @@ describe("session route compatibility", () => {
   const storyUrl = "https://local.test/api/premium/stories/L001?locale=nl";
   const transcriptUrl = "https://local.test/api/premium/stories/L001?locale=en&kind=transcript";
   const mediaUrl = "https://local.test/api/premium/media/L001/audio-en.mp3";
-  async function expectMedia(session: "valid" | 401 | 503) {
+  async function expectMedia(session: "valid" | 401 | 503, paid = true) {
     const cookie = "other=1; cws_session=" + (store.get("cws_session")?.value ?? "");
     const edge = (url: string, headers: HeadersInit = {}) =>
       serveFilm(new Request(url, { headers: { cookie, ...headers } }), env as CloudflareEnv);
     const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+    const paidStatus = session !== "valid" ? session : !released ? 404 : paid ? 206 : 403;
+    expect((await edge(mediaUrl.replace("L001", "L023"), { Range: "bytes=0-63" })).status).toBe(paidStatus);
     expect((await edge(mediaUrl, { Range: "bytes=0-63" })).status)
       .toBe(session === "valid" ? (released ? 206 : 404) : session);
     expect((await edge(mediaUrl, { cookie: cookie + "; cws_session=bad" })).status).toBe(401);
@@ -117,7 +119,7 @@ describe("session route compatibility", () => {
   }
   async function expectDenied(expected: 401 | 403 | 503) {
     expect(await hasGuideAccess()).toBe(false);
-    await expectMedia(expected === 403 ? "valid" : expected);
+    await expectMedia(expected === 403 ? "valid" : expected, false);
     const responses = await Promise.all([
       routes(),
       story(new Request(storyUrl), place),
@@ -133,7 +135,7 @@ describe("session route compatibility", () => {
     expect((await (await premiumStatus()).json()).hasPaid).toBe(false);
   }
 
-  it("lets all signed-in accounts watch films while the guide still requires a current D1 grant", async () => {
+  it("limits free accounts to the introduction and first stop until the D1 grant is active", async () => {
     await expectDenied(401);
     const credentials = { ...user, password: crypto.randomUUID(), has_paid: 1 };
     const made = await register(post("register", credentials));

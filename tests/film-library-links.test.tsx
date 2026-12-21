@@ -53,13 +53,16 @@ describe("film navigation", () => {
       for (const Page of [AccountPage, Dashboard]) {
         const html = render(<Page />, locale);
         expect(html).toContain('href="/films"');
-        expect(html).toContain({ nl: "Bekijk alle 20 films", en: "Watch all 20 films", de: "Alle 20 Filme ansehen" }[locale]);
+        expect(html).toContain(hasPaid ? { nl: "Bekijk alle 20 films", en: "Watch all 20 films", de: "Alle 20 Filme ansehen" }[locale] : "Burcht");
         expect(html).not.toMatch(/<video|<audio|\/api\/premium\/media/);
       }
     }
   });
 
-  it.each(locales)("opens a published stop directly for a free account in %s", (locale) => {
+  it.each(locales)("only opens other stops with guide access in %s", (locale) => {
+    expect(render(<FilmLibraryLink id="L023" />, locale)).toBe("");
+    expect(render(<FilmLibraryLink id="L001" />, locale)).toContain('href="/films?film=L001"');
+    state.hasPaid = true;
     const html = render(<FilmLibraryLink id="L023" />, locale);
     expect(html).toContain('href="/films?film=L023"');
     expect(html).toContain({ nl, en, de }[locale].location.watchVideo);

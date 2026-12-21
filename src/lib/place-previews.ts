@@ -1,7 +1,8 @@
+import type { Locale } from "../i18n/config";
 import { ticketOrder } from "../data/affiliate-offers";
 import { sampleWalk } from "./sample-walk";
 
-// Only the three sample stops have editorial previews. Other public
+// Only the first stop has an editorial preview. Other public
 // destination pages show the booking offer without the guide's text or location.
 const highlights = new Set<string>(sampleWalk.map((s) => s.id));
 const tickets = new Set(ticketOrder.filter((id) => !id.startsWith("b")));
@@ -12,20 +13,29 @@ export function placePreview(id: string) {
   return null;
 }
 
+export function previewName(id: string, name: string, locale: Locale) {
+  // The boat offer linked from Beestenmarkt actually boards at Blauwpoortsbrug.
+  return id === "L041"
+    ? { nl: "Rondvaart door Leiden", en: "Leiden canal cruise", de: "Grachtenfahrt in Leiden" }[locale]
+    : name;
+}
+
+export const featuredPlaces = [sampleWalk[0].id, "L010", "L024"] as const;
+
 export const highlightCopy = {
   nl: {
-    title: "Ontdek Leiden in drie verhalen",
-    description: "Waarom heeft een brug een dak? Wandel gratis van de Burcht via de Vismarkt naar de Koornbrug. Reken op 15 minuten.",
+    title: "De Burcht, de Hortus of De Lakenhal?",
+    description: "Probeer het eerste verhaal bij De Burcht gratis. Kies daarna voor de tropische kassen van de Hortus of de kunstcollectie van Museum De Lakenhal.",
     guide: "Met de stadsgids krijg je alle plekken, verhalen en de interactieve kaart van Leiden.",
   },
   en: {
-    title: "Discover Leiden in three stories",
-    description: "Why put a roof over a bridge? Walk from De Burcht via the Vismarkt to the Koornbrug for free in about 15 minutes.",
+    title: "De Burcht, the Hortus or Museum De Lakenhal?",
+    description: "Try the first story at De Burcht for free. Then choose between the tropical greenhouses of the Hortus and the art collection at Museum De Lakenhal.",
     guide: "The city guide includes all the places, stories and the interactive map of Leiden.",
   },
   de: {
-    title: "Leiden in drei Geschichten",
-    description: "Warum hat eine Brücke ein Dach? Spaziere kostenlos von der Burcht über den Vismarkt zur Koornbrug. Plane etwa 15 Minuten ein.",
+    title: "Die Burcht, der Hortus oder Museum De Lakenhal?",
+    description: "Die erste Geschichte an der Burcht ist kostenlos. Besuche danach die tropischen Gewächshäuser des Hortus oder die Kunstsammlung im Museum De Lakenhal.",
     guide: "Mit dem Stadtführer bekommst du alle Orte, Geschichten und die interaktive Karte von Leiden.",
   },
 };

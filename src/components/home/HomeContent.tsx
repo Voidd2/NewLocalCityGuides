@@ -1,32 +1,37 @@
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { TicketShelf } from "@/components/activiteiten/TicketShelf";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { filmCopy } from "@/components/location/film-copy";
+import { isLocationVideoPublished } from "@/data/video-status";
+import { asLocale } from "@/lib/seo";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { HowItWorks } from "./HowItWorks";
 import { Link } from "@/i18n/navigation";
-import { publicEntities } from "@/data/public-entities";
+import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { PlaceCard } from "@/components/ontdek/PlaceCard";
 import { RouteCards } from "@/components/routes/RouteCards";
-import { sampleLink, sampleWalk } from "@/lib/sample-walk";
+import { featuredPlaces, placePreview } from "@/lib/place-previews";
 
 export function HomeContent() {
   const t = useTranslations();
-  const featured = sampleWalk.map(({ id }) => publicEntities.find((e) => e.sourceId === id)!);
+  const locale = asLocale(useLocale());
+  const films = filmCopy[locale];
+  const featured = featuredPlaces.map((id) => publicEntities.find((e) => e.sourceId === id)!);
   return (
     <div className="walk-wrap landing">
       <section>
         <div className="walk-section-head">
-          <h2>{t("guideGate.freeTitle")}</h2>
-          <Link href="/sample" className="walk-text-link">{t("sample.hero")} <ArrowUpRight size={19} /></Link>
+          <h2>{{ nl: "Drie plekken in Leiden", en: "Three places to visit in Leiden", de: "Drei Sehenswürdigkeiten in Leiden" }[locale]}</h2>
+          <Link href="/leiden/places" className="walk-text-link">{t("walk.showAll")} <ArrowUpRight size={19} /></Link>
         </div>
         <div className="walk-cards feature-cards">
-          {featured.map((place, index) => (
+          {featured.map((place) => (
               <PlaceCard
                 key={place.key}
                 id={place.sourceId}
                 name={place.name}
-                href={sampleLink(index)}
-                label={t("walk.free")}
+                href={placePreview(place.sourceId) === "highlight" ? "/sample" : publicEntityPath(place)}
+                label={t(placePreview(place.sourceId) === "highlight" ? "walk.free" : "tickets.nav")}
                 image={place.image}
               />
           ))}
@@ -54,7 +59,9 @@ export function HomeContent() {
                 {t(`home.faq${n}Q`)}
                 <Plus size={20} />
               </summary>
-              <p>{t(`home.faq${n}A`)}</p>
+              {n === 2 && isLocationVideoPublished("WELCOME") ? (
+                <p>{films.note} <Link href="/films" className="font-semibold underline">{films.explore}</Link></p>
+              ) : <p>{t(`home.faq${n}A`)}</p>}
             </details>
           ))}
         </div>

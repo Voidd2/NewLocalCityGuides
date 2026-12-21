@@ -61,7 +61,7 @@ Bureauresearch op 19 december 2026. De naam in de tabel verwijst naar de informa
 
 ## Korte introducties voor de keuzekaarten
 
-Op 20 december 2026 zijn alle 44 introducties in het Nederlands, Engels en Duits nagelezen. De teksten tellen 79 tot 124 tekens. Ze vertellen wat er op die plek gebeurde of wat er te zien is. De vlucht van Ada bij L001 is onderbouwd bij de proefwandeling hieronder. Bij L004 blijft de precieze rol van de steen in de rechtspraak uitdrukkelijk een vermoeden.
+Op 20 december 2026 zijn alle 44 introducties in het Nederlands, Engels en Duits nagelezen. De teksten tellen 79 tot 124 tekens. Ze vertellen wat er op die plek gebeurde of wat er te zien is. De vlucht van Ada bij L001 is onderbouwd bij het onderzoek naar De Burcht hieronder. Bij L004 blijft de precieze rol van de steen in de rechtspraak uitdrukkelijk een vermoeden.
 
 Naast de bronnen in de tabel zijn de volgende details gecontroleerd.
 
@@ -88,15 +88,15 @@ De centrumronde kruist de Koornbrug vóór de Vismarkt zodat je niet opnieuw het
 
 De winkel en de [weekmarkt op woensdag en zaterdag](https://gemeente.leiden.nl/inwoners-en-ondernemers/ondernemers/winkels-en-markten/marktstandplaatsvergunning/) zijn aanvullende tips en tellen niet mee voor afronding. De markt gebruikt het punt van de Nieuwe Rijn. Het tijdvenster is 08.00 tot 17.00 uur in de tijdzone Europe/Amsterdam. Hieraan valt niet af te lezen of de markt tijdens een feestdag of door weersomstandigheden daadwerkelijk doorgaat.
 
-## Gratis proefwandeling
+## De Burcht, Vismarkt en Koornbrug
 
-Toegevoegd op 20 december 2026. De [proefwandeling](http://localhost:3123/nl/sample) is een eigen korte route. De volgorde verbindt de drie verhalen.
+Dit onderzoek van 20 december 2026 beschrijft de oorspronkelijke proef met drie haltes. Alleen [De Burcht](http://localhost:3123/nl/sample) is nu zonder account te proberen. De Vismarkt en Koornbrug horen bij de betaalde gids.
 
 1. De Burcht. [Visit Leiden](https://www.visitleiden.nl/nl/locaties/2380897422/de-burcht) beschrijft de opgeworpen heuvel, de vluchtplaats en de houten palissade. De vraag verwijst naar de periode vóór de stenen muur. [Open Monumentendagen Leiden](https://www.omdleiden.nl/omd-monument/23-de-burcht/) beschrijft de ligging bij twee Rijnarmen, het verdedigingswerk rond 900, de overgang naar steen en de latere stadsmuren. [Canon van Nederland](https://www.canonvannederland.nl/nl/zuid-holland/leiden/burcht-en-gravensteen) en [Historiek](https://historiek.net/ada-van-holland-ca-1188-1223/3185/) behandelen de strijd tussen Ada en Willem, de belegering en de gevangenschap op Texel. De [Egmondse Annalen, aangehaald in BMGN](https://bmgn-lchr.nl/article/download/URN%253ANBN%253ANL%253AUI%253A10-1-106256/3876/3954#page=9) plaatsen haar gevangenneming in december 1203. De oudere Engelse opname behoudt haar letterlijke transcript.
 2. Vismarkt. Wandel vanuit de Burgsteeg over de Koornbrug en sla rechtsaf. Zie ook de [Leidse Dierenroute](https://dierenmuseum.nl/onewebmedia/Leidse%20Dierenroute%20van%20het%20Dierenmuseum%202022.pdf#page=9). [Het onderzoek naar de Visfontein](https://copingwithdrought.com/2021/05/20/op-bezoek-bij-de-visfontein-in-leiden/) beschrijft de opening in 1693, de visverkopers en de leiding onder de Nieuwe Rijn. [Sleutelstad](https://sleutelstad.nl/2023/03/18/taalsafari-leiden/) laat de winterbescherming zien. De [foto van de Vismarkt](https://commons.wikimedia.org/wiki/File:ErfgoedLeiden_LEI001016443_Vismarkt.jpg) dateert uit de late negentiende eeuw.
 3. Koornbrug. Loop langs het water een stukje terug om de brug van opzij te bekijken. [Visit Leiden](https://www.visitleiden.nl/nl/locaties/2666699515/koornbrug) beschrijft de graanhandel. Vergelijk het [fotochroom uit 1890–1905](https://commons.wikimedia.org/wiki/File:Leiden_-_Korenbeurs_1900.jpg) met het [avondbeeld uit 2024](https://commons.wikimedia.org/wiki/File:2024_Leiden,_Nieuwe_Rijn_%26_Koornbrug.jpg). De twee uitsneden hebben dezelfde kijkrichting. De bogen liggen bij benadering op dezelfde hoogte, maar de camera stond op een andere plek.
 
-De [berekening met het voetgangersprofiel van OSRM](https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.492430,52.158986;4.491314,52.158402;4.491988,52.157995?overview=false&steps=true) geeft ongeveer 264 en 84 meter. De raming van 15 minuten is inclusief lezen en kijken. Controleer op straat het beste standpunt voor de foto, de zichtlijnen tussen de marktkramen en de benodigde tijd. De bezoeker hoeft voor het eerste verhaal de trap niet op.
+De [berekening met het voetgangersprofiel van OSRM](https://routing.openstreetmap.de/routed-foot/route/v1/driving/4.492430,52.158986;4.491314,52.158402;4.491988,52.157995?overview=false&steps=true) geeft ongeveer 264 en 84 meter. De raming van 15 minuten inclusief lezen en kijken gold voor de oorspronkelijke drie haltes samen. Controleer op straat het beste standpunt voor de foto, de zichtlijnen tussen de marktkramen en de benodigde tijd. De bezoeker hoeft voor het eerste verhaal de trap niet op.
 
 ## Beeld op de website
 

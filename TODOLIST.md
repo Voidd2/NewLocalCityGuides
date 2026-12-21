@@ -45,9 +45,9 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ### Video
 
-- [ ] Lucas maakt de films. Voeg ze met gecontroleerde NL/EN/DE-ondertitels en poster toe volgens [de handleiding](docs/backend-guide.md).
+- [ ] Controleer voor iedere nieuwe film de toegang, ondertitels in NL/EN/DE en poster volgens [de handleiding](docs/backend-guide.md).
 - [ ] Controleer beeld, ondertitels en afspelen op een echt toestel bij beperkt bereik.
-- [ ] Kies na de proef op straat of je een korte film bij de Koornbrug wilt vrijgeven. De [gratis wandeling](http://localhost:3123/nl/sample) heeft drie leesverhalen, kijkvragen en een beeldvergelijking.
+- [ ] Test op straat of bezoekers [de eerste halte](http://localhost:3123/nl/sample) zonder account kunnen lezen en na inloggen met een gratis account de welkomstfilm en De Burcht kunnen vinden. Controleer dat de Koornbrug en de andere films gidsrechten vereisen.
 - [ ] Test met duo’s of het aanbod en de totale prijs duidelijk zijn. Zie [de vergelijking met andere wandelingen](docs/CONCURRENTEN-LEIDEN.md).
 
 ### Accounts en betalen
@@ -131,7 +131,7 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ## Afgerond in het nieuwe ontwerp
 
-- [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, proefwandeling en prijsweergave in drie talen.
+- [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, eerste halte en prijsweergave in drie talen.
 - [x] Alle historische haltes en lokale vermeldingen nagelopen, beeldregister toegevoegd.
 - [x] Aanmelding, routevoortgang, servertoegang, ledenverhalen en afspelen via privéopslag lokaal getest.
 
@@ -143,14 +143,14 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 - [x] Search Console-verificatie, cross-site backlinkconfiguratie, echte-reviewinzendingen en een reproduceerbare SEO-launchchecklist voorbereid zonder de vergrendelde Schaapsvishandel-site voortijdig openbaar te zetten.
 - [x] Centraal media-manifest toegevoegd voor beeldrechten, historische briefings en video-statussen; geheime Stream-ID's blijven bewust server-side.
 - [x] Alle bestaande interfaceafbeeldingen gemigreerd naar `next/image`, Google Fonts via `next/font` geladen en Next.js `middleware` vervangen door `proxy`.
-- [x] Openbare SEO-pagina's toegevoegd voor alle vaste musea, historische plekken, markten en lokale favorieten, met menselijke URL's, gratis introducties, NL/EN/DE metadata, canonical/hreflang, sitemap, veilige structured data en interne links.
+- [x] Openbare bezoekerspagina’s voor De Burcht en geselecteerde ticketaanbiedingen, met meertalige metadata, canonical, hreflang, sitemap en interne links.
 - [x] Een meertalige plekindex op `/leiden/places` toegevoegd, plus member-CTA's voor volledig verhaal en geplande video's zonder premiumtekst publiek te laden.
 - [x] Openbare routepreviews aangevuld met een globale kaartindruk zonder de betaalde stopvolgorde prijs te geven; de dubbele eigen-routekaart op `/routes` is verwijderd.
 - [x] Opnamebriefs voor De Burcht, Koornbrug, Pieterskerk, Buskruitramp en Hortus toegevoegd in `content/video-briefs/`.
 - [x] Dashboard opnieuw ingedeeld volgens de mobiele wireframe: actieve routes, standaardroutes, eigen route, ontdekken en kaart vormen nu een duidelijke volgorde.
 - [x] Kaartcategorie "Tourplekken" verduidelijkt naar "Verhalen & video's" en teruggebracht tot herkenbare bezoekerstypen zoals musea, vis, markt en eten.
 - [x] SEO/paywall-implementatiebrief toegevoegd en verwerkt in een veilige eerste fase met indexeerbare routepreviews en een afgescheiden premium route-ervaring.
-- [x] Routekaarten zijn openbaar leesbaar in plaats van geblurd; alleen volledige verhalen, exacte route-uitvoering, media, GPS en voortgang blijven betaald.
+- [x] Routekaarten tonen een korte openbare samenvatting. De route, navigatie en overige verhalen en films vereisen gidsrechten. Alleen het verhaal bij De Burcht is zonder account te proberen. Een gratis account geeft toegang tot de introductiefilm en de film bij De Burcht.
 - [x] Homepage logisch heringedeeld: uitleg, appmogelijkheden, routes, prijs/voordelen en achtergrondinformatie volgen nu één duidelijke bezoekersreis; de dubbele videopreview is verwijderd.
 - [x] Homepage herbouwd voor conversie en bestaande about-content samengevoegd.
 - [x] Homepage-appuitleg uitgebreid met videoverhalen, lokale winkels en eetplekken, museumtickets en GPS-voordelen.

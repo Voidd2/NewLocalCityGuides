@@ -11,9 +11,9 @@ import de from "../messages/de.json";
 
 vi.mock("server-only", () => ({}));
 
-describe("Free mini walk", () => {
-  it("uses three unique geocoded public stops, separate from the paid API", () => {
-    expect(new Set(sampleWalk.map((s) => s.id)).size).toBe(3);
+describe("Free first stop", () => {
+  it("only exposes De Burcht, separate from the paid API", () => {
+    expect(sampleWalk.map((s) => s.id)).toEqual(["L001"]);
     for (const [index, stop] of sampleWalk.entries()) {
       const point = getLocationById(stop.id)!;
       expect(point.slug).toBe(stop.key);
@@ -32,7 +32,13 @@ describe("Free mini walk", () => {
     expect(sampleLink(0)).toEqual("/sample");
     expect(sampleLink(100)).toEqual("/sample");
     expect(sampleView("?stop=unknown&view=story")).toEqual({ index: 0, reading: false });
-    expect(sampleView("?stop=koornbrug&view=other")).toEqual({ index: 2, reading: false });
+    for (const stop of ["vismarkt", "koornbrug"]) {
+      expect(sampleView("?stop=" + stop + "&view=story")).toEqual({ index: 0, reading: false });
+    }
+    for (const { sample } of [nl, en, de]) {
+      expect(sample).not.toHaveProperty("L002");
+      expect(sample).not.toHaveProperty("L003");
+    }
   });
 
   it.each([nl, en, de])("offers a localised observation and answer for every stop", ({ sample }) => {

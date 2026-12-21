@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
-  return createPageMetadata(locale, "map", "/map");
+  return createPageMetadata(locale, "map", "/map", { index: false });
 }
 
 export default async function Map({

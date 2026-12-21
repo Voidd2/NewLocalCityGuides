@@ -115,7 +115,9 @@
   align-items: stretch;
   padding: clamp(18px, 1.8vw, 26px);
 }
+.card h2,
 .card h3,
+.panel h2,
 .panel h3 {
   color: var(--ink);
   font: 560 clamp(24px, 2.1vw, 30px) / 1.1 var(--font-display);

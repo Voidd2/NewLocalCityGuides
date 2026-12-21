@@ -2,7 +2,7 @@
 
 ## De gids op je eigen computer testen
 
-De [openbare proefwandeling](http://localhost:3123/nl/sample) kan zonder testaccount worden bekeken. De planner en de volledige gids vereisen ook lokaal een testaccount met toegang. De drie korte verhalen staan in de vertaalbestanden onder `sample`. De volgorde en juiste antwoorden staan in `src/lib/sample-walk.ts`. De [beeldvergelijking bij de Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug) gebruikt de websitefoto’s van L003. Voor een openbare voorfilm is een afzonderlijke publicatiestap nodig. Houd de volledige opnamen in privéopslag.
+Probeer [de eerste halte bij De Burcht](http://localhost:3123/nl/sample) zonder account. Het verhaal en de kijkvraag staan in de vertaalbestanden onder `sample.L001`. De code van de halte en het juiste antwoord staan in `src/lib/sample-walk.ts`. Voor de planner, de Vismarkt, de Koornbrug en de rest van de wandeling heb je ook lokaal gidsrechten nodig. Houd de opnamen in privéopslag.
 
 Gebruik Node 24. Voer de volgende opdrachten uit vanuit de projectmap.
 
@@ -47,7 +47,7 @@ Test lokaal met `npm.cmd exec -- vitest run tests/session.test.ts`. Controleer d
 
 ## Films en audiogidsen
 
-Iedere ingelogde gebruiker kan de vrijgegeven films op `/nl/films` bekijken. Ook een gratis account heeft toegang. De volledige gids en de geschreven verhalen vereisen daarnaast gidsrechten. De speler gebruikt de Engelse ondertitels als transcript bij de audio.
+Met een gratis account toont [de filmbibliotheek](http://localhost:3123/nl/films) alleen de welkomstfilm (`WELCOME`) en De Burcht (`L001`) zodra beide films beschikbaar zijn. Voor de overige films zijn gidsrechten nodig. Dezelfde toegangsregel geldt voor audio, posters en ondertitels. De speler gebruikt de Engelse ondertitels als transcript bij de audio.
 
 Houd het uitgepakte pakket buiten Git en buiten `public`. Gebruik de vaste codes `WELCOME` of `Lxxx` als mapnaam. Per film laadt de lokale import uitsluitend `video.mp4`, `audio-en.mp3`, `poster.webp`, `nl.vtt`, `en.vtt` en `de.vtt`. Gebruik H.264 en AAC met de bestandsmetadata vooraan. Laat het bronregister, de losse stemmen en de productiebestanden altijd lokaal.
 
@@ -64,9 +64,9 @@ $env:NEXT_PUBLIC_LEIDEN_FILMS = '1'
 node scripts/test-local-guide.mjs 3123 private-media
 ```
 
-Controleer per locatie de duur in `src/data/film-selection.ts`. De instelling in `src/data/published-videos.ts` geldt bij het bouwen van zowel de pagina als de API. Verifieer de welkomstfilm, de taalkeuze, het doorspoelen en de terugkeer naar de gids op mobiel. Controleer dat uitloggen ook de posters en de ondertitels afsluit.
+Controleer per locatie de duur in `src/data/film-selection.ts`. De instelling in `src/data/published-videos.ts` geldt bij het bouwen van zowel de pagina als de API. Verifieer de welkomstfilm, de taalkeuze, het doorspoelen en de terugkeer naar de gids op mobiel. Controleer met een gratis account of de film bij De Burcht werkt en of een directe link naar een andere halte, bijvoorbeeld De Waag, naar de prijspagina leidt. Controleer dat uitloggen ook de posters en de ondertitels afsluit.
 
-In productie wijst `CWS_MEDIA` naar de besloten bucket `citywalkstories-media`. Laat openbare toegang uitgeschakeld. De lokale omgeving heeft een eigen binding. De Worker controleert de sessie in D1 en geeft de stream vanuit R2 rechtstreeks door. De Next-route voor lokale ontwikkeling gebruikt dezelfde sessiecontrole, bestandslijst en afhandeling van bytebereiken.
+In productie wijst `CWS_MEDIA` naar de besloten bucket `citywalkstories-media`. Laat openbare toegang uitgeschakeld. De lokale omgeving heeft een eigen binding. De Worker controleert de sessie en gidsrechten in D1 en geeft de stream vanuit R2 rechtstreeks door. De Next-route voor lokale ontwikkeling gebruikt dezelfde toegangsregels, bestandslijst en afhandeling van bytebereiken.
 
 De publieke bouwinstelling `NEXT_PUBLIC_LEIDEN_FILMS=1` in `.env.production` zet de bibliotheek aan. Houd deze gelijk aan de waarde in `define` bovenaan `wrangler.jsonc`. Om de films terug te trekken, zet je beide waarden op `0` en publiceer je de website opnieuw. Bewaar geen geheimen in deze bestanden.
 
@@ -74,7 +74,7 @@ Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn A
 
 ## Productie apart voorbereiden
 
-- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft alleen toegang tot de vrijgegeven films en de openbare onderdelen. Er is geen betaalprovider, aankoopherstel of wachtwoordherstel gekoppeld.
+- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft toegang tot de openbare onderdelen en, na inloggen, de introductiefilm en de film bij De Burcht. Er is geen betaalprovider, aankoopherstel of wachtwoordherstel gekoppeld.
 - Controleer op ieder domein welke Worker de twee reeksen API-routes afhandelt. Een afzonderlijke Worker op `/api/auth/*` valt buiten de pogingenlimiet in de hoofdapp. Test de oude en de nieuwe route met dezelfde sessie en zorg dat beide dezelfde bescherming krijgen voordat je de oude route wijzigt.
 - Voortgang blijft per account beschikbaar op het apparaat. Oudere apparaatdata kan de eigenaar eenmalig importeren vanuit **Mijn routes**. Automatisch synchroniseren staat aan in ontwikkeling. Maak voor productie eerst een back-up, controleer de tabellen uit `scripts/guide-progress.sql` en `scripts/walk-preferences.sql` op staging en test met twee apparaten. Activeer vervolgens pas de servervariabele `CWS_PROGRESS_SYNC=enabled`. De routegegevens bevatten stopcodes, volgorde, bevestigde bezoeken en eventueel gezinsstand en sterren. Gps-metingen blijven op het apparaat. Zet de variabele uit om terug te vallen op lokaal bewaren. De tabel blijft daarbij behouden.
 - Koppel voor externe media een privébucket onder de [R2-binding](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/) `CWS_MEDIA`. Gebruik `leiden/L001/video.mp4`, `leiden/L001/nl.vtt`, `leiden/L001/en.vtt`, `leiden/L001/de.vtt`, `leiden/L001/poster.webp` en `leiden/L001/audio-en.mp3`. Houd de bucket en objecten buiten openbare assets. Controleer de oude URL `/audio/de-burcht-en.mp3` en wis eventuele oude kopieën uit de CDN-cache bij uitrol. De eerdere openbare GitHub-geschiedenis bevat tekst, routes en audio. Maak de broncode en het werkarchief privé voordat je exclusieve nieuwe inhoud toevoegt. Eerder verspreide kopieën zijn hiermee niet terug te halen.
@@ -82,7 +82,7 @@ Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn A
 
 ## Voorkeuren
 
-De proefwandeling bewaart gastkeuzes op het apparaat, apart van elk account. De bezoeker kan gastkeuzes bewust overnemen. Ingelogde bezoekers kunnen hun keuzes ook zonder aanschaf bij hun account bewaren als synchronisatie is aangezet. De beveiligde GET en PUT op `/api/walk/preferences` verwerken per gebruiker een keuze per historische locatie. De server bepaalt de eigenaar uit de sessie en controleert bij schrijven ook de opgegeven eigenaar. Updates bevatten alleen de gewijzigde plekken. Bij gelijktijdige keuzes voor één plek geldt de laatste ontvangen wijziging. Na een storing probeert de browser het opnieuw bij terugkeer of herstel van de verbinding.
+De app bewaart gastkeuzes op het apparaat, apart van elk account. De bezoeker kan gastkeuzes bewust overnemen. Ingelogde bezoekers kunnen hun keuzes ook zonder aanschaf bij hun account bewaren als synchronisatie is aangezet. De beveiligde GET en PUT op `/api/walk/preferences` verwerken per gebruiker een keuze per historische locatie. De server bepaalt de eigenaar uit de sessie en controleert bij schrijven ook de opgegeven eigenaar. Updates bevatten alleen de gewijzigde plekken. Bij gelijktijdige keuzes voor één plek geldt de laatste ontvangen wijziging. Na een storing probeert de browser het opnieuw bij terugkeer of herstel van de verbinding.
 
 Een historische aankomst in een eerder opgeslagen wandeling telt als gezien. 'Weer voorstellen' bewaart een neutrale keuze zodat die aankomst de uitsluiting niet opnieuw oplegt. Een verwijdering van het account dient ook de voorkeuren te verwijderen. Controleer na het aanmaken van de lokale testdatabase met `node tests/walk-preferences-local.mjs 3123` terwijl de lokale ontwikkelserver draait. Dit gebruikt uitsluitend tijdelijke lokale proefaccounts.
 

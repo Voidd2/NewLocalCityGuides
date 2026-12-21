@@ -1,12 +1,13 @@
 import { PaywallGuard } from "@/components/auth/PaywallGuard";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 import { PublicEntityPage } from "@/components/seo/PublicEntityPage";
 import { GuideGate } from "@/components/guide/GuideGate";
 import { PlaceTeaser } from "@/components/ontdek/PlaceHighlights";
 import { getPublicEntity, publicEntities, publicEntityPath } from "@/data/public-entities";
 import { asLocale, createDynamicMetadata, createPageMetadata } from "@/lib/seo";
 import { hasGuideAccess } from "@/lib/guide-access";
+import { publicVisitTips } from "@/data/public-visit-tips";
 import { placePreview } from "@/lib/place-previews";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; entityType: string; slug: string }> }) {
@@ -17,12 +18,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = asLocale(localeValue);
   const preview = placePreview(entity.sourceId);
   if (!preview) return createPageMetadata(locale, "discover", publicEntityPath(entity), { index: false });
-  const tickets = await getTranslations({ locale, namespace: "tickets" });
-  const title = locale === "de" ? `${entity.name} in Leiden besuchen` : locale === "en" ? `Visit ${entity.name} in Leiden` : `${entity.name} in Leiden bezoeken`;
+  const title = entity.name.includes("Leiden") ? entity.name
+    : entity.sourceId === "S012" ? { nl: "CORPUS bij Leiden bezoeken", en: "Visit CORPUS near Leiden", de: "CORPUS bei Leiden besuchen" }[locale]
+    : entity.sourceId === "L041" ? { nl: "Rondvaart in Leiden vanaf de Blauwpoortsbrug", en: "Leiden canal cruise from Blauwpoortsbrug", de: "Grachtenfahrt in Leiden ab Blauwpoortsbrug" }[locale]
+    : locale === "de" ? `${entity.name} in Leiden besuchen` : locale === "en" ? `Visit ${entity.name} in Leiden` : `${entity.name} in Leiden bezoeken`;
   return createDynamicMetadata({
     locale,
     title,
-    description: preview === "highlight" ? entity.metaDescription[locale] : tickets("desc." + entity.sourceId),
+    description: preview === "highlight" ? entity.metaDescription[locale] : publicVisitTips[entity.sourceId][locale],
     path: publicEntityPath(entity),
     image: entity.image,
     index: true,

@@ -1,5 +1,6 @@
 import { blogPosts } from "@/data/seo-content";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
+import { isLocationVideoPublished } from "@/data/video-status";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -25,12 +26,12 @@ export function GET() {
 This file contains only the public, free summaries that may be indexed, retrieved and quoted with a link to the matching canonical page. It deliberately excludes paid stories, full route instructions, video and audio URLs, accounts, purchases and saved progress.
 
 ## Editorial identity
-CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. It combines practical trip planning, public place introductions and a member guide with location stories, GPS route guidance and audio where available. Video production is pending. The guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
+CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. The first stop at De Burcht is free without signing in. ${isLocationVideoPublished("WELCOME") ? "A free account includes the introduction and the film at De Burcht. The remaining films require the paid guide. " : ""}Full routes, written stories and GPS guidance require guide access. The full guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
 
 ## Public articles
 ${articles()}
 
-## Free three-stop sample walk
+## Free first stop
 ${places()}
 
 ## Attribution

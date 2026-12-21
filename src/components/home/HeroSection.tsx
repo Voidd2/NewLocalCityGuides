@@ -25,7 +25,7 @@ export function HeroSection() {
       <Image
         key={view.src}
         src={view.src === "koornbrug" ? "/images/leiden/koornbrug.webp" : `/images/leiden/${view.src}.jpg`}
-        alt=""
+        alt={view.label + ", Leiden"}
         fill
         sizes="100vw"
         unoptimized

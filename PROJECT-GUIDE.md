@@ -4,13 +4,13 @@ Current operational reference for contributors and AI agents. `TODOLIST.md` is t
 
 ## Product
 
-CityWalkStories is a mobile-first city discovery platform for Leiden. Visitors combine curated routes, GPS guidance, maps, stories, video, practical information and selected local businesses.
+CityWalkStories helps visitors plan a self-guided day out in Leiden on their phone. Lead with the experience of choosing where to start, exploring the city through stories, playing observation games with children and stopping for breaks. Apply the same positioning to search results and partner listings. See [the product decisions](docs/PRODUCTVISIE.md).
 
 Core promise: **Stand where history happened. See the story come alive.**
 
 Production: `https://citywalkstories.com`
 
-Local redesign based on `cloudflare-deploy`. The current branch contains D1 authentication, guide access checks, optional progress sync and R2 media handlers. Payments remain disabled. Production provisioning and the final recordings are pending.
+Local redesign based on `cloudflare-deploy`. The current branch contains D1 authentication, guide access checks, optional progress sync and R2 media handlers. Payments remain disabled.
 
 ## Technology
 
@@ -26,15 +26,16 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 ## Product routes
 
 - `/[locale]` — homepage
-- `/[locale]/sample` — public mini walk with three stops, optional questions and a photo comparison. Use `?stop=koornbrug` for the bridge or append `&view=story` for its reading view.
+- `/[locale]/sample` — first stop at De Burcht, including its story and optional question, with no account required. Use `?view=story` for the reading view.
+- `/[locale]/films` — a free account can watch the welcome film and De Burcht. All other films and their audio guides require paid guide access.
 - `/[locale]/photos` — website photography register
 - `/[locale]/dashboard` — personal starting point
 - `/[locale]/routes` and `/[locale]/routes/[slug]` — route discovery and details
 - `/[locale]/locations/[slug]` — member location experience
+- `/[locale]/plan` and `/[locale]/map` — walk planner and full map for visitors with guide access
 - `/[locale]/my-routes` — saved and custom routes
-- `/[locale]/map` — full map
 - `/[locale]/ontdek` — discovery index
-- `/[locale]/leiden/places` and `/[locale]/leiden/[entityType]/[slug]` — public SEO place pages
+- `/[locale]/leiden/places` and `/[locale]/leiden/[entityType]/[slug]` — public previews for De Burcht and selected ticket offers. Other location details require guide access.
 - `/[locale]/blog` — public multilingual articles
 - `/[locale]/pricing`, `/privacy` and `/terms` — conversion and legal preparation
 

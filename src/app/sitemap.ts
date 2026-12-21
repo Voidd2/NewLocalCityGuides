@@ -1,17 +1,16 @@
 import type { MetadataRoute } from "next";
-import { locales } from "@/i18n/config";
-import { localizedUrl } from "@/lib/seo";
-import { blogPosts } from "@/data/seo-content";
-import { publicRoutePreviews } from "@/data/public-route-seo";
-import { publicEntities, publicEntityPath } from "@/data/public-entities";
-import { placePreview } from "@/lib/place-previews";
+import { locales } from "../i18n/config";
+import { localizedUrl } from "../lib/seo";
+import { blogPosts } from "../data/seo-content";
+import { publicRoutePreviews } from "../data/public-route-seo";
+import { publicEntities, publicEntityPath } from "../data/public-entities";
+import { placePreview } from "../lib/place-previews";
 
 const publicPaths = [
   "",
   "/routes",
-  "/plan",
   "/sample",
-  "/map",
+  "/activiteiten",
   "/ontdek",
   "/activiteiten/hulp",
   "/pricing",

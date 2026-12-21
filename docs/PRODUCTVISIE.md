@@ -1,6 +1,6 @@
 # CityWalkStories | productkeuzes van Lucas
 
-Laatste afstemming op 21 december 2026. Lees dit document bij een volgende werksessie. Lokale code, een productie-uitrol en een gecontroleerde wandeling op straat hebben elk hun eigen status.
+Lees dit document bij een volgende werksessie. Lokale code, een productie-uitrol en een gecontroleerde wandeling op straat hebben elk hun eigen status.
 
 ## Wat de bezoeker moet kunnen
 
@@ -10,10 +10,29 @@ De terugkerende proef is een toerist bij de Waag. Na een bewuste locatiekeuze be
 
 Leg op een swipkaart meteen uit waarom de plek er is of wat er gebeurde. Kies waar mogelijk één concreet menselijk verhaal. Bij de Burcht is dat de vlucht van gravin Ada in 1203. Ga uit van bezoekers die geen Leidse straatnamen kennen. Gebruik herkenbare details voor de weg naar de ingang. Bewaar straatnamen voor adres en navigatie.
 
+## Hoe we het uitje presenteren
+
+CityWalkStories is een betaalde gids waarmee bezoekers zelf een dagje uit in de stad plannen. Begin op de homepage, in zoekresultaten en in teksten voor partners die naar ons linken met wat de bezoeker onderweg beleeft. De eerste halte en de introductiefilm laten mensen kennismaken met de gids. Zet de toegangsvoorwaarden erbij waar iemand kiest om te lezen, te kijken of verder te wandelen.
+
+Een voorbeeld voor een vermelding bij een hotel of een gezinsblog is [Plan je eigen dagje Leiden met CityWalkStories](https://citywalkstories.com/nl/leiden).
+
+> Begin je wandeling waar je wilt. Bij De Burcht ontdek je waarom gravin Ada hier haar toevlucht zocht. Met kinderen kun je onderweg speurvragen oplossen. Tijd voor een ijsje aan de gracht? Neem pauze en wandel verder wanneer het jullie uitkomt.
+
+Kies voor een verwijzing de pagina die bij de lezers past, bijvoorbeeld [Leiden met kinderen](https://citywalkstories.com/nl/blog/leiden-with-children) voor gezinnen. Houd de keuze voor één standaardwandeling herkenbaar. Laat de carrousel zien hoe het plannen, wandelen en ontdekken werkt en maak duidelijk welke functies bij de betaalde gids horen.
+
+## Toegang tot de gids
+
+| Bezoeker | Wat is beschikbaar? |
+| --- | --- |
+| Zonder account | De eerste halte bij De Burcht, met het verhaal en de kijkvraag. Ook praktische bezoekinformatie, korte routevoorbeelden, losse tickets en Schaapsvishandel zijn openbaar. |
+| Ingelogd met een gratis account | Ook de introductiefilm en de film bij De Burcht, met hun audiogidsen en ondertitels. |
+| Ingelogd met gidsrechten | De hele wandeling, planner, interactieve kaart, fotolocaties, speuropdrachten, overige verhalen en alle vrijgegeven films en audiogidsen. |
+
+De Vismarkt en de Koornbrug horen bij de volledige wandeling. De eerste halte van de kennismaking is altijd De Burcht. Bij de volledige wandeling kies je zelf waar je begint. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
+
 ## Wat er lokaal is gebouwd
 
 - Log in met een testaccount met [lokale gidsrechten](backend-guide.md). Open [de planner](http://localhost:3123/nl/plan?start=L023). De lokale aanbevelingen gebruiken gelijkenis met bewaarde favorieten, de vaste wandeling, swipevoorkeuren en loopafstanden. Voor het plannen is geen taalmodel nodig. De [technische verantwoording](WANDELNETWERK.md) beschrijft de aannames en de [GPS-handleiding](GPS-ROUTES-AND-MAPS.md) het herstel na uitval.
-- Alleen de proefwandeling met De Burcht, Vismarkt en Koornbrug is gratis te lopen. De planner, interactieve kaart, volledige routes, fotolocaties, kinderopdrachten en overige verhalen vereisen een ingelogd account met gidsrechten. Op de openbare site staan ook korte routevoorbeelden, losse tickets en Schaapsvishandel. Toon in de carrousel alleen de drie proefstops. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
 - Benoem het voordeel van een eigen vertrektijd en eigen gezelschap. Vermijd een algemeen prijsvoordeel, vaste groepsgrootte of gemiddeld tarief zonder representatief onderzoek. [Gilde Leiden](https://www.visitleiden.nl/nl/cultuur/stadswandelingen/gidsen/gilde-leiden) en [Explore Leiden](https://www.visitleiden.nl/nl/cultuur/stadswandelingen/gidsen/explore-leiden) bieden verschillende ervaringen aan. Zie [concurrentievergelijking](CONCURRENTEN-LEIDEN.md).
 - Gebruik één leeg vakje voor aanbiedingen en reclame van CityWalkStories per e-mail. Aankondigingen van stadswandelingen in nieuwe steden horen bij deze nieuwsbrief. Eerdere keuzes en afmeldingen blijven gelden. Stuur geen marketing op grond van een account, ticket of gekocht product alleen. Een bewuste aanmelding geldt direct, zonder verificatiemail. Maak afmelden eenvoudig. Zie [nieuwsbrief](NEWSLETTER.md). Geen GPS-gegevens naar de nieuwsbrieflijst.
 
@@ -30,6 +49,6 @@ Lucas heeft de toekomstige aanwezigheid op Tripadvisor geregeld. Voeg de geverif
 
 ## Films
 
-De definitieve selectie omvat een welkomstfilm, dertien haltes van de rondwandeling en zes extra verhalen. De gids toont de films op verzoek. Iedereen met een ingelogd account mag de vrijgegeven films en audiogidsen bekijken en beluisteren, ook zonder aankoop. De volledige routes, leesteksten en kinderopdrachten blijven voor gebruikers met gidsrechten. De bibliotheek staat onder `/nl/films` en is ook beschikbaar in het Engels en Duits. Gebruik één Engelse vertelstem met Nederlandse, Engelse en Duitse ondertiteling. Volg voor de vaste codes de indeling van het laatste aangeleverde pakket. De [eerdere filmkeuze](FILMKEUZE.md) is de oorspronkelijke productieplanning.
+De definitieve selectie omvat een welkomstfilm, dertien haltes van de rondwandeling en zes extra verhalen. De gids toont de films op verzoek. Alleen de welkomstfilm (`WELCOME`) en De Burcht (`L001`) zijn beschikbaar met een gratis account. De bibliotheek staat onder `/nl/films` en is ook beschikbaar in het Engels en Duits. Gebruik één Engelse vertelstem met Nederlandse, Engelse en Duitse ondertiteling. Volg voor de vaste codes de indeling van het laatste aangeleverde pakket. De [eerdere filmkeuze](FILMKEUZE.md) is de oorspronkelijke productieplanning.
 
 Videobronnen gaan uitsluitend privé naar Lucas met de maker of uitgever, bronlink, tijdcodes en bekende voorwaarden. Geen credits in beeld, gesproken tekst, ondertitels of publicatietekst. Lucas beslist hoe hij met publicatievoorwaarden omgaat. Sluit materiaal uit zolang de gewenste toepassing niet is vrijgegeven. De lokale overdracht staat onder `output/videoplan` en hoort buiten Git en de publieke website. Zie [publicatie van media](VIDEO-PUBLISHING-WORKFLOW.md).

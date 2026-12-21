@@ -4,7 +4,7 @@ import { redirect } from "@/i18n/navigation";
 import { asLocale, createDynamicMetadata } from "@/lib/seo";
 import { requireSession } from "@/lib/session-server";
 import { locations } from "@/data/locations";
-import { isLocationVideoPublished } from "@/data/video-status";
+import { canWatchFilm, isLocationVideoPublished } from "@/data/video-status";
 import { FilmLibrary } from "@/components/location/FilmLibrary";
 import { filmCopy } from "@/components/location/film-copy";
 import { guideCopy } from "@/components/location/guide-copy";
@@ -31,8 +31,9 @@ export default async function FilmsPage({ params, searchParams }: Props) {
     }
     return <p className="walk-wrap py-12" role="alert">{guideCopy[locale].service}</p>;
   }
+  if (!canWatchFilm(id, member.hasPaid)) return redirect({ href: "/pricing", locale });
   // Alphabetical browsing without sending guide content or the paid circuit.
-  const films = locations.filter(place => isLocationVideoPublished(place.id))
+  const films = locations.filter(place => isLocationVideoPublished(place.id) && canWatchFilm(place.id, member.hasPaid))
     .map(({ id, name, image }) => ({
       id,
       name: id === "L009" ? "Van der Werfpark" : name,

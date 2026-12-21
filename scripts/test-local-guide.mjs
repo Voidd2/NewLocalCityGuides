@@ -79,9 +79,14 @@ try {
   assert.match(session, /HttpOnly/i);
   cookie = session.split(";")[0];
   for (const path of [story, routes, progress]) await call(path, 403);
-  await checkMedia();
+  for (const path of [audio, video]) {
+    const available = films && (await env.CWS_MEDIA.head(path.replace("premium/media/", "leiden/")))?.size;
+    await call(path, available ? 200 : 404, { method: "HEAD" });
+  }
+  await call("premium/media/L023/video.mp4", films ? 403 : 404, { headers: { range: "bytes=0-63" } });
   const introAvailable = films && (await env.CWS_MEDIA.head("leiden/WELCOME/video.mp4"))?.size;
   await paid(1);
+  await checkMedia();
   assert.ok((await (await call(routes, 200)).json()).routes.length);
   const saved = await (await call(progress, 200)).json();
   assert.equal(saved.revision, 0);

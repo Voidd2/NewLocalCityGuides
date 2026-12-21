@@ -5,9 +5,9 @@ Deze versie draait op je eigen computer. Een lokale test verandert niets aan cit
 ## Bekijk de gids
 
 1. Open [de startpagina](http://localhost:3123/nl). Als de site niet draait, start dan de lokale server met de opdracht hieronder.
-2. Probeer [de gratis wandeling](http://localhost:3123/nl/sample). Kies **Lees alvast mee** of **Ik ben er**. Je kunt door naar de Vismarkt en de [Koornbrug](http://localhost:3123/nl/sample?stop=koornbrug). Verschuif daar de lijn tussen de beelden of tik op een datum. De kijkvragen en de locatiecheck zijn optioneel.
-3. Bewaar een plek met het hartje. Open [je favorieten](http://localhost:3123/nl/ontdek?category=saved) of [de kaart](http://localhost:3123/nl/map).
-4. Voor de volledige wandeling heb je een lokaal testaccount met toegang nodig. Op de oorspronkelijke ontwikkelcomputer staan de testgegevens in `.wrangler/TOEGANG-LOKAAL.md`. [Log in](http://localhost:3123/nl/login), open [de centrumwandeling](http://localhost:3123/nl/routes/centrum-route) en kies **Start route**. Je kunt halverwege stoppen en later verdergaan.
+2. Open [De Burcht](http://localhost:3123/nl/sample) zonder account. Lees het verhaal van gravin Ada en probeer de kijkvraag. Je hoeft je locatie niet te delen.
+3. [Log in](http://localhost:3123/nl/login) met een gratis testaccount. Als de films lokaal zijn geladen en ingeschakeld, toont [de filmbibliotheek](http://localhost:3123/nl/films) de welkomstfilm en de film bij De Burcht. Beide zijn ook als audiogids beschikbaar.
+4. Geef je testaccount [lokale gidsrechten](docs/backend-guide.md). Open [de planner](http://localhost:3123/nl/plan) en kies je startpunt voor **Het beste van Leiden**. Probeer de gezinsstand, onderbreek de wandeling en ga later verder. Controleer ook [de kaart](http://localhost:3123/nl/map) en de overige films.
 5. [De prijspagina](http://localhost:3123/nl/pricing) toont de voorgestelde prijs. Er is nog geen kassa. Bekijk [de concurrenten in Leiden en het voorstel voor een prijsproef](docs/CONCURRENTEN-LEIDEN.md).
 
 ## Opnieuw starten

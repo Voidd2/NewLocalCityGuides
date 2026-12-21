@@ -1,6 +1,8 @@
 "use client";
 
 import { SeenButton } from "./SeenButton";
+import { isLocationVideoPublished } from "@/data/video-status";
+import { filmCopy } from "./film-copy";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -37,7 +39,7 @@ function Question({ index }: { index: number }) {
         {t("quiz")}
       </div>
       <h2 id="question">{t(id + ".question")}</h2>
-      <div className={styles.options} data-short={id === "L003"}>
+      <div className={styles.options}>
         {choices.map((key, n) => (
           <button
             type="button"
@@ -100,7 +102,6 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
             ? t("walk.blocked")
             : "";
   const media = stop.comparison;
-  const next = sampleWalk[index + 1];
   const copy = (key: string) => t("sample." + stop.id + "." + key);
 
   function open(target: number, story = false) {
@@ -119,19 +120,6 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
         </span>
         <Favourite id={stop.id} name={stop.name} />
       </div>
-      <nav className={styles.steps} aria-label={t("sample.stops")}>
-        {sampleWalk.map(({ label }, n) => (
-          <button
-            type="button"
-            key={label}
-            aria-current={index === n ? "step" : undefined}
-            onClick={() => open(n)}
-          >
-            <span>{n + 1}</span>
-            {label}
-          </button>
-        ))}
-      </nav>
       {media ? (
         <BeforeAfterSlider {...media} locale={locale} />
       ) : (
@@ -146,11 +134,10 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
               sizes="(max-width:760px) 95vw,720px"
               className="object-cover"
             />
-            {stop.id === "L002" && <span className="archive-label">{t("sample.photoDate")}</span>}
           </div>
         )
       )}
-      {!reading && index === 0 && <div className={styles.stats}>{t("sample.hint")}</div>}
+      {!reading && <div className={styles.stats}>{t("sample.hint")}</div>}
       <h1 id="sample-heading" tabIndex={-1} className="story-heading">
         {reading ? copy("title") : stop.name}
       </h1>
@@ -185,25 +172,20 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           <p>{copy("story")}</p>
           <p>{copy("look")}</p>
           <SeenButton id={stop.id} locale={locale}/>
-          {next ? (
-            <button className="walk-button" onClick={() => open(index + 1)}>
-              {t("sample.next", { name: next.label })}
+          <section className={styles.end}>
+            <h2>{t("sample.more")}</h2>
+            <div>{t("sample.follow")}</div>
+            <Link href="/pricing" className="walk-button">
+              {t("sample.viewGuide")}
               <ArrowRight size={17} />
-            </button>
-          ) : (
-            <section className={styles.end}>
-              <h2>{t("sample.more")}</h2>
-              <div>{t("sample.follow")}</div>
-              <Link href="/routes/centrum-route" className="walk-button">
-                {t("sample.route")}
-                <ArrowRight size={17} />
+            </Link>
+            {isLocationVideoPublished(stop.id) && (
+              <Link className="walk-text-link" href={"/films?film=" + stop.id}>
+                {filmCopy[locale].preview} · {filmCopy[locale].explore}
               </Link>
-              <Link className="walk-text-link" href="/pricing">
-                {t("sample.viewGuide")}
-              </Link>
-            </section>
-          )}
-          {!next && <TicketPanel id="L041" placement="sample" />}
+            )}
+          </section>
+          <TicketPanel id="L041" placement="sample" />
           <button type="button" className={"walk-text-link " + styles.back} onClick={() => open(index)}>
             <ArrowLeft size={17} />
             {t("sample.back")}
