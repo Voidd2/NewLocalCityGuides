@@ -6,7 +6,7 @@
     "predev": "node ./scripts/copy-maplibre-worker.mjs && node ./scripts/local-guide.mjs",
     "dev": "next dev",
     "prebuild": "node ./scripts/copy-maplibre-worker.mjs",
-    "build": "next build && npm run guide:check",
+    "build": "next build && node scripts/build-public-documents.mjs && npm run guide:check",
     "guide:check": "tsx scripts/check-guide-access.ts",
     "start": "next start",
     "cloudflare:build": "node ./scripts/copy-maplibre-worker.mjs && opennextjs-cloudflare build",

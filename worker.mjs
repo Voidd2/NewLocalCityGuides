@@ -1,11 +1,13 @@
 import app from "./.open-next/worker.js";
 import { purgeNewsletter } from "./src/lib/newsletter.ts";
 import { serveFilm } from "./src/lib/media-worker.ts";
+import { publicDocument } from "./src/lib/public-documents.ts";
+import documents from "./.next/cws-documents.json";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
 const worker = {
-  fetch(request, env, ctx) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (url.hostname === "www.citywalkstories.com" ||
         (url.hostname === "citywalkstories.com" && url.protocol === "http:")) {
@@ -15,6 +17,10 @@ const worker = {
       return Response.redirect(url, 308);
     }
     if (url.pathname.startsWith("/api/premium/media/")) return serveFilm(request, env);
+    if (env.ASSETS) {
+      const document = await publicDocument(request, url, documents, env.ASSETS);
+      if (document) return document;
+    }
     return app.fetch(request, env, ctx);
   },
   async scheduled(event, env) {
