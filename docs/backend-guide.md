@@ -66,6 +66,8 @@ node scripts/test-local-guide.mjs 3123 private-media
 
 Controleer per locatie de duur in `src/data/film-selection.ts`. De instelling in `src/data/published-videos.ts` geldt bij het bouwen van zowel de pagina als de API. Verifieer de welkomstfilm, de taalkeuze, het doorspoelen en de terugkeer naar de gids op mobiel. Controleer dat uitloggen ook de posters en de ondertitels afsluit.
 
+In productie wijst `CWS_MEDIA` naar de besloten bucket `citywalkstories-media`. Laat openbare toegang uitgeschakeld. De lokale omgeving heeft een eigen binding. De publieke bouwinstelling `NEXT_PUBLIC_LEIDEN_FILMS=1` in `.env.production` zet de bibliotheek aan. Om de films terug te trekken, zet je de waarde op `0` en publiceer je de website opnieuw. Bewaar geen geheimen in dat bestand.
+
 Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn AI-reconstructies uitgesloten. Brongegevens voor video's blijven privé bij Lucas. De site voegt geen videobronvermelding toe. De aanduiding voor een AI-impressie is informatief.
 
 ## Productie apart voorbereiden
