@@ -8,7 +8,7 @@ Het formulier stuurt geen verificatie- of welkomstmail. Een nieuwe inschrijving 
 
 ## Bij een nieuw account
 
-Het [registratieformulier](../src/components/dashboard/LoginPage.tsx) toont hetzelfde vakje. Het staat standaard uit. De bezoeker kan zonder nieuwsbrief een account maken en de proefwandeling starten. Alleen na een geslaagde registratie met het vakje aan stuurt [de browser](../src/components/dashboard/registration-newsletter.ts) een afzonderlijk verzoek naar `POST /api/newsletter`. Dat bevat het geregistreerde e-mailadres, de gegeven toestemming, de taal, de bron `account` en de versie van de toestemming. Een gewone login stuurt dit verzoek nooit.
+Het [registratieformulier](../src/components/dashboard/LoginPage.tsx) toont hetzelfde vakje. Het staat standaard uit. De bezoeker kan zonder nieuwsbrief een account maken en de proefwandeling starten. Alleen na een geslaagde registratie met het vakje aan stuurt [de browser](../src/components/dashboard/registration-newsletter.ts) een afzonderlijk verzoek naar `POST /api/newsletter`. Dit verzoek bevat het accountnummer, de gegeven toestemming, de taal, de bron `account` en de versie van de toestemming. De server leest het e-mailadres uit de actieve sessie. Als het account inmiddels is gewisseld of de bezoeker een ander adres meestuurt, weigert de server deze aanmelding. Een gewone login stuurt dit verzoek nooit.
 
 Als de nieuwsbriefaanmelding na vijf seconden nog geen bevestiging heeft, kan de bezoeker doorgaan met het nieuwe account. De melding gaat alleen over de nieuwsbrief. Wie zich eerder afmeldde, blijft afgemeld. Via Mijn account kan de bezoeker ook rechtstreeks naar de [afmeldpagina](http://localhost:3123/nl/privacy/newsletter).
 
