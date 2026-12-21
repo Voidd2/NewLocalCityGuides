@@ -8,6 +8,29 @@ import {
 } from "../src/lib/newsletter";
 import { handleWebhook, syncMember, validSignature } from "../src/lib/newsletter-provider";
 import { consentVersion, newsletterCopy } from "../src/lib/newsletter-copy";
+import { POST as subscribe } from "../src/app/api/newsletter/route";
+import { POST as manage } from "../src/app/api/newsletter/manage/route";
+import { POST as register } from "../src/app/api/session/register/route";
+import { registerNewsletter } from "../src/components/dashboard/registration-newsletter";
+
+const session = vi.hoisted(() => ({ token: "" }));
+vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ after: vi.fn() }));
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: () => ({ value: session.token }),
+    set: ({ value }: { value: string }) => { session.token = value; },
+  }),
+}));
+vi.mock("@opennextjs/cloudflare", () => ({
+  getCloudflareContext: async () => ({ env: { CWS_AUTH_DB: db } }),
+}));
+vi.mock("@/lib/private-response", () => import("../src/lib/private-response"));
+vi.mock("@/lib/session-server", () => import("../src/lib/session-server"));
+vi.mock("@/lib/newsletter", () => import("../src/lib/newsletter"));
+vi.mock("@/lib/newsletter-server", () => import("../src/lib/newsletter-server"));
+vi.mock("@/lib/newsletter-provider", () => import("../src/lib/newsletter-provider"));
+vi.mock("@/lib/newsletter-copy", () => import("../src/lib/newsletter-copy"));
 
 const secret = "local-test-secret";
 const email = "test@mail.invalid";
@@ -37,6 +60,130 @@ beforeEach(() => {
 afterEach(() => { sql.close(); vi.unstubAllGlobals(); });
 const unsubscribe = (now?: number) => applyAction(db, secret, {action:"unsubscribe", email, website:""}, now);
 const remote = async () => (await requestSubscription(db, secret, choice, "mailerlite")).member!;
+
+describe("registration and public newsletter endpoints", () => {
+  const origin = "https://local.test";
+  const address = "visitor@example.test";
+  const account = { source: "account", locale: "de", version: consentVersion, consent: true };
+  const request = (body: unknown, path = "/api/newsletter") => new Request(origin + path, {
+    method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+
+  beforeEach(() => {
+    session.token = "";
+    sql.exec(readFileSync("scripts/local-guide.sql", "utf8"));
+    sql.exec(readFileSync("scripts/auth-attempts.sql", "utf8"));
+    vi.stubEnv("CWS_NEWSLETTER_ENABLED", "1");
+    vi.stubEnv("CWS_NEWSLETTER_SYNC", "local");
+    vi.stubEnv("CWS_NEWSLETTER_ORIGIN", origin);
+    vi.stubEnv("CWS_NEWSLETTER_SECRET", "test-only-" + crypto.randomUUID());
+    vi.stubEnv("CWS_NEWSLETTER_DAILY_LIMIT", "");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function createAccount(email = address) {
+    const data = { email, name: "Visitor", password: crypto.randomUUID() };
+    const response = await register(request(data, "/api/session/register"));
+    expect(response.status).toBe(201);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const body = await response.json();
+    expect(body).toEqual({ user: {
+      id: expect.any(String), email, name: data.name, city: "leiden", hasPaid: false, progressEnabled: expect.any(Boolean),
+    } });
+    expect(session.token).toBeTruthy();
+    return body.user.id as string;
+  }
+
+  it("uses the current session address and never sends registration credentials with consent", async () => {
+    const owner = await createAccount();
+    expect(row()).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+    vi.mocked(fetch).mockImplementationOnce(async (url, options) => {
+      expect(url).toBe("/api/newsletter");
+      expect(options?.credentials).toBe("same-origin");
+      expect(JSON.parse(String(options?.body))).toEqual({ ...account, owner });
+      const req = new Request(origin + url, options);
+      req.headers.set("origin", origin);
+      const reply = await subscribe(req);
+      expect(reply.status).toBe(202);
+      expect(reply.headers.get("cache-control")).toBe("private, no-store");
+      expect(await reply.clone().json()).toEqual({ ok: true });
+      return reply;
+    });
+    expect(await registerNewsletter("register", owner, true, "de")).toBe("accepted");
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(row()).toMatchObject({
+      email: address, locale: "de", source: "account", consent_version: consentVersion,
+      consent_text: newsletterCopy.de.consent, confirmed_at: expect.any(Number), sync_action: null,
+    });
+    expect(JSON.stringify(row())).not.toContain(owner);
+  });
+
+  it("rejects account consent after sign-out, expiration or an account switch", async () => {
+    const owner = await createAccount();
+    const submit = () => subscribe(request({ ...account, owner }));
+    session.token = "";
+    expect((await submit()).status).toBe(401);
+    await createAccount("another@example.test");
+    expect((await submit()).status).toBe(403);
+    sql.exec("UPDATE sessions SET expires_at = 0");
+    expect((await submit()).status).toBe(401);
+    expect(row()).toBeUndefined();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rejects account requests with a client email, missing proof, stale consent or a foreign origin", async () => {
+    const owner = await createAccount();
+    for (const bad of [{ email: address }, { email: "other@example.test" }, { owner: undefined },
+      { consent: false }, { consent: undefined }, { version: "old" }, { password: "unwanted" }]) {
+      expect((await subscribe(request({ ...account, owner, ...bad }))).status).toBe(400);
+    }
+    const req = request({ ...account, owner });
+    req.headers.delete("origin");
+    expect((await subscribe(req)).status).toBe(403);
+    req.headers.set("origin", "https://other.test");
+    expect((await subscribe(req)).status).toBe(403);
+    expect(row()).toBeUndefined();
+  });
+
+  it("preserves public consent and an earlier unsubscribe through account creation", async () => {
+    const form = { ...choice, source: "home", email: address };
+    expect((await subscribe(request(form))).status).toBe(202);
+    expect(row()).toMatchObject({ email: address, source: "home" });
+    const removal = request({ action: "unsubscribe", email: address }, "/api/newsletter/manage");
+    expect((await manage(removal)).status).toBe(200);
+    const withdrawn = row();
+    expect(withdrawn).toMatchObject({ email: null, withdrawn_at: expect.any(Number) });
+    const owner = await createAccount();
+    expect((await subscribe(request({ ...account, owner }))).status).toBe(202);
+    expect(row()).toEqual(withdrawn);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("shares rate limits with public signups", async () => {
+    const owner = await createAccount();
+    for (let i = 0; i < 8; i++) {
+      expect((await subscribe(request({ ...choice, email: address }))).status).toBe(202);
+    }
+    expect((await subscribe(request({ ...account, owner }))).status).toBe(429);
+  });
+
+  it.each([subscribe, manage])("bounds newsletter request streams by UTF-8 bytes", async (handler) => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('"' + "é".repeat(1023)));
+        controller.enqueue(new TextEncoder().encode('x"'));
+      },
+      cancel,
+    });
+    const init = { method: "POST", headers: { origin, "content-type": "application/json" }, duplex: "half", body };
+    const response = await handler(new Request(origin + "/api/newsletter", init));
+    expect(response.status).toBe(413);
+    expect(await response.json()).toEqual({ error: "too_large" });
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+});
 
 async function legacyPending() {
   const priorToken = "1".repeat(64);

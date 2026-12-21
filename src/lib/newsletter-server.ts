@@ -1,6 +1,6 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { privateJson, sameOrigin } from "./private-response";
+import { privateJson, readPrivateJson } from "./private-response";
 import type { MailerLite } from "./newsletter-provider";
 import type { D1Database } from "./newsletter";
 
@@ -41,14 +41,10 @@ export function mailerLiteConfig(): MailerLite | undefined {
 }
 
 export async function newsletterBody(request: Request) {
-  if (!request.headers.get("origin") || !sameOrigin(request)) return privateJson({ error: "forbidden" }, 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return privateJson({ error: "invalid_input" }, 415);
-  }
-  if (Number(request.headers.get("content-length")) > 2048) return privateJson({ error: "too_large" }, 413);
-  const raw = await request.text().catch(() => "");
-  if (raw.length > 2048) return privateJson({ error: "too_large" }, 413);
-  try { return JSON.parse(raw) as unknown; } catch { return privateJson({ error: "invalid_input" }, 400); }
+  if (!request.headers.get("origin")) return privateJson({ error: "forbidden" }, 403);
+  const body = await readPrivateJson(request, 2048);
+  if (body instanceof Response && body.status === 413) return privateJson({ error: "too_large" }, 413);
+  return body;
 }
 
 export function unavailable() {

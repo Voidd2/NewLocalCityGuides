@@ -20,9 +20,9 @@ export function filmDuration(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
-type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: boolean };
+type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: boolean; onEnded?: () => void };
 
-export function GuideFilm({ id, name, audioOnly = false, autoStart = false }: FilmProps) {
+export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEnded }: FilmProps) {
   const locale = useLocale() as Locale;
   const copy = guideCopy[locale];
   const [failed, setFailed] = useState(false);
@@ -33,10 +33,10 @@ export function GuideFilm({ id, name, audioOnly = false, autoStart = false }: Fi
       <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
     </div>
   );
-  return <Playback key={id} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
+  return <Playback key={id} onEnded={onEnded} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
 }
 
-function Playback({ id, name, audioOnly, autoStart, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
+function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
   const [language, setLanguage] = useState<Locale | "off">(locale);
   const [line, setLine] = useState("");
   const [started, setStarted] = useState(false);
@@ -107,7 +107,7 @@ function Playback({ id, name, audioOnly, autoStart, locale, onError }: FilmProps
 
   if (audioOnly) return (
     <div>
-      <audio controls preload="none" className="w-full" aria-label={name + " · " + copy.audio}
+      <audio controls onEnded={onEnded} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
         src={base + "audio-en.mp3"} onError={onError}>
         <track kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} onError={() => setMissing(true)} />
       </audio>
@@ -122,7 +122,7 @@ function Playback({ id, name, audioOnly, autoStart, locale, onError }: FilmProps
   return (
     <div>
       <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
-        <video ref={video} playsInline controls preload="none" className="block aspect-video w-full"
+        <video ref={video} onEnded={onEnded} playsInline controls preload="none" className="block aspect-video w-full"
           onPlay={event => { setStarted(true); if (!event.currentTarget.muted) setPrompt(null); }}
           onVolumeChange={event => { if (!event.currentTarget.muted) setPrompt(null); }}
           poster={film.poster} src={base + "video.mp4"} aria-label={name} onError={onError}>

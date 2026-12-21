@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 // No story, itinerary, GPS history or paid route order in the trial response.
 const stops = locations.flatMap(({ id, name, coords }) =>
-  coords && resolveMedia(id, "video.mp4") ? [{ id, name: id === "L009" ? "Van der Werfpark" : name, coords }] : []
+  coords && resolveMedia(id, "video.mp4") ? [{ id, name: id === "L009" ? "Van der Werffpark" : name, coords }] : []
 ).sort((a, b) => a.name.localeCompare(b.name, "nl"));
 
 export async function GET() {

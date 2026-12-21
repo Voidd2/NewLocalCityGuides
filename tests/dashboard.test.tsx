@@ -1,7 +1,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountPage } from "../src/components/account/AccountPage";
+import { readTrialStatus, TrialInfo } from "../src/components/account/TrialSummary";
 import { Dashboard } from "../src/components/dashboard/Dashboard";
 import { locales, type Locale } from "../src/i18n/config";
 import nl from "../messages/nl.json";
@@ -18,7 +19,7 @@ vi.mock("@/lib/auth-context", () => ({
 }));
 vi.mock("@/lib/saved-routes", () => ({}));
 vi.mock("@/components/ontdek/PlaceCard", () => ({ useFavourites: () => new Set() }));
-vi.mock("@/components/routes/RouteCards", () => ({ RouteCards: () => null }));
+vi.mock("@/components/routes/RouteCards", () => ({ RouteCards: () => <div data-route-cards /> }));
 vi.mock("@/components/location/guide-copy", () => import("../src/components/location/guide-copy"));
 vi.mock("@/data/video-status", () => ({ isLocationVideoPublished: () => state.published }));
 vi.mock("@/data/published-videos", () => ({ publishedVideos: { WELCOME: {} } }));
@@ -34,6 +35,8 @@ function render(Page: typeof Dashboard, locale: Locale = "nl") {
 }
 
 describe("private walking dashboard", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   beforeEach(() => {
     Object.assign(state, { hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true });
   });
@@ -46,7 +49,9 @@ describe("private walking dashboard", () => {
       expect(page).toContain('href="/pricing"');
       expect(page).not.toMatch(/href="\/(plan|routes\/custom|my-routes|map|sample)"/);
     }
-    expect(home).toContain({ nl: "Ik ben er", en: "Arrived", de: "Ich bin da" }[locale]);
+    expect(home).toContain({ nl: "13 haltes", en: "13 stops", de: "13 Stationen" }[locale]);
+    expect(home).toContain({ nl: "Het beste van Leiden", en: "The best of Leiden", de: "Das Beste von Leiden" }[locale]);
+    expect(home).not.toContain("data-route-cards");
     expect(home).not.toContain("rosa@example.invalid");
     for (const path of ["/account", "/blog/leiden-with-children", "/blog/best-museums-leiden", "/activiteiten", "/city-guide-leiden"]) {
       expect(home).toContain(`href="${path}"`);
@@ -54,6 +59,39 @@ describe("private walking dashboard", () => {
     expect(account).toContain("rosa@example.invalid");
     expect(account).toContain('href="/dashboard"');
     expect(account).toContain('href="/privacy/newsletter"');
+  });
+
+  it.each(locales)("shows the arrival instruction only before a choice in %s", (locale) => {
+    const arrived = { nl: "Ik ben er", en: "Arrived", de: "Ich bin da" }[locale];
+    expect(render(() => <TrialInfo compact={false} status={{ kind: "available" }} />, locale)).toContain(arrived);
+    expect(render(() => <TrialInfo compact={false} status={{ kind: "unknown" }} />, locale)).not.toContain(arrived);
+    for (const compact of [false, true]) {
+      const saved = render(() => <TrialInfo compact={compact} status={{ kind: "saved", name: "De Waag", id: "L023" }} />, locale);
+      expect(saved).toContain({ nl: "Bekijk De Waag opnieuw", en: "Replay De Waag", de: "De Waag erneut ansehen" }[locale]);
+      expect(saved).not.toContain(arrived);
+      expect(saved.match(/href="\/trial"/g)).toHaveLength(1);
+      expect(saved).not.toContain("/api/premium");
+    }
+  });
+
+  it("uses only the current account’s confirmed and released stop", async () => {
+    const signal = new AbortController().signal;
+    const snapshot = { owner: "owner", stops: [{ id: "L023", name: "De Waag" }], unlockedId: "L023" };
+    const fetch = vi.fn(async () => Response.json(snapshot));
+    vi.stubGlobal("fetch", fetch);
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "saved", name: "De Waag", id: "L023" });
+    expect(fetch).toHaveBeenCalledWith("/api/trial", { cache: "no-store", signal });
+    expect(await readTrialStatus("other", signal)).toEqual({ kind: "changed" });
+    fetch.mockResolvedValueOnce(Response.json({ ...snapshot, unlockedId: null }));
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "available" });
+    fetch.mockResolvedValueOnce(Response.json({ ...snapshot, unlockedId: "L001" }));
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "unknown" });
+    fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "changed" });
+    fetch.mockRejectedValueOnce(new Error("offline"));
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "unknown" });
+    state.published = false;
+    expect(await readTrialStatus("owner", signal)).toEqual({ kind: "unknown" });
   });
 
   it("falls back to the public introduction when films are unavailable", () => {
@@ -66,6 +104,7 @@ describe("private walking dashboard", () => {
 
   it("keeps the planner and saved routes available with a guide", () => {
     state.hasPaid = true;
+    expect(render(Dashboard)).toContain("data-route-cards");
     for (const page of [render(Dashboard), render(AccountPage)]) {
       expect(page).toContain('href="/plan"');
       expect(page).toContain('href="/my-routes"');

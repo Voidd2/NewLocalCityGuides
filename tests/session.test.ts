@@ -211,7 +211,7 @@ describe("session route compatibility", () => {
             coords: { lat: expect.any(Number), lng: expect.any(Number) },
           });
         }
-        expect(body.stops).toContainEqual(expect.objectContaining({ id: "L009", name: "Van der Werfpark" }));
+        expect(body.stops).toContainEqual(expect.objectContaining({ id: "L009", name: "Van der Werffpark" }));
       }
       expect(rows()).toEqual([]);
       await expectAccess("WELCOME", released ? 206 : 404);

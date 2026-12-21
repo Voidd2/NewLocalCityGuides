@@ -36,7 +36,7 @@ export default async function FilmsPage({ params, searchParams }: Props) {
   const films = locations.filter(place => isLocationVideoPublished(place.id) && canWatchFilm(place.id, member.hasPaid))
     .map(({ id, name, image }) => ({
       id,
-      name: id === "L009" ? "Van der Werfpark" : name,
+      name: id === "L009" ? "Van der Werffpark" : name,
       thumbnail: image ?? "/images/leiden/koornbrug.webp",
     }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));

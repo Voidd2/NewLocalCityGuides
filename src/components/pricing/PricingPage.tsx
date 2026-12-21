@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, Ticket } from "lucide-react";
-import { publicRoutePreviews } from "@/data/public-route-seo";
 import { formatGuidePrice } from "@/lib/product";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -22,7 +21,7 @@ export function PricingPage({ count }: { count: number }) {
           <span className="walk-label">{t("walk.city")}</span>
           <h1 className="story-heading">{t("nav.cityGuide")}</h1>
           <p className="story-intro">
-            {t("walk.guideIntro", { count, routes: publicRoutePreviews.length })}
+            {t("walk.guideIntro", { count })}
           </p>
           {!hasPaid && (
             <div className="guide-price">

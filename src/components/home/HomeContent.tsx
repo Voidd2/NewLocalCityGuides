@@ -9,7 +9,7 @@ import { HowItWorks } from "./HowItWorks";
 import { Link } from "@/i18n/navigation";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { PlaceCard } from "@/components/ontdek/PlaceCard";
-import { RouteCards } from "@/components/routes/RouteCards";
+import { WalkPreview } from "../routes/WalkPreview";
 import { featuredPlaces, placePreview } from "@/lib/place-previews";
 
 export function HomeContent() {
@@ -38,16 +38,7 @@ export function HomeContent() {
         </div>
       </section>
       <HowItWorks />
-      <section>
-        <div className="walk-section-head">
-          <h2>{t("guideGate.routesTitle")}</h2>
-          <Link href="/routes" className="walk-text-link">
-            {t("walk.showAll")}
-            <ArrowUpRight size={19} />
-          </Link>
-        </div>
-        <RouteCards />
-      </section>
+      <WalkPreview home />
       <TicketShelf context="home" />
       <NewsletterSignup variant="wide" source="home" />
       <section className="walk-faq">

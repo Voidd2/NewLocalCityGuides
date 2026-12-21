@@ -20,6 +20,6 @@ export function localMediaAssets(directory) {
     const path = join(directory, id, name);
     const stat = statSync(path);
     if (!stat.isFile() || !stat.size) throw new Error(`Missing or empty media: ${id}/${name}`);
-    return { path, id, name, mime, key: `leiden/${id}/${name}` };
+    return { path, id, name, mime, key: `leiden-v2-${id}-${name}` };
   }));
 }

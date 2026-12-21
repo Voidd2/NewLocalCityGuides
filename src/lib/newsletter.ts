@@ -20,6 +20,15 @@ export const newsletterInput = z.strictObject({
   consent: z.literal(true),
 });
 
+// Account consent binds to the active session. Only a public form can supply an email.
+export const newsletterRequest = z.discriminatedUnion("source", [
+  newsletterInput.extend({ source: newsletterInput.shape.source.exclude(["account"]) }),
+  newsletterInput.omit({ email: true, website: true }).extend({
+    source: z.literal("account"), owner: z.string().min(1).max(128),
+  }),
+]);
+export type NewsletterRequest = z.infer<typeof newsletterRequest>;
+
 export const newsletterAction = z.union([
   z.strictObject({ action: z.literal("unsubscribe"), token: z.string().regex(/^[a-f0-9]{64}$/) }),
   z.strictObject({ action: z.literal("unsubscribe"), email, website }),

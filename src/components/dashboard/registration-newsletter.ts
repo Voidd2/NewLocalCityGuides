@@ -3,19 +3,20 @@ import { consentVersion } from "@/lib/newsletter-copy";
 
 export async function registerNewsletter(
   mode: "login" | "register",
-  email: string | undefined,
+  owner: string | undefined,
   consent: boolean,
   locale: Locale,
 ) {
-  if (mode !== "register" || !email || !consent) return "skipped";
+  if (mode !== "register" || !owner || !consent) return "skipped";
 
   try {
     const response = await fetch("/api/newsletter", {
       method: "POST",
-      credentials: "omit",
+      credentials: "same-origin",
+      redirect: "error",
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(5000),
-      body: JSON.stringify({ email, consent, locale, source: "account", version: consentVersion }),
+      body: JSON.stringify({ owner, consent, locale, source: "account", version: consentVersion }),
     });
     // The endpoint also accepts previously unsubscribed addresses without reactivating them.
     if (response.ok && (await response.json()).ok === true) return "accepted";

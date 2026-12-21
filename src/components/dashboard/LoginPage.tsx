@@ -104,7 +104,7 @@ function LoginForm({ destination }: { destination: string }) {
     try {
       const result = mode === "login" ? await login(email, password) : await register(name, email, password);
       if (result.user) {
-        const status = await registerNewsletter(mode, result.user.email, form.has("consent"), locale);
+        const status = await registerNewsletter(mode, result.user.id, form.has("consent"), locale);
         setNewsletterUnconfirmed(status === "unconfirmed");
       } else setError(result.error === "email_exists" ? t("emailExists")
         : result.error === "invalid_input" ? t(mode === "register" ? "registerInvalid" : "errorMessage")

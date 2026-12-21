@@ -22,8 +22,8 @@ export function sameOrigin(request: Request) {
 }
 
 // Check the stream itself: Content-Length can be missing or reflect compressed data.
-export async function readPrivateJson(request: Request): Promise<unknown> {
-  const limit = 8192;
+export async function readPrivateJson(request: Request, maxBytes = 8192): Promise<unknown> {
+  const limit = Math.min(8192, maxBytes);
   if (!sameOrigin(request)) return privateJson({ error: "forbidden" }, 403);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return privateJson({ error: "invalid_input" }, 415);

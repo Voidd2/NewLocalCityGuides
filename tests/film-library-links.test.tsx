@@ -66,7 +66,7 @@ describe("film navigation", () => {
     const html = render(<FilmLibraryLink id="L023" />, locale);
     expect(html).toContain('href="/films?film=L023"');
     expect(html).toContain({ nl, en, de }[locale].location.watchVideo);
-    expect(html).toContain("60 s");
+    expect(html).toContain("71 s");
     expect(render(<FilmLibraryLink id="L004" />, locale)).toBe("");
   });
 

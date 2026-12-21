@@ -44,8 +44,13 @@ describe("media manifest", () => {
     expect(leidenCircuit).toHaveLength(13);
     expect(selectedFilmIds).toEqual(expect.arrayContaining(leidenCircuit));
     expect(selectedFilmIds.filter(id => !leidenCircuit.includes(id))).toEqual(["L009","L013","L022","L025","L032","L036"]);
-    expect(filmLengths.WELCOME).toBe(75);
-    expect(Object.values(filmLengths).reduce((a,b) => a+b, 0)).toBe(945);
+    expect(filmLengths.WELCOME).toBe(44);
+    expect(Object.values(filmLengths).reduce((a,b) => a+b, 0)).toBe(1174);
+    if (publishedVideos.WELCOME) {
+      expect(Object.values(publishedVideos).filter(v => v?.aiImpression)).toHaveLength(10);
+      expect(publishedVideos.L023?.aiImpression).toBe(true);
+      expect(publishedVideos.L009?.aiImpression).toBe(false);
+    }
     expect(Object.keys(publishedVideos)).toEqual(process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1" ? Object.keys(filmLengths) : []);
     expect(planned).toEqual([...selectedFilmIds].sort().filter((id) => !publishedVideos[id]));
   });

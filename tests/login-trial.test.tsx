@@ -64,14 +64,14 @@ describe("trial login", () => {
 });
 
 describe("optional marketing on registration", () => {
-  const email = "sam@example.invalid";
+  const owner = crypto.randomUUID();
   afterEach(() => vi.unstubAllGlobals());
 
   it("does not submit without an account, explicit consent and registration", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
-    await registerNewsletter("login", email, true, "nl");
-    await registerNewsletter("register", email, false, "en");
+    await registerNewsletter("login", owner, true, "nl");
+    await registerNewsletter("register", owner, false, "en");
     await registerNewsletter("register", undefined, true, "de");
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -79,12 +79,12 @@ describe("optional marketing on registration", () => {
   it("submits only newsletter data, including the displayed consent version", async () => {
     const fetch = vi.fn().mockResolvedValue(Response.json({ ok: true }, { status: 202 }));
     vi.stubGlobal("fetch", fetch);
-    expect(await registerNewsletter("register", email, true, "de")).toBe("accepted");
+    expect(await registerNewsletter("register", owner, true, "de")).toBe("accepted");
     expect(fetch).toHaveBeenCalledExactlyOnceWith("/api/newsletter", expect.objectContaining({
-      method: "POST", credentials: "omit",
+      method: "POST", credentials: "same-origin", redirect: "error",
     }));
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toEqual({
-      email, consent: true, source: "account", version: consentVersion, locale: "de",
+      owner, consent: true, source: "account", version: consentVersion, locale: "de",
     });
   });
 
@@ -95,7 +95,7 @@ describe("optional marketing on registration", () => {
       .mockRejectedValueOnce(new Error("timeout"));
     vi.stubGlobal("fetch", fetch);
     for (let attempt = 0; attempt < 3; attempt++) {
-      expect(await registerNewsletter("register", email, true, "nl")).toBe("unconfirmed");
+      expect(await registerNewsletter("register", owner, true, "nl")).toBe("unconfirmed");
     }
   });
 });

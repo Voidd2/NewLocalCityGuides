@@ -435,7 +435,7 @@ Meer dan 150 mensen komen om. Meer dan tweeduizend raken gewond. Ongeveer 220 wo
 
 En daarna is er stilte... gevolgd door chaos. Mensen zoeken familieleden. Gewonden moeten worden verzorgd. Huizen staan open of zijn verdwenen. Diezelfde avond verschijnt koning Lodewijk Napoleon op de plaats van de ramp. Dat bezoek is vastgelegd in prenten die tegenwoordig in het Rijksmuseum worden bewaard.
 
-Maar een stad repareer je niet in één nacht. De open plek bleef jarenlang bestaan. Leidenaren noemden haar de Grote Ruïne. Een deel van de noordzijde werd later opnieuw bebouwd. Op een groot deel van het open terrein kwam uiteindelijk dit park. Het huidige Van der Werfpark werd in 1886 aangelegd.
+Maar een stad repareer je niet in één nacht. De open plek bleef jarenlang bestaan. Leidenaren noemden haar de Grote Ruïne. Een deel van de noordzijde werd later opnieuw bebouwd. Op een groot deel van het open terrein kwam uiteindelijk dit park. Het huidige Van der Werffpark werd in 1886 aangelegd.
 
 Dat betekent dat het park zelf een spoor van de ramp is. Niet omdat hier overal puin ligt. Juist omdat dat niet zo is. De afwezigheid is het monument. Kijk richting de kade. Daar zit een gedenksteen die de plaats van het kruitschip markeert.
 
@@ -452,7 +452,7 @@ The searching. The wounded. The homeless. And a city trying to understand what h
 
 But political attention could not rebuild a neighbourhood overnight. For years, the devastated area remained open. Leiden residents called it the Grote Ruïne — the Great Ruin. Parts of the area were eventually rebuilt. On the northern side, new construction later included the physics laboratory that became associated with Leiden University.
 
-But much of the open ground remained. In 1886, the Van der Werfpark was created here. And that creates one of the most unusual historical experiences in Leiden. At many disaster sites, you look for surviving ruins. Here, you look for an absence.
+But much of the open ground remained. In 1886, the Van der Werffpark was created here. And that creates one of the most unusual historical experiences in Leiden. At many disaster sites, you look for surviving ruins. Here, you look for an absence.
 
 The green space is evidence. Across the water, a memorial stone marks the approximate position of the gunpowder vessel. Stand here and look at the trees again. A park feels like the opposite of catastrophe. Perhaps that is precisely why this location is so powerful.
 
@@ -467,7 +467,7 @@ Danach begann die Suche. Nach Verletzten. Nach Angehörigen. Nach Unterkünften 
 
 Doch der zerstörte Stadtteil ließ sich nicht schnell ersetzen. Die offene Fläche blieb jahrelang bestehen. Die Leidener nannten sie die Grote Ruïne, die Große Ruine. Später wurden Teile wieder bebaut. Ein großer Teil der offenen Fläche erhielt jedoch eine andere Funktion.
 
-1886 entstand hier der Van der Werfpark. Damit ist die Grünfläche selbst ein historischer Hinweis. Nicht weil die Zerstörung noch offen sichtbar wäre. Sondern weil hier etwas fehlt. Auf der anderen Seite des Wassers markiert ein Gedenkstein die Stelle, an der das Pulverschiff lag.
+1886 entstand hier der Van der Werffpark. Damit ist die Grünfläche selbst ein historischer Hinweis. Nicht weil die Zerstörung noch offen sichtbar wäre. Sondern weil hier etwas fehlt. Auf der anderen Seite des Wassers markiert ein Gedenkstein die Stelle, an der das Pulverschiff lag.
 
 Schauen Sie danach wieder auf die Bäume. Die Explosion dauerte nur wenige Augenblicke. Doch die Lücke, die sie in Leiden hinterließ... ist mehr als zweihundert Jahre später noch immer Teil des Stadtplans.`,
   }),

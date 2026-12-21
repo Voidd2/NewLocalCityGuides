@@ -26,6 +26,7 @@ async function call(path, status, options = {}) {
   return res;
 }
 const story = "premium/stories/L001?locale=nl";
+const mediaKey = path => path.replace("premium/media/", "leiden-v2-").replace("/", "-");
 const audio = "premium/media/L001/audio-en.mp3";
 const video = "premium/media/WELCOME/video.mp4";
 const media = [audio, video, "premium/media/L023/poster.webp", "premium/media/WELCOME/en.vtt"];
@@ -56,7 +57,7 @@ async function checkMedia() {
   }
   if (assets.length) console.log(`Matched ${assets.length} private responses to local files.`);
   for (const [url, type] of [[audio, "audio/mpeg"], [video, "video/mp4"]]) {
-    const key = url.replace("premium/media/", "leiden/");
+    const key = mediaKey(url);
     const info = await env.CWS_MEDIA.head(key);
     if (!info?.size) {
       await call(url, 404, { method: "HEAD" });
@@ -88,11 +89,11 @@ try {
     await call("trial", 409, { method: "POST", body: JSON.stringify({ owner, id: "L023" }) });
   }
   for (const path of [audio, video]) {
-    const available = films && (await env.CWS_MEDIA.head(path.replace("premium/media/", "leiden/")))?.size;
+    const available = films && (await env.CWS_MEDIA.head(mediaKey(path)))?.size;
     await call(path, available ? 200 : 404, { method: "HEAD" });
   }
   await call("premium/media/L023/video.mp4", films ? 403 : 404, { headers: { range: "bytes=0-63" } });
-  const introAvailable = films && (await env.CWS_MEDIA.head("leiden/WELCOME/video.mp4"))?.size;
+  const introAvailable = films && (await env.CWS_MEDIA.head(mediaKey(video)))?.size;
   await paid(1);
   await checkMedia();
   assert.ok((await (await call(routes, 200)).json()).routes.length);

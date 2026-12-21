@@ -8,3 +8,9 @@ De actuele stappen voor een besloten MP4 met ondertitels staan in [de beheerhand
 - Test afspelen, pauzeren en zoeken op een telefoon, ook bij een trage verbinding. Controleer bij elke film de toegang met een gast, een gratis account, een account met gidsrechten en een verlopen sessie. Controleer ook audio, posters en ondertitels.
 - Publiceer de registratie in `src/data/published-videos.ts` pas na controle van de bestanden. Een eventueel openbaar fragment vraagt een eigen vrijgave.
 - Draai `npm run check` voor de uitrol.
+
+## Tweede Leidse filmreeks
+
+De speler vraagt nog steeds de bestaande afgeschermde URL per film op. De huidige opslag gebruikt een aparte reeks sleutels van het formaat `leiden-v2-L023-video.mp4`. Elk van de twintig codes heeft precies zes bestanden, met dezelfde namen als in de beheerhandleiding. De originele objecten met het voorvoegsel `leiden/` blijven gescheiden. Houd de daadwerkelijke upload, rechten en bronadministratie buiten de repository.
+
+De welkomstfilm duurt 44 seconden. De 19 locatieverhalen omvatten de 13 vaste haltes en 6 extra plekken. De duur in de speler is afgerond op de dichtstbijzijnde seconde. Tien films tonen een historische AI-impressie, gemarkeerd onder de speler. Laat de informatie over De Waag en alle andere films gelijklopen met de actieve versie. Controleer bij iedere wissel ook de inhoud van de drie tekstsporen en laat het vorige bestand beschikbaar voor herstel.

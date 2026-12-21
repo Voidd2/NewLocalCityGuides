@@ -19,7 +19,7 @@ export function resolveMedia(id: string, name: string): Media | null {
   if (!isLocationVideoPublished(id)) return null;
   if (!Object.hasOwn(filmLengths, id)) return null;
   if (historicalPhotoOnly.includes(id) && publishedVideos[id]?.aiImpression) return null;
-  const key = `leiden/${id}/${name}`;
+  const key = `leiden-v2-${id}-${name}`;
   if (name === "video.mp4") return { key, mime: "video/mp4" };
   if (name === "audio-en.mp3") return { key, mime: "audio/mpeg" };
   if (name === "poster.webp") return { key, mime: "image/webp" };
