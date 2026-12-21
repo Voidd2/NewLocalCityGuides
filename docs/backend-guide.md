@@ -26,7 +26,7 @@ node scripts/local-guide.mjs revoke lucas@example.test
 
 Het testscript gebruikt een tijdelijk lokaal account en ruimt dat na afloop op. De eerste scriptregel test onder andere het blokkeren van een verlopen sessie, een inkomende synchronisatie met een oude versie en toegang tot de gidstekst. De tests voeren geen betalingen uit.
 
-Het dev-commando gebruikt de omgeving `local` uit `wrangler.jsonc`. De [lokale D1-database](https://developers.cloudflare.com/d1/best-practices/local-development/) en de lokale R2-opslag staan onder `.wrangler/`. De lokale scripts schakelen externe verbindingen met bindings uit. Bij een schone checkout ontbreekt de privé-opname. Plaats de eigen opname in `private-media/de-burcht-en.mp3` en start opnieuw. Deze map blijft buiten Git.
+Het dev-commando gebruikt de omgeving `local` uit `wrangler.jsonc`. De [lokale D1-database](https://developers.cloudflare.com/d1/best-practices/local-development/) en de lokale R2-opslag staan onder `.wrangler/`. De lokale scripts schakelen externe verbindingen met bindings uit. In een schone checkout ontbreken de privéfilms. Volg de stappen voor het lokaal laden van de films hieronder.
 
 ## Inloggen en afmelden controleren
 
@@ -45,34 +45,35 @@ Na de limiet volgt HTTP 429 met `Retry-After` in seconden. Statuscontrole en uit
 
 Test lokaal met `npm.cmd exec -- vitest run tests/session.test.ts`. Controleer daarna op een telefoon of de wachtwoordknop en automatische invulling werken. Onderbreek de verbinding tijdens het afmelden, herstel de verbinding en probeer het nog eens. Controleer ook een tweede browsertabblad. Neem geen cookies, wachtwoorden of formulierinhoud op in testverslagen.
 
-## Een video toevoegen
+## Films en audiogidsen
 
-1. Zoek de vaste locatiecode in `src/data/locations.ts`. Voor De Burcht is dat `L001`. Alle 44 codes kunnen een video krijgen.
-2. Exporteer een MP4 met H.264 en AAC en zet de metadata vooraan voor snel starten. Maak per taal een WebVTT-bestand met gecontroleerde timing. Bewaar de video en ondertitels buiten `public`. Zet alleen een vrijgegeven poster in `public/images/`.
-3. Sla de vier bestanden op onder `private-media/L001/`. Importeer ze met de opdrachten hieronder in de lokale emulatie. Gebruik bij een andere locatie dezelfde code in beide paden.
-4. Registreer de video in `src/data/published-videos.ts` met de echte duur, de URL van de poster en een aanduiding voor AI-impressies. De sleutel is de locatiecode. De registratie geeft de video en de drie ondertitelsporen vrij voor leden. Zij geeft geen openbaar fragment vrij.
-5. Controleer het resultaat bij de stop op mobiel en desktop. Probeer pauzeren, zoeken, wisselen van ondertiteltaal en teruggaan naar de route. Test ook uitgelogd. Verwijder de registratie om een video weer uit te schakelen.
+Iedere ingelogde gebruiker kan de vrijgegeven films op `/nl/films` bekijken. Ook een gratis account heeft toegang. De volledige gids en de geschreven verhalen vereisen daarnaast gidsrechten. De speler gebruikt de Engelse ondertitels als transcript bij de audio.
+
+Houd het uitgepakte pakket buiten Git en buiten `public`. Gebruik de vaste codes `WELCOME` of `Lxxx` als mapnaam. Per film laadt de lokale import uitsluitend `video.mp4`, `audio-en.mp3`, `poster.webp`, `nl.vtt`, `en.vtt` en `de.vtt`. Gebruik H.264 en AAC met de bestandsmetadata vooraan. Laat het bronregister, de losse stemmen en de productiebestanden altijd lokaal.
 
 ```powershell
-foreach ($file in 'video.mp4','nl.vtt','en.vtt','de.vtt') {
-  npx.cmd wrangler r2 object put "citywalkstories-local-media/leiden/L001/$file" --env local --local --file "private-media/L001/$file"
-}
+node scripts/local-guide.mjs media private-media
+$env:NEXT_PUBLIC_LEIDEN_FILMS = '1'
+npm.cmd run dev -- --port 3123
 ```
 
-Voorbeeld van één record in het object `publishedVideos` met fictieve waarden.
+Test in een tweede terminal met dezelfde map en instelling. De controle gebruikt een tijdelijk lokaal account en vergelijkt de bestanden met de oorspronkelijke opnamen.
 
-```ts
-L001: { poster: "/images/burcht-poster.webp", durationSeconds: 85, aiImpression: true },
+```powershell
+$env:NEXT_PUBLIC_LEIDEN_FILMS = '1'
+node scripts/test-local-guide.mjs 3123 private-media
 ```
+
+Controleer per locatie de duur in `src/data/film-selection.ts`. De instelling in `src/data/published-videos.ts` geldt bij het bouwen van zowel de pagina als de API. Verifieer de welkomstfilm, de taalkeuze, het doorspoelen en de terugkeer naar de gids op mobiel. Controleer dat uitloggen ook de posters en de ondertitels afsluit.
 
 Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn AI-reconstructies uitgesloten. Brongegevens voor video's blijven privé bij Lucas. De site voegt geen videobronvermelding toe. De aanduiding voor een AI-impressie is informatief.
 
 ## Productie apart voorbereiden
 
-- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft geen toegang. Er is geen betaalprovider, aankoopherstel of wachtwoordherstel gekoppeld.
+- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft alleen toegang tot de vrijgegeven films en de openbare onderdelen. Er is geen betaalprovider, aankoopherstel of wachtwoordherstel gekoppeld.
 - Controleer op ieder domein welke Worker de twee reeksen API-routes afhandelt. Een afzonderlijke Worker op `/api/auth/*` valt buiten de pogingenlimiet in de hoofdapp. Test de oude en de nieuwe route met dezelfde sessie en zorg dat beide dezelfde bescherming krijgen voordat je de oude route wijzigt.
 - Voortgang blijft per account beschikbaar op het apparaat. Oudere apparaatdata kan de eigenaar eenmalig importeren vanuit **Mijn routes**. Automatisch synchroniseren staat aan in ontwikkeling. Maak voor productie eerst een back-up, controleer de tabellen uit `scripts/guide-progress.sql` en `scripts/walk-preferences.sql` op staging en test met twee apparaten. Activeer vervolgens pas de servervariabele `CWS_PROGRESS_SYNC=enabled`. De routegegevens bevatten stopcodes, volgorde, bevestigde bezoeken en eventueel gezinsstand en sterren. Gps-metingen blijven op het apparaat. Zet de variabele uit om terug te vallen op lokaal bewaren. De tabel blijft daarbij behouden.
-- Koppel voor externe media een privébucket onder de [R2-binding](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/) `CWS_MEDIA`. Gebruik `leiden/L001/video.mp4`, `leiden/L001/nl.vtt`, `leiden/L001/en.vtt`, `leiden/L001/de.vtt` en eventueel `leiden/L001/audio-en.mp3`. Houd de bucket en objecten buiten openbare assets. Controleer de oude URL `/audio/de-burcht-en.mp3` en wis eventuele oude kopieën uit de CDN-cache bij uitrol. De eerdere openbare GitHub-geschiedenis bevat tekst, routes en audio. Maak de broncode en het werkarchief privé voordat je exclusieve nieuwe inhoud toevoegt. Eerder verspreide kopieën zijn hiermee niet terug te halen.
+- Koppel voor externe media een privébucket onder de [R2-binding](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/) `CWS_MEDIA`. Gebruik `leiden/L001/video.mp4`, `leiden/L001/nl.vtt`, `leiden/L001/en.vtt`, `leiden/L001/de.vtt`, `leiden/L001/poster.webp` en `leiden/L001/audio-en.mp3`. Houd de bucket en objecten buiten openbare assets. Controleer de oude URL `/audio/de-burcht-en.mp3` en wis eventuele oude kopieën uit de CDN-cache bij uitrol. De eerdere openbare GitHub-geschiedenis bevat tekst, routes en audio. Maak de broncode en het werkarchief privé voordat je exclusieve nieuwe inhoud toevoegt. Eerder verspreide kopieën zijn hiermee niet terug te halen.
 - Alle leesverzoeken naar `/api/premium/media/`, `/api/premium/routes` en `/api/premium/stories/` controleren de actuele sessie en toegang. De speler ondersteunt afzonderlijke bytebereiken en stuurt geen permanente opslaglink naar de browser. De serviceworker slaat de API-antwoorden niet op. Bij verlies van de databaseverbinding blijven deze onderdelen afgesloten. Controleer na uitrol zowel toegang als afwijzing met testaccounts.
 
 ## Voorkeuren

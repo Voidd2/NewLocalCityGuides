@@ -19,5 +19,5 @@ export function comparisonFor(id: string) {
 export function playerFor(id: string) {
   const video = getLocationMediaManifest(id)?.video;
   if (video?.status !== "published") return null;
-  return { poster: video.poster, captions: video.captions, aiImpression: video.aiImpression };
+  return { durationSeconds: video.durationSeconds! };
 }

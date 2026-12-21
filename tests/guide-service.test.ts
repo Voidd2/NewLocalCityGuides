@@ -4,6 +4,8 @@ import { guideProgress } from "../src/lib/guide-progress";
 import { mergeRoutes, syncRoutes } from "../src/lib/route-sync";
 import { validCredentials, sameOrigin } from "../src/lib/private-response";
 import { parseByteRange, resolveMedia, streamMedia } from "../src/lib/media-delivery";
+import { publishedVideos } from "../src/data/published-videos";
+import { filmLengths } from "../src/data/film-selection";
 import { directions, nearbyCandidate } from "../src/lib/guide-navigation";
 import {
   addRouteStar, getSavedRouteById, getSavedRoutes, importLegacyRoutes, markArrived, saveRoute,
@@ -33,12 +35,21 @@ describe("guide access and private playback", () => {
 
   it("never serves unpublished media, provider paths or a public copy of the full guide", () => {
     expect(existsSync("public/audio/de-burcht-en.mp3")).toBe(false);
-    expect(resolveMedia("L001", "audio-en.mp3")?.mime).toBe("audio/mpeg");
-    expect(resolveMedia("L002", "audio-en.mp3")).toBeNull();
+    expect(resolveMedia("L999", "audio-en.mp3")).toBeNull();
     expect(resolveMedia("L001", "draft.mp4")).toBeNull();
     expect(resolveMedia("L001", "fr.vtt")).toBeNull();
     expect(resolveMedia("L001", "../audio-en.mp3")).toBeNull();
     expect(readFileSync("public/sw.js", "utf8")).toContain('url.pathname.startsWith("/api/")');
+  });
+
+  it("gates the complete set of playback assets behind the build's release switch", () => {
+    const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+    expect(Object.keys(publishedVideos)).toEqual(released ? Object.keys(filmLengths) : []);
+    for (const id of Object.keys(filmLengths)) {
+      for (const name of ["video.mp4", "audio-en.mp3", "poster.webp", "nl.vtt", "en.vtt", "de.vtt"]) {
+        expect(resolveMedia(id, name)?.key).toBe(released ? `leiden/${id}/${name}` : undefined);
+      }
+    }
   });
 
   it("supports audio seek, bounded suffixes and rejects multi-range or empty requests", () => {

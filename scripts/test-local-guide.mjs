@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
 import { getPlatformProxy } from "wrangler";
+import { localMediaAssets } from "./local-media.mjs";
 
 // Only exercise a developer's local Next server with an isolated, temporary account.
 const port = process.argv[2] ?? "3000";
 if (!/^\d{1,5}$/.test(port)) throw new Error("Provide a local port number");
 const origin = "http://localhost:" + port;
+const films = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+const assets = process.argv[3] ? localMediaAssets(process.argv[3]) : [];
 const { env, dispose } = await getPlatformProxy({ environment: "local", remoteBindings: false, envFiles: [] });
 const db = env.CWS_AUTH_DB;
 const email = crypto.randomUUID() + "@local.test";
@@ -16,26 +21,66 @@ async function call(path, status, options = {}) {
     headers: { "content-type": "application/json", origin, cookie, ...options.headers },
   });
   assert.equal(res.status, status, path + " returned " + res.status);
-  assert.match(res.headers.get("cache-control"), /private, no-store/);
+  const cache = (res.headers.get("cache-control") ?? "").toLowerCase().split(",").map(token => token.trim());
+  assert.ok(cache.includes("private") && cache.includes("no-store") && !cache.includes("public"), path);
   return res;
 }
 const story = "premium/stories/L001?locale=nl";
 const audio = "premium/media/L001/audio-en.mp3";
-const video = "premium/media/L001/draft.mp4";
+const video = "premium/media/WELCOME/video.mp4";
+const media = [audio, video, "premium/media/L023/poster.webp", "premium/media/WELCOME/en.vtt"];
 const routes = "premium/routes";
 const progress = "premium/progress";
 const paid = async (value) => {
   const change = await db.prepare("UPDATE users SET has_paid = ? WHERE email = ?").bind(value, email).run();
   assert.equal(change.meta.changes, 1, "The Next dev server must be using the local D1 binding");
 };
+async function checksum(stream) {
+  const hash = createHash("sha256");
+  for await (const chunk of stream) hash.update(chunk);
+  return hash.digest("hex");
+}
+
+// Pass the same folder as the local seed command to check every delivered byte.
+async function checkMedia() {
+  if (!films) {
+    for (const path of media) await call(path, 404);
+    return;
+  }
+  for (const { id, name, mime, path } of assets) {
+    const url = `premium/media/${id}/${name}`;
+    const response = await call(url, 200);
+    assert.equal(response.headers.get("content-type"), mime, url);
+    const same = await checksum(response.body) === await checksum(createReadStream(path));
+    assert.ok(same, "Local playback content differs for " + url);
+  }
+  if (assets.length) console.log(`Matched ${assets.length} private responses to local files.`);
+  for (const [url, type] of [[audio, "audio/mpeg"], [video, "video/mp4"]]) {
+    const key = url.replace("premium/media/", "leiden/");
+    const info = await env.CWS_MEDIA.head(key);
+    if (!info?.size) {
+      await call(url, 404, { method: "HEAD" });
+      continue;
+    }
+    const metadata = await call(url, 200, { method: "HEAD" });
+    assert.equal(metadata.headers.get("accept-ranges"), "bytes");
+    const seek = await call(url, 206, { headers: { range: "bytes=0-63" } });
+    assert.equal((await seek.arrayBuffer()).byteLength, 64);
+    assert.equal(seek.headers.get("content-type"), type);
+    assert.equal(seek.headers.get("content-range"), "bytes 0-63/" + info.size);
+    await call(url, 416, { headers: { range: "bytes=9999999999-" } });
+  }
+}
 try {
-  for (const path of [story, audio, video, routes, progress]) await call(path, 401);
+  for (const path of [story, ...media, routes, progress]) await call(path, 401);
   const post = { method: "POST", body };
   const registration = await call("auth/register", 201, post);
   const session = registration.headers.get("set-cookie");
   assert.match(session, /HttpOnly/i);
   cookie = session.split(";")[0];
-  for (const path of [story, audio, routes, progress]) await call(path, 403);
+  for (const path of [story, routes, progress]) await call(path, 403);
+  await checkMedia();
+  const introAvailable = films && (await env.CWS_MEDIA.head("leiden/WELCOME/video.mp4"))?.size;
   await paid(1);
   assert.ok((await (await call(routes, 200)).json()).routes.length);
   const saved = await (await call(progress, 200)).json();
@@ -53,29 +98,25 @@ try {
   await call(progress, 400, { ...put, body: JSON.stringify(saved) });
   const page = await (await call(story, 200)).json();
   assert.ok(page.readingText && !page.voiceOver);
-  assert.ok((await (await call("premium/stories/L001?locale=en&kind=transcript", 200)).json()).voiceOver);
+  await call("premium/stories/L001?locale=en&kind=transcript", 404);
   await call("premium/stories/L001?locale=fr", 400);
   await call("premium/stories/L999?locale=nl", 404);
-  await call(video, 404);
-  if ((await env.CWS_MEDIA.head("leiden/L001/audio-en.mp3"))?.size) {
-    await call(audio, 200, { method: "HEAD" });
-    const seek = await call(audio, 206, { headers: { range: "bytes=0-63" } });
-    assert.equal((await seek.arrayBuffer()).byteLength, 64);
-    assert.equal(seek.headers.get("content-type"), "audio/mpeg");
-    await call(audio, 416, { headers: { range: "bytes=9999999999-" } });
-  }
+  await call("premium/media/L001/draft.mp4", 404);
+  await call(video, introAvailable ? 200 : 404, { method: "HEAD" });
   await paid(0);
   await call(progress, 403);
   await call(story, 403);
-  await call(audio, 403);
+  await call(video, introAvailable ? 206 : 404, { headers: { range: "bytes=0-63" } });
   await call("auth/logout", 200, { method: "POST" });
   await call(story, 401);
+  await call(video, 401, { method: "HEAD" });
   const login = await call("auth/login", 200, post);
   cookie = login.headers.get("set-cookie").split(";")[0];
   await paid(1);
   await call(story, 200);
   await db.prepare("UPDATE sessions SET expires_at = 0 WHERE user_id = (SELECT id FROM users WHERE email = ?)").bind(email).run();
   await call(routes, 401);
+  await call(video, 401, { headers: { range: "bytes=0-63" } });
   console.log("Local auth, free/paid/revoked access, progress, stories, logout and session expiry passed.");
 } finally {
   try {

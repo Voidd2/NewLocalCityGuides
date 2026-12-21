@@ -17,15 +17,20 @@ export async function currentUser() {
   return getUserFromSession(token);
 }
 
-export async function guideMember() {
+export async function requireSession() {
   try {
     const user = await currentUser();
-    if (!user) return privateJson({ error: "login_required" }, 401);
-    if (!user.hasPaid) return privateJson({ error: "access_required" }, 403);
-    return user;
+    return user ?? privateJson({ error: "login_required" }, 401);
   } catch {
     return privateJson({ error: "service_unavailable" }, 503);
   }
+}
+
+export async function guideMember() {
+  const member = await requireSession();
+  if (member instanceof Response) return member;
+  if (!member.hasPaid) return privateJson({ error: "access_required" }, 403);
+  return member;
 }
 
 export async function requireGuideAccess() {

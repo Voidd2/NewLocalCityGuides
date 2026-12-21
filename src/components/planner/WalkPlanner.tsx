@@ -28,6 +28,7 @@ import { calculateWalk } from "@/lib/calculate-walk";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { nearbyCandidate, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
+import { FilmOffer } from "@/components/location/GuideFilm";
 import { guideCopy } from "@/components/location/guide-copy";
 import type { GeoPoint } from "@/lib/route-engine";
 import { saveRoute } from "@/lib/saved-routes";
@@ -274,6 +275,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
   return (
     <div className={css.grid}>
       <div>
+        {hasPaid && <FilmOffer />}
         <section className={css.controls} onChange={() => select(null)}>
           <div>
             <div className={css.startTitle}>
@@ -633,6 +635,9 @@ function Walker({
               place={active.id === "L001" ? { ...active, coords: { lat: 52.1587506, lng: 4.4929145 } } : active}
               locale={locale}
             />
+          )}
+          {!returning && !closed && hasPaid && (
+            <FilmOffer key={active.id} id={active.id} name={active.name} />
           )}
           {!returning && !closed && <p className={css.story}>{taste?.description ?? active.shortDescription}</p>}
           {walk.family && !returning && !closed && (

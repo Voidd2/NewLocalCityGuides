@@ -1,5 +1,5 @@
-import { getLocationById } from "../data/locations";
 import { getLocationMediaManifest } from "../data/media-manifest";
+import { isLocationVideoPublished } from "../data/video-status";
 import { privateHeaders, privateJson } from "./private-response";
 
 type Media = { key: string; mime: string };
@@ -13,21 +13,19 @@ type MediaBucket = {
 
 // Only published, explicitly supported assets have a key. Never map arbitrary URL paths into R2.
 export function resolveMedia(id: string, name: string): Media | null {
-  const location = getLocationById(id);
-  if (!location) return null;
-  const prefix = `leiden/${id}/`;
-  if (location.audioGuide && name === `audio-${location.audioGuide.language}.mp3`) {
-    return { key: prefix + name, mime: "audio/mpeg" };
-  }
+  // The intro is a release in its own right, not a stop on the map.
+  if (!isLocationVideoPublished(id)) return null;
   const manifest = getLocationMediaManifest(id);
-  const video = manifest?.video;
-  if (video?.status !== "published") return null;
-  if (!manifest?.historicalAiAllowed && video.aiImpression) return null;
-  if (name === "video.mp4") return { key: prefix + name, mime: "video/mp4" };
+  if (id !== "WELCOME" && manifest?.video.status !== "published") return null;
+  if (manifest && !manifest.historicalAiAllowed && manifest.video.aiImpression) return null;
+  const key = `leiden/${id}/${name}`;
+  if (name === "video.mp4") return { key, mime: "video/mp4" };
+  if (name === "audio-en.mp3") return { key, mime: "audio/mpeg" };
+  if (name === "poster.webp") return { key, mime: "image/webp" };
   const locale = name.split(".")[0];
   if ((locale === "nl" || locale === "en" || locale === "de") &&
-      name === locale + ".vtt" && video.captions[locale] === "ready") {
-    return { key: prefix + name, mime: "text/vtt; charset=utf-8" };
+      name === locale + ".vtt" && (id === "WELCOME" || manifest?.video.captions[locale] === "ready")) {
+    return { key, mime: "text/vtt; charset=utf-8" };
   }
   return null;
 }
@@ -44,12 +42,20 @@ export function parseByteRange(value: string, size: number): ByteRange | null {
 
 export async function streamMedia(request: Request, bucket: MediaBucket, media: Media) {
   const metadata = await bucket.head(media.key);
-  if (!metadata || !metadata.size) return privateJson({ error: "media_unavailable" }, 404);
+  if (!metadata || !Number.isSafeInteger(metadata.size) || metadata.size <= 0) {
+    return privateJson({ error: "media_unavailable" }, 404);
+  }
   const { size, etag } = metadata;
+  if (!etag) return privateJson({ error: "media_unavailable" }, 503);
   const headers = new Headers(privateHeaders);
   headers.set("Content-Type", media.mime);
+  headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Accept-Ranges", "bytes");
-  const requested = request.method === "HEAD" ? null : request.headers.get("range");
+  headers.set("ETag", `"${etag}"`);
+  // Never splice a seek into an earlier version of a replaced recording.
+  const ifRange = request.headers.get("if-range");
+  const requested = request.method === "HEAD" || (ifRange !== null && ifRange !== headers.get("etag"))
+    ? null : request.headers.get("range");
   const range = requested === null ? undefined : parseByteRange(requested, size);
   if (range === null) {
     headers.set("Content-Range", `bytes */${size}`);
@@ -59,6 +65,6 @@ export async function streamMedia(request: Request, bucket: MediaBucket, media: 
   headers.set("Content-Length", String(range?.length ?? size));
   if (request.method === "HEAD") return new Response(null, { headers });
   const object = await bucket.get(media.key, { range, onlyIf: { etagMatches: etag } });
-  if (!object?.body) return privateJson({ error: "media_unavailable" }, 503);
+  if (!object?.body || object.etag !== etag) return privateJson({ error: "media_unavailable" }, 503);
   return new Response(object.body, { status: range ? 206 : 200, headers });
 }

@@ -9,7 +9,8 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { locales, type Locale } from "@/i18n/config";
+import { GuideFilm, filmDuration } from "./GuideFilm";
+import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
 import type { comparisonFor, playerFor } from "./display-media";
 import { parseStoryText } from "@/lib/story-format";
@@ -22,7 +23,7 @@ const secondary =
   "inline-flex min-h-12 items-center justify-center rounded-full border border-navy-800/20 bg-white px-6 py-3 text-sm font-bold text-navy-800 hover:border-navy-800";
 
 type View = "arrival" | "choices" | "audio" | "story" | "video";
-type GuideLocation = Pick<LocationData, "id" | "name" | "image" | "coords" | "audioGuide"> & {
+type GuideLocation = Pick<LocationData, "id" | "name" | "image" | "coords"> & {
   comparison: ReturnType<typeof comparisonFor>;
   player: ReturnType<typeof playerFor>;
 };
@@ -68,15 +69,7 @@ function Story({ text, location, locale }: { text: string; location: GuideLocati
   );
 }
 
-function GuideText({
-  location,
-  locale,
-  transcript = false,
-}: {
-  location: GuideLocation;
-  locale: Locale;
-  transcript?: boolean;
-}) {
+function GuideText({ location, locale }: { location: GuideLocation; locale: Locale }) {
   const copy = guideCopy[locale];
   const loading = useTranslations("common");
   const [text, setText] = useState("");
@@ -86,7 +79,7 @@ function GuideText({
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort("timeout"), 15000);
     let active = true;
-    const query = transcript ? "locale=en&kind=transcript" : "locale=" + locale;
+    const query = "locale=" + locale;
     fetch(`/api/premium/stories/${location.id}?${query}`, { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
         if (response.status === 401 || response.status === 403) {
@@ -95,7 +88,7 @@ function GuideText({
         }
         if (!response.ok) throw new Error();
         const body = await response.json();
-        if (active) setText(transcript ? body.voiceOver : body.readingText);
+        if (active) setText(body.readingText);
       })
       .catch(() => {
         if (active) setError("error");
@@ -106,7 +99,7 @@ function GuideText({
       controller.abort();
       clearTimeout(timeout);
     };
-  }, [attempt, locale, location.id, transcript]);
+  }, [attempt, locale, location.id]);
 
   if (error)
     return (
@@ -130,75 +123,7 @@ function GuideText({
       </div>
     );
   if (!text) return <p role="status">{loading("loading")}</p>;
-  if (transcript)
-    return (
-      <p lang="en" className="whitespace-pre-line leading-8">
-        {text}
-      </p>
-    );
   return <Story text={text} location={location} locale={locale} />;
-}
-
-function Player({ location, locale, video }: { location: GuideLocation; locale: Locale; video: boolean }) {
-  const base = `/api/premium/media/${location.id}/`;
-  const options = location.player;
-  const copy = guideCopy[locale];
-  const [error, setError] = useState(false);
-  if (error)
-    return (
-      <div role="alert" className="space-y-4 rounded-2xl bg-warm-100 p-5">
-        <p>{copy.error}</p>
-        <button className={secondary} onClick={() => setError(false)}>
-          {copy.retry}
-        </button>
-      </div>
-    );
-  if (video)
-    return (
-      <>
-        <video
-          className="aspect-video w-full rounded-2xl bg-navy-900"
-          src={base + "video.mp4"}
-          controls
-          playsInline
-          preload="metadata"
-          poster={options?.poster ?? undefined}
-          aria-label={location.name}
-          onError={() => setError(true)}
-        >
-          {locales.map(
-            (language) =>
-              options?.captions[language] === "ready" && (
-                <track
-                  key={language}
-                  kind="captions"
-                  src={base + language + ".vtt"}
-                  srcLang={language}
-                  label={{ nl: "Nederlands", en: "English", de: "Deutsch" }[language]}
-                  default={language === locale}
-                />
-              ),
-          )}
-        </video>
-        {options?.aiImpression && <p className="mt-3 text-sm text-gray-600">{copy.impression}</p>}
-      </>
-    );
-  return (
-    <>
-      <audio
-        className="w-full"
-        controls
-        preload="metadata"
-        src={base + "audio-en.mp3"}
-        aria-label={copy.audio}
-        onError={() => setError(true)}
-      />
-      <details className="mt-5">
-        <summary className="cursor-pointer py-3 font-bold text-navy-900">{copy.transcript}</summary>
-        <GuideText location={location} locale={locale} transcript />
-      </details>
-    </>
-  );
 }
 
 export function LocationExperience({ location, intro, details, hasStory }: Props) {
@@ -209,27 +134,12 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   const back = search.get("back") ?? "";
   const fromRoute = /^\/my-routes\/[a-zA-Z0-9-]{1,80}$/.test(back);
   const video = Boolean(location.player);
-  const [audio, setAudio] = useState(false);
   const walk = useTranslations("walk");
   const [view, setView] = useState<View>(() => {
     if (!fromRoute) return "arrival";
     if (search.get("view") === "video" && video) return "video";
     return search.get("view") === "story" && hasStory ? "story" : "choices";
   });
-  useEffect(() => {
-    if (!location.audioGuide || view !== "choices") return;
-    const controller = new AbortController();
-    fetch(`/api/premium/media/${location.id}/audio-en.mp3`, {
-      method: "HEAD",
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((response) => {
-        if (!controller.signal.aborted) setAudio(response.ok);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [location, view]);
 
   function open(next: View) {
     setView(next);
@@ -263,7 +173,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
       {view === "arrival" || view === "choices" ? (
         <>
           <p className="mb-5 text-base leading-7 text-navy-800/80">{intro}</p>
-          {view === "arrival" && (hasStory || video || audio) ? (
+          {view === "arrival" && (hasStory || video) ? (
             <>
               <p className="mb-4 text-sm">{copy.arrival}</p>
               <button className={primary + " w-full"} onClick={() => open("choices")}>
@@ -274,7 +184,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
             <div className="grid gap-3">
               {video && (
                 <button className={primary} onClick={() => open("video")}>
-                  {t("watchVideo")}
+                  {t("watchVideo")} · {filmDuration(location.player!.durationSeconds)}
                 </button>
               )}
               {hasStory && (
@@ -282,12 +192,12 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
                   {t("readStory")}
                 </button>
               )}
-              {audio && (
+              {video && (
                 <button className={secondary} onClick={() => open("audio")}>
                   {copy.audio}
                 </button>
               )}
-              {!video && !hasStory && !audio && <p>{copy.unavailable}</p>}
+              {!video && !hasStory && <p>{copy.unavailable}</p>}
             </div>
           )}
           <div className="mt-5 flex flex-wrap items-center gap-x-6 text-sm font-semibold">
@@ -303,7 +213,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
           {view === "story" ? (
             <GuideText location={location} locale={locale} />
           ) : (
-            <Player key={view} location={location} locale={locale} video={view === "video"} />
+            <GuideFilm key={view} id={location.id} name={location.name} audioOnly={view === "audio"} />
           )}
           <div className="flex flex-wrap gap-3">
             {fromRoute && (

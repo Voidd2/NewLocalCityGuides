@@ -1,7 +1,12 @@
-// Add an entry only after the private MP4 and all three subtitle tracks are ready.
-// The public manifest contains no playback URLs. See docs/backend-guide.md.
+import { filmLengths } from "./film-selection";
+
+// Build-time release switch. Media endpoints still verify a signed-in session on every request.
 export const publishedVideos: Partial<Record<string, {
   poster: string;
   durationSeconds: number;
   aiImpression: boolean;
-}>> = {};
+}>> = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1"
+  ? Object.fromEntries(Object.entries(filmLengths).map(([id, durationSeconds]) => [
+      id, { durationSeconds, poster: `/api/premium/media/${id}/poster.webp`, aiImpression: false },
+    ]))
+  : {};

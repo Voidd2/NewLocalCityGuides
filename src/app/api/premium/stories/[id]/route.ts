@@ -18,8 +18,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const story = getLocationStory(id);
   if (!story) return privateJson({ error: "story_unavailable" }, 404);
   if (query.get("kind") === "transcript") {
-    if (place.audioGuide?.language !== locale) return privateJson({ error: "not_found" }, 404);
-    return privateJson({ voiceOver: story.voiceOver[locale] });
+    // Transcripts come exclusively from the released film's private WebVTT.
+    return privateJson({ error: "not_found" }, 404);
   }
   return privateJson({ readingText: story.readingText[locale] });
 }

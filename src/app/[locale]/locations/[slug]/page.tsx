@@ -31,13 +31,13 @@ export default async function LocationPage({
   const place = getPublicEntityForLocation(location);
   const language = asLocale(locale);
 
-  const { id, name, image, coords, audioGuide } = location;
+  const { id, name, image, coords } = location;
   return (
     <PaywallGuard>
       <Suspense fallback={<LocationSkeleton />}>
         <LocationExperience
           key={id + language}
-          location={{ id, name, image, coords, audioGuide, player: playerFor(id), comparison: comparisonFor(id) }}
+          location={{ id, name, image, coords, player: playerFor(id), comparison: comparisonFor(id) }}
           intro={location.shortDescriptionLocalized[language]}
           details={place ? publicEntityPath(place) : "/map"}
           hasStory={Boolean(getLocationStory(id)?.readingText[language])}

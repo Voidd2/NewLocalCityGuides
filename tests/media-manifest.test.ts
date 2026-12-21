@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { locationMediaManifest } from "../src/data/media-manifest";
-import { selectedFilmIds } from "../src/data/film-selection";
+import { filmLengths, selectedFilmIds } from "../src/data/film-selection";
+import { leidenCircuit } from "../src/lib/walk-planner";
 import { locations } from "../src/data/locations";
 import { publishedVideos } from "../src/data/published-videos";
 import { isLocationVideoPlanned, isLocationVideoPublished } from "../src/data/video-status";
@@ -21,17 +22,23 @@ describe("media manifest", () => {
   it("covers every Leiden story location exactly once", () => {
     const ids = locationMediaManifest.map((entry) => entry.locationId);
     expect(ids).toEqual(locations.map((location) => location.id));
-    for (const id of Object.keys(publishedVideos)) expect(ids).toContain(id);
+    for (const id of Object.keys(publishedVideos)) if (id !== "WELCOME") expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(new Set(locationMediaManifest.map((entry) => entry.slug)).size).toBe(locationMediaManifest.length);
     expect(locationMediaManifest.map((entry) => entry.slug)).toEqual(locations.map((location) => location.slug));
   });
 
-  it("marks only the fourteen selected video locations as planned", () => {
+  it("covers the welcome film, every circuit stop and six additional stories", () => {
     const planned = locationMediaManifest
       .filter((entry) => entry.video.status === "planned")
       .map((entry) => entry.locationId);
-    expect(new Set(selectedFilmIds).size).toBe(14);
+    expect(new Set(selectedFilmIds).size).toBe(19);
+    expect(leidenCircuit).toHaveLength(13);
+    expect(selectedFilmIds).toEqual(expect.arrayContaining(leidenCircuit));
+    expect(selectedFilmIds.filter(id => !leidenCircuit.includes(id))).toEqual(["L009","L013","L022","L025","L032","L036"]);
+    expect(filmLengths.WELCOME).toBe(75);
+    expect(Object.values(filmLengths).reduce((a,b) => a+b, 0)).toBe(945);
+    expect(Object.keys(publishedVideos)).toEqual(process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1" ? Object.keys(filmLengths) : []);
     expect(planned).toEqual([...selectedFilmIds].sort().filter((id) => !publishedVideos[id]));
   });
 
@@ -50,11 +57,11 @@ describe("media manifest", () => {
   it("requires complete metadata before a video can be published", () => {
     for (const entry of locationMediaManifest) {
       if (entry.video.status === "filmed" || entry.video.status === "published") {
-        expect(entry.video.poster).toMatch(/^\/images\//);
+        expect(entry.video.poster).toBe(`/api/premium/media/${entry.locationId}/poster.webp`);
         expect(entry.video.durationSeconds).toBeGreaterThan(0);
       }
       if (entry.video.status === "published") {
-        expect(existsSync("public" + entry.video.poster)).toBe(true);
+        expect(existsSync("public" + entry.video.poster)).toBe(false);
         expect(entry.video.previewReady).toBe(false);
         if (!entry.historicalAiAllowed) expect(entry.video.aiImpression).toBe(false);
         expect(Object.values(entry.video.captions)).toEqual(["ready", "ready", "ready"]);

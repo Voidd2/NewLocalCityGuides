@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Headphones, Play, Subtitles } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { locales, type Locale } from "@/i18n/config";
+import { publishedVideos } from "@/data/published-videos";
+import { isLocationVideoPublished } from "@/data/video-status";
+import { guideCopy } from "./guide-copy";
+import { filmCopy } from "./film-copy";
+
+const labels = {
+  nl: { captions: "Ondertiteling", off: "Uit", voice: "Engelse stem", failed: "Ondertitels niet beschikbaar." },
+  en: { captions: "Subtitles", off: "Off", voice: "English audio", failed: "Subtitles unavailable." },
+  de: { captions: "Untertitel", off: "Aus", voice: "Englischer Ton", failed: "Keine Untertitel verfügbar." },
+};
+const languages = { nl: "Nederlands", en: "English", de: "Deutsch" };
+
+export function filmDuration(seconds: number) {
+  return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+}
+
+type FilmProps = { id: string; name: string; audioOnly?: boolean };
+
+export function GuideFilm({ id, name, audioOnly = false }: FilmProps) {
+  const locale = useLocale() as Locale;
+  const copy = guideCopy[locale];
+  const [failed, setFailed] = useState(false);
+  if (!isLocationVideoPublished(id)) return null;
+  if (failed) return (
+    <div role="alert" className="space-y-2 rounded-2xl bg-warm-100 p-4">
+      <p>{copy.error}</p>
+      <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
+    </div>
+  );
+  return <Playback key={id} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
+}
+
+function Playback({ id, name, audioOnly, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
+  const [language, setLanguage] = useState<Locale | "off">(locale);
+  const [line, setLine] = useState("");
+  const [started, setStarted] = useState(false);
+  const [transcript, setTranscript] = useState("");
+  const [missing, setMissing] = useState(false);
+  const track = useRef<HTMLTrackElement>(null);
+  const base = `/api/premium/media/${id}/`;
+  const film = publishedVideos[id]!;
+  const t = labels[locale];
+  const copy = guideCopy[locale];
+
+  // Let the browser time and parse WebVTT. Keep captions clear of titles in the picture.
+  // Native fullscreen players take over rendering when the separate strip is out of view.
+  useEffect(() => {
+    const element = track.current;
+    const media = element?.parentElement;
+    if (!element || !media) return;
+    const text = element.track;
+    const read = () => {
+      const current = text.activeCues?.[0] as VTTCue | undefined;
+      setLine(text.mode === "hidden" ? current?.text.replace(/\s+/g, " ") ?? "" : "");
+    };
+    const mode = (event?: Event) => {
+      const fullscreen = document.fullscreenElement === media || event?.type === "webkitbeginfullscreen";
+      text.mode = fullscreen && !audioOnly ? "showing" : "hidden";
+      read();
+    };
+    const loaded = () => {
+      if (audioOnly && text.cues) {
+        setTranscript(Array.from(text.cues, cue => (cue as VTTCue).text).join(" ").replace(/\s+/g, " "));
+      }
+      read();
+    };
+    mode();
+    if (element.readyState === 2) loaded();
+    element.addEventListener("load", loaded);
+    text.addEventListener("cuechange", read);
+    document.addEventListener("fullscreenchange", mode);
+    media.addEventListener("webkitbeginfullscreen", mode);
+    media.addEventListener("webkitendfullscreen", mode);
+    return () => {
+      element.removeEventListener("load", loaded);
+      text.removeEventListener("cuechange", read);
+      document.removeEventListener("fullscreenchange", mode);
+      media.removeEventListener("webkitbeginfullscreen", mode);
+      media.removeEventListener("webkitendfullscreen", mode);
+    };
+  }, [audioOnly, language]);
+
+  if (audioOnly) return (
+    <div>
+      <audio controls preload="none" className="w-full" aria-label={name + " · " + copy.audio}
+        src={base + "audio-en.mp3"} onError={onError}>
+        <track kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} onError={() => setMissing(true)} />
+      </audio>
+      {missing ? <p>{t.failed}</p> : transcript && (
+        <details className="mt-2">
+          <summary className="cursor-pointer py-3 font-bold">{copy.transcript}</summary>
+          <p lang="en" className="leading-8">{transcript}</p>
+        </details>
+      )}
+    </div>
+  );
+  return (
+    <div>
+      <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
+        <video playsInline controls preload="none" className="block aspect-video w-full" onPlay={() => setStarted(true)}
+          poster={film.poster} src={base + "video.mp4"} aria-label={name} onError={onError}>
+          {language !== "off" && <track key={language} ref={track} kind="captions" label={languages[language]}
+            src={base + language + ".vtt"} srcLang={language} onError={() => setMissing(true)} />}
+        </video>
+        {language !== "off" && <div lang={missing ? locale : language}
+          className="flex min-h-[5.25rem] items-center justify-center px-3 py-2 text-center text-base leading-snug sm:min-h-[4.25rem] sm:text-lg">
+          {missing ? t.failed : line || (!started && <span aria-hidden="true" className="text-sm text-white/85">{name} · {filmDuration(film.durationSeconds)}</span>)}
+        </div>}
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-sm font-semibold text-navy-800">
+        <span className="flex items-center gap-1.5"><Headphones size={16} aria-hidden />{t.voice}</span>
+        <label className="flex items-center gap-1">
+          <Subtitles size={18} aria-hidden />
+          <select aria-label={t.captions} className="min-h-11 cursor-pointer bg-transparent px-1" value={language}
+            onChange={(event) => {
+              setLine("");
+              setMissing(false);
+              setLanguage(event.target.value as Locale | "off");
+            }}>
+            {locales.map(lang => <option value={lang} key={lang}>{languages[lang]}</option>)}
+            <option value="off">{t.off}</option>
+          </select>
+        </label>
+      </div>
+      {film.aiImpression && <p className="text-sm text-gray-600">{copy.impression}</p>}
+    </div>
+  );
+}
+
+// Only mount a player after an explicit request. Closing it also stops audio.
+export function FilmOffer({ id = "WELCOME", name }: { id?: string; name?: string }) {
+  const locale = useLocale() as Locale;
+  const t = useTranslations("location");
+  const [open, setOpen] = useState(false);
+  const film = publishedVideos[id];
+  if (!film) return null;
+  const title = name ?? filmCopy[locale].welcome;
+  return (
+    <div className="mb-4 max-w-xl rounded-2xl border border-navy-800/15 bg-white text-navy-900">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-bold">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white">
+          <Play size={16} fill="currentColor" aria-hidden />
+        </span>
+        <span className="flex-1">{name ? t("watchVideo") : title}</span>
+        <span className="font-medium tabular-nums">{filmDuration(film.durationSeconds)}</span>
+        <ChevronDown size={18} className={open ? "rotate-180" : ""} aria-hidden />
+      </button>
+      {open && <div className="px-2 pb-1"><GuideFilm id={id} name={title} /></div>}
+    </div>
+  );
+}

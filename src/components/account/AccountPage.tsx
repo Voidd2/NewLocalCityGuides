@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useRouter, Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
+import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 
 export function AccountPage() {
   const router = useRouter();
@@ -53,6 +54,7 @@ export function AccountPage() {
         </div>
       </div>
 
+      <FilmLibraryLink />
       {hasPaid ? (
         <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-4 flex items-center gap-3">
           <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5 text-green-600 shrink-0">

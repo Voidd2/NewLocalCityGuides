@@ -4,6 +4,7 @@ import { archivalImages } from "@/data/archival-images";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
 import { WeeklyHours } from "@/components/ontdek/WeeklyHours";
 import { SeenButton } from "@/components/location/SeenButton";
+import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { TastingHours } from "@/components/planner/TastingHours";
 import { isTastingStop } from "@/data/tastings";
 import Image from "next/image";
@@ -153,11 +154,11 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
       <section className="guide-band">
         <div>
           <h2>{t("nav.cityGuide")}</h2>
-          <p>
-            {entity.videoPlanned && !isLocationVideoPublished(entity.sourceId)
-              ? t("walk.videoNote")
-              : t("walk.routesIntro")}
-          </p>
+          {isLocationVideoPublished(entity.aliasOf ?? entity.sourceId) ? (
+            <FilmLibraryLink id={entity.aliasOf ?? entity.sourceId} />
+          ) : (
+            <p>{t(entity.videoPlanned ? "walk.videoNote" : "walk.routesIntro")}</p>
+          )}
         </div>
         <EntityMemberPanel
           id={entity.sourceId}

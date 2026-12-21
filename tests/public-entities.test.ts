@@ -1,4 +1,4 @@
-import {firstFilmIds,selectedFilmIds} from "../src/data/film-selection";
+import { selectedFilmIds } from "../src/data/film-selection";
 import { describe, expect, it } from "vitest";
 import { publicEntities, publicEntityPath } from "../src/data/public-entities";
 import { localSpots } from "../src/data/local-spots";
@@ -30,7 +30,7 @@ describe("public entity SEO registry", () => {
   it("only marks the editorial film selection as planned", () => {
     const ids = publicEntities.filter((entity) => entity.videoPlanned).map((entity) => entity.sourceId).sort();
     expect(ids).toEqual([...selectedFilmIds].sort());
-    expect(ids).toHaveLength(14);
-    expect(firstFilmIds).toHaveLength(7);
+    expect(ids).toHaveLength(19);
+    expect(ids).not.toContain("WELCOME");
   });
 });

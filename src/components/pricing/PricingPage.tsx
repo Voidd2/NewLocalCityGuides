@@ -7,10 +7,13 @@ import { publicRoutePreviews } from "@/data/public-route-seo";
 import { formatGuidePrice } from "@/lib/product";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { isLocationVideoPublished } from "@/data/video-status";
+import { filmCopy } from "@/components/location/film-copy";
+import type { Locale } from "@/i18n/config";
 
 export function PricingPage({ count }: { count: number }) {
   const t = useTranslations();
-  const locale = useLocale();
+  const locale = useLocale() as Locale;
   const { isLoggedIn, hasPaid } = useAuth();
   return (
     <div className="walk-wrap guide-page pricing-guide">
@@ -53,7 +56,11 @@ export function PricingPage({ count }: { count: number }) {
               </li>
             ))}
           </ul>
-          <p>{t("walk.videoNote")}</p>
+          {isLocationVideoPublished("WELCOME") ? (
+            <p>{filmCopy[locale].note}{" "}
+              <Link href="/films" className="font-bold underline">{filmCopy[locale].explore}</Link>
+            </p>
+          ) : <p>{t("walk.videoNote")}</p>}
           <p>{t("tickets.a1")}</p>
           {!isLoggedIn && (
             <Link href="/login" className="walk-text-link mt-3">

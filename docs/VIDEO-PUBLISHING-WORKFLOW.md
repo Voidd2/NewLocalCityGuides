@@ -1,6 +1,6 @@
 # Video publiceren
 
-De actuele stappen voor een besloten MP4 met ondertitels staan in [de beheerhandleiding](backend-guide.md). De speler gebruikt de privéopslag van Cloudflare R2. Een betaald account krijgt na controle toegang via de website.
+De actuele stappen voor een besloten MP4 met ondertitels staan in [de beheerhandleiding](backend-guide.md). De speler gebruikt de privéopslag van Cloudflare R2. Elke ingelogde gebruiker kan de vrijgegeven films en audiogidsen afspelen. Voor de volledige wandeling en de geschreven verhalen blijft een betaald account nodig.
 
 - Bewaar de master buiten Git en buiten de openbare bestanden. Gebruik de vaste locatiecode van de gids.
 - Controleer de tekst, het geluid, de poster en de ondertitels in alle drie de talen. Vermeld een historische AI-impressie als zodanig. Zie de uitzonderingen in de handleiding.

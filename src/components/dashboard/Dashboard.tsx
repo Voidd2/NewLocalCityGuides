@@ -9,6 +9,7 @@ import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
 import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
 import { RouteCards } from "@/components/routes/RouteCards";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
+import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { guideCopy } from "@/components/location/guide-copy";
 
 export function Dashboard() {
@@ -74,6 +75,7 @@ export function Dashboard() {
       </div>
       <Link className="walk-button" href={`/my-routes/${active.id}`}>{copy.resume} <ArrowRight size={17} /></Link>
     </div>}
+    <FilmLibraryLink />
     {!hasPaid && <div className="guide-band">
       <div><h2>{t("dashboard.noPackage")}</h2><p>{t("walk.priceNote")}</p></div>
       <Link className="walk-button" href="/pricing">{t("dashboard.viewPackage")} <ArrowRight size={17} /></Link>

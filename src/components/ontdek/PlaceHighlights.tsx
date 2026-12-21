@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
+import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { archivalImages } from "@/data/archival-images";
 import { ticketFor } from "@/data/affiliate-offers";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
@@ -86,6 +87,7 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
             <Link href={index < 0 ? "/sample" : sampleLink(index)} className="walk-button">
               {t("sample.try")} <ArrowRight size={18} />
             </Link>
+            <FilmLibraryLink id={id} />
           </div>
         </section>
         {entity.image && <div className="detail-photo">

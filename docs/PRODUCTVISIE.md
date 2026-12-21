@@ -1,6 +1,6 @@
 # CityWalkStories | productkeuzes van Lucas
 
-Laatste afstemming op 20 december 2026. Lees dit document bij een volgende werksessie. Lokale code, een productie-uitrol en een gecontroleerde wandeling op straat hebben elk hun eigen status.
+Laatste afstemming op 21 december 2026. Lees dit document bij een volgende werksessie. Lokale code, een productie-uitrol en een gecontroleerde wandeling op straat hebben elk hun eigen status.
 
 ## Wat de bezoeker moet kunnen
 
@@ -30,6 +30,6 @@ Lucas heeft de toekomstige aanwezigheid op Tripadvisor geregeld. Voeg de geverif
 
 ## Films
 
-De [keuze van 14 films](FILMKEUZE.md) begint bij de Waag. Lucas produceert de films zelf in zijn andere programma. Maak overdraagbare stukken per locatie-ID met kijkrichting, zichtbaar detail, historische context, scènes, gesproken tekst, timing, beeldbeperkingen en controlepunten. Geen automatische weergave tijdens het lopen. Toon een afspeelknop alleen voor gecontroleerde en gepubliceerde media. Houd nu een tekstversie beschikbaar. Markeer historische reconstructies eerlijk en maak geen fictief archiefbewijs.
+De definitieve selectie omvat een welkomstfilm, dertien haltes van de rondwandeling en zes extra verhalen. De gids toont de films op verzoek. Iedereen met een ingelogd account mag de vrijgegeven films en audiogidsen bekijken en beluisteren, ook zonder aankoop. De volledige routes, leesteksten en kinderopdrachten blijven voor gebruikers met gidsrechten. De bibliotheek staat onder `/nl/films` en is ook beschikbaar in het Engels en Duits. Gebruik één Engelse vertelstem met Nederlandse, Engelse en Duitse ondertiteling. Volg voor de vaste codes de indeling van het laatste aangeleverde pakket. De [eerdere filmkeuze](FILMKEUZE.md) is de oorspronkelijke productieplanning.
 
 Videobronnen gaan uitsluitend privé naar Lucas met de maker of uitgever, bronlink, tijdcodes en bekende voorwaarden. Geen credits in beeld, gesproken tekst, ondertitels of publicatietekst. Lucas beslist hoe hij met publicatievoorwaarden omgaat. Sluit materiaal uit zolang de gewenste toepassing niet is vrijgegeven. De lokale overdracht staat onder `output/videoplan` en hoort buiten Git en de publieke website. Zie [publicatie van media](VIDEO-PUBLISHING-WORKFLOW.md).

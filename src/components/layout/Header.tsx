@@ -6,12 +6,13 @@ import { ChevronDown, Globe2, LockKeyhole, Menu, UserRound, X } from "lucide-rea
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Wordmark } from "@/components/brand/Wordmark";
+import { isLocationVideoPublished } from "@/data/video-status";
 
 export function Header() {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError } = useAuth();
   const [open, setOpen] = useState<"lang" | "menu" | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -77,6 +78,7 @@ export function Header() {
   ];
   const menuLinks = [
     ...links,
+    ...(isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
     ["/#how", t("home.howItWorks")],
     ...(hasPaid ? [["/ontdek?category=saved", t("walk.saved")]] : []),
     ["/sample", t("sample.try")],

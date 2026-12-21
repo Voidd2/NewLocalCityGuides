@@ -32,7 +32,13 @@ vi.mock("@/data/stories", () => ({
 }));
 vi.mock("next/server", () => ({ connection: vi.fn(async () => {}) }));
 
-const env = vi.hoisted(() => ({ CWS_AUTH_DB: {} }));
+const env = vi.hoisted(() => ({
+  CWS_AUTH_DB: {},
+  CWS_MEDIA: {
+    head: async () => ({ etag: "release", size: 64 }),
+    get: async () => ({ etag: "release", size: 64, body: new Response(new Uint8Array(64)).body }),
+  },
+}));
 const store = vi.hoisted(() => new Map<string, {value: string; maxAge: number}>());
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: async () => ({ env }) }));
 vi.mock("next/headers", () => ({
@@ -81,15 +87,32 @@ describe("session route compatibility", () => {
   const place = { params: Promise.resolve({ id: "L001" }) };
   const file = { params: Promise.resolve({ id: "L001", name: "audio-en.mp3" }) };
   const storyUrl = "https://local.test/api/premium/stories/L001?locale=nl";
+  const transcriptUrl = "https://local.test/api/premium/stories/L001?locale=en&kind=transcript";
   const mediaUrl = "https://local.test/api/premium/media/L001/audio-en.mp3";
+  async function expectMedia(session: "valid" | 401 | 503) {
+    const responses = await Promise.all([
+      mediaHead(new Request(mediaUrl, { method: "HEAD" }), file),
+      media(new Request(mediaUrl, { headers: { Range: "bytes=0-63" } }), file),
+      ...["video.mp4", "audio-en.mp3", "poster.webp", "nl.vtt"].map((name) =>
+        media(new Request("https://local.test/api/premium/media/WELCOME/" + name, {
+          headers: { Range: "bytes=0-63" },
+        }), { params: Promise.resolve({ id: "WELCOME", name }) })),
+    ]);
+    for (const [index, response] of responses.entries()) {
+      const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+      const expected = session === "valid" ? (released ? (index ? 206 : 200) : 404) : session;
+      expect(response.status).toBe(expected);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      if (!response.ok) expect(await response.json()).toEqual({ error: expect.any(String) });
+    }
+  }
   async function expectDenied(expected: 401 | 403 | 503) {
     expect(await hasGuideAccess()).toBe(false);
+    await expectMedia(expected === 403 ? "valid" : expected);
     const responses = await Promise.all([
       routes(),
       story(new Request(storyUrl), place),
-      story(new Request(storyUrl.replace("nl", "en") + "&kind=transcript"), place),
-      media(new Request(mediaUrl, { headers: { Range: "bytes=0-63" } }), file),
-      mediaHead(new Request(mediaUrl, { method: "HEAD" }), file),
+      story(new Request(transcriptUrl), place),
       progress(),
       saveProgress(new Request("https://local.test/api/premium/progress", { method: "PUT" })),
     ]);
@@ -101,7 +124,7 @@ describe("session route compatibility", () => {
     expect((await (await premiumStatus()).json()).hasPaid).toBe(false);
   }
 
-  it("uses the same current D1 grant for pages and private APIs, even with no checkout configured", async () => {
+  it("lets all signed-in accounts watch films while the guide still requires a current D1 grant", async () => {
     await expectDenied(401);
     const credentials = { ...user, password: crypto.randomUUID(), has_paid: 1 };
     const made = await register(post("register", credentials));
@@ -114,6 +137,10 @@ describe("session route compatibility", () => {
 
     db.exec("UPDATE users SET has_paid = 1");
     expect(await hasGuideAccess()).toBe(true);
+    await expectMedia("valid");
+    const retiredTranscript = await story(new Request(transcriptUrl), place);
+    expect(retiredTranscript.status).toBe(404);
+    expect(await retiredTranscript.json()).toEqual({ error: "not_found" });
     expect((await (await status()).json()).user.hasPaid).toBe(true);
     for (const response of [await routes(), await story(new Request(storyUrl), place)]) {
       expect(response.status).toBe(200);
@@ -215,6 +242,9 @@ describe("session route compatibility", () => {
 describe("mobile session transitions", () => {
   it("returns to the requested internal guide page or the dashboard", () => {
     expect(loginDestination("/nl/plan?start=L023")).toBe("/plan?start=L023");
+    expect(loginDestination("/en/films?film=L023")).toBe("/films?film=L023");
+    expect(loginDestination("/films")).toBe("/films");
+    expect(loginDestination("/films?film=L023&next=/other")).toBe("/dashboard");
     expect(loginDestination("/routes/centrum-route")).toBe("/routes/centrum-route");
     expect(loginDestination("/map")).toBe("/map");
     for (const next of [null, "//elsewhere.test", "https://elsewhere.test", "/login", "/api/premium/routes",

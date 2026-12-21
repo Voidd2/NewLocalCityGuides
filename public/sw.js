@@ -52,7 +52,7 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname === "/sw.js") return;
   if (url.pathname.startsWith("/api/") || request.headers.has("Range")) return;
-  if (/^\/(nl|en|de)\/(account|dashboard|locations|login|my-routes|map|plan|ontdek|leiden|routes)(\/|$)/.test(url.pathname)) return;
+  if (/^\/(nl|en|de)\/(account|dashboard|films|locations|login|my-routes|map|plan|ontdek|leiden|routes)(\/|$)/.test(url.pathname)) return;
   if (request.headers.has("RSC") || url.searchParams.has("_rsc")) return;
 
   if (url.pathname === "/routing/leiden.json") {
