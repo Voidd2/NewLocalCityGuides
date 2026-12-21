@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ticketOrder } from "../src/data/affiliate-offers";
-import { entrances, journeyUrl, timeLabel, visitJourney, type Timetable } from "../src/lib/visit-journey";
+import { entrances, journeyUrl, nsJourneyUrl, nsStartingPoints, sameEntrance, timeLabel, visitJourney, type Timetable } from "../src/lib/visit-journey";
 import type { LiveFeed } from "../src/lib/live-departure";
 import { WalkingNetwork } from "../src/lib/walking-network";
 
@@ -10,6 +10,57 @@ const timetables: Timetable[] = JSON.parse(readFileSync("public/routing/leiden-b
 const from = entrances.L001.coords;
 const to = entrances.L029.coords;
 const holiday = new Date("2026-12-22T09:00:00Z");
+
+describe("pre-filled NS journey planner", () => {
+  const params = (link: string) => new URLSearchParams(new URL(link).hash.slice(3));
+
+  it("opens current door-to-door advice from De Burcht to Naturalis without fixing a date or time", () => {
+    const url = nsJourneyUrl("L029", "L001", "nl");
+    expect(url.startsWith("https://www.ns.nl/reisplanner/#/?")).toBe(true);
+    expect(Object.fromEntries(params(url))).toEqual({
+      vertrek: "52.1587506,4.4929145", vertrektype: "adres", vertreklabel: "De Burcht, Leiden",
+      aankomst: "52.164899,4.473367", aankomsttype: "adres", aankomstlabel: "Naturalis, Leiden",
+      type: "vertrek", firstMileModality: "PUBLIC_TRANSPORT", lastMileModality: "PUBLIC_TRANSPORT",
+    });
+  });
+
+  it("uses a station start and English planner for international visitors", () => {
+    for (const locale of ["en", "de"] as const) {
+      const url = nsJourneyUrl("S012", "station", locale);
+      expect(url.startsWith("https://www.ns.nl/en/journeyplanner/#/?")).toBe(true);
+      expect(url).toContain("vertrek=Leiden%20Centraal");
+      expect(params(url).get("vertrektype")).toBe("treinstation");
+      expect(params(url).get("aankomstlabel")).toMatch(/, Oegstgeest$/);
+    }
+  });
+
+  it("leaves the origin blank for GPS, unknown places or the same entrance", () => {
+    for (const [destination, origin] of [["L029", ""], ["L029", "52.11,4.4"], ["L029", "__proto__"],
+      ["L001", "L001"], ["L010", "L032"], ["L006", "L030"]]) {
+      const fields = params(nsJourneyUrl(destination, origin, "nl"));
+      expect(fields.has("aankomst")).toBe(true);
+      expect([...fields.keys()].some(key => key.startsWith("vertrek"))).toBe(false);
+    }
+    expect(() => nsJourneyUrl("unknown", "station", "nl")).toThrow("Unknown NS destination");
+  });
+
+  it("offers three distinct valid starting points and suggests only public places near GPS", () => {
+    expect(nsStartingPoints("L029")).toEqual(["station", "L001", "L023"]);
+    const fix = { lat: 52.158986, lng: 4.49243 };
+    expect(nsStartingPoints("L029", fix)[0]).toBe("L001");
+    expect(nsStartingPoints("L029", { lat: 51, lng: 1 })).toEqual(nsStartingPoints("L029"));
+    for (const dest of ticketOrder) {
+      const starts = nsStartingPoints(dest, fix);
+      expect(new Set(starts).size).toBe(3);
+      for (const start of starts) {
+        expect(sameEntrance(dest, start)).toBe(false);
+        const link = nsJourneyUrl(dest, start, "nl");
+        expect(params(link).get("vertrek")).toBeTruthy();
+        expect(link).not.toContain(String(fix.lat));
+      }
+    }
+  });
+});
 
 describe("routes to Leiden museums and ticket entrances", () => {
   it("covers the ticket shelf and routes to entrances rather than building centres", () => {
@@ -72,6 +123,15 @@ describe("routes to Leiden museums and ticket entrances", () => {
     expect(journey?.bus).toMatchObject({
       serviceDay: "2027-01-05", exit: { name: "Darwinweg/Naturalis" }, line: "9", leaves: 675, arrives: 677,
     });
+  });
+
+  it("distinguishes skipped local searches from searches without a direct bus", () => {
+    const night = new Date("2026-12-21T23:15:00Z");
+    expect(visitJourney(from, to, graph, timetables, night)).toMatchObject({ walk: 27, skippedSearch: "overnight" });
+    expect(visitJourney(from, from, graph, timetables, holiday)?.skippedSearch).toBe("shortWalk");
+    expect(visitJourney(from, to, graph, [], holiday)?.skippedSearch).toBe("noSchedule");
+    expect(visitJourney(from, to, graph, timetables, new Date("2028-07-12T10:00:00Z"))?.skippedSearch).toBe("noSchedule");
+    expect(visitJourney(from, to, graph, timetables, holiday)?.skippedSearch).toBeUndefined();
   });
 
   it("does not invent a bus outside coverage or when service data has expired", () => {

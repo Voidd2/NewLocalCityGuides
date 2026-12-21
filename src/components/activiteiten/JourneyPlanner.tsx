@@ -2,66 +2,84 @@
 
 import { useLocale } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
-import { ArrowUpRight, BusFront, Footprints, LocateFixed, MapPin, X } from "lucide-react";
+import { ArrowUpRight, BusFront, Clock3, Footprints, LocateFixed, MapPin, X } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { isFreshFix, oneTimePosition } from "@/lib/guide-navigation";
 import { useAuth } from "@/lib/auth-context";
 import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import type { GeoPoint } from "@/lib/route-engine";
-import { entrances, journeyUrl, visitJourney, timeLabel, type BusTrip, type Timetable, type VisitJourney } from "@/lib/visit-journey";
+import { entrances, journeyUrl, nsJourneyUrl, nsStartingPoints, sameEntrance, visitJourney, timeLabel, type BusTrip, type Timetable, type VisitJourney } from "@/lib/visit-journey";
 import { watchDepartures } from "@/lib/live-departure";
 import styles from "./JourneyPlanner.module.css";
 
 const copy = {
   nl: {
     label: "Bus of lopen", close: "Sluiten", gps: "Gebruik mijn locatie", manual: "Of kies je vertrekpunt",
-    help: "Je locatie blijft op je telefoon. In de kaartenapp kun je ook een adres invullen.",
-    denied: "Geen nauwkeurige locatie. Kies een plek of vul je vertrekadres in de kaartenapp in.",
-    loading: "Route zoeken…", outside: "Hier is geen lokale route beschikbaar. Probeer de kaarten hieronder.",
-    walk: "Lopen", quicker: "Lopen is sneller", transit: "Actuele OV-routes", apple: "Apple Kaarten",
+    help: "Je gps-locatie blijft op je telefoon.",
+    denied: "Geen nauwkeurige locatie. Kies een plek of vul bij NS je vertrekadres in.",
+    loading: "Route zoeken…", outside: "Buiten het wandelgebied. Kies bij NS je vertrekpunt.",
+    walk: "Lopen", walkLink: "Looproute openen", quicker: "Lopen is sneller", transit: "OV in je kaartenapp", apple: "Apple Kaarten",
     via: "richting", to: "min lopen naar", leave: "Instappen", exit: "Uitstappen", lastWalk: "min lopen tot de ingang",
-    planned: "Geplande tijden van Qbuzz. Meer verbindingen vind je in de kaartenapp.",
-    checking: "Vertrek controleren…", missing: "Geen actuele vertrektijd. Controleer je reis in de kaartenapp.",
+    planned: "Geplande tijden van Qbuzz.",
+    checking: "Vertrek controleren…", missing: "Controleer je vertrektijd bij NS.",
     cancelled: "Een bus valt uit. We tonen de overige opties.", skipped: "Een bus slaat je halte over. We tonen de overige opties.",
     timing: "We hebben de route aangepast omdat de vertrektijd is veranderd.",
     expected: "Verwacht vertrek", updated: "Bijgewerkt", scheduled: "Gepland vertrek",
     error: "De route kon niet worden geladen.", retry: "Opnieuw proberen",
     offline: "De busdienstregeling kon niet worden geladen.", refresh: "Vernieuw je locatie om vanaf hier te plannen.",
-    noBus: "Geen geschikte directe bus gevonden. Bekijk hieronder andere verbindingen.",
+    noBus: "Bekijk bij NS ook routes met overstap en latere ritten.",
+    overnight: "Tussen 00.00 en 04.00 uur vind je de bustijden bij NS.",
+    noSchedule: "Bekijk de actuele dienstregeling bij NS.",
+    ns: "NS Reisplanner", times: "Bekijk tijden bij NS", from: "Vertrektijden vanaf",
+    other: "Ander vertrekpunt bij NS", useLocation: "Mijn locatie kiezen bij NS",
+    locationHelp: "Tik bij NS op ‘Van’ en kies ‘Huidige locatie’.",
+    viaStation: "Via Leiden Centraal? Neem de uitgang aan de LUMC-zijde en volg de borden naar Naturalis.",
     stop: "Loop naar de bushalte", onward: "Van de uitstaphalte naar de ingang", last: "Laatst bekeken ticket", hide: "Verbergen", approx: "ca.",
   },
   en: {
     label: "Bus or walk", close: "Close", gps: "Use my location", manual: "Or choose where to start",
-    help: "Your location stays on your phone. You can also enter a starting address in your maps app.",
-    denied: "No accurate location. Choose a place or enter a starting address in your maps app.",
-    loading: "Finding a route…", outside: "No local route available here. Try the maps below.",
-    walk: "Walk", quicker: "Walking is faster", transit: "Current public transport routes", apple: "Apple Maps",
+    help: "Your GPS location stays on your phone.",
+    denied: "No accurate location. Choose a place or enter your starting address on NS.",
+    loading: "Finding a route…", outside: "Outside the walking area. Choose your starting point on NS.",
+    walk: "Walk", walkLink: "Open walking directions", quicker: "Walking is faster", transit: "Public transport in your maps app", apple: "Apple Maps",
     via: "towards", to: "min walk to", leave: "Board", exit: "Get off", lastWalk: "min walk to the entrance",
-    planned: "Scheduled Qbuzz times. Check your maps app for more connections.",
-    checking: "Checking departure…", missing: "No live departure time. Check your trip in your maps app.",
+    planned: "Scheduled Qbuzz times.",
+    checking: "Checking departure…", missing: "Check your departure time on NS.",
     cancelled: "A cancelled bus has been excluded.", skipped: "A bus skipping your stop has been excluded.",
     timing: "A bus is no longer suitable because its departure time changed.",
     expected: "Expected departure", updated: "Updated", scheduled: "Scheduled departure",
     error: "The route could not be loaded.", retry: "Try again",
     offline: "The bus timetable could not be loaded.", refresh: "Update your location to plan from here.",
-    noBus: "No suitable direct bus found. Check other connections below.",
+    noBus: "Check NS for later departures and routes with transfers.",
+    overnight: "For buses between midnight and 4 am, check the NS planner.",
+    noSchedule: "Check NS for the current timetable.",
+    ns: "NS Journey Planner", times: "Check times on NS", from: "See departures from",
+    other: "Other starting point on NS", useLocation: "Choose my location on NS",
+    locationHelp: "On NS, tap ‘From’ and select your current location.",
+    viaStation: "Going via Leiden Centraal? Take the LUMC exit and follow the signs to Naturalis.",
     stop: "Walk to the bus stop", onward: "Walk from your last stop to the entrance", last: "Last ticket viewed", hide: "Hide", approx: "about",
   },
   de: {
     label: "Bus oder zu Fuß", close: "Schließen", gps: "Standort verwenden", manual: "Oder Startpunkt wählen",
-    help: "Dein Standort bleibt auf deinem Gerät. In der Karten-App kannst du auch eine Startadresse angeben.",
-    denied: "Kein genauer Standort. Wähle einen Ort oder gib die Startadresse in der Karten-App ein.",
-    loading: "Route wird gesucht…", outside: "Keine lokale Route verfügbar. Nutze eine der Karten unten.",
-    walk: "Zu Fuß", quicker: "Zu Fuß geht es schneller", transit: "Aktuelle Bus- und Bahnverbindungen", apple: "Apple Karten",
+    help: "Dein GPS-Standort bleibt auf deinem Gerät.",
+    denied: "Kein genauer Standort. Wähle einen Ort oder gib die Startadresse bei NS ein.",
+    loading: "Route wird gesucht…", outside: "Außerhalb des Wandergebiets. Wähle deinen Startpunkt bei NS.",
+    walk: "Zu Fuß", walkLink: "Fußweg anzeigen", quicker: "Zu Fuß geht es schneller", transit: "ÖPNV in deiner Karten-App", apple: "Apple Karten",
     via: "Richtung", to: "Min. zu Fuß bis", leave: "Einsteigen", exit: "Aussteigen", lastWalk: "Min. zu Fuß zum Eingang",
-    planned: "Fahrplan von Qbuzz. Weitere Verbindungen findest du in der Karten-App.",
-    checking: "Abfahrt wird geprüft…", missing: "Keine aktuelle Abfahrtszeit. Prüfe die Fahrt in deiner Karten-App.",
+    planned: "Fahrplan von Qbuzz.",
+    checking: "Abfahrt wird geprüft…", missing: "Prüfe deine Abfahrtszeit bei NS.",
     cancelled: "Eine ausgefallene Fahrt wurde ausgeschlossen.", skipped: "Eine Fahrt ohne Halt an deiner Haltestelle wurde ausgeschlossen.",
     timing: "Eine Verbindung entfällt wegen einer geänderten Abfahrtszeit.",
     expected: "Erwartete Abfahrt", updated: "Stand", scheduled: "Geplante Abfahrt",
     error: "Die Route konnte nicht geladen werden.", retry: "Erneut versuchen",
     offline: "Der Busfahrplan konnte nicht geladen werden.", refresh: "Aktualisiere deinen Standort, um von hier aus zu planen.",
-    noBus: "Kein passender direkter Bus gefunden. Prüfe unten weitere Verbindungen.",
+    noBus: "Bei NS findest du auch spätere Fahrten und Verbindungen mit Umstieg.",
+    overnight: "Die Buszeiten zwischen 0 und 4 Uhr findest du bei NS.",
+    noSchedule: "Den aktuellen Fahrplan findest du bei NS.",
+    ns: "NS-Reiseplaner auf Englisch", times: "Abfahrten bei NS", from: "Abfahrten ab",
+    other: "Anderer Startpunkt bei NS", useLocation: "Standort bei NS wählen",
+    locationHelp: "Tippe bei NS auf „From“ und wähle deinen aktuellen Standort.",
+    viaStation: "Über Leiden Centraal? Nimm den Ausgang LUMC und folge den Schildern zu Naturalis.",
     stop: "Fußweg zur Haltestelle", onward: "Vom Ausstieg zum Eingang", last: "Zuletzt angesehenes Ticket", hide: "Ausblenden", approx: "ca.",
   },
 };
@@ -92,6 +110,43 @@ function Maps({ to, landmark, transit = false, label }: { to: GeoPoint; landmark
         );
       })}
     </div>
+  );
+}
+
+function NSPlanner({ id, landmark, origin, note }: { id: string; landmark: string; origin?: GeoPoint; note?: string }) {
+  const locale = useLocale() as Locale;
+  const t = copy[locale];
+  const ticket = entrances[id];
+  const external = { target: "_blank", rel: "noopener noreferrer" };
+  return (
+    <section className={styles.ns} aria-label={t.ns}>
+      <div className={styles.nsHeading}><Clock3 size={16} aria-hidden />{t.ns}</div>
+      {landmark ? <>
+        <strong>{entrances[landmark].name} → {ticket.name}</strong>
+        {note && <p>{note}</p>}
+        <a {...external} href={nsJourneyUrl(id, landmark, locale)} className={styles.nsButton}>
+          {t.times}<ArrowUpRight size={17} aria-hidden />
+        </a>
+      </> : <>
+        {origin && <>
+          <a {...external} href={nsJourneyUrl(id, "", locale)} className={styles.nsButton}>
+            {t.useLocation}<ArrowUpRight size={17} aria-hidden />
+          </a>
+          <p>{t.locationHelp}</p>
+        </>}
+        <strong>{t.from}</strong>
+        <div className={styles.nsStarts}>
+          {nsStartingPoints(id, origin).map(key =>
+            <a key={key} {...external} href={nsJourneyUrl(id, key, locale)}>
+              {entrances[key].name}<ArrowUpRight size={16} aria-hidden />
+            </a>
+          )}
+        </div>
+        {!origin && <a {...external} href={nsJourneyUrl(id, "", locale)} className={styles.nsOther}>
+          {t.other}<ArrowUpRight size={15} aria-hidden />
+        </a>}
+      </>}
+    </section>
   );
 }
 
@@ -174,6 +229,9 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
   const bus = result?.checking ? undefined : result?.bus;
   const faster = bus && result && bus.total > result.walk;
   const forecast = bus?.forecast;
+  const reason = result?.skippedSearch;
+  const nsNote = !result || result.checking || bus || result.offline || reason === "shortWalk"
+    ? undefined : reason ? t[reason] : t.noBus;
   return (
     <dialog ref={dialog} onClose={(e) => { if (!e.currentTarget.open) close(); }}
       aria-label={t.label + " · " + ticket.name} className={styles.dialog}>
@@ -185,13 +243,14 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
         <button className={styles.gps} type="button" onClick={locate}><LocateFixed size={19} />{t.gps}</button>
         <select value={landmark} aria-label={t.manual} onChange={(e) => choose(e.target.value)}>
           <option value="">{t.manual}</option>
-          {Object.entries(entrances).filter(([key]) => key !== id).map(([key, place]) => (
+          {Object.entries(entrances).filter(([key]) => !sameEntrance(key, id)).map(([key, place]) => (
             <option key={key} value={key}>{place.name}</option>
           ))}
         </select>
         <div role="status">{status ? t[status] : result ? (
           <strong><Footprints size={17} />{faster ? t.quicker : t.walk} · {t.approx} {result.walk} min</strong>
         ) : t.help}</div>
+        <NSPlanner id={id} landmark={landmark} origin={origin} note={nsNote} />
         {result?.disruption && <small role="status">{t[result.disruption]}</small>}
         {status === "error" || result?.offline ? <>
           {result?.offline && <small role="status">{t.offline}</small>}
@@ -214,11 +273,15 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
             </details>
             {!forecast && <small>{t.planned}</small>}
           </div>
-        ) : result && <small>{t.noBus}</small>}
-        <strong><BusFront size={18} /> {t.transit}</strong>
-        <Maps to={ticket.coords} landmark={landmark} label={t.transit} transit />
-        <strong><Footprints size={18} /> {t.walk}</strong>
+        ) : null}
+        {id === "L029" && (landmark === "L001" || landmark === "station" || bus?.exit.name.includes("Leiden Centraal")) &&
+          <small>{t.viaStation}</small>}
+        <strong><Footprints size={18} aria-hidden /> {t.walkLink}</strong>
         <Maps to={ticket.coords} landmark={landmark} label={t.walk} />
+        <details className={styles.otherMaps}>
+          <summary><BusFront size={18} aria-hidden /> {t.transit}</summary>
+          <Maps to={ticket.coords} landmark={landmark} label={t.transit} transit />
+        </details>
         {result && <small>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> · Qbuzz / NDOV</small>}
       </div>
     </dialog>

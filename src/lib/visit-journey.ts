@@ -2,6 +2,7 @@ import { haversineMeters, type GeoPoint } from "./route-engine";
 import { burchtGate } from "./guide-navigation";
 import type { WalkingNetwork } from "./walking-network";
 import { liveDeparture, type Departure, type LiveFeed } from "./live-departure";
+import type { Locale } from "../i18n/config";
 
 // Coordinates point to visitor entrances. See docs/research/leiden-stops.md.
 // The observatory is accessed through the Hortus, the cruise from the bridge.
@@ -31,6 +32,51 @@ export const entrances: Record<string, Entrance> = {
   S012: at("CORPUS", "Willem Einthovenstraat 1, Oegstgeest", 52.170549, 4.453579),
   station: at("Leiden Centraal", "Stationsplein", 52.164701, 4.481591),
 };
+
+// Use only fixed, public entrances. The NS planner chooses the current time
+// when opened, even if the visitor kept this dialog open for several hours.
+export function nsJourneyUrl(destination: string, origin: string, locale: Locale): string {
+  const params = new URLSearchParams();
+  function add(key: "vertrek" | "aankomst", id: string) {
+    const place = entrances[id];
+    if (id === "station") {
+      params.set(key, place.name);
+      params.set(key + "type", "treinstation");
+    } else {
+      params.set(key, [place.coords.lat, place.coords.lng].join(","));
+      params.set(key + "type", "adres");
+      params.set(key + "label", place.name + (id === "S012" ? ", Oegstgeest" : ", Leiden"));
+    }
+  }
+  if (!Object.hasOwn(entrances, destination)) throw new Error("Unknown NS destination");
+  if (Object.hasOwn(entrances, origin) && !sameEntrance(origin, destination)) add("vertrek", origin);
+  add("aankomst", destination);
+  params.set("type", "vertrek");
+  params.set("firstMileModality", "PUBLIC_TRANSPORT");
+  params.set("lastMileModality", "PUBLIC_TRANSPORT");
+  const path = locale === "nl" ? "reisplanner" : "en/journeyplanner";
+  return `https://www.ns.nl/${path}/#/?${params.toString().replaceAll("+", "%20")}`;
+}
+
+export function sameEntrance(a: string, b: string) {
+  const from = entrances[a].coords;
+  const to = entrances[b].coords;
+  return from.lat === to.lat && from.lng === to.lng;
+}
+
+export function nsStartingPoints(destination: string, point?: GeoPoint) {
+  const choices = ["station", "L001", "L023", "L024"];
+  // Suggest a nearby landmark by name. Do not select it automatically or
+  // include the user's position in any external link.
+  if (point) {
+    const [nearby] = Object.keys(entrances)
+      .filter(id => !sameEntrance(id, destination))
+      .map(id => ({ id, distance: haversineMeters(point, entrances[id].coords) }))
+      .sort((a, b) => a.distance - b.distance);
+    if (nearby?.distance < 80) choices.unshift(nearby.id);
+  }
+  return [...new Set(choices)].filter(id => !sameEntrance(id, destination)).slice(0, 3);
+}
 
 // Never add a GPS fix to a URL. The optional origin is either a selected
 // landmark or the public alighting stop for the final walk to the entrance.
@@ -74,7 +120,12 @@ export type BusTrip = {
   after: number;
   forecast?: Extract<Departure, { kind: "expected" }>;
 };
-export type VisitJourney = { walk: number; bus?: BusTrip; disruption?: "cancelled" | "skipped" | "timing" };
+export type VisitJourney = {
+  walk: number;
+  bus?: BusTrip;
+  disruption?: "cancelled" | "skipped" | "timing";
+  skippedSearch?: "overnight" | "shortWalk" | "noSchedule";
+};
 
 const clock = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit",
@@ -106,7 +157,9 @@ export function visitJourney(
   const frame = schedules.findLast((s) => day >= s.start);
   // Use only the published service day. Do not extrapolate older service,
   // overnight trips or days beyond the timetable's validity period.
-  if (!frame || day >= frame.until || h < 4 || walk < 5) return { walk };
+  if (walk < 5) return { walk, skippedSearch: "shortWalk" };
+  if (h < 4) return { walk, skippedSearch: "overnight" };
+  if (!frame || day >= frame.until) return { walk, skippedSearch: "noSchedule" };
   const dayIndex = (Date.parse(day) - Date.parse(frame.start)) / 86400000;
   const stops = frame.stops.map(([name, lat, lng]) => {
     const coords = { lat, lng };
