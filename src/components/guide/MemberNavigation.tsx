@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, BusFront, Clapperboard, LockKeyhole, Map, Route, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, BadgePercent, BusFront, Clapperboard, LockKeyhole, Map, Route, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
@@ -18,7 +18,7 @@ const copy = {
     map: "Volg de route op de kaart en vind onderweg speurvragen voor kinderen.",
     travel: "Al in je proefwandeling",
     transit: "Vergelijk lopen en de bus naar je museum. Bekijk actuele vertrektijden waar beschikbaar.",
-    future: "Kortingen bij restaurants, musea en evenementen zijn in voorbereiding. Er zijn nog geen acties.",
+    discounts: "Je krijgt korting bij deelnemende restaurants en musea en op geselecteerde evenementen.",
     sales: "De volledige gids is nog niet te koop.",
     close: "Sluiten", trial: "Mijn proefwandeling", full: "Mijn films", back: "Terug naar dashboard",
   },
@@ -30,7 +30,7 @@ const copy = {
     map: "Follow your route on the map and try the children’s challenges along the way.",
     travel: "Already in your trial",
     transit: "Compare walking and bus routes to your museum, with live departure times where available.",
-    future: "Discounts for restaurants, museums and events are planned. No offers are active yet.",
+    discounts: "Get discounts at participating restaurants and museums and on tickets to selected events.",
     sales: "The full guide is not on sale yet.",
     close: "Close", trial: "My trial walk", full: "My films", back: "Back to dashboard",
   },
@@ -42,7 +42,7 @@ const copy = {
     map: "Folge der Route auf der Karte und löse unterwegs Rätsel mit den Kindern.",
     travel: "Schon im Probespaziergang",
     transit: "Vergleiche Fußweg und Bus zum Museum. Wenn verfügbar, siehst du die aktuellen Abfahrtszeiten.",
-    future: "Rabatte für Restaurants, Museen und Veranstaltungen sind geplant. Derzeit gibt es keine Angebote.",
+    discounts: "Du bekommst Rabatte in teilnehmenden Restaurants und Museen sowie auf Tickets für ausgewählte Veranstaltungen.",
     sales: "Der Stadtführer ist noch nicht im Verkauf.",
     close: "Schließen", trial: "Mein Probespaziergang", full: "Meine Filme", back: "Zum Dashboard",
   },
@@ -100,11 +100,11 @@ function Benefits({ feature, close }: { feature: GuideFeature; close?: () => voi
         <li><Route aria-hidden />{text.walk}</li>
         <li><Clapperboard aria-hidden />{text.films}</li>
         <li><Map aria-hidden />{text.map}</li>
+        <li><BadgePercent aria-hidden />{text.discounts}</li>
       </ul>
       <div className={styles.travel}>
         <BusFront aria-hidden /><div><strong>{text.travel}</strong><p>{text.transit}</p></div>
       </div>
-      <p className={styles.note}>{text.future}</p>
       <p className={styles.note}><strong>{text.sales}</strong></p>
       <Link href="/trial" onClick={close} className="walk-button w-full">{text.trial} <ArrowRight size={17} aria-hidden /></Link>
       <Link href="/dashboard" onClick={close} className="walk-text-link w-full justify-center">{text.back}</Link>

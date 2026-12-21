@@ -76,9 +76,19 @@ describe("member navigation", () => {
   it("keeps a trial account in the app on direct visits to the day planner", () => {
     const html = view(true, false, "nl", "/city-guide-leiden");
     expect(html).toContain("Plan je eigen dag");
-    expect(html).toContain("Er zijn nog geen acties.");
     expect(html).not.toContain("Register now");
     expect(memberDestination("/", false).href).toBe("/dashboard");
     expect(memberDestination("/#how", true).href).toBe("/dashboard");
+  });
+  it.each([
+    ["nl", "Je krijgt korting bij deelnemende restaurants en musea", "Er zijn nog geen acties"],
+    ["en", "Get discounts at participating restaurants and museums", "No offers are active yet"],
+    ["de", "Du bekommst Rabatte in teilnehmenden Restaurants und Museen", "Derzeit gibt es keine Angebote"],
+  ] as const)("shows partner discounts among the full guide benefits in %s", (locale, benefit, oldNote) => {
+    for (const path of ["/plan", "/routes", "/map", "/pricing"]) {
+      const html = view(true, false, locale, path);
+      expect(html.split("</ul>")[0]).toContain(benefit);
+      expect(html).not.toContain(oldNote);
+    }
   });
 });
