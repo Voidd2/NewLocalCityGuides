@@ -8,6 +8,11 @@ export interface RoutableItem {
   coords: GeoPoint | null;
 }
 
+// Metres per minute, shared by the initial plan and checks after a pause.
+export function walkingPace(family = false) {
+  return family ? 55 : 70;
+}
+
 export function haversineMeters(a: GeoPoint, b: GeoPoint): number {
   const earthRadius = 6_371_000;
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;

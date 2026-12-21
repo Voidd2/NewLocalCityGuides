@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AccountPage } from "../src/components/account/AccountPage";
 import { readTrialStatus, TrialInfo } from "../src/components/account/TrialSummary";
 import { Dashboard } from "../src/components/dashboard/Dashboard";
+import type { Walk } from "../src/lib/active-walk";
 import { locales, type Locale } from "../src/i18n/config";
 import nl from "../messages/nl.json";
 import en from "../messages/en.json";
@@ -11,6 +12,11 @@ import de from "../messages/de.json";
 
 const state = vi.hoisted(() => ({
   hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true,
+  activeWalk: null as Walk | null,
+}));
+vi.mock("../src/lib/active-walk", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../src/lib/active-walk")>(),
+  useActiveWalk: (owner?: string) => owner === "1" ? state.activeWalk : null,
 }));
 vi.mock("@/lib/auth-context", () => ({
   useAuth: () => ({ ...state, isLoggedIn: true, user: { id: "1", name: "Rosa Test", email: "rosa@example.invalid" } }),
@@ -38,7 +44,7 @@ describe("private walking dashboard", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   beforeEach(() => {
-    Object.assign(state, { hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true });
+    Object.assign(state, { hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true, activeWalk: null });
   });
 
   it.each(locales)("points free members at the trial, with practical day tips in %s", (locale) => {
@@ -74,6 +80,20 @@ describe("private walking dashboard", () => {
       expect(saved.match(/href="\/trial"/g)).toHaveLength(1);
       expect(saved).not.toContain("/api/premium");
     }
+  });
+
+  it.each(locales)("shows a temporary destination without treating it as unlocked in %s", async locale => {
+    const owner = "walker";
+    const snapshot = { owner, stops: [{ id: "L023", name: "De Waag" }], unlockedId: null };
+    vi.stubGlobal("fetch", async () => Response.json(snapshot));
+    const sessionStorage = { getItem: () => JSON.stringify({ owner, id: "L023", expires: Date.now() + 5000 }) };
+    vi.stubGlobal("window", { sessionStorage });
+    const status = await readTrialStatus(owner, new AbortController().signal);
+    expect(status).toEqual({ kind: "pending", name: "De Waag" });
+    const html = render(() => <TrialInfo compact={false} status={status} />, locale);
+    expect(html).toContain("De Waag");
+    expect(html).toContain('href="/trial"');
+    expect(html).not.toMatch(/opnieuw|Replay|erneut ansehen|api\/premium/);
   });
 
   it("uses only the current account’s confirmed and released stop", async () => {
@@ -113,6 +133,22 @@ describe("private walking dashboard", () => {
       expect(page).toContain('href="/routes/custom"');
       expect(page).not.toContain('href="/trial"');
     }
+  });
+
+  it.each(locales)("allows only guide members to resume the exact planner step in %s", (locale) => {
+    state.activeWalk = { ids: ["L023", "L001"], step: 1, loop: true, key: "walk", family: true, stars: ["L023"] };
+    expect(render(Dashboard, locale)).not.toContain("resume=1");
+    state.hasPaid = true;
+    const home = render(Dashboard, locale);
+    expect(home).toContain('href="/plan?resume=1"');
+    expect(home).toContain("2 / 2 · ★ 1");
+    expect(home).not.toContain("L023");
+    state.activeWalk.step++;
+    const returning = render(Dashboard, locale);
+    expect(returning).not.toContain("3 / 2");
+    expect(returning).toContain({ nl: "Terug naar je startpunt", en: "Return to your starting point", de: "Zurück zum Startpunkt" }[locale]);
+    state.activeWalk = null;
+    expect(render(Dashboard, locale)).not.toContain("resume=1");
   });
 
   it.each(["isLoading", "sessionError", "isLoggingOut", "logoutFailed"] as const)(

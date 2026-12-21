@@ -1,6 +1,10 @@
 export const accountCopy = {
   nl: {
-    trial: "Gratis proefwandeling",
+    trial: "Mijn proefwandeling",
+    open: "Open mijn wandeling",
+    onTheWay: "Onderweg naar",
+    continue: "Ga verder naar de halte",
+    pending: (here: string) => `Je kunt nog een andere halte kiezen. Tik op ‘${here}’ om je keuze vast te leggen en de film te bekijken.`,
     films: "Welkomstfilm en één halte in Leiden",
     saved: "Jouw proefhalte",
     rewatch: "Je film staat klaar. Je kunt ook de welkomstfilm nog eens bekijken.",
@@ -18,7 +22,11 @@ export const accountCopy = {
     unsubscribe: "Afmelden voor de nieuwsbrief",
   },
   en: {
-    trial: "Free trial walk",
+    trial: "My trial walk",
+    open: "Open my walk",
+    onTheWay: "On the way to",
+    continue: "Continue to my stop",
+    pending: (here: string) => `You can still change stops. Tap “${here}” to confirm your choice and watch the film.`,
     films: "Welcome film and one stop in Leiden",
     saved: "Your trial stop",
     rewatch: "Your film is ready. You can also watch the welcome film again.",
@@ -36,7 +44,11 @@ export const accountCopy = {
     unsubscribe: "Unsubscribe from the newsletter",
   },
   de: {
-    trial: "Kostenloser Probespaziergang",
+    trial: "Mein Probespaziergang",
+    open: "Rundgang öffnen",
+    onTheWay: "Unterwegs zu",
+    continue: "Weiter zur Station",
+    pending: (here: string) => `Du kannst die Station noch wechseln. Tippe auf „${here}“, um deine Wahl zu bestätigen und den Film zu sehen.`,
     films: "Willkommensfilm und eine Station in Leiden",
     saved: "Deine Probestation",
     rewatch: "Dein Film ist bereit. Du kannst dir auch den Willkommensfilm noch einmal ansehen.",

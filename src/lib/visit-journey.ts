@@ -1,5 +1,7 @@
 import { haversineMeters, type GeoPoint } from "./route-engine";
+import { burchtGate } from "./guide-navigation";
 import type { WalkingNetwork } from "./walking-network";
+import { liveDeparture, type Departure, type LiveFeed } from "./live-departure";
 
 // Coordinates point to visitor entrances. See docs/research/leiden-stops.md.
 // The observatory is accessed through the Hortus, the cruise from the bridge.
@@ -8,7 +10,7 @@ function at(name: string, address: string, lat: number, lng: number): Entrance {
   return { name, address, coords: { lat, lng } };
 }
 export const entrances: Record<string, Entrance> = {
-  L001: at("De Burcht", "Burgsteeg", 52.158986, 4.49243),
+  L001: { name: "De Burcht", address: "Burgsteeg", coords: burchtGate },
   L005: at("Gravensteen", "Pieterskerkhof 6", 52.157887, 4.486951),
   L006: at("Pieterskerk", "Kloksteeg 16", 52.157409, 4.488103),
   L010: at("Hortus botanicus", "Rapenburg 73", 52.157021, 4.48562),
@@ -30,12 +32,13 @@ export const entrances: Record<string, Entrance> = {
   station: at("Leiden Centraal", "Stationsplein", 52.164701, 4.481591),
 };
 
-// Never add a GPS fix to a URL. Only selected landmarks can be passed as origins.
-export function journeyUrl(to: GeoPoint, provider: "google" | "apple", mode: "transit" | "walking", landmark?: string) {
+// Never add a GPS fix to a URL. The optional origin is either a selected
+// landmark or the public alighting stop for the final walk to the entrance.
+export function journeyUrl(to: GeoPoint, provider: "google" | "apple", mode: "transit" | "walking", origin?: string | BusTrip["exit"]) {
   const google = provider === "google";
   const url = new URL(google ? "https://www.google.com/maps/dir/" : "https://maps.apple.com/directions");
   if (google) url.searchParams.set("api", "1");
-  const from = landmark && Object.hasOwn(entrances, landmark) ? entrances[landmark].coords : null;
+  const from = typeof origin === "string" ? (Object.hasOwn(entrances, origin) ? entrances[origin].coords : null) : origin?.coords;
   if (from) url.searchParams.set(google ? "origin" : "source", [from.lat, from.lng].join(","));
   url.searchParams.set("destination", [to.lat, to.lng].join(","));
   url.searchParams.set(google ? "travelmode" : "mode", mode);
@@ -69,8 +72,9 @@ export type BusTrip = {
   total: number;
   before: number;
   after: number;
+  forecast?: Extract<Departure, { kind: "expected" }>;
 };
-export type VisitJourney = { walk: number; bus?: BusTrip };
+export type VisitJourney = { walk: number; bus?: BusTrip; disruption?: "cancelled" | "skipped" | "timing" };
 
 const clock = new Intl.DateTimeFormat("sv-SE", {
   timeZone: "Europe/Amsterdam", year: "numeric", month: "2-digit", day: "2-digit",
@@ -81,7 +85,7 @@ export function timeLabel(minutes: number) {
 }
 
 export function visitJourney(
-  from: GeoPoint, to: GeoPoint, graph: WalkingNetwork, schedules: Timetable[], now: Date,
+  from: GeoPoint, to: GeoPoint, graph: WalkingNetwork, schedules: Timetable[], now: Date, feed?: LiveFeed | null,
 ): VisitJourney | null {
   const origin = graph.snap(from);
   const target = graph.snap(to);
@@ -98,6 +102,7 @@ export function visitJourney(
   const day = [parts.year, parts.month, parts.day].join("-");
   const [h, m] = [Number(parts.hour), Number(parts.minute)];
   const current = h * 60 + m;
+  const currentSeconds = current * 60 + now.getUTCSeconds();
   const frame = schedules.findLast((s) => day >= s.start);
   // Use only the published service day. Do not extrapolate older service,
   // overnight trips or days beyond the timetable's validity period.
@@ -113,29 +118,49 @@ export function visitJourney(
     return { name, coords, before: leg(from, origin), after: leg(to, target) };
   });
   let bus: BusTrip | undefined;
+  let disruption: VisitJourney["disruption"];
+  let disruptedTotal = Infinity;
   for (const [line, lineCode, calls, departures] of frame.routes) {
     for (let i = 0; i < calls.length - 1; i++) {
       const [stop, , departure, direction, boardIndex] = calls[i];
       const board = stops[stop];
       const before = board.before;
       if (!direction || before > 13 || before >= walk) continue;
-      // Allow two minutes to board after walking to the correct platform.
-      const next = departures.find(([t, , d]) => frame.days[d][dayIndex] === "1" && t + departure >= current + before + 2);
-      if (!next || next[0] + departure > current + 45) continue;
-      const [run, number] = next;
-      for (let j = i + 1; j < calls.length; j++) {
-        const [end, arrival] = calls[j];
-        const exit = stops[end];
-        const after = exit.after;
-        if (arrival <= departure || after > 13 || before + after >= walk) continue;
-        const total = run + arrival + after - current;
-        if (total > 60 || (bus && (total > bus.total || (total === bus.total && before + after >= bus.before + bus.after)))) continue;
-        bus = {
-          board, exit, line, direction, leaves: run + departure, arrives: run + arrival, total, before, after,
-          lineCode, number, boardIndex, serviceDay: day,
-        };
+      // Allow two full minutes to board. A delay is never a reason to recommend
+      // a departure that the visitor would miss on the published timetable.
+      const earliest = currentSeconds + (before + 2) * 60;
+      for (const [run, number, calendar] of departures) {
+        const leaves = run + departure;
+        if (leaves > current + 45) break;
+        if (leaves * 60 < earliest || frame.days[calendar][dayIndex] !== "1") continue;
+        for (let j = i + 1; j < calls.length; j++) {
+          const [end, arrival, , , exitIndex] = calls[j];
+          const exit = stops[end];
+          const after = exit.after;
+          if (arrival <= departure || after > 13 || before + after >= walk) continue;
+          const scheduled = run + arrival + after - current;
+          if (scheduled > 60 || (bus && scheduled > bus.total)) continue;
+          const trip = { lineCode, number, boardIndex, serviceDay: day, leaves };
+          const status = feed && liveDeparture(feed, { ...trip, exitIndex }, now.getTime());
+          const forecast = status?.kind === "expected" ? status : undefined;
+          // Estimate arrival from the departure delay. Do not promise an earlier
+          // arrival if the driver leaves early and waits at another stop.
+          const delay = forecast?.delaySeconds ?? 0;
+          const arrives = run + arrival + Math.max(0, Math.ceil(delay / 60));
+          const total = arrives + after - current;
+          if ((status && !forecast) || leaves * 60 + delay < earliest ||
+              leaves * 60 + delay > currentSeconds + 45 * 60 || total > 60) {
+            if (scheduled < disruptedTotal) {
+              disruption = status && status.kind !== "expected" ? status.kind : "timing";
+              disruptedTotal = scheduled;
+            }
+            continue;
+          }
+          if (bus && (total > bus.total || (total === bus.total && before + after >= bus.before + bus.after))) continue;
+          bus = { ...trip, board, exit, line, direction, arrives, total, before, after, forecast };
+        }
       }
     }
   }
-  return { walk, bus };
+  return { walk, bus, disruption: disruptedTotal < (bus?.total ?? Infinity) ? disruption : undefined };
 }

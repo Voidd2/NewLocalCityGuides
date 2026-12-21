@@ -10,6 +10,13 @@ import { appleDirections, directions } from "../src/lib/guide-navigation";
 const place = { id: "L023", name: "De Waag", coords: { lat: 52.16, lng: 4.49 } };
 
 describe("external directions", () => {
+  it("uses the same street-level Burcht gate from a story, a saved walk and the trial", () => {
+    const burcht = { id: "L001", name: "De Burcht", coords: { lat: 52.158986, lng: 4.49243 } };
+    for (const build of [appleDirections, directions]) {
+      expect(new URL(build(burcht)).searchParams.get("destination")).toBe("52.1587506,4.4929145");
+    }
+  });
+
   it.each([false, true])("only sends the destination and provider-specific mode (cycling %s)", (cycling) => {
     const google = new URL(directions(place, cycling));
     const apple = new URL(appleDirections(place, cycling));

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { MemberTrail } from "@/components/guide/MemberNavigation";
 import { blogPosts } from "@/data/seo-content";
 import { asLocale, createDynamicMetadata } from "@/lib/seo";
 
@@ -27,9 +28,11 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
       <section className="relative isolate overflow-hidden bg-navy-900 px-4 py-16 text-white md:py-24">
         <Image src="/images/locations/10022-koornbrug-leiden.jpg" alt="Koornbrug, Leiden" fill preload sizes="100vw" className="-z-20 object-cover" /><div className="absolute inset-0 -z-10 bg-navy-900/85" />
         <div className="mx-auto max-w-7xl animate-fade-in-up">
-          <Link href="/leiden" className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline underline-offset-4">
+          <div className="mb-4 [&_.walk-text-link]:text-white!"><MemberTrail>
+          <Link href="/leiden" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-white underline underline-offset-4">
             ← {{ nl: "Stadswandeling door Leiden", en: "Leiden walking tour", de: "Rundgang durch Leiden" }[locale]}
           </Link>
+          </MemberTrail></div>
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-orange-400">{t.eyebrow}</p>
           <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight [overflow-wrap:anywhere] md:text-6xl">{t.title}</h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/70 md:text-lg">{t.intro}</p>

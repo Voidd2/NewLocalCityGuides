@@ -6,6 +6,8 @@ import { requireSession } from "@/lib/session-server";
 import { locations } from "@/data/locations";
 import { canWatchFilm, isLocationVideoPublished } from "@/data/video-status";
 import { FilmLibrary } from "@/components/location/FilmLibrary";
+import { PaywallGuard } from "@/components/auth/PaywallGuard";
+import { DashboardBack } from "@/components/guide/MemberNavigation";
 import { filmCopy } from "@/components/location/film-copy";
 import { guideCopy } from "@/components/location/guide-copy";
 
@@ -41,5 +43,8 @@ export default async function FilmsPage({ params, searchParams }: Props) {
     }))
     .sort((a, b) => a.name.localeCompare(b.name, locale));
   films.unshift({ id: "WELCOME", name: filmCopy[locale].welcome, thumbnail: "/images/leiden/herfst.jpg" });
-  return <FilmLibrary films={films} initial={id} key={id} />;
+  return <PaywallGuard>
+    <div className="walk-wrap pt-4"><DashboardBack /></div>
+    <FilmLibrary films={films} initial={id} key={id} />
+  </PaywallGuard>;
 }

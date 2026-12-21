@@ -3,6 +3,7 @@ import type { PublicRoutePreviewData } from "../../data/public-route-seo";
 import type { Locale } from "../../i18n/config";
 import { Directions } from "../map/Directions";
 import type { GeoPoint } from "../../lib/route-engine";
+import { burchtGate } from "../../lib/guide-navigation";
 import styles from "./BeforeDeparture.module.css";
 
 type Departure = {
@@ -17,8 +18,7 @@ const departures: Partial<Record<string, Departure>> = {
   "centrum-route": {
     name: "De Burcht",
     street: "Burgsteeg",
-    // The gate, before the stairs. https://www.openstreetmap.org/node/473208777
-    coords: { lat: 52.1587506, lng: 4.4929145 },
+    coords: burchtGate,
     tip: {
       nl: "Zoek de poort met de leeuw erboven. Je kunt het eerste verhaal al beneden lezen, vóór de trap.",
       en: "Look for the gate with a lion on top. You can read the first story here without climbing the steps.",

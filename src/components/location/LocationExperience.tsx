@@ -14,6 +14,7 @@ import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
 import type { comparisonFor, playerFor } from "./display-media";
 import { parseStoryText } from "@/lib/story-format";
+import { resumeWalkHref } from "@/lib/active-walk";
 import { BeforeAfterSlider } from "@/components/story/BeforeAfterSlider";
 import { guideCopy } from "./guide-copy";
 
@@ -131,12 +132,13 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   const locale = useLocale() as Locale;
   const copy = guideCopy[locale];
   const search = useSearchParams();
-  const back = search.get("back") ?? "";
-  const fromRoute = /^\/my-routes\/[a-zA-Z0-9-]{1,80}$/.test(back);
+  const origin = search.get("back") ?? "";
+  const fromSavedRoute = /^\/my-routes\/[a-zA-Z0-9-]{1,80}$/.test(origin);
+  const back = fromSavedRoute ? origin : origin === "/plan" ? resumeWalkHref : null;
   const video = Boolean(location.player);
   const walk = useTranslations("walk");
   const [view, setView] = useState<View>(() => {
-    if (!fromRoute) return "arrival";
+    if (!fromSavedRoute) return "arrival";
     if (search.get("view") === "video" && video) return "video";
     return search.get("view") === "story" && hasStory ? "story" : "choices";
   });
@@ -149,11 +151,11 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   return (
     <section className="mx-auto max-w-3xl px-5 pb-12 pt-5 text-navy-900 md:pt-8">
       <Link
-        href={fromRoute ? back : details}
+        href={back ?? details}
         className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
       >
         <span aria-hidden="true">←</span>
-        {fromRoute ? copy.back : copy.stop}
+        {back ? copy.back : copy.stop}
       </Link>
       {location.image && (view === "choices" || view === "arrival") && (
         <div className="relative mb-6 aspect-[16/9] overflow-hidden rounded-[20px] bg-warm-100">
@@ -216,7 +218,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
             <GuideFilm key={view} id={location.id} name={location.name} audioOnly={view === "audio"} />
           )}
           <div className="flex flex-wrap gap-3">
-            {fromRoute && (
+            {back && (
               <Link href={back} className={primary}>
                 {copy.back} →
               </Link>

@@ -22,6 +22,27 @@ export function isFreshFix(fix: Fix, now = Date.now()) {
   );
 }
 
+// The device's own timeout does not include waiting for a permission decision.
+// A late result must never replace a manual choice or a newer location.
+export async function oneTimePosition(locate: () => Geolocation | undefined, signal: AbortSignal) {
+  if (signal.aborted) return;
+  return new Promise<GeolocationPosition | undefined>(resolve => {
+    const finish = (fix?: GeolocationPosition) => {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", cancel);
+      resolve(fix);
+    };
+    const cancel = () => finish();
+    const timer = setTimeout(cancel, 12000);
+    signal.addEventListener("abort", cancel);
+    try {
+      const geo = locate();
+      if (!geo) return cancel();
+      geo.getCurrentPosition(finish, cancel, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
+    } catch { cancel(); }
+  });
+}
+
 // A GPS fix can suggest one stop. A visitor still confirms it before any visit is recorded.
 export function nearbyCandidate<T extends RoutableItem>(unvisited: T[], fix: Fix | null) {
   if (!fix || !(fix.accuracy >= 0 && fix.accuracy <= MAX_GUIDE_ACCURACY)) return null;
@@ -30,7 +51,12 @@ export function nearbyCandidate<T extends RoutableItem>(unvisited: T[], fix: Fix
   return nearest?.coords && haversineMeters(fix, nearest.coords) <= 45 ? nearest : null;
 }
 
-function destination({ name, coords }: DirectionsTarget) {
+// The street-level gate before the stairs. The story pin is on the wall above.
+// https://www.openstreetmap.org/node/473208777
+export const burchtGate = { lat: 52.1587506, lng: 4.4929145 };
+
+function destination({ name, coords, id }: DirectionsTarget) {
+  if (id === "L001") return `${burchtGate.lat},${burchtGate.lng}`;
   return coords && validPoint(coords) ? `${coords.lat},${coords.lng}` : name.trim() + ", Leiden";
 }
 

@@ -8,12 +8,13 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Check, LocateFixed, MapPin, ScanEye } from "lucide-react";
-import { MemberLink as Link } from "../guide/MemberNavigation";
+import { DashboardBack, MemberLink as Link } from "../guide/MemberNavigation";
+import { useAuth } from "@/lib/auth-context";
 import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
 import type { comparisonFor } from "./display-media";
 import { MAX_GUIDE_ACCURACY, nearbyCandidate } from "@/lib/guide-navigation";
-import { Directions, gpsCopy } from "@/components/map/Directions";
+import { Directions, gpsCopy, startHere } from "@/components/map/Directions";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { haversineMeters } from "@/lib/route-engine";
 import { sampleLink, sampleView, sampleWalk } from "@/lib/sample-walk";
@@ -84,6 +85,7 @@ function Walk({ stops }: { stops: Stop[] }) {
 }
 
 function Step({ stop, index, reading }: { stop: Stop; index: number; reading: boolean }) {
+  const { isLoggedIn, hasPaid } = useAuth();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const gps = useGeolocation();
@@ -112,12 +114,13 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
 
   return (
     <div className="walk-wrap sample-stop">
+      {isLoggedIn && <DashboardBack className="mb-4" />}
       <div className="story-top">
         <span className="walk-label">
           <MapPin size={16} />
           {t("sample.try")}
         </span>
-        <Favourite id={stop.id} name={stop.name} />
+        {hasPaid && <Favourite id={stop.id} name={stop.name} />}
       </div>
       {media ? (
         <BeforeAfterSlider {...media} locale={locale} />
@@ -136,7 +139,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           </div>
         )
       )}
-      {!reading && <div className={styles.stats}>{t("sample.hint")}</div>}
+      {!reading && !isLoggedIn && <div className={styles.stats}>{t("sample.hint")}</div>}
       <h1 id="sample-heading" tabIndex={-1} className="story-heading">
         {reading ? copy("title") : stop.name}
       </h1>
@@ -157,12 +160,12 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           <p role="status">{feedback}</p>
           <button className="walk-button" onClick={() => open(index, true)}>
             <Check size={19} />
-            {t("walk.here")}
+            {t(isLoggedIn ? "sample.hero" : "walk.here")}
           </button>
-          <button className="walk-text-link" onClick={() => open(index, true)}>
+          {!isLoggedIn && <button className="walk-text-link" onClick={() => open(index, true)}>
             <BookOpen size={18} />
             {t("sample.remote")}
-          </button>
+          </button>}
         </div>
       ) : (
         <article>
@@ -171,7 +174,12 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           <p>{copy("story")}</p>
           <p>{copy("look")}</p>
           <SeenButton id={stop.id} locale={locale}/>
-          <section className={styles.end}>
+          {hasPaid ? <section className={styles.end}>
+            {isLocationVideoPublished(stop.id) && <Link className="walk-button" href={`/films?film=${stop.id}`}>
+              {t("location.watchVideo")} <ArrowRight size={17} />
+            </Link>}
+            <Link className="walk-text-link" href={`/plan?start=${stop.id}`}>{startHere[locale]} <ArrowRight size={17} /></Link>
+          </section> : <section className={styles.end}>
             <h2>{t("sample.more")}</h2>
             <div>{t("sample.follow")}</div>
             <Link href="/pricing" className="walk-button">
@@ -183,7 +191,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
                 {t("guideGate.trial")}
               </Link>
             )}
-          </section>
+          </section>}
           <TicketPanel id="L041" placement="sample" />
           <button type="button" className={"walk-text-link " + styles.back} onClick={() => open(index)}>
             <ArrowLeft size={17} />

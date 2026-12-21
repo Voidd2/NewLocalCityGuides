@@ -3,6 +3,9 @@ export type GuideFeature = "map" | "plan" | "routes" | "guide";
 // Only remap known entry points. Never use a query parameter as a redirect.
 export function memberDestination(href: string, paid: boolean): { href: string; feature?: GuideFeature } {
   const path = href.split(/[?#]/, 1)[0];
+  if (!paid && (path === "/my-routes" || path.startsWith("/my-routes/") || path === "/routes/custom")) {
+    return { href: "/pricing", feature: "routes" };
+  }
   switch (path) {
     case "/": return { href: "/dashboard" };
     case "/leiden":

@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, BusFront, Clapperboard, LockKeyhole, Map, Route,
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { useAuth } from "@/lib/auth-context";
+import { SessionNotice, useAuth } from "@/lib/auth-context";
 import { memberDestination, type GuideFeature } from "../../lib/member-navigation";
 import styles from "./MemberNavigation.module.css";
 
@@ -51,11 +51,12 @@ const copy = {
 const GuideDialog = createContext<((feature: GuideFeature) => void) | null>(null);
 
 export function MemberLink({ href, children, onClick, ...rest }: ComponentProps<typeof Link>) {
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError } = useAuth();
   const labels = copy[useLocale() as Locale];
   const open = useContext(GuideDialog);
   if (!isLoggedIn || typeof href !== "string") return <Link {...rest} href={href} onClick={onClick}>{children}</Link>;
-  const target = memberDestination(href, hasPaid);
+  // A failed status check is not a downgrade to a trial account.
+  const target = sessionError ? { href } : memberDestination(href, hasPaid);
   return (
     <Link {...rest} href={target.href} aria-haspopup={target.feature && open ? "dialog" : rest["aria-haspopup"]}
       onClick={event => {
@@ -70,13 +71,13 @@ export function MemberLink({ href, children, onClick, ...rest }: ComponentProps<
   );
 }
 
-export function MemberTrail({ children }: { children: ReactNode }) {
-  const { isLoggedIn } = useAuth();
+export function MemberTrail({ children, route = false }: { children: ReactNode; route?: boolean }) {
+  const { isLoggedIn, hasPaid } = useAuth();
   const t = useTranslations("nav");
   if (!isLoggedIn) return children;
   return <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
     <DashboardBack />
-    <Link href="/ontdek" className="walk-text-link"><ArrowLeft size={16} aria-hidden />{t("ontdek")}</Link>
+    {route && hasPaid ? children : <Link href="/ontdek" className="walk-text-link"><ArrowLeft size={16} aria-hidden />{t("ontdek")}</Link>}
   </div>;
 }
 
@@ -112,19 +113,21 @@ function Benefits({ feature, close }: { feature: GuideFeature; close?: () => voi
 }
 
 export function MemberNavigation({ children }: { children: ReactNode }) {
-  const { user, hasPaid } = useAuth();
+  const { user, hasPaid, sessionError } = useAuth();
   const dialog = useRef<HTMLDialogElement>(null);
   const [feature, setFeature] = useState<GuideFeature | null>(null);
   const path = usePathname();
   const text = copy[useLocale() as Locale];
   function close() { dialog.current?.close(); }
-  useEffect(() => { close(); }, [path, user?.id, hasPaid]);
+  // Keep the dialog mounted until its close event clears the selected feature.
+  // Otherwise the same button can stop responding after a session change.
+  useEffect(() => { close(); }, [path, user?.id, hasPaid, sessionError]);
   useEffect(() => {
     if (feature) dialog.current?.showModal();
   }, [feature]);
   return <GuideDialog.Provider value={setFeature}>
     {children}
-    {feature && user && !hasPaid && <dialog ref={dialog} aria-labelledby="guide-title" className={styles.dialog}
+    {feature && <dialog ref={dialog} aria-labelledby="guide-title" className={styles.dialog}
         onClose={() => setFeature(null)}
         onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <button type="button" className={styles.close} aria-label={text.close} onClick={close}><X size={21} /></button>
@@ -136,13 +139,18 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
 // Direct visits, saved links and browser history must match the in-app links.
 // This is presentation only. The server still checks every protected resource.
 export function MemberPage({ children }: { children: ReactNode }) {
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const locale = useLocale() as Locale;
   const t = useTranslations();
   const path = usePathname();
   const router = useRouter();
-  const target = isLoggedIn ? memberDestination(path, hasPaid) : { href: path };
+  const target = isLoggedIn && !sessionError ? memberDestination(path, hasPaid) : { href: path };
   const redirect = !target.feature && target.href !== path ? target.href : null;
   useEffect(() => { if (redirect) router.replace(redirect); }, [redirect, router]);
+  // Public articles stay readable during a connection interruption.
+  if (sessionError && (memberDestination(path, false).feature || path === "/ontdek" || path === "/films")) {
+    return <div className="walk-wrap py-6">{isLoggedIn && <DashboardBack />}<SessionNotice locale={locale} /></div>;
+  }
   if (redirect) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;
   if (target.feature) return <div className={styles.standalone}><Benefits feature={target.feature} /></div>;
   return <>{children}</>;

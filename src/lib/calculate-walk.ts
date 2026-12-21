@@ -1,10 +1,10 @@
 import type { LocationData } from "../data/locations";
 import { tastingStops, tastingOpen, type TastingKind, type TastingStop } from "../data/tastings";
-import { haversineMeters, type GeoPoint } from "./route-engine";
+import { haversineMeters, walkingPace, type GeoPoint } from "./route-engine";
 import type { RoutePlace } from "./route-places";
 import { improve, type WalkingNetwork } from "./walking-network";
 
-export const pace = 70;
+export const pace = walkingPace();
 const storyTime = 4;
 export const fishStopOpen = (id: string, time: Date) => id !== "S051" && tastingOpen(id, time);
 export type VisitOffer = { id: string; extra: number; index: number; arrival: Date; additionalMinutes: number };
@@ -50,7 +50,7 @@ export function calculateWalk(
   const origin = typeof start === "string" ? originPlace?.coords : start;
   const blocked = new Set(excluded);
   const manual = originPlace && !blocked.has(originPlace.id) ? originPlace : undefined;
-  const speed = family ? 55 : pace;
+  const speed = walkingPace(family);
   const stopTime = family ? 5 : storyTime;
   if (!origin) return null;
   const originNode = graph.snap(origin);

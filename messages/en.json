@@ -496,7 +496,7 @@
     "storedTitle": "Your account and device",
     "storedAccount": "For accounts we store your name, email and a salted password hash in Cloudflare D1. A session cookie keeps you signed in for up to 30 days or until you sign out. When you tap “Arrived”, we save the selected trial stop and the time with your account so you can replay the film. It does not confirm a physical visit.",
     "storedRoutes": "Your walk, stars, visits and swipe choices stay on this device. When sync is on, we also store saved routes with stars, visits and preferences with your account. GPS coordinates are excluded.",
-    "storedConsent": "Your language and favourite places stay in this browser. Others using the same browser can see your favourites.",
+    "storedConsent": "Your language and favourite places stay in this browser. The guide keeps favourites separate for each account. You can import the older, shared list yourself.",
     "locationTitle": "GPS location",
     "locationText": "If you choose to share your location, your device uses it to find a nearby stop or plan a walk. Your GPS coordinates are never saved or sent to our server. This tab remembers the stop you selected for up to six hours so you can return from your maps app. The choice only becomes final when you tap “Arrived”.",
     "offlineTitle": "Offline storage",

@@ -496,7 +496,7 @@
     "storedTitle": "Je account en dit apparaat",
     "storedAccount": "Voor een account bewaren we je naam, e-mailadres en een beveiligde controlewaarde van je wachtwoord in Cloudflare D1. Een sessiecookie houdt je tot 30 dagen ingelogd, tenzij je eerder uitlogt. Als je op ‘Ik ben er’ tikt, bewaren we de gekozen proefhalte en het tijdstip bij je account. Zo kun je de film opnieuw bekijken. Dit is geen bewijs dat je er bent geweest.",
     "storedRoutes": "Je route, sterren, bezochte plekken en swipekeuzes blijven op je apparaat. Als synchronisatie aanstaat, bewaren we je opgeslagen routes met sterren, bezoeken en voorkeuren ook bij je account. Je gps-coördinaten worden hierbij niet opgeslagen.",
-    "storedConsent": "Je taalvoorkeur en favoriete plekken blijven in deze browser. Op een gedeeld apparaat kunnen anderen je favorieten zien.",
+    "storedConsent": "Je taalvoorkeur en favoriete plekken blijven in deze browser. De gids houdt favorieten per account apart. Favorieten uit de oudere, gedeelde lijst kun je zelf overnemen.",
     "locationTitle": "GPS-locatie",
     "locationText": "Alleen als je daarvoor kiest, gebruikt je toestel je positie om een halte in de buurt te vinden of een route te plannen. Je gps-coördinaten worden niet opgeslagen of naar onze server gestuurd. Als je een proefhalte kiest, onthoudt dit tabblad die keuze maximaal zes uur om terug te kunnen keren uit je kaartenapp. Pas bij ‘Ik ben er’ wordt de keuze definitief.",
     "offlineTitle": "Offline opslag",

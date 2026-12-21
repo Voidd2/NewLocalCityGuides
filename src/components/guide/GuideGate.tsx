@@ -2,18 +2,29 @@
 
 import Image from "next/image";
 import { ArrowRight, LockKeyhole } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import type { Locale } from "@/i18n/config";
 import { usePathname } from "@/i18n/navigation";
-import { MemberLink as Link } from "./MemberNavigation";
-import { useAuth } from "@/lib/auth-context";
+import { DashboardBack, MemberLink as Link } from "./MemberNavigation";
+import { SessionNotice, useAuth } from "@/lib/auth-context";
+import { guideCopy } from "../location/guide-copy";
 import styles from "./GuideGate.module.css";
 
 export function GuideGate({ start, compact = false }: { start?: string; compact?: boolean }) {
   const t = useTranslations();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const locale = useLocale() as Locale;
   const path = usePathname();
   const next = path + (start ? "?start=" + start : "");
   const Heading = compact ? "h2" : "h1";
+  if (sessionError) return <SessionNotice locale={locale} />;
+  // A stale or incomplete server response can arrive across a login or outage.
+  // Never offer a second purchase, or render the protected data on the client.
+  if (hasPaid) return <div className="walk-wrap py-8">
+    <DashboardBack />
+    <p className="mt-4" role="alert">{guideCopy[locale].error}</p>
+    <button className="walk-text-link underline" onClick={() => window.location.reload()}>{guideCopy[locale].retry}</button>
+  </div>;
 
   return (
     <section className={compact ? styles.inline : "walk-wrap " + styles.gate} data-guide-gate="">
@@ -37,7 +48,7 @@ export function GuideGate({ start, compact = false }: { start?: string; compact?
           )}
         </div>
         <div className={styles.note}>
-          {t("guideGate.sales")}{" "}
+          {!isLoggedIn && t("guideGate.sales")}{" "}
           <Link href="/pricing">{t("walk.unlock")}</Link>
         </div>
       </div>

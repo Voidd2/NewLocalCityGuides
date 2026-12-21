@@ -10,6 +10,7 @@ import {
 import { MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/lib/auth-context";
+import { resumeWalkHref, useActiveWalk, type Walk } from "../../lib/active-walk";
 import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
 import { RouteCards } from "@/components/routes/RouteCards";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
@@ -23,29 +24,38 @@ import { TrialSummary } from "../account/TrialSummary";
 import { accountCopy } from "../account/copy";
 import styles from "../account/Account.module.css";
 
-function WalkCover({ active, hasPaid }: { active?: SavedRoute; hasPaid: boolean }) {
+function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk | null; hasPaid: boolean }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const copy = accountCopy[locale];
   const planner = plannerCopy[locale];
   const trial = !hasPaid && isLocationVideoPublished("WELCOME");
-  const href = active ? `/my-routes/${encodeURIComponent(active.id)}` : hasPaid ? "/plan" : "/sample";
+  const href = walk ? resumeWalkHref : active ? `/my-routes/${encodeURIComponent(active.id)}` : hasPaid ? "/plan" : "/sample";
 
   return (
     <section className={styles.cover}>
       <Image src="/images/leiden/koornbrug.webp" fill alt="" sizes="(min-width: 900px) 55vw, 95vw" loading="eager" />
       {trial ? <TrialSummary /> : (
         <div>
-          <span><MapPin size={16} aria-hidden /> {active ? t("dashboard.activeRoute") : "Leiden"}</span>
+          <span><MapPin size={16} aria-hidden /> {walk || active ? t("dashboard.activeRoute") : "Leiden"}</span>
           <h2>{active ? <bdi>{active.name}</bdi> : hasPaid ? planner.title : copy.trial}</h2>
-          {active ? (
+          {walk ? (
+            <div className={styles.progress}>
+              <p>{walk.step === walk.ids.length
+                ? planner.returnLeg
+                : `${planner.step} ${walk.step + 1} / ${walk.ids.length}`}
+                {walk.family && ` · ★ ${walk.stars?.length ?? 0}`}
+              </p>
+              <progress aria-label={planner.step} value={walk.step + 1} max={walk.ids.length + Number(walk.loop)} />
+            </div>
+          ) : active ? (
             <div className={styles.progress}>
               <p>{getVisitedCount(active)} / {active.locationIds.length} {t("dashboard.stopsVisited")}</p>
               <progress aria-label={t("dashboard.stopsVisited")} value={getVisitedCount(active)} max={active.locationIds.length} />
             </div>
           ) : <p>{hasPaid ? planner.intro : t("sample.description")}</p>}
           <Link className="walk-button" href={href}>
-            {active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
+            {walk || active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
             <ArrowRight size={18} aria-hidden />
           </Link>
         </div>
@@ -56,6 +66,8 @@ function WalkCover({ active, hasPaid }: { active?: SavedRoute; hasPaid: boolean 
 
 function MyWalk() {
   const t = useTranslations();
+  const { user } = useAuth();
+  const walk = useActiveWalk(user?.id);
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
   const favourites = useFavourites();
 
@@ -78,7 +90,7 @@ function MyWalk() {
 
   return (
     <>
-      <WalkCover hasPaid active={active} />
+      <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
       <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
         <Link href="/my-routes"><BookOpen size={19} aria-hidden /> {t("dashboard.myRoutes")} ({savedRoutes.length})</Link>
         <Link href="/routes/custom"><Plus size={19} aria-hidden /> {t("account.buildRoute")}</Link>

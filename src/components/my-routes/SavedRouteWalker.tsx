@@ -82,7 +82,8 @@ export function SavedRouteWalker() {
   const saved = useMemo(() => routePlaces(route?.locationIds ?? []), [route, routePlaces]);
   const accurate = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY;
   const origin = accurate ? gps.position : saved.find((p) => p.id === route?.arrivedLocationIds.at(-1))?.coords;
-  const available = useMemo(() => now && origin ? availableTastings(now, origin, graph) : open, [now, origin, graph, open]);
+  const available = useMemo(() => now && origin ? availableTastings(now, origin, graph, route?.family) : open,
+    [now, origin, graph, open, route?.family]);
   const { places, skipped } = useMemo(() => {
     const skipped = saved.filter((p) => isTastingStop(p.id) && !available.some((s) => s.id === p.id));
     return { places: skipped.length ? saved.filter((p) => !skipped.includes(p)) : saved, skipped };

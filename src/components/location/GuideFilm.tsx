@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { ChevronDown, Headphones, Play, Subtitles } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { locales, type Locale } from "@/i18n/config";
@@ -8,6 +8,7 @@ import { publishedVideos } from "@/data/published-videos";
 import { isLocationVideoPublished } from "@/data/video-status";
 import { useAuth } from "@/lib/auth-context";
 import { FilmSummary } from "./FilmSummary";
+import { createFilmProgress } from "./film-progress";
 import { guideCopy } from "./guide-copy";
 import { filmCopy } from "./film-copy";
 
@@ -27,17 +28,11 @@ type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: bo
 export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEnded }: FilmProps) {
   const locale = useLocale() as Locale;
   const { user, sessionError } = useAuth();
-  const copy = guideCopy[locale];
-  const [failed, setFailed] = useState(false);
   if (!isLocationVideoPublished(id)) return null;
   return (
     <>
-      {failed ? (
-        <div role="alert" className="space-y-2 rounded-2xl bg-warm-100 p-4">
-          <p>{copy.error}</p>
-          <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
-        </div>
-      ) : <Playback key={id} onEnded={onEnded} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />}
+      <FilmPlayer key={user?.id + ":" + id} id={id} name={name} audioOnly={audioOnly} autoStart={autoStart}
+        onEnded={onEnded} locale={locale} />
       {id !== "WELCOME" && user && !sessionError && (
         <FilmSummary key={[id, locale, user.id, user.hasPaid].join("-")} id={id} locale={locale} owner={user.id} />
       )}
@@ -45,12 +40,23 @@ export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEn
   );
 }
 
-function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
-  const [language, setLanguage] = useState<Locale | "off">(locale);
+function FilmPlayer(props: FilmProps & { locale: Locale }) {
+  const [progress] = useState(createFilmProgress);
+  const [language, setLanguage] = useState<Locale | "off">(props.locale);
+  return <Playback {...props} key={props.audioOnly ? "audio" : "video"} progress={progress}
+    language={language} setLanguage={setLanguage} />;
+}
+
+function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, language, setLanguage }: FilmProps & {
+  locale: Locale; progress: ReturnType<typeof createFilmProgress>;
+  language: Locale | "off"; setLanguage: (language: Locale | "off") => void;
+}) {
+  const [failed, setFailed] = useState(false);
   const [line, setLine] = useState("");
   const [started, setStarted] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [missing, setMissing] = useState(false);
+  const [trackAttempt, setTrackAttempt] = useState(0);
   const track = useRef<HTMLTrackElement>(null);
   const base = `/api/premium/media/${id}/`;
   const film = publishedVideos[id]!;
@@ -61,7 +67,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: 
   const [prompt, setPrompt] = useState<"sound" | "play" | null>(null);
   useEffect(() => {
     const element = video.current;
-    if (!element || !autoStart) return;
+    if (!element || !autoStart || failed) return;
     let active = true;
     void element.play().catch(async (error) => {
       if (!active || error?.name !== "NotAllowedError") return;
@@ -74,14 +80,14 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: 
       }
     });
     return () => { active = false; };
-  }, [autoStart, audioOnly]);
+  }, [autoStart, failed]);
 
   // Let the browser time and parse WebVTT. Keep captions clear of titles in the picture.
   // Native fullscreen players take over rendering when the separate strip is out of view.
   useEffect(() => {
     const element = track.current;
     const media = element?.parentElement;
-    if (!element || !media) return;
+    if (!element || !media || !element.track) return;
     const text = element.track;
     const read = () => {
       const current = text.activeCues?.[0] as VTTCue | undefined;
@@ -98,29 +104,63 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: 
       }
       read();
     };
+    // The native track error does not bubble to React's delegated handler.
+    const unavailable = () => setMissing(true);
+    element.addEventListener("error", unavailable);
     mode();
     if (element.readyState === 2) loaded();
+    if (element.readyState === 3) unavailable();
     element.addEventListener("load", loaded);
     text.addEventListener("cuechange", read);
     document.addEventListener("fullscreenchange", mode);
     media.addEventListener("webkitbeginfullscreen", mode);
     media.addEventListener("webkitendfullscreen", mode);
     return () => {
+      element.removeEventListener("error", unavailable);
       element.removeEventListener("load", loaded);
       text.removeEventListener("cuechange", read);
       document.removeEventListener("fullscreenchange", mode);
       media.removeEventListener("webkitbeginfullscreen", mode);
       media.removeEventListener("webkitendfullscreen", mode);
     };
-  }, [audioOnly, language]);
+  }, [audioOnly, language, failed, trackAttempt]);
+
+  if (failed) return (
+    <div role="alert" className="space-y-2 rounded-2xl bg-warm-100 p-4">
+      <p>{copy.error}</p>
+      <button type="button" className="min-h-11 font-bold underline" onClick={() => {
+        setFailed(false);
+        setStarted(false);
+        setPrompt(null);
+        setLine("");
+        setMissing(false);
+      }}>{copy.retry}</button>
+    </div>
+  );
+  const mediaEvents = {
+    onTimeUpdate: (event: SyntheticEvent<HTMLMediaElement>) => progress.remember(event.currentTarget),
+    onLoadedMetadata: (event: SyntheticEvent<HTMLMediaElement>) => progress.restore(event.currentTarget),
+    onEnded: () => { progress.reset(); setPrompt(null); onEnded?.(); },
+    // A failed caption track should never replace a playable film with an error.
+    onError: (event: SyntheticEvent<HTMLMediaElement>) => {
+      if (event.target === event.currentTarget) setFailed(true);
+    },
+  };
+  const trackNotice = <div role="status" className="text-sm">
+    {t.failed}{" "}
+    <button type="button" className="min-h-11 font-bold underline" onClick={() => {
+      setMissing(false);
+      setTrackAttempt(n => n + 1);
+    }}>{copy.retry}</button>
+  </div>;
 
   if (audioOnly) return (
     <div>
-      <audio controls onEnded={onEnded} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
-        src={base + "audio-en.mp3"} onError={onError}>
-        <track kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} onError={() => setMissing(true)} />
+      <audio controls {...mediaEvents} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
+        src={base + "audio-en.mp3"}>
+        <track key={trackAttempt} kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} />
       </audio>
-      {missing ? <p>{t.failed}</p> : transcript && (
+      {missing ? trackNotice : transcript && (
         <details className="mt-2">
           <summary className="cursor-pointer py-3 font-bold">{copy.transcript}</summary>
           <p lang="en" className="leading-8">{transcript}</p>
@@ -131,16 +171,16 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: 
   return (
     <div>
       <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
-        <video ref={video} onEnded={onEnded} playsInline controls preload="none" className="block aspect-video w-full"
+        <video ref={video} {...mediaEvents} playsInline controls preload="none" className="block aspect-video w-full"
           onPlay={event => { setStarted(true); if (!event.currentTarget.muted) setPrompt(null); }}
           onVolumeChange={event => { if (!event.currentTarget.muted) setPrompt(null); }}
-          poster={film.poster} src={base + "video.mp4"} aria-label={name} onError={onError}>
-          {language !== "off" && <track key={language} ref={track} kind="captions" label={languages[language]}
-            src={base + language + ".vtt"} srcLang={language} onError={() => setMissing(true)} />}
+          poster={film.poster} src={base + "video.mp4"} aria-label={name}>
+          {language !== "off" && <track key={language + trackAttempt} ref={track} kind="captions" label={languages[language]}
+            src={base + language + ".vtt"} srcLang={language} />}
         </video>
         {language !== "off" && <div lang={missing ? locale : language}
           className="flex min-h-[5.25rem] items-center justify-center px-3 py-2 text-center text-base leading-snug sm:min-h-[4.25rem] sm:text-lg">
-          {missing ? t.failed : line || (!started && <span aria-hidden="true" className="text-sm text-white/85">{name} · {filmDuration(film.durationSeconds)}</span>)}
+          {missing ? trackNotice : line || (!started && <span aria-hidden="true" className="text-sm text-white/85">{name} · {filmDuration(film.durationSeconds)}</span>)}
         </div>}
       </div>
       {prompt && <button className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-orange-300 font-bold text-navy-900"

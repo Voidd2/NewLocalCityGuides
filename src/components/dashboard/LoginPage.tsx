@@ -11,6 +11,7 @@ import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
 import { loginDestination } from "@/lib/login-destination";
 import { newsletterCopy } from "@/lib/newsletter-copy";
 import { registerNewsletter } from "./registration-newsletter";
+import { isLocationVideoPublished } from "@/data/video-status";
 
 const signupCopy = {
   nl: {
@@ -104,7 +105,7 @@ function LoginForm({ destination }: { destination: string }) {
     try {
       const result = mode === "login" ? await login(email, password) : await register(name, email, password);
       if (result.user) {
-        setNewTrial(trial && mode === "register");
+        setNewTrial(mode === "register" && isLocationVideoPublished("WELCOME"));
         const status = await registerNewsletter(mode, result.user.id, form.has("consent"), locale);
         setNewsletterUnconfirmed(status === "unconfirmed");
       } else setError(result.error === "email_exists" ? t("emailExists")

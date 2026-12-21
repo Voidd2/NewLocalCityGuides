@@ -2,7 +2,7 @@ import type { Locale } from "../i18n/config";
 import type { RouteData } from "./routes";
 import { marketCoords } from "./market-coords";
 import { regularMarketCancelled, tastingOpen, tastingStops } from "./tastings";
-import { haversineMeters, type GeoPoint } from "../lib/route-engine";
+import { haversineMeters, walkingPace, type GeoPoint } from "../lib/route-engine";
 import type { WalkingNetwork } from "../lib/walking-network";
 
 export interface LeidenTimeParts {
@@ -50,7 +50,7 @@ export function isLeidenMarketOpen(now: Date = new Date()): boolean {
 }
 
 // For immediate departures only. A preview with a planned arrival uses tastingOpen at that time.
-export function availableTastings(now: Date, origin?: GeoPoint | null, graph?: WalkingNetwork | null) {
+export function availableTastings(now: Date, origin?: GeoPoint | null, graph?: WalkingNetwork | null, family = false) {
   return tastingStops.filter((stop) => {
     if (!tastingOpen(stop.id, now, stop.minutes)) return false;
     if (!origin) return true;
@@ -59,7 +59,7 @@ export function availableTastings(now: Date, origin?: GeoPoint | null, graph?: W
     const direct = haversineMeters(origin, stop.coords);
     const meters = distance !== undefined && Number.isFinite(distance) ? Math.max(distance, direct) : direct * 1.25;
     // Round up because the scheduled refresh runs on whole-minute boundaries.
-    return tastingOpen(stop.id, now, stop.minutes + Math.ceil(meters / 70));
+    return tastingOpen(stop.id, now, stop.minutes + Math.ceil(meters / walkingPace(family)));
   });
 }
 

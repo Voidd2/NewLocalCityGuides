@@ -99,16 +99,6 @@
   text-align: center;
 }
 
-.trial a {
-  margin: 20px 0 0;
-  background-color: #b43814;
-  max-width: 470px;
-}
-
-.trial a:hover {
-  background-color: #9c3011;
-}
-
 .progress progress {
   display: block;
   accent-color: #f8c589;
@@ -255,10 +245,6 @@
   gap: 8px;
 }
 
-.access > div > a {
-  margin-bottom: 0;
-}
-
 @media (min-width: 760px) {
   .preview {
     grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
@@ -283,13 +269,6 @@
 }
 
 @media (max-width: 380px) {
-  .trial a {
-    padding: 12px;
-    gap: 8px;
-  }
-  .trial a > svg {
-    display: none;
-  }
   .shortcuts {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;

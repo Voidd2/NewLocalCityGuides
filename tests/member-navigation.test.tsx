@@ -8,9 +8,10 @@ import nl from "../messages/nl.json";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
 
-const state = vi.hoisted(() => ({ logged: false, paid: false, path: "/ontdek" }));
+const state = vi.hoisted(() => ({ logged: false, paid: false, failed: false, path: "/ontdek" }));
 vi.mock("@/lib/auth-context", () => ({
-  useAuth: () => ({ user: state.logged ? { id: "test" } : null, isLoggedIn: state.logged, hasPaid: state.paid }),
+  SessionNotice: () => <p role="alert">Retry</p>,
+  useAuth: () => ({ sessionError: state.failed, user: state.logged ? { id: "test" } : null, isLoggedIn: state.logged, hasPaid: state.paid }),
 }));
 vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}), usePathname: () => state.path }));
 
@@ -45,6 +46,22 @@ describe("member navigation", () => {
     expect(html).toContain('href="/ontdek"');
     expect(html).toContain('href="/trial"');
     expect(html.match(/aria-haspopup="dialog"/g)).toHaveLength(4);
+  });
+  it.each(["/my-routes", "/my-routes/abc", "/routes/custom"])("opens the right explanation for a saved link to %s", path => {
+    const html = view(true, false, "nl", path);
+    expect(html).toContain("Je wandelroute door Leiden");
+    expect(html).toContain("Terug naar dashboard");
+    expect(memberDestination(path, true)).toEqual({ href: path });
+    expect(memberDestination("/routes/centrum-route", false)).toEqual({ href: "/routes/centrum-route" });
+  });
+  it.each(["/plan", "/routes", "/films", "/ontdek", "/my-routes/abc", "/map"])("avoids a false upgrade request when a session check fails on %s", path => {
+    state.failed = true;
+    try {
+      const html = view(true, false, "nl", path);
+      expect(html).toContain("Retry");
+      expect(html).not.toContain("Voor deze functie");
+      expect(html).not.toContain('aria-haspopup="dialog"');
+    } finally { state.failed = false; }
   });
   it("keeps the original starting point and map target with full access", () => {
     const html = view(true, true);

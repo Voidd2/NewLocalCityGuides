@@ -64,7 +64,7 @@ export async function TrialExplore({ locale }: { locale: Locale }) {
             <article key={id} className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-navy-800/10 bg-white">
               <MemberLink href={publicEntityPath(place)} className="block grow">
                 {image && <div className="relative aspect-[2/1]">
-                  <Image src={image} alt={exhibit?.alt[locale] ?? ""} fill sizes="(min-width:1024px) 30vw, (min-width:768px) 45vw, 94vw" className="object-cover object-[50%_35%]" />
+                  <Image src={image} alt={exhibit?.alt[locale] ?? ""} fill loading={id === "L029" ? "eager" : "lazy"} sizes="(min-width:1024px) 30vw, (min-width:768px) 45vw, 94vw" className="object-cover object-[50%_35%]" />
                 </div>}
                 <div className="px-5 pt-4">
                   <h3 className="font-display text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{name}</h3>

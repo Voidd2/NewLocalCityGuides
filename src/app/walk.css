@@ -439,6 +439,7 @@ body:has(.walk-hero) {
   aspect-ratio: 0.86;
 }
 .place-link {
+  position: relative;
   display: flex;
   padding: clamp(18px, 1.6vw, 26px);
   height: 100%;
@@ -1222,6 +1223,13 @@ body:has(.walk-hero) {
   }
   .detail-preview {
     padding-top: 16px;
+  }
+  .story-layout .walk-text-link,
+  .story-layout .walk-button,
+  .sample-stop .walk-text-link {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
   .story-layout .walk-actions {
     gap: 12px 17px;

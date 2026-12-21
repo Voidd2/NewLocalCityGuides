@@ -7,8 +7,7 @@ import type { Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { DashboardBack, MemberLink as Link } from "../guide/MemberNavigation";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
-import { isFreshFix, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
-import { nearestTrialStop, type TrialStop } from "@/lib/trial-nearest";
+import type { TrialStop } from "@/lib/trial-nearest";
 import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import { GuideFilm } from "../location/GuideFilm";
 import { filmCopy } from "../location/film-copy";
@@ -16,6 +15,8 @@ import { guideCopy } from "../location/guide-copy";
 import { TicketLink } from "../activiteiten/Tickets";
 import { Directions } from "../map/Directions";
 import { trialCopy } from "./copy";
+import { findTrialStop } from "./find-trial-stop";
+import { confirmTrialStop } from "./confirm-trial-stop";
 import { landmarks } from "./landmarks";
 import { loadDestination, saveDestination } from "./trial-destination";
 
@@ -97,11 +98,14 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
       panel.scrollIntoView({ block: "start" });
     }
   }
+  function showPlayer() {
+    player.current?.focus({ preventScroll: true });
+    player.current?.scrollIntoView({ block: "start" });
+  }
   function showIntro(value: boolean) {
     setIntro(value);
     setAudio(false);
-    player.current?.focus({ preventScroll: true });
-    player.current?.scrollIntoView({ block: "start" });
+    showPlayer();
   }
   return (
     <div className="mx-auto max-w-5xl text-navy-900">
@@ -112,7 +116,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
           <GuideFilm key={film.id} id={film.id} name={film.name} autoStart={!audio && !resume} audioOnly={audio} onEnded={showStops} />
           <div className="flex flex-wrap justify-between gap-2">
             {saved && <button className="walk-text-link" onClick={() => showIntro(!intro)}>{intro ? t.back : t.replay}</button>}
-            <button type="button" className="min-h-11 text-sm font-bold underline" onClick={() => setAudio(!audio)}>
+            <button type="button" className="min-h-11 text-sm font-bold underline" onClick={() => { setAudio(!audio); showPlayer(); }}>
               {audio ? t.video : guide.audio}
             </button>
           </div>
@@ -157,11 +161,12 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
   const [suggested, setSuggested] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [failed, setFailed] = useState(false);
-  const generation = useRef(0);
+  const pending = useRef<AbortController | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     if (resume) title.current?.scrollIntoView({ block: "start" });
+    return () => pending.current?.abort();
   }, [resume]);
 
   function showChoice() {
@@ -170,64 +175,55 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
     }
   }
 
-  function locate() {
+  async function locate() {
+    pending.current?.abort();
+    if (finding) { setFinding(false); return; }
+    const request = new AbortController();
+    pending.current = request;
     setSuggested(false);
     showChoice();
-    if (!navigator.geolocation) { setHint(t.failed); return; }
-    const job = ++generation.current;
     setFinding(true);
+    setFailed(false);
     setHint("");
-    const failure = () => {
-      if (job === generation.current) { setFinding(false); setHint(t.failed); }
-    };
-    navigator.geolocation.getCurrentPosition(async ({ coords, timestamp }) => {
-      if (job !== generation.current) return;
-      const origin = { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, timestamp };
-      if (!isFreshFix(origin) || origin.accuracy > MAX_GUIDE_ACCURACY) return failure();
-      const graph = await Promise.race([
-        loadWalkingNetwork().catch(() => undefined),
-        new Promise<undefined>(resolve => setTimeout(resolve, 3500)),
-      ]);
-      if (job !== generation.current) return;
-      const choice = nearestTrialStop(data.stops, origin, graph);
-      setFinding(false);
-      if (!choice) return failure();
-      if (choice.meters > 5000) { setHint(t.far); return; }
-      setStop(choice.stop);
-      saveDestination(window, data.owner, choice.stop.id);
-      setSuggested(true);
-      setHint(choice.meters < 35 ? t.here : "≈ " + Math.round(choice.meters / 10) * 10 + " m " + (choice.onFoot ? t.meters : t.direct));
-    }, failure, { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 });
+    const choice = await findTrialStop(data.stops, () => navigator.geolocation, loadWalkingNetwork, request.signal)
+      .catch(() => undefined);
+    if (request.signal.aborted) return;
+    setFinding(false);
+    if (!choice) { setHint(t.failed); return; }
+    if (choice.meters > 5000) { setHint(t.far); return; }
+    setStop(choice.stop);
+    saveDestination(window, data.owner, choice.stop.id);
+    setSuggested(true);
+    setHint(choice.meters < 35 ? t.here : "≈ " + Math.round(choice.meters / 10) * 10 + " m " + (choice.onFoot ? t.meters : t.direct));
   }
 
   async function arrive() {
-    ++generation.current;
+    pending.current?.abort();
+    const request = new AbortController();
+    pending.current = request;
+    saveDestination(window, data.owner, stop.id);
     setClaiming(true);
     setFailed(false);
-    try {
-      const response = await fetch("/api/trial", {
-        method: "POST", signal: AbortSignal.timeout(15000), headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ owner: data.owner, id: stop.id }),
-      });
-      if (response.status === 401 || response.status === 403) void refreshSession();
-      if (!response.ok && response.status !== 409) throw new Error();
-      const { unlockedId } = await response.json();
-      if (!data.stops.some(s => s.id === unlockedId)) throw new Error();
-      onOpen(unlockedId, response.status === 409);
-    } catch { setFailed(true); setClaiming(false); }
+    const result = await confirmTrialStop(data.owner, stop.id, data.stops, request.signal);
+    if (request.signal.aborted) return;
+    if (typeof result === "object") return onOpen(result.id, result.conflict);
+    if (result === "session") void refreshSession();
+    setFailed(true);
+    setClaiming(false);
   }
   return <>
     <h2 ref={title} className="scroll-mt-24 font-display text-2xl font-semibold">{t.walk}</h2>
     <button className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-navy-800 px-3 py-2 text-sm font-bold text-white disabled:opacity-60"
-      type="button" disabled={finding || claiming} onClick={locate}>
-      <LocateFixed size={18} aria-hidden />{finding ? t.finding : t.locate}
+      type="button" disabled={claiming} onClick={locate}>
+      <LocateFixed size={18} aria-hidden />{finding ? t.finding + " " + t.cancel : t.locate}
     </button>
     <p className="mt-2 text-center text-sm text-navy-800">{t.local}</p>
     <label className="mt-5 block text-sm font-semibold">
       {suggested ? t.suggested : t.choose}
       <select value={stop.id} disabled={claiming} onChange={event => {
-        ++generation.current;
+        pending.current?.abort();
         setFinding(false);
+        setFailed(false);
         setSuggested(false);
         setHint("");
         saveDestination(window, data.owner, event.target.value);
@@ -238,11 +234,11 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
     </label>
     <p role="status" className="mb-2 text-sm font-bold">{hint}</p>
     <p className="mb-2 text-sm leading-relaxed" aria-live="polite">{landmarks[stop.id]?.[locale]}</p>
-    <div onClickCapture={() => saveDestination(window, data.owner, stop.id)}>
+    <div inert={finding} className={finding ? "opacity-50" : undefined} onClickCapture={() => saveDestination(window, data.owner, stop.id)}>
       <Directions place={stop} locale={locale} compact />
     </div>
     {!hasPaid && <p className="my-4 text-sm leading-relaxed">{t.note}</p>}
-    {failed && <p role="alert" className="mb-3 text-sm">{guideCopy[locale].error}</p>}
+    {failed && <p role="alert" className="mb-3 text-sm">{t.uncertain}</p>}
     <button type="button" className="walk-button w-full" disabled={claiming || finding} onClick={arrive}>
       <Play size={16} fill="currentColor" aria-hidden />{t.arrived}
     </button>

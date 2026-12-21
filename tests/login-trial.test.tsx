@@ -18,6 +18,7 @@ vi.mock("@/lib/auth-context", () => ({
   authFeedback: { nl: {}, en: {}, de: {} },
   SessionNotice: () => null,
 }));
+vi.mock("@/data/video-status", () => ({ isLocationVideoPublished: () => true }));
 vi.mock("@/lib/newsletter-copy", () => import("../src/lib/newsletter-copy"));
 vi.mock("@/lib/login-destination", () => import("../src/lib/login-destination"));
 vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}) }));

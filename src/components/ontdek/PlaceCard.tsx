@@ -1,5 +1,5 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { archivalImages } from "@/data/archival-images";
 import { museumImages, museumIntro } from "@/data/museum-intro";
 import type { Locale } from "@/i18n/config";
@@ -7,53 +7,46 @@ import Image from "next/image";
 import { Heart, ArrowUpRight, Landmark, Store } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { useAuth } from "@/lib/auth-context";
+import { favouriteIds, favouriteSnapshot, hasLegacyFavourites, importFavourites, subscribeFavourites, toggleFavourite } from "../../lib/favourites";
 import styles from "./PlaceCard.module.css";
 
-const KEY = "cws:favourites:v1";
-let memory: string | null = null;
 const server = () => "";
-function snapshot() {
-  try {
-    return memory ?? localStorage.getItem(KEY) ?? "";
-  } catch {
-    return memory ?? "";
-  }
-}
-function subscribe(fn: () => void) {
-  window.addEventListener("storage", fn);
-  window.addEventListener(KEY, fn);
-  return () => {
-    window.removeEventListener("storage", fn);
-    window.removeEventListener(KEY, fn);
-  };
-}
 export function useFavourites() {
-  const saved = useSyncExternalStore(subscribe, snapshot, server);
-  return new Set(saved.split(",").filter(Boolean));
+  const { user } = useAuth();
+  const saved = useSyncExternalStore(subscribeFavourites, () => favouriteSnapshot(user?.id), server);
+  return favouriteIds(saved);
+}
+
+const restore = {
+  nl: ["Er staan nog favorieten uit een eerdere versie in deze browser. Neem ze alleen over als ze van jou zijn.", "Mijn oude favorieten overnemen", "De lijst kon niet blijvend worden opgeslagen. Je oude favorieten zijn bewaard."],
+  en: ["This browser has favourites from an earlier version. Only import them if they are yours.", "Import my old favourites", "We couldn't save the list permanently. Your old favourites have been kept."],
+  de: ["In diesem Browser sind ältere Favoriten vorhanden. Übernimm sie nur, wenn sie dir gehören.", "Meine alten Favoriten übernehmen", "Die Liste konnte nicht dauerhaft gespeichert werden. Deine alten Favoriten bleiben erhalten."],
+};
+
+export function PreviousFavourites() {
+  const { user } = useAuth();
+  const [failed, setFailed] = useState(false);
+  const available = useSyncExternalStore(subscribeFavourites, hasLegacyFavourites, () => false);
+  const labels = restore[useLocale() as Locale];
+  if (!user || !available) return null;
+  return <aside className="my-3 rounded-2xl bg-white p-4 text-sm">
+    <p>{labels[0]}</p>
+    <button className="min-h-11 font-bold underline" onClick={() => setFailed(!importFavourites(user.id))}>{labels[1]}</button>
+    {failed && <p role="status">{labels[2]}</p>}
+  </aside>;
 }
 
 export function Favourite({ id, name }: { id: string; name: string }) {
   const t = useTranslations("walk");
-  const saved = useFavourites();
-  const active = saved.has(id);
-  function toggle() {
-    const next = new Set(snapshot().split(",").filter(Boolean));
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    const value = [...next].join(",");
-    try {
-      localStorage.setItem(KEY, value);
-      memory = null;
-    } catch {
-      memory = value;
-    }
-    window.dispatchEvent(new Event(KEY));
-  }
+  const { user } = useAuth();
+  const active = useFavourites().has(id);
+  if (!user) return null;
   return (
     <button
       aria-pressed={active}
       className="save-place"
-      onClick={toggle}
+      onClick={() => toggleFavourite(user.id, id)}
       aria-label={t(active ? "unsave" : "save", { name })}
     >
       <Heart size={20} strokeWidth={1.9} fill={active ? "currentColor" : "none"} />

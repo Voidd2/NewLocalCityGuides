@@ -4,12 +4,12 @@ import { useLocale } from "next-intl";
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
 import { ArrowUpRight, BusFront, Footprints, LocateFixed, MapPin, X } from "lucide-react";
 import type { Locale } from "@/i18n/config";
-import { isFreshFix } from "@/lib/guide-navigation";
+import { isFreshFix, oneTimePosition } from "@/lib/guide-navigation";
 import { useAuth } from "@/lib/auth-context";
 import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import type { GeoPoint } from "@/lib/route-engine";
-import { entrances, journeyUrl, visitJourney, timeLabel, type Timetable, type VisitJourney } from "@/lib/visit-journey";
-import { LiveDeparture } from "./LiveDeparture";
+import { entrances, journeyUrl, visitJourney, timeLabel, type BusTrip, type Timetable, type VisitJourney } from "@/lib/visit-journey";
+import { watchDepartures } from "@/lib/live-departure";
 import styles from "./JourneyPlanner.module.css";
 
 const copy = {
@@ -21,8 +21,14 @@ const copy = {
     walk: "Lopen", quicker: "Lopen is sneller", transit: "Actuele OV-routes", apple: "Apple Kaarten",
     via: "richting", to: "min lopen naar", leave: "Instappen", exit: "Uitstappen", lastWalk: "min lopen tot de ingang",
     planned: "Geplande tijden van Qbuzz. Meer verbindingen vind je in de kaartenapp.",
+    checking: "Vertrek controleren…", missing: "Geen actuele vertrektijd. Controleer je reis in de kaartenapp.",
+    cancelled: "Een bus valt uit. We tonen de overige opties.", skipped: "Een bus slaat je halte over. We tonen de overige opties.",
+    timing: "We hebben de route aangepast omdat de vertrektijd is veranderd.",
+    expected: "Verwacht vertrek", updated: "Bijgewerkt", scheduled: "Gepland vertrek",
+    error: "De route kon niet worden geladen.", retry: "Opnieuw proberen",
+    offline: "De busdienstregeling kon niet worden geladen.", refresh: "Vernieuw je locatie om vanaf hier te plannen.",
     noBus: "Geen geschikte directe bus gevonden. Bekijk hieronder andere verbindingen.",
-    stop: "Loop naar de bushalte", last: "Laatst bekeken ticket", hide: "Verbergen", approx: "ca.",
+    stop: "Loop naar de bushalte", onward: "Van de uitstaphalte naar de ingang", last: "Laatst bekeken ticket", hide: "Verbergen", approx: "ca.",
   },
   en: {
     label: "Bus or walk", close: "Close", gps: "Use my location", manual: "Or choose where to start",
@@ -32,8 +38,14 @@ const copy = {
     walk: "Walk", quicker: "Walking is faster", transit: "Current public transport routes", apple: "Apple Maps",
     via: "towards", to: "min walk to", leave: "Board", exit: "Get off", lastWalk: "min walk to the entrance",
     planned: "Scheduled Qbuzz times. Check your maps app for more connections.",
+    checking: "Checking departure…", missing: "No live departure time. Check your trip in your maps app.",
+    cancelled: "A cancelled bus has been excluded.", skipped: "A bus skipping your stop has been excluded.",
+    timing: "A bus is no longer suitable because its departure time changed.",
+    expected: "Expected departure", updated: "Updated", scheduled: "Scheduled departure",
+    error: "The route could not be loaded.", retry: "Try again",
+    offline: "The bus timetable could not be loaded.", refresh: "Update your location to plan from here.",
     noBus: "No suitable direct bus found. Check other connections below.",
-    stop: "Walk to the bus stop", last: "Last ticket viewed", hide: "Hide", approx: "about",
+    stop: "Walk to the bus stop", onward: "Walk from your last stop to the entrance", last: "Last ticket viewed", hide: "Hide", approx: "about",
   },
   de: {
     label: "Bus oder zu Fuß", close: "Schließen", gps: "Standort verwenden", manual: "Oder Startpunkt wählen",
@@ -43,8 +55,14 @@ const copy = {
     walk: "Zu Fuß", quicker: "Zu Fuß geht es schneller", transit: "Aktuelle Bus- und Bahnverbindungen", apple: "Apple Karten",
     via: "Richtung", to: "Min. zu Fuß bis", leave: "Einsteigen", exit: "Aussteigen", lastWalk: "Min. zu Fuß zum Eingang",
     planned: "Fahrplan von Qbuzz. Weitere Verbindungen findest du in der Karten-App.",
+    checking: "Abfahrt wird geprüft…", missing: "Keine aktuelle Abfahrtszeit. Prüfe die Fahrt in deiner Karten-App.",
+    cancelled: "Eine ausgefallene Fahrt wurde ausgeschlossen.", skipped: "Eine Fahrt ohne Halt an deiner Haltestelle wurde ausgeschlossen.",
+    timing: "Eine Verbindung entfällt wegen einer geänderten Abfahrtszeit.",
+    expected: "Erwartete Abfahrt", updated: "Stand", scheduled: "Geplante Abfahrt",
+    error: "Die Route konnte nicht geladen werden.", retry: "Erneut versuchen",
+    offline: "Der Busfahrplan konnte nicht geladen werden.", refresh: "Aktualisiere deinen Standort, um von hier aus zu planen.",
     noBus: "Kein passender direkter Bus gefunden. Prüfe unten weitere Verbindungen.",
-    stop: "Fußweg zur Haltestelle", last: "Zuletzt angesehenes Ticket", hide: "Ausblenden", approx: "ca.",
+    stop: "Fußweg zur Haltestelle", onward: "Vom Ausstieg zum Eingang", last: "Zuletzt angesehenes Ticket", hide: "Ausblenden", approx: "ca.",
   },
 };
 
@@ -59,7 +77,7 @@ function timetable() {
     .finally(() => clearTimeout(timer));
 }
 
-function Maps({ to, landmark, transit = false, label }: { to: GeoPoint; landmark: string; transit?: boolean; label: string }) {
+function Maps({ to, landmark, transit = false, label }: { to: GeoPoint; landmark: string | BusTrip["exit"]; transit?: boolean; label: string }) {
   const t = copy[useLocale() as Locale];
   return (
     <div role="group" aria-label={label} className={styles.maps}>
@@ -82,14 +100,15 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const ticket = entrances[id];
   const [landmark, select] = useState("");
-  const [origin, setOrigin] = useState<GeoPoint>();
-  const [result, setResult] = useState<VisitJourney>();
-  const [status, message] = useState<"denied" | "loading" | "outside">();
-  const request = useRef(0);
+  const [origin, setOrigin] = useState<GeoPoint & { timestamp?: number }>();
+  const [result, setResult] = useState<VisitJourney & { checking: boolean; offline: boolean }>();
+  const [status, message] = useState<"denied" | "loading" | "outside" | "error" | "refresh">();
+  const [attempt, retry] = useState(0);
+  const request = useRef<AbortController | null>(null);
   useEffect(() => {
     const node = dialog.current!;
     node.showModal();
-    return () => { node.close(); };
+    return () => { request.current?.abort(); node.close(); };
   }, []);
 
   useEffect(() => {
@@ -98,48 +117,63 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
     let cleanup: (() => void) | undefined;
     Promise.all([loadWalkingNetwork(), timetable()]).then(([graph, frames]) => {
       if (!active) return;
-      const calculate = () => {
-        if (document.hidden) return;
-        const trip = visitJourney(origin, ticket.coords, graph, frames, new Date());
+      cleanup = watchDepartures(feed => {
+        const trip = visitJourney(origin, ticket.coords, graph, frames, new Date(), feed);
         message(trip ? undefined : "outside");
-        setResult(trip ?? undefined);
-      };
-      calculate();
-      const timer = setInterval(calculate, 30000);
-      document.addEventListener("visibilitychange", calculate);
-      cleanup = () => {
-        clearInterval(timer);
-        document.removeEventListener("visibilitychange", calculate);
-      };
-    }).catch(() => { if (active) message("outside"); });
-    return () => { active = false; cleanup?.(); };
-  }, [origin, ticket]);
+        const needsBus = !!(trip?.bus || trip?.disruption);
+        setResult(trip ? { ...trip, checking: needsBus && feed === undefined, offline: !frames.length } : undefined);
+        return needsBus;
+      });
+    }).catch(() => { if (active) message("error"); });
+    // A one-time GPS reading may be several streets away after returning from
+    // another app. Ask before locating again. A chosen landmark stays fixed.
+    function resume() {
+      if (document.hidden || !origin?.timestamp || Date.now() - origin.timestamp < 120_000) return;
+      active = false;
+      cleanup?.();
+      setOrigin(undefined);
+      setResult(undefined);
+      message("refresh");
+    }
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      active = false;
+      cleanup?.();
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [origin, ticket, attempt]);
+
+  function reload() {
+    if (!landmark) return locate();
+    message("loading");
+    setResult(undefined);
+    retry(n => n + 1);
+  }
 
   function choose(key: string) {
-    request.current++;
+    request.current?.abort();
     setResult(undefined);
     select(key);
     setOrigin(entrances[key]?.coords);
     message(key ? "loading" : undefined);
   }
-  function locate() {
+  async function locate() {
     choose("");
     message("loading");
-    const number = request.current;
-    const unavailable = () => { if (number === request.current) message("denied"); };
-    try {
-      if (!navigator.geolocation) return unavailable();
-      navigator.geolocation.getCurrentPosition(({ coords, timestamp }) => {
-        if (number !== request.current) return;
-        const point = { lat: coords.latitude, lng: coords.longitude };
-        if (coords.accuracy > 100 || !isFreshFix({ ...point, accuracy: coords.accuracy, timestamp })) return unavailable();
-        setOrigin(point);
-      }, unavailable, { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 });
-    } catch { unavailable(); }
+    const controller = new AbortController();
+    request.current = controller;
+    const position = await oneTimePosition(() => navigator.geolocation, controller.signal);
+    if (controller.signal.aborted) return;
+    if (!position) return message("denied");
+    const { coords, timestamp } = position;
+    const point = { lat: coords.latitude, lng: coords.longitude };
+    if (coords.accuracy > 100 || !isFreshFix({ ...point, accuracy: coords.accuracy, timestamp })) return message("denied");
+    setOrigin({ ...point, timestamp });
   }
 
-  const bus = result?.bus;
-  const faster = bus && bus.total > result.walk;
+  const bus = result?.checking ? undefined : result?.bus;
+  const faster = bus && result && bus.total > result.walk;
+  const forecast = bus?.forecast;
   return (
     <dialog ref={dialog} onClose={(e) => { if (!e.currentTarget.open) close(); }}
       aria-label={t.label + " · " + ticket.name} className={styles.dialog}>
@@ -158,18 +192,27 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
         <div role="status">{status ? t[status] : result ? (
           <strong><Footprints size={17} />{faster ? t.quicker : t.walk} · {t.approx} {result.walk} min</strong>
         ) : t.help}</div>
-        {bus ? (
+        {result?.disruption && <small role="status">{t[result.disruption]}</small>}
+        {status === "error" || result?.offline ? <>
+          {result?.offline && <small role="status">{t.offline}</small>}
+          <button type="button" className={styles.trigger} onClick={reload}>{t.retry}</button>
+        </> : result?.checking ? <small role="status">{t.checking}</small> : bus ? (
           <div className={styles.trip}>
             <strong><BusFront size={18} /> Bus {bus.line} · {t.approx} {bus.total} min</strong>
             <div>{bus.before} {t.to} <b>{bus.board.name}</b></div>
-            <div>{timeLabel(bus.leaves)} · {t.leave} {t.via} {bus.direction}</div>
-            <div>{timeLabel(bus.arrives)} · {t.exit} · <b>{bus.exit.name}</b></div>
+            <div>{forecast?.expected ?? timeLabel(bus.leaves)} · {forecast ? t.expected : t.leave} {t.via} {bus.direction}</div>
+            <div>{forecast && t.approx + " "}{timeLabel(bus.arrives)} · {t.exit} · <b>{bus.exit.name}</b></div>
             <div>{bus.after} {t.lastWalk}</div>
-            <LiveDeparture trip={bus} />
+            <div role="status" className="rounded-xl bg-white px-3 py-2">
+              {forecast ? <small>{t.scheduled} {timeLabel(bus.leaves)} · {t.updated} {forecast.updated} · OVapi</small> : t.missing}
+            </div>
             <details><summary>{t.stop}</summary>
               <Maps to={bus.board.coords} landmark={landmark} label={t.stop} />
             </details>
-            <small>{t.planned}</small>
+            <details><summary>{t.onward}</summary>
+              <Maps to={ticket.coords} landmark={bus.exit} label={t.onward} />
+            </details>
+            {!forecast && <small>{t.planned}</small>}
           </div>
         ) : result && <small>{t.noBus}</small>}
         <strong><BusFront size={18} /> {t.transit}</strong>

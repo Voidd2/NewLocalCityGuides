@@ -27,7 +27,7 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
         <h1 className="mt-2 mb-4 font-display text-[clamp(1.75rem,9vw,2.25rem)] leading-tight tracking-tight md:text-5xl">{current.name}</h1>
         {listen && <Image src={publishedVideos[current.id]!.poster} alt="" width={800} height={450}
           className="mb-4 aspect-video w-full rounded-2xl object-cover" unoptimized />}
-        <GuideFilm key={current.id + String(listen)} id={current.id} name={current.name} audioOnly={listen} />
+        <GuideFilm key={current.id} id={current.id} name={current.name} audioOnly={listen} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-navy-900/10 pt-2">
           <button onClick={() => setListen(!listen)} type="button"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-5 text-sm font-bold text-white">

@@ -1,8 +1,8 @@
 # Met de bus of te voet naar een ticketlocatie
 
-Bij **Bus of lopen** kiest de bezoeker een vertrekpunt. Na **Gebruik mijn locatie** vraagt de browser eenmalig om de positie. De gebruiker kan ook zelf een bekende plek kiezen. De looproute en de keuze van de bus worden op de telefoon berekend. De site verstuurt en bewaart geen gps-coördinaten.
+Bij **Bus of lopen** kiest de bezoeker een vertrekpunt. Na **Gebruik mijn locatie** vraagt de browser eenmalig om de positie. De gebruiker kan ook zelf een bekende plek kiezen. De looproute en de keuze van de bus worden op de telefoon berekend. De site verstuurt en bewaart geen gps-coördinaten. Bij terugkeer uit een andere app vraagt de planner bij een meting van twee minuten of ouder om de locatie opnieuw te kiezen. Een handmatig gekozen vertrekpunt blijft staan.
 
-De kaartenapps krijgen de bestemming. Als de bezoeker zelf een herkenningspunt kiest, wordt dat het vertrekpunt. Anders bepaalt de kaartenapp het vertrekpunt of kan de bezoeker daar een adres opgeven. Zie [Google Maps URLs](https://developers.google.com/maps/architecture/maps-url) en [Apple Maps, met busvoorkeur](https://developer.apple.com/documentation/mapkit/unified-map-urls).
+De kaartenapps krijgen de bestemming. Als de bezoeker zelf een herkenningspunt kiest, wordt dat het vertrekpunt. Anders bepaalt de kaartenapp het vertrekpunt of kan de bezoeker daar een adres opgeven. Voor de laatste wandeling naar de ingang is de uitstaphalte het vertrekpunt. Zie [Google Maps URLs](https://developers.google.com/maps/architecture/maps-url) en [Apple Maps, met busvoorkeur](https://developer.apple.com/documentation/mapkit/unified-map-urls).
 
 Na een klik op een ticketlink onthoudt het huidige tabblad de laatste bestemming en de eventuele account-ID onder `cws:last-ticket`. Die plek is terug te vinden boven het ticketoverzicht en op het dashboard. Het kruisje wist de keuze. Een klik zegt niets over het wel of niet afronden van de aankoop.
 
@@ -17,7 +17,9 @@ Na een klik op een ticketlink onthoudt het huidige tabblad de laatste bestemming
 
 `/api/bus-departures` haalt een gedeeld overzicht op uit de [GTFS-RT-feed van OVapi](https://gtfs.ovapi.nl/nl/tripUpdates.pb). De aanvraag vermeldt geen bestemming, halte, rit of gps-positie. De server gebruikt een herkenbare user-agent, gzip en If-Modified-Since volgens de [gebruiksvoorwaarden van OVapi](https://gtfs.ovapi.nl/README). Server en edge cachen het antwoord een minuut. De dekking van deze bron is afhankelijk van de vervoerder.
 
-De app koppelt een prognose aan de interne lijncode, het ritnummer, de dienstdatum, het volgnummer van de instaphalte en de geplande tijd. De Qbuzz-volgnummers beginnen op 1 en tellen ook de tussenliggende tijdmeetpunten mee. Een uitgevallen rit of overgeslagen instaphalte krijgt een waarschuwing als de bron dit meldt. Bij een ontbrekende prognose, een tijdsverschil tussen bronnen of gegevens ouder dan 150 seconden toont de app alleen de geplande tijd en verwijst naar de kaartenapps.
+De app koppelt een prognose aan de interne lijncode, het ritnummer, de dienstdatum, het volgnummer van de instaphalte en de geplande tijd. De Qbuzz-volgnummers beginnen op 1 en tellen ook de tussenliggende tijdmeetpunten mee. Bij een ontbrekende prognose, een tijdsverschil tussen bronnen of gegevens ouder dan 150 seconden toont de app alleen de geplande tijd en verwijst naar de kaartenapps. Bij een mislukte download van het wandelnetwerk of de dienstregeling kan de bezoeker opnieuw proberen.
+
+Bij uitval of een overgeslagen in- of uitstaphalte zoekt de planner een bruikbaar alternatief. Een vervroegde rit valt af als de bezoeker die niet meer kan halen. Bij vertraging verschuift de geschatte aankomst met de vertraging bij vertrek, naar boven afgerond op hele minuten. Deze schatting beïnvloedt de keuze van de snelste verbinding. De bus kan onderweg tijd inhalen of verliezen. Bij de keuze van een haalbare instaptijd rekent de planner altijd op de mogelijkheid dat een vertraagde bus alsnog op tijd vertrekt.
 
 ## Onderhoud
 

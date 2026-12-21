@@ -67,6 +67,17 @@ describe("Leiden date-aware routes", () => {
     expect(availableTastings(new Date("2026-12-20T15:50Z"), nearby)).toEqual([]);
   });
 
+  it("uses the slower family pace when a stop is nearly closing after a pause", () => {
+    const now = new Date("2026-12-20T15:46Z");
+    const cheese = tastingStops.find((s) => s.id === "S051")!;
+    // At ~180 walking metres, 3 min plus 10 min just fits before 17:00.
+    // A family needs 4 min to reach it, leaving no margin before closing.
+    const origin = { lat: cheese.coords.lat + 0.0013, lng: cheese.coords.lng };
+    expect(availableTastings(now, origin, null, false)).toEqual([cheese]);
+    expect(availableTastings(now, origin, null, true)).toEqual([]);
+    expect(availableTastings(now, cheese.coords, null, true)).toEqual([cheese]);
+  });
+
   it("preserves skipped locations on optimisation without counting them as visits", () => {
     const saved = ["S031", "L001", "S051", "L023", "S030"];
     expect(reorderAvailableStops(saved, ["L023", "L001"])).toEqual(["S031", "L023", "S051", "L001", "S030"]);

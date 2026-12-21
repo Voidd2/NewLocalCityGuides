@@ -496,7 +496,7 @@
     "storedTitle": "Dein Konto und Gerät",
     "storedAccount": "Für dein Konto speichern wir deinen Namen, deine E-Mail-Adresse und einen gesalzenen Passwort-Hash in Cloudflare D1. Ein Sitzungscookie hält dich bis zu 30 Tage oder bis zum Abmelden angemeldet. Wenn du auf „Ich bin da“ tippst, speichern wir die ausgewählte Probestation und den Zeitpunkt in deinem Konto. So kannst du den Film erneut ansehen. Das bestätigt keinen Besuch vor Ort.",
     "storedRoutes": "Deine Route, Sterne, Besuche und Wischentscheidungen bleiben auf deinem Gerät. Bei aktivierter Synchronisierung speichern wir gesicherte Routen mit Sternen, Besuche und Vorlieben auch in deinem Konto. GPS-Koordinaten werden dabei nicht gespeichert.",
-    "storedConsent": "Sprache und Lieblingsorte bleiben in diesem Browser. Andere Personen, die den Browser nutzen, können deine Favoriten sehen.",
+    "storedConsent": "Sprache und Lieblingsorte bleiben in diesem Browser. Der Stadtführer speichert Favoriten getrennt nach Konto. Die alte gemeinsame Liste kannst du selbst übernehmen.",
     "locationTitle": "GPS-Standort",
     "locationText": "Wenn du zustimmst, nutzt dein Gerät deinen Standort, um eine nahe Station zu finden oder einen Spaziergang zu planen. Deine GPS-Koordinaten werden weder gespeichert noch an unseren Server gesendet. Dieser Tab merkt sich die ausgewählte Station bis zu sechs Stunden lang, damit du aus der Karten-App zurückkehren kannst. Erst „Ich bin da“ bestätigt die Auswahl.",
     "offlineTitle": "Offline-Speicherung",

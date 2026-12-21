@@ -26,7 +26,7 @@ import { Directions, gpsCopy, startHere } from "@/components/map/Directions";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { useAuth } from "@/lib/auth-context";
 import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
-import { PlaceCard, useFavourites } from "./PlaceCard";
+import { PlaceCard, PreviousFavourites, useFavourites } from "./PlaceCard";
 
 const GuideMap = dynamic(() => import("../map/MapLibreMap").then((m) => m.MapLibreMap), {
   ssr: false,
@@ -196,6 +196,7 @@ export function DiscoverBrowser({ map, items }: { map: boolean; items: Discovery
       <div role="status" className="filter-note">
         {locationNote}
       </div>
+      {category === "saved" && <PreviousFavourites />}
       {map ? (
         <div className="city-map">
           <div className="map-canvas">

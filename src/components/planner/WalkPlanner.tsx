@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   ArrowLeft,
@@ -19,6 +20,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { useGuideData } from "@/components/guide/GuideData";
 import { tastingInfo, tastingOpen, tastingStops, isTastingStop } from "@/data/tastings";
+import { availableTastings } from "@/data/route-conditions";
 import { useWalkProfile } from "@/lib/use-walk-profile";
 import { SwipePicker } from "./SwipePicker";
 import { BreakOption } from "./Breaks";
@@ -32,6 +34,7 @@ import { FilmOffer } from "@/components/location/GuideFilm";
 import { guideCopy } from "@/components/location/guide-copy";
 import type { GeoPoint } from "@/lib/route-engine";
 import { saveRoute } from "@/lib/saved-routes";
+import { saveActiveWalk, useActiveWalk, type Walk } from "@/lib/active-walk";
 import { useAuth } from "@/lib/auth-context";
 import { GuideMap } from "@/components/routes/GuideMap";
 import { Directions, gpsCopy } from "@/components/map/Directions";
@@ -42,28 +45,14 @@ import { sampleLink, sampleWalk } from "@/lib/sample-walk";
 import { plannerCopy } from "./copy";
 import css from "./plan.module.css";
 
-const storageKey = "cws:walk:leiden:v1";
-type Walk = { ids: string[]; loop: boolean; step: number; key: string; family?: boolean; stars?: string[] };
-function readWalk(key: string, getRoutePlaceById: ReturnType<typeof useGuideData>["getRoutePlaceById"]): Walk | null {
-  try {
-    const w = JSON.parse(localStorage.getItem(key) ?? "null");
-    if (
-      w &&
-      Array.isArray(w.ids) &&
-      w.ids.length >= 1 &&
-      w.ids.length <= 17 &&
-      (w.stars === undefined || (Array.isArray(w.stars) && w.stars.every((v: unknown) => w.ids.includes(v)))) &&
-      w.ids.every((id: unknown) => typeof id === "string" && getRoutePlaceById(id)?.coords) &&
-      Number.isInteger(w.step) &&
-      w.step >= 0 &&
-      typeof w.loop === "boolean" &&
-      w.step < w.ids.length + Number(w.loop) &&
-      typeof w.key === "string" &&
-      w.key.length <= 48
-    )
-      return w;
-  } catch {}
-  return null;
+// Keep refresh, language switches and the browser back button on the walk.
+// Route data stays on this device. A copied URL cannot restore someone else's walk.
+function showWalk(active: boolean) {
+  const url = new URL(window.location.href);
+  if (active) url.searchParams.set("resume", "1");
+  else url.searchParams.delete("resume");
+  if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 function useCurrentTime() {
   const [now, setNow] = useState<Date>();
@@ -106,56 +95,44 @@ function GpsStatus({ gps, locale }: { gps: ReturnType<typeof useGeolocation>; lo
 
 export function WalkPlanner({ initial }: { initial: string }) {
   const { user, isLoading } = useAuth();
-  const key = user ? storageKey + ":" + user.id : storageKey;
-  return <ScopedPlanner key={key} initial={initial} storage={key} ready={!isLoading} />;
+  if (!user || isLoading) return null;
+  return <ScopedPlanner key={user.id} initial={initial} owner={user.id} />;
 }
-function ScopedPlanner({ initial, storage, ready }: { initial: string; storage: string; ready: boolean }) {
+function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
   const { getRoutePlaceById } = useGuideData();
-  const [walk, setWalk] = useState<Walk | null>(null);
-  const [score, setScore] = useState(0);
-  const [walking, setWalking] = useState(false);
+  const current = useActiveWalk(owner);
+  const walk = current?.ids.every(id => getRoutePlaceById(id)?.coords) ? current : null;
+  const [score, setScore] = useState<number | null>(null);
+  const walking = useSearchParams().get("resume") === "1";
   const [lost, setLost] = useState(false);
   const locale = useLocale() as Locale;
   const t = plannerCopy[locale];
-  useEffect(() => {
-    if (!ready) return;
-    const frame = requestAnimationFrame(() => setWalk(readWalk(storage, getRoutePlaceById)));
-    return () => cancelAnimationFrame(frame);
-  }, [storage, ready, getRoutePlaceById]);
   function move(next: Walk | null, stay = false) {
-    if (!next) setScore(walk?.stars?.length ?? 0);
-    setWalk(next);
-    setWalking(true);
-    try {
-      if (next) localStorage.setItem(storage, JSON.stringify(next));
-      else localStorage.removeItem(storage);
-    } catch {
-      setLost(true);
-    }
-    if (!stay) window.scrollTo({ top: 0, behavior: "instant" });
+    if (walk && next && walk.key !== next.key && !window.confirm(t.replace)) return;
+    setScore(next ? null : walk?.stars?.length ?? 0);
+    setLost(!saveActiveWalk(owner, next));
+    if (!stay) showWalk(!!next);
   }
   return (
     <div className={"walk-wrap " + css.wrap}>
       {lost && <p role="status">{t.lost}</p>}
-      {walking ? (
-        walk ? (
-          <Walker walk={walk} onPause={() => setWalking(false)} onMove={move} />
-        ) : (
-          <div className={css.finished}>
-            <Check />
-            <h1>{t.done}</h1>
-            {score > 0 && (
-              <p className="font-bold">
-                ★ {score} {familyText[locale].stars}
-              </p>
-            )}
-            <button className="walk-button" onClick={() => setWalking(false)}>
-              {t.newWalk}
-              <ArrowRight size={18} />
-            </button>
-            <NewsletterSignup source="routes" variant="wide" />
-          </div>
-        )
+      {walking && walk ? (
+        <Walker key={walk.key} walk={walk} onPause={() => showWalk(false)} onMove={move} />
+      ) : score !== null && !walk ? (
+        <div className={css.finished}>
+          <Check />
+          <h1>{t.done}</h1>
+          {score > 0 && (
+            <p className="font-bold">
+              ★ {score} {score === 1 ? familyText[locale].oneStar : familyText[locale].stars}
+            </p>
+          )}
+          <button className="walk-button" onClick={() => { setScore(null); showWalk(false); }}>
+            {t.newWalk}
+            <ArrowRight size={18} />
+          </button>
+          <NewsletterSignup source="routes" variant="wide" />
+        </div>
       ) : (
         <>
           <header className={css.header}>
@@ -168,10 +145,10 @@ function ScopedPlanner({ initial, storage, ready }: { initial: string; storage: 
               <p>{t.intro}</p>
             </div>
             {walk && (
-              <button className={css.resume} onClick={() => move(walk)}>
+              <button className={css.resume} onClick={() => showWalk(true)}>
                 <span>
                   {t.resume}
-                  <small>{getRoutePlaceById(walk.ids[walk.step] ?? walk.ids[0])?.name}</small>
+                  <small>{walk.step === walk.ids.length && t.back + " "}{getRoutePlaceById(walk.ids[walk.step] ?? walk.ids[0])?.name}</small>
                 </span>
                 <ArrowRight size={19} />
               </button>
@@ -575,12 +552,16 @@ function Walker({
   const nearby = nearbyCandidate([active], gps.position);
   const sample = sampleWalk.findIndex((s) => s.id === active.id);
   const taste = now ? tastingInfo(active.id, locale, now) : undefined;
-  const closed =
-    !returning && isTastingStop(active.id) && (!now || !tastingOpen(active.id, now, taste?.minutes ?? 10));
+  const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : null;
+  const tasting = !returning && isTastingStop(active.id);
+  const { graph } = useWalkingNetwork(tasting && !!origin);
+  const closed = tasting && (!now || !availableTastings(now, origin, graph, walk.family)
+    .some(stop => stop.id === active.id));
   const stars = walk.stars ?? [];
   const openPlaces = useMemo(
-    () => places.filter((p) => !isTastingStop(p.id) || (now && tastingOpen(p.id, now, 10))),
-    [places, now],
+    () => places.filter((p) => !isTastingStop(p.id) ||
+      (!(p.id === active.id && closed) && now && tastingOpen(p.id, now, 10))),
+    [places, now, active.id, closed],
   );
   const f = familyText[locale];
   function go(to: number) {
@@ -630,12 +611,7 @@ function Walker({
             </>
           )}
           {closed && now && <p className={css.notice}>{f.closed}</p>}
-          {!closed && (
-            <Directions
-              place={active.id === "L001" ? { ...active, coords: { lat: 52.1587506, lng: 4.4929145 } } : active}
-              locale={locale}
-            />
-          )}
+          {!closed && <Directions place={active} locale={locale} />}
           {!returning && !closed && hasPaid && (
             <FilmOffer key={active.id} id={active.id} name={active.name} />
           )}
@@ -654,7 +630,7 @@ function Walker({
           {!returning && active.hasStory && (
             <Link
               className="walk-text-link"
-              href={hasPaid ? active.detailHref : sample >= 0 ? sampleLink(sample, true) : "/pricing"}
+              href={hasPaid ? active.detailHref + "?back=/plan" : sample >= 0 ? sampleLink(sample, true) : "/pricing"}
             >
               {hasPaid ? guideCopy[locale].stop : sample >= 0 ? t.free : t.price}
               <ArrowRight size={18} />
