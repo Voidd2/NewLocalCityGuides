@@ -20,6 +20,8 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/locations/10020-de-burcht-leiden.jpg",
+    imageSize: [3300, 2304],
+    imageAlt: lt("De ronde muur van de Burcht tussen de bomen", "The circular wall of De Burcht among the trees", "Die Ringmauer der Burcht zwischen den Bäumen"),
     sections: [
       {
         heading: lt("Wat kun je in Leiden met kinderen doen?", "What can you do in Leiden with children?", "Was kann man in Leiden mit Kindern machen?"),
@@ -76,6 +78,9 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/locations/10025-pieterskerk-leiden.jpg",
+    imageSize: [1845, 2200],
+    imageAlt: lt("De gevel van de Pieterskerk in Leiden met twee spitse torentjes", "The façade of the Pieterskerk in Leiden with two pointed turrets", "Die Fassade der Pieterskerk in Leiden mit zwei spitzen Türmchen"),
+    thumbnail: "/images/museums/anatomie.jpg",
     sections: [
       {
         heading: lt("Wat doe je in Leiden als het regent?", "What should you do in Leiden when it rains?", "Was unternimmt man in Leiden bei Regen?"),
@@ -115,6 +120,8 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/leiden/avond.jpg",
+    imageSize: [2200, 1467],
+    imageAlt: lt("Terrassen langs een Leidse gracht in de avondzon", "Café terraces beside a Leiden canal in the evening sun", "Caféterrassen an einer Leidener Gracht in der Abendsonne"),
     sections: [
       {
         preview: {
@@ -168,6 +175,8 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/leiden/haven.jpg",
+    imageSize: [2200, 1467],
+    imageAlt: lt("Boten aan de kade in de Leidse haven", "Boats moored in Leiden harbour", "Boote am Kai im Leidener Hafen"),
     sections: [
       {
         preview: {
@@ -224,6 +233,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/museums/taffeh-detail.jpg",
+    imageSize: [960, 640],
     imageAlt: lt(
       "Gevleugelde zonneschijven boven de ingang van de Egyptische tempel van Taffeh in Leiden",
       "Winged sun discs above the entrance of the Egyptian Temple of Taffeh in Leiden",

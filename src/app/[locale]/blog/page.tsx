@@ -44,7 +44,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
             <article key={post.slug} className="group overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-gray-100 transition hover:-translate-y-1 hover:shadow-xl">
               <Link href={`/blog/${post.slug}`} className="block">
                 <div className="relative aspect-[16/10] overflow-hidden bg-gray-100">
-                  <Image src={post.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
+                  <Image src={post.thumbnail ?? post.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <div className="p-6">
                   <div className="flex items-center justify-between gap-3 text-xs font-semibold text-orange-600"><span>{post.category[locale]}</span><span className="text-gray-400">{post.readingMinutes} {t.min}</span></div>

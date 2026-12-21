@@ -44,7 +44,9 @@ export interface BlogPost {
   updatedAt: string;
   readingMinutes: number;
   image: string;
-  imageAlt?: LocalizedText;
+  imageSize: [width: number, height: number];
+  imageAlt: LocalizedText;
+  thumbnail?: string;
   sections: ContentSection[];
   faq?: Array<{ question: LocalizedText; answer: LocalizedText }>;
   sources?: Array<{ label: LocalizedText; url: string }>;
@@ -195,6 +197,8 @@ export const blogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/leiden/haven.jpg",
+    imageSize: [2200, 1467],
+    imageAlt: lt("Boten en huizen aan het water in Leiden", "Boats and waterfront houses in Leiden", "Boote und Häuser am Wasser in Leiden"),
     sections: [
       {
         preview: {
@@ -238,6 +242,8 @@ export const blogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/leiden/straat.jpg",
+    imageSize: [1400, 1051],
+    imageAlt: lt("Fietsers in een smalle straat in Leiden", "Cyclists on a narrow street in Leiden", "Radfahrer in einer schmalen Straße in Leiden"),
     sections: [
       { link: { href: "/trial", label: leidenTrial.start }, heading: lt("Voor je vertrekt", "Before you leave", "Vor dem Aufbruch"), paragraphs: {
         nl: ["Laad je telefoon op en neem oortjes mee om de historische verhalen op straat te kunnen volgen. De films hebben een Engelse vertelstem. Je kunt ondertitels kiezen in het Nederlands, Engels of Duits.", leidenTrial.offer.nl],
@@ -271,6 +277,8 @@ export const blogPosts: BlogPost[] = [
     updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/locations/10021-vismarkt-leiden.jpg",
+    imageSize: [2200, 1716],
+    imageAlt: lt("Historische foto van de Vismarkt in Leiden", "Historic photograph of the Vismarkt in Leiden", "Historische Aufnahme des Vismarkts in Leiden"),
     sources: [
       { label: lt("De Leidse markt", "Leiden market", "Leidener Markt"), url: "https://www.visitleiden.nl/nl/doen/winkelen/de-leidse-markt" },
       { label: lt("Locaties van Schaapsvishandel", "Schaapsvishandel locations", "Standorte von Schaapsvishandel"), url: "https://schaapsvishandel.nl/nl/bezoek-ons" },

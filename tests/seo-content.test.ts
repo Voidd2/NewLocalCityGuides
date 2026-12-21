@@ -9,6 +9,20 @@ describe("multilingual SEO content", () => {
     expect(new Set(slugs).size).toBe(slugs.length);
   });
 
+  it("provides an uncropped portrait source and a separate wide preview for the blog grid", () => {
+    for (const post of blogPosts) {
+      const [width, height] = post.imageSize;
+      expect(width).toBeGreaterThan(0);
+      expect(height).toBeGreaterThan(0);
+      for (const locale of locales) expect(post.imageAlt[locale].trim(), post.slug).not.toBe("");
+      if (height > width) {
+        expect(post.thumbnail, post.slug).toBeTruthy();
+        expect(post.thumbnail).not.toBe(post.image);
+      }
+    }
+    expect(blogPosts.find(post => post.slug === "leiden-rainy-day")?.imageSize).toEqual([1845, 2200]);
+  });
+
   it("contains complete metadata and article copy in every locale", () => {
     for (const entry of [...seoLandings, ...blogPosts]) {
       for (const locale of locales) {

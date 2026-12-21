@@ -44,19 +44,27 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BlogPosting", headline: post.title[locale], description: post.description[locale], image: `${SITE_URL}${post.image}`, datePublished: post.publishedAt, dateModified: post.updatedAt, inLanguage: locale, mainEntityOfPage: url, author: { "@type": "Organization", name: SITE_NAME }, publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/citywalkstories-logo.svg` } }, contentLocation: { "@type": "City", name: "Leiden" } }} />
       {post.faq && <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: post.faq.map((item) => ({ "@type": "Question", name: item.question[locale], acceptedAnswer: { "@type": "Answer", text: item.answer[locale] } })) }} />}
       <article>
-        <header className="bg-navy-900 px-4 py-10 text-white md:py-16">
-          <div className="mx-auto max-w-4xl">
-            <Link href="/blog" className="text-sm font-semibold text-orange-400 hover:text-orange-300">← {labels.back}</Link>
-            <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">{post.category[locale]}</p>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight [overflow-wrap:anywhere] md:text-6xl">{post.title[locale]}</h1>
-            <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">{post.excerpt[locale]}</p>
-            <p className="mt-5 text-xs text-white/50">{post.readingMinutes} {labels.min} · {labels.updated} {new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(post.updatedAt))}</p>
+        <header className="bg-navy-900 px-5 pt-4 pb-8 text-white sm:px-8 md:py-10 lg:py-12">
+          <div className="mx-auto grid max-w-xl grid-cols-1 items-center gap-5 md:max-w-6xl md:grid-cols-[1.1fr_1fr] md:gap-10 lg:gap-14">
+            <div className="contents min-w-0 md:block">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 md:block">
+                  <Link href="/blog" className="inline-flex min-h-11 items-center text-sm font-semibold text-orange-400 hover:text-orange-300">← {labels.back}</Link>
+                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-orange-400 md:mt-6">{post.category[locale]}</p>
+                </div>
+                <h1 className="mt-3 text-[2rem] leading-[1.1] font-extrabold text-balance [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl xl:text-6xl">{post.title[locale]}</h1>
+              </div>
+              <div className="order-last md:mt-4">
+                <p className="leading-7 text-white/85 lg:text-lg lg:leading-8">{post.excerpt[locale]}</p>
+                <p className="mt-4 text-xs leading-5 text-white/70">{post.readingMinutes} {labels.min} · {labels.updated} {new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(post.updatedAt))}</p>
+              </div>
+            </div>
+            <Image src={post.image} alt={post.imageAlt[locale]} width={post.imageSize[0]} height={post.imageSize[1]}
+              preload sizes="(min-width: 1200px) 524px, (min-width: 768px) 45vw, (min-width: 640px) 576px, 100vw"
+              className="h-auto max-h-[48svh] w-auto max-w-full justify-self-center rounded-2xl md:max-h-[min(58svh,30rem)] md:rounded-3xl" />
           </div>
         </header>
-        <div className="relative mx-auto -mt-1 aspect-[21/9] max-w-6xl overflow-hidden md:rounded-b-3xl">
-          <Image src={post.image} alt={post.imageAlt?.[locale] ?? ""} fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
-        </div>
-        <div className="mx-auto max-w-3xl px-4 py-12 md:py-16">
+        <div className="mx-auto max-w-3xl px-5 py-8 md:py-10">
           <Breadcrumbs locale={locale} items={[{ label: labels.back, href: "/blog" }, { label: post.title[locale] }]} />
           {post.sections.map((section, index) => !member && section.preview ? (
             <section key={post.slug} className="mt-10">
