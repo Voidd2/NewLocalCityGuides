@@ -5,9 +5,8 @@ import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { leidenHub } from "@/data/city-pages";
+import { leidenHub, leidenTrial } from "@/data/city-pages";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
-import { isLocationVideoPublished } from "@/data/video-status";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_URL } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -28,13 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LeidenPage({ params }: Props) {
   const locale = asLocale((await params).locale);
   setRequestLocale(locale);
-  const firstStop = publicEntities.find((entry) => entry.sourceId === "L001")!;
-  const stopPath = publicEntityPath(firstStop);
+  const burcht = publicEntities.find((entry) => entry.sourceId === "L001")!;
   const options = [
-    { name: "De Burcht", href: stopPath, description: leidenHub.firstStop[locale] },
-    ...(isLocationVideoPublished("WELCOME")
-      ? [{ name: leidenHub.filmTitle[locale], href: "/films", description: leidenHub.film[locale] }]
-      : []),
+    { name: leidenHub.filmTitle[locale], href: "/trial", description: leidenHub.film[locale] },
+    { name: leidenHub.stopTitle[locale], description: leidenTrial.arrival[locale] },
     { name: leidenHub.guideTitle[locale], href: "/pricing", description: leidenHub.guide[locale] },
   ];
 
@@ -50,8 +46,8 @@ export default async function LeidenPage({ params }: Props) {
         includesAttraction: {
           "@type": "TouristAttraction",
           name: "De Burcht",
-          description: leidenHub.firstStop[locale],
-          url: localizedUrl(locale, stopPath),
+          description: leidenHub.burcht[locale],
+          url: localizedUrl(locale, publicEntityPath(burcht)),
         },
       }} />
       <Breadcrumbs locale={locale} items={[{ label: "Leiden" }]} />
@@ -64,11 +60,12 @@ export default async function LeidenPage({ params }: Props) {
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-navy-700 md:text-lg">{leidenHub.intro[locale]}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Link href="/sample" className="walk-button">
-              {leidenHub.start[locale]} <ArrowRight size={18} aria-hidden />
+            <Link href="/trial" className="walk-button">
+              {leidenTrial.start[locale]} <ArrowRight size={18} aria-hidden />
             </Link>
-            <Link href="/pricing" className="walk-text-link">{leidenHub.pricing[locale]}</Link>
+            <Link href="/sample" className="walk-text-link whitespace-normal!">{leidenTrial.sample[locale]}</Link>
           </div>
+          <p className="mt-2 text-sm text-navy-700">{leidenHub.trialHint[locale]}</p>
         </div>
         <Image
           src={image}
@@ -85,13 +82,15 @@ export default async function LeidenPage({ params }: Props) {
         <h2 className="font-display text-3xl font-medium tracking-tight text-navy-800 md:text-4xl">{leidenHub.accessTitle[locale]}</h2>
         <ol className="mt-6 grid gap-6 md:grid-cols-3 md:gap-8">
           {options.map(({ name, href, description }, index) => (
-            <li key={href} className="border-t border-navy-800/20 pt-3">
-              <h3>
-                <Link href={href} className="flex min-h-11 items-center gap-3 font-display text-2xl font-medium text-navy-800 hover:text-orange-600">
-                  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy-800 font-sans text-sm font-bold text-white" aria-hidden>{index + 1}</span>
-                  {name}
-                  <ArrowRight className="ml-auto" size={19} aria-hidden />
-                </Link>
+            <li key={name} className="border-t border-navy-800/20 pt-3">
+              <h3 className="flex min-h-11 items-center gap-3 font-display text-2xl font-medium text-navy-800">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-navy-800 font-sans text-sm font-bold text-white" aria-hidden>{index + 1}</span>
+                {href ? (
+                  <Link href={href} className="flex min-h-11 flex-1 items-center gap-3 hover:text-orange-600">
+                    {name}
+                    <ArrowRight className="ml-auto shrink-0" size={19} aria-hidden />
+                  </Link>
+                ) : name}
               </h3>
               <p className="mt-2 leading-7 text-navy-700">{description}</p>
             </li>

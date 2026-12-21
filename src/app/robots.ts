@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     "/nl/account", "/en/account", "/de/account",
     "/nl/dashboard", "/en/dashboard", "/de/dashboard",
     "/nl/films", "/en/films", "/de/films",
+    "/nl/trial", "/en/trial", "/de/trial",
     "/nl/login", "/en/login", "/de/login",
     "/nl/my-routes", "/en/my-routes", "/de/my-routes",
     "/nl/routes/custom", "/en/routes/custom", "/de/routes/custom",

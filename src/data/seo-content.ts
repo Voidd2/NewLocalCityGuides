@@ -1,9 +1,18 @@
+import { leidenTrial } from "./city-pages";
 import type { Locale } from "@/i18n/config";
 import { seoExpansionBlogPosts } from "./seo-blog-expansion";
 
 export type LocalizedText = Record<Locale, string>;
 
+interface EditorialLink {
+  href: string;
+  label: LocalizedText;
+}
+
 export interface ContentSection {
+  link?: EditorialLink;
+  // Keep the paid directions and their public alternative together when reordering sections.
+  preview?: { text: LocalizedText; link: EditorialLink };
   heading: LocalizedText;
   paragraphs: Record<Locale, string[]>;
   bullets?: Record<Locale, string[]>;
@@ -26,6 +35,7 @@ export interface SeoLanding {
 
 export interface BlogPost {
   slug: string;
+  related: [string, string];
   title: LocalizedText;
   description: LocalizedText;
   excerpt: LocalizedText;
@@ -63,6 +73,10 @@ export const seoLandings: SeoLanding[] = [
     secondaryHref: "/leiden-tours",
     sections: [
       {
+        link: {
+          href: "/blog/leiden-market-days-schaapsvishandel",
+          label: lt("Marktdagen en lokale hapjes", "Market days and local food", "Markttage und Spezialitäten"),
+        },
         heading: lt("Een ochtend aan de Nieuwe Rijn", "A morning on the Nieuwe Rijn", "Ein Vormittag am Nieuwe Rijn"),
         paragraphs: {
           nl: ["Op woensdag en zaterdag staan de marktkramen langs het water. Haal een warme stroopwafel en zoek de Koornbrug met zijn twee daken. Op een rustige dag zie je vanaf de kade de bogen van de brug het best."],
@@ -71,11 +85,15 @@ export const seoLandings: SeoLanding[] = [
         },
       },
       {
+        link: {
+          href: "/blog/leiden-rainy-day",
+          label: lt("Tips voor Leiden bij regen", "What to do in Leiden on a rainy day", "Ausflugsziele in Leiden bei Regen"),
+        },
         heading: lt("Een tuin of een tempel aan het Rapenburg", "A garden or a temple on Rapenburg", "Garten oder Tempel am Rapenburg"),
         paragraphs: {
-          nl: ["Aan dezelfde gracht vind je twee heel verschillende plekken. In de Hortus botanicus loop je van de kleine vakken met planten in de Clusiustuin naar de tropische kassen. Bij regen kun je in het Rijksmuseum van Oudheden een complete Egyptische tempel bekijken."],
-          en: ["Two very different sights sit along this canal. At the Hortus botanicus, walk from the small planting beds of the Clusius Garden into tropical glasshouses. If it rains, step inside the National Museum of Antiquities to see a whole Egyptian temple."],
-          de: ["An derselben Gracht liegen zwei ganz unterschiedliche Ausflugsziele. Im Hortus botanicus führen die Wege von den kleinen Beeten des Clusiusgartens zu tropischen Gewächshäusern. Bei Regen kannst du im Rijksmuseum van Oudheden einen ganzen ägyptischen Tempel besichtigen."],
+          nl: ["Aan dezelfde gracht vind je twee heel verschillende plekken. In de Hortus botanicus loop je van de kleine vakken met planten in de Clusiustuin naar de tropische kassen. Bij regen kun je in het Rijksmuseum van Oudheden in de centrale hal de Egyptische tempel van Taffeh bekijken."],
+          en: ["Two very different sights sit along this canal. At the Hortus botanicus, walk from the small planting beds of the Clusius Garden into tropical glasshouses. If it rains, step inside the National Museum of Antiquities to see the Egyptian Temple of Taffeh in the central hall."],
+          de: ["An derselben Gracht liegen zwei ganz unterschiedliche Ausflugsziele. Im Hortus botanicus führen die Wege von den kleinen Beeten des Clusiusgartens zu tropischen Gewächshäusern. Bei Regen kannst du im Rijksmuseum van Oudheden in der Eingangshalle den ägyptischen Tempel von Taffeh besichtigen."],
         },
       },
     ],
@@ -83,9 +101,9 @@ export const seoLandings: SeoLanding[] = [
       {
         question: lt("Wat kan ik in een halve dag doen?", "What can I do in half a day?", "Was kann ich in einem halben Tag unternehmen?"),
         answer: lt(
-          "Combineer de gratis eerste halte bij de Burcht met een lunch aan de Nieuwe Rijn. Bewaar een uitgebreid museumbezoek voor een volgende keer.",
-          "Pair the free first stop at De Burcht with lunch on the Nieuwe Rijn. Save a longer museum visit for another day.",
-          "Verbinde die kostenlose erste Station an der Burcht mit einem Mittagessen am Nieuwe Rijn. Für ein großes Museum lohnt sich ein eigener Besuch.",
+          "Combineer het uitzicht vanaf De Burcht met een lunch aan de Nieuwe Rijn. Bewaar een uitgebreid museumbezoek voor een volgende keer.",
+          "Pair the view from De Burcht with lunch on the Nieuwe Rijn. Save a longer museum visit for another day.",
+          "Verbinde den Ausblick von der Burcht mit einem Mittagessen am Nieuwe Rijn. Für ein großes Museum lohnt sich ein eigener Besuch.",
         ),
       },
       {
@@ -108,25 +126,33 @@ export const seoLandings: SeoLanding[] = [
     ),
     eyebrow: lt("Te voet door de binnenstad", "Leiden on foot", "Stadtrundgang durch die Altstadt"),
     intro: lt(
-      "Al in de stad? Kies in de volledige gids een van de dertien haltes als startpunt. Op je telefoon ontdek je wie zich in De Burcht verschool en waarom de Koornbrug een dak heeft. Je bepaalt zelf hoe lang je bij elke plek blijft.",
-      "Already in town? Choose any of the thirteen stops in the full guide. Find out who hid in De Burcht and why the Koornbrug has a roof. Stay as long as you like at each stop.",
-      "Schon in der Stadt? Im vollständigen Stadtführer kannst du an jeder der dreizehn Stationen beginnen. Erfahre, wer sich in der Burcht versteckte und warum die Koornbrug ein Dach hat. Du entscheidest, wie lange du bleibst.",
+      "Sta je bij de Waag of zit je nog in de trein? Probeer de wandeling op je telefoon. Met een gratis account zie je de introductiefilm en de film bij één halte. Je kiest zelf wanneer je begint.",
+      "Already at De Waag or still on the train? Try the walk on your phone. A free account gives you the introduction and a film at one stop. Start whenever you like.",
+      "Schon an der Waag oder noch im Zug? Probiere den Rundgang auf dem Handy aus. Mit einem kostenlosen Konto siehst du die Einführung und einen Film an einer Station. Du bestimmst, wann es losgeht.",
     ),
     image: "/images/routes/10002-leiden-canal-pieterskerk.jpg",
-    primaryCta: lt("Ontdek de eerste halte", "Explore the first stop", "Erste Station entdecken"),
-    primaryHref: "/sample",
-    secondaryCta: lt("Bekijk de prijs", "See the price", "Preis ansehen"),
-    secondaryHref: "/pricing",
+    primaryCta: leidenTrial.start,
+    primaryHref: "/trial",
+    secondaryCta: leidenTrial.sample,
+    secondaryHref: "/sample",
     sections: [
       {
-        heading: lt("De eerste halte bij de Burcht", "First stop at De Burcht", "Erste Station an der Burcht"),
+        heading: lt("Wandel naar je proefhalte", "Walk to your trial stop", "Geh zu deiner Probestation"),
         paragraphs: {
-          nl: ["Kijk vanaf de voet van de heuvel naar de ronde muur. Hoe zou je zo’n vesting aanvallen? Open het verhaal over gravin Ada en ontdek waarom ze hier bescherming zocht."],
-          en: ["Look up at the circular wall from the foot of the hill. How would you attack a fortress like this? Open the story of Countess Ada to find out why she took shelter here."],
-          de: ["Schau vom Fuß des Hügels zur Ringmauer hinauf. Wie würdest du so eine Festung angreifen? Öffne die Geschichte von Gräfin Ada und erfahre, warum sie hier Schutz suchte."],
+          nl: [leidenTrial.arrival.nl, "De films zijn Engels gesproken. Kies voor onderweg Nederlandse, Engelse of Duitse ondertitels."],
+          en: [leidenTrial.arrival.en, "The films are narrated in English. Choose English, Dutch or German subtitles for the walk."],
+          de: [leidenTrial.arrival.de, "Die Filme sind auf Englisch. Wähle unterwegs deutsche, englische oder niederländische Untertitel."],
+        },
+        link: {
+          href: "/blog/self-guided-walking-tour-leiden",
+          label: lt("Praktische tips voor wandelen met je telefoon", "Tips for walking with your phone", "Tipps zum Rundgang mit dem Handy"),
         },
       },
       {
+        link: {
+          href: "/blog/leiden-in-one-day",
+          label: lt("Zo plan je een dag in Leiden", "How to plan a day in Leiden", "So planst du einen Tag in Leiden"),
+        },
         heading: lt("Je eigen startpunt op de ronde", "Choose where to join the circuit", "Dein Einstieg in die Runde"),
         paragraphs: {
           nl: ["Sta je al bij de Waag? In de volledige stadsgids kun je de wandeling daar beginnen. Kies een van de dertien haltes en neem onderweg de tijd voor een koffie of een museumbezoek."],
@@ -139,18 +165,14 @@ export const seoLandings: SeoLanding[] = [
       {
         question: lt("Kan ik de wandeling zonder gps doen?", "Can I walk without GPS?", "Kann ich ohne GPS losgehen?"),
         answer: lt(
-          "Ja. Je kunt de eerste halte zelf openen. Ook bij de volledige rondwandeling kun je een startpunt kiezen zonder je locatie te delen.",
-          "Yes. You can open the first stop yourself. On the full circuit you can also choose your starting point without sharing your location.",
-          "Ja. Du kannst die erste Station selbst öffnen. Auch auf der ganzen Runde kannst du ohne Standortfreigabe einen Startpunkt wählen.",
+          "Ja. Kies zelf één proefhalte en tik op ‘Ik ben er’ om de film te openen. Dat werkt ook thuis. Bij de volledige rondwandeling kies je je startpunt zelf.",
+          "Yes. Choose one trial stop and tap “Arrived” to play the film, even from home. On the full circuit you can also choose your starting point without sharing your location.",
+          "Ja. Wähle eine Station zum Ausprobieren und tippe auf „Ich bin da“, um den Film zu öffnen. Das geht auch zu Hause. Auf der ganzen Runde kannst du deinen Startpunkt selbst wählen.",
         ),
       },
       {
         question: lt("Zijn alle films gratis?", "Are all the films free?", "Sind alle Filme kostenlos?"),
-        answer: lt(
-          "Je leest het verhaal bij De Burcht zonder account. Met een gratis account bekijk je de introductiefilm en de film bij deze eerste halte. Voor de overige films en verhalen heb je de betaalde stadsgids nodig.",
-          "Read the story at De Burcht without signing up. With a free account you can watch the introduction and the film at this first stop. The remaining films and stories are part of the paid guide.",
-          "Die Geschichte an der Burcht kannst du ohne Anmeldung lesen. Mit einem kostenlosen Konto siehst du die Einführung und den Film zur ersten Station. Für die weiteren Filme und Geschichten brauchst du den kostenpflichtigen Stadtführer.",
-        ),
+        answer: leidenTrial.offer,
       },
     ],
   },
@@ -159,8 +181,13 @@ export const seoLandings: SeoLanding[] = [
 export const blogPosts: BlogPost[] = [
   {
     slug: "leiden-in-one-day",
+    related: ["self-guided-walking-tour-leiden", "best-museums-leiden"],
     title: lt("Leiden in één dag: route, markt en musea", "One day in Leiden: route, market and museums", "Ein Tag in Leiden: Route, Markt und Museen"),
-    description: lt("Plan één dag in Leiden met een logische wandelroute langs de Burcht, Vismarkt, Pieterskerk, Rapenburg en een museum.", "Plan one day in Leiden with a practical walking route past De Burcht, the fish market, Pieterskerk, Rapenburg and a museum.", "Plane einen Tag in Leiden mit einer praktischen Route über Burcht, Fischmarkt, Pieterskerk, Rapenburg und ein Museum."),
+    description: lt(
+      "Plan een dag in Leiden met uitzicht vanaf De Burcht, een lunch aan de Nieuwe Rijn en één museum. Ontdek waar je op marktdagen verse vis haalt.",
+      "Plan one day in Leiden with a view from De Burcht, lunch by the Nieuwe Rijn and an afternoon in a museum. Find the fish stall on market days.",
+      "Plane einen Tag in Leiden mit Ausblick von der Burcht, Mittagessen am Nieuwe Rijn und einem Museum. Finde den Fischstand an Markttagen.",
+    ),
     excerpt: lt("Een haalbaar dagschema voor wie veel wil zien zonder voortdurend op de klok te kijken.", "A realistic itinerary for seeing plenty without constantly checking the time.", "Ein realistischer Tagesplan für viele Eindrücke ohne Zeitdruck."),
     category: lt("Dagplanning", "Trip planning", "Tagesplanung"),
     publishedAt: "2026-09-24",
@@ -168,8 +195,22 @@ export const blogPosts: BlogPost[] = [
     readingMinutes: 2,
     image: "/images/leiden/haven.jpg",
     sections: [
-      { heading: lt("Begin de ochtend op de Burcht", "A morning at De Burcht", "Vormittag an der Burcht"), paragraphs: { nl: ["Start bij de Burcht. Vanaf de heuvel zie je hoe compact het centrum is en liggen de Nieuwe Rijn en Hooglandse Kerk vlakbij. Loop daarna via de Koornbrug naar de Vismarkt. Op woensdag en zaterdag vult de markt de kades en bruggen. Op andere dagen is de historische structuur van het plein beter zichtbaar.", "Volg vervolgens de route richting Pieterskerk. De omliggende straten, het Gravensteen en het Rapenburg laten in korte afstand verschillende lagen van de stad zien."], en: ["Start at De Burcht. From the hill you can see how compact the centre is, with Nieuwe Rijn and Hooglandse Kerk close by. Continue across Koornbrug to the fish market. On Wednesday and Saturday the market fills the quays and bridges. On other days the historic layout is easier to see.", "Continue towards Pieterskerk. The surrounding lanes, Gravensteen and Rapenburg reveal several layers of the city within a short distance."], de: ["Beginne an der Burcht. Vom Hügel erkennst du, wie kompakt das Zentrum ist. Nieuwe Rijn und Hooglandse Kerk liegen direkt daneben. Gehe über die Koornbrug zum Fischmarkt. Mittwochs und samstags füllt der Markt die Ufer und Brücken, an anderen Tagen ist die historische Platzstruktur besser sichtbar.", "Weiter geht es zur Pieterskerk. Die umliegenden Gassen, das Gravensteen und der Rapenburg zeigen auf kurzer Strecke verschiedene Epochen der Stadt."] } },
-      { heading: lt("Lunch aan de gracht", "Lunch by the canal", "Mittagspause am Wasser"), paragraphs: {
+      {
+        preview: {
+          text: lt(
+            "Begin met het uitzicht vanaf de ringmuur. Welke kerktoren herken je straks vanaf de straat? In 1203 zocht gravin Ada hier bescherming toen haar oom Willem de macht opeiste. Lees het fragment op je telefoon voor je de trap op gaat.",
+            "Start with the view from the circular wall. Which church tower will you recognise from the street later? In 1203 Countess Ada took refuge here when her uncle William challenged her rule. Read the excerpt on your phone before climbing the steps.",
+            "Beginne mit dem Blick von der Ringmauer. Welchen Kirchturm erkennst du später von der Straße aus wieder? 1203 suchte Gräfin Ada hier Schutz, als ihr Onkel Wilhelm die Macht beanspruchte. Lies die Leseprobe auf dem Handy, bevor du die Treppe hinaufgehst.",
+          ),
+          link: { href: "/sample", label: leidenTrial.sample },
+        },
+        heading: lt("Begin de ochtend op de Burcht", "A morning at De Burcht", "Vormittag an der Burcht"), paragraphs: { nl: ["Start bij de Burcht. Vanaf de heuvel zie je hoe compact het centrum is en liggen de Nieuwe Rijn en Hooglandse Kerk vlakbij. Loop daarna via de Koornbrug naar de Vismarkt. Op woensdag en zaterdag vult de markt de kades en bruggen. Op andere dagen is de historische structuur van het plein beter zichtbaar.", "Volg vervolgens de route richting Pieterskerk. De omliggende straten, het Gravensteen en het Rapenburg laten in korte afstand verschillende lagen van de stad zien."], en: ["Start at De Burcht. From the hill you can see how compact the centre is, with Nieuwe Rijn and Hooglandse Kerk close by. Continue across Koornbrug to the fish market. On Wednesday and Saturday the market fills the quays and bridges. On other days the historic layout is easier to see.", "Continue towards Pieterskerk. The surrounding lanes, Gravensteen and Rapenburg reveal several layers of the city within a short distance."], de: ["Beginne an der Burcht. Vom Hügel erkennst du, wie kompakt das Zentrum ist. Nieuwe Rijn und Hooglandse Kerk liegen direkt daneben. Gehe über die Koornbrug zum Fischmarkt. Mittwochs und samstags füllt der Markt die Ufer und Brücken, an anderen Tagen ist die historische Platzstruktur besser sichtbar.", "Weiter geht es zur Pieterskerk. Die umliegenden Gassen, das Gravensteen und der Rapenburg zeigen auf kurzer Strecke verschiedene Epochen der Stadt."] } },
+      {
+        link: {
+          href: "/leiden/schaapsvishandel",
+          label: lt("Bekijk de viskraam en openingstijden", "Find the fish stall and opening times", "Fischstand und Öffnungszeiten ansehen"),
+        },
+        heading: lt("Lunch aan de gracht", "Lunch by the canal", "Mittagspause am Wasser"), paragraphs: {
         nl: ["Loop voor een lunch aan het water naar de Nieuwe Rijn. Op woensdag vind je de viskar van Schaapsvishandel bij Dille & Kamille aan de Botermarkt. Op zaterdag staat de kar bij De Waag aan de Aalmarkt."],
         en: ["Head to Nieuwe Rijn for lunch by the canal. On Wednesdays the Schaapsvishandel fish stall is by Dille & Kamille on Botermarkt. On Saturdays it is beside De Waag on Aalmarkt."],
         de: ["Für eine Mittagspause am Wasser gehst du zur Nieuwe Rijn. Mittwochs steht der Fischwagen von Schaapsvishandel bei Dille & Kamille am Botermarkt, samstags bei De Waag am Aalmarkt."],
@@ -179,6 +220,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "self-guided-walking-tour-leiden",
+    related: ["leiden-in-one-day", "leiden-with-children"],
     title: lt("Zelf wandelen in Leiden met je telefoon", "How to walk through Leiden with your phone", "Mit dem Handy zu Fuß durch Leiden"),
     description: lt("Zo bereid je een stadswandeling in Leiden met je telefoon voor. Kies een startpunt, gebruik gps als je wilt en plan een pauze aan de gracht.", "Plan a self-guided walk in Leiden on your phone. Learn how to pick a starting point, use GPS if you want to and take a break by the canal.", "So klappt dein Stadtrundgang durch Leiden mit dem Handy. Wähle einen Startpunkt, nutze bei Bedarf GPS und plane eine Pause an der Gracht."),
     excerpt: lt("Kies waar je begint en lees wat je nodig hebt om de stad op je eigen tempo te ontdekken.", "Choose where to begin and find out what to bring for a walk at your own pace.", "Wähle deinen Startpunkt und erfahre, was du für deinen Spaziergang brauchst."),
@@ -188,10 +230,10 @@ export const blogPosts: BlogPost[] = [
     readingMinutes: 2,
     image: "/images/leiden/straat.jpg",
     sections: [
-      { heading: lt("Voor je vertrekt", "Before you leave", "Vor dem Aufbruch"), paragraphs: {
-        nl: ["Laad je telefoon op en neem oortjes mee om de historische verhalen op straat te kunnen volgen. De films hebben een Engelse vertelstem. Je kunt ondertitels kiezen in het Nederlands, Engels of Duits.", "Bekijk de welkomstfilm en probeer de eerste halte bij de Burcht gratis. De volledige wandeling, de andere films en de overige verhalen horen bij de betaalde gids."],
-        en: ["Charge your phone and bring headphones so you can follow the stories on a busy street. The films have English narration and subtitles in English, Dutch and German.", "You can watch the welcome film and try the first stop at De Burcht for free. The full walk and the rest of the films and stories are part of the paid guide."],
-        de: ["Lade dein Handy auf und nimm Kopfhörer mit, damit du die Geschichten auch in einer belebten Straße verstehst. Die Filme sind auf Englisch mit deutschen, englischen und niederländischen Untertiteln.", "Der Begrüßungsfilm und die erste Station an der Burcht sind kostenlos. Der gesamte Rundgang und die übrigen Filme und Geschichten gehören zum kostenpflichtigen Stadtführer."],
+      { link: { href: "/trial", label: leidenTrial.start }, heading: lt("Voor je vertrekt", "Before you leave", "Vor dem Aufbruch"), paragraphs: {
+        nl: ["Laad je telefoon op en neem oortjes mee om de historische verhalen op straat te kunnen volgen. De films hebben een Engelse vertelstem. Je kunt ondertitels kiezen in het Nederlands, Engels of Duits.", leidenTrial.offer.nl],
+        en: ["Charge your phone and bring headphones so you can follow the stories on a busy street. The films have English narration and subtitles in English, Dutch and German.", leidenTrial.offer.en],
+        de: ["Lade dein Handy auf und nimm Kopfhörer mit, damit du die Geschichten auch in einer belebten Straße verstehst. Die Filme sind auf Englisch mit deutschen, englischen und niederländischen Untertiteln.", leidenTrial.offer.de],
       } },
       { heading: lt("Een startpunt kiezen", "Finding a starting point", "Einen Startpunkt wählen"), paragraphs: {
         nl: ["De volledige wandeling vormt één ronde. Kom je vanaf de markt, dan is de Waag een handig startpunt. Heb je net de Hortus bezocht? Begin dan daar en volg de ronde vanaf de tuin."],
@@ -207,12 +249,17 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: "leiden-market-days-schaapsvishandel",
+    related: ["weekend-in-leiden", "free-things-to-do-leiden"],
     title: lt("Marktdagen in Leiden: woensdag, zaterdag en Schaapsvishandel", "Leiden market days: Wednesday, Saturday and Schaapsvishandel", "Markttage in Leiden: Mittwoch, Samstag und Schaapsvishandel"),
-    description: lt("Praktische gids voor de Leidse markt op woensdag en zaterdag, met route langs Vismarkt, Nieuwe Rijn en Schaapsvishandel.", "A practical guide to Leiden's Wednesday and Saturday market, with a route past the fish market, Nieuwe Rijn and Schaapsvishandel.", "Praktischer Guide zum Leidener Markt am Mittwoch und Samstag mit Route über Fischmarkt, Nieuwe Rijn und Schaapsvishandel."),
+    description: lt(
+      "Wanneer is er markt in Leiden? Vind de tijden van de woensdagmarkt en zaterdagmarkt en de plek van de viskraam van Schaapsvishandel op beide dagen.",
+      "When is Leiden market open? Find Wednesday and Saturday market hours and the location of the Schaapsvishandel fish stall on each day.",
+      "Wann ist Markt in Leiden? Hier findest du die Zeiten am Mittwoch und Samstag und den jeweiligen Standort des Fischstands von Schaapsvishandel.",
+    ),
     excerpt: lt("Plan de markt op het juiste moment en vind Schaapsvishandel ook buiten marktdagen.", "Time your market visit and find Schaapsvishandel even outside market days.", "Den Markt passend planen und Schaapsvishandel auch außerhalb der Markttage finden."),
     category: lt("Markt & lokaal", "Market & local", "Markt & lokal"),
     publishedAt: "2026-09-24",
-    updatedAt: "2026-12-20",
+    updatedAt: "2026-12-21",
     readingMinutes: 2,
     image: "/images/locations/10021-vismarkt-leiden.jpg",
     sources: [
@@ -239,7 +286,16 @@ export const blogPosts: BlogPost[] = [
         en: ["Wednesday by Dille & Kamille, Botermarkt 10", "Saturday by De Waag, Aalmarkt 21", "Shop at Herenstraat 48, Tuesday to Saturday"],
         de: ["Mittwoch bei Dille & Kamille, Botermarkt 10", "Samstag bei De Waag, Aalmarkt 21", "Geschäft in der Herenstraat 48, Dienstag bis Samstag"],
       } },
-      { heading: lt("Een korte marktlooproute", "A short market walking route", "Eine kurze Markt-Wanderroute"), paragraphs: { nl: ["Start bij de Burcht voor uitzicht over het centrum en daal af richting Nieuwe Rijn. Loop langs de Koornbrug en Vismarkt en volg op marktdagen de kramen langs het water. Combineer dit met de Blauwe Steen en Pieterskerk voor een compacte wandeling door handel en stadsgeschiedenis."], en: ["Start at De Burcht for a view over the centre, then descend towards Nieuwe Rijn. Walk past Koornbrug and the historic fish market and, on market days, follow the stalls along the water. Add the Blue Stone and Pieterskerk for a compact walk through trade and city history."], de: ["Beginne an der Burcht mit Blick über das Zentrum und gehe hinunter zur Nieuwe Rijn. Die Route führt an Koornbrug und Fischmarkt vorbei und folgt an Markttagen den Ständen am Wasser. Mit Blauwe Steen und Pieterskerk entsteht ein kompakter Rundgang zu Handel und Stadtgeschichte."] } },
+      {
+        preview: {
+          text: lt(
+            "Wil je voor de lunch nog iets van de stad zien? Kijk bij de Koornbrug vanaf de kade hoeveel daken je telt. Vraag kinderen wat handelaren hier droog wilden houden. De naam van de brug geeft het antwoord weg.",
+            "Have time to explore before lunch? Count the roofs of the Koornbrug from the quay. Ask the kids what traders needed to keep dry here. The Dutch name gives it away – koorn means grain.",
+            "Noch Zeit vor dem Mittagessen? Zählt vom Ufer aus die Dächer der Koornbrug. Was wollten die Händler hier trocken halten? Der Name der Brücke verrät es, denn „koorn“ bedeutet Getreide.",
+          ),
+          link: { href: "/leiden", label: lt("Wandelen door het centrum van Leiden", "Walk through historic Leiden", "Spaziergang durch die Altstadt von Leiden") },
+        },
+        heading: lt("Te voet rond de markt", "On foot around the market", "Rund um den Markt zu Fuß"), paragraphs: { nl: ["Start bij de Burcht voor uitzicht over het centrum en daal af richting Nieuwe Rijn. Loop langs de Koornbrug en Vismarkt en volg op marktdagen de kramen langs het water. Combineer dit met de Blauwe Steen en Pieterskerk voor een compacte wandeling door handel en stadsgeschiedenis."], en: ["Start at De Burcht for a view over the centre, then descend towards Nieuwe Rijn. Walk past Koornbrug and the historic fish market and, on market days, follow the stalls along the water. Add the Blue Stone and Pieterskerk for a compact walk through trade and city history."], de: ["Beginne an der Burcht mit Blick über das Zentrum und gehe hinunter zur Nieuwe Rijn. Die Route führt an Koornbrug und Fischmarkt vorbei und folgt an Markttagen den Ständen am Wasser. Mit Blauwe Steen und Pieterskerk entsteht ein kompakter Rundgang zu Handel und Stadtgeschichte."] } },
     ],
   },
   ...seoExpansionBlogPosts,

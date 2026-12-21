@@ -8,12 +8,12 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
   return (
     <>
       <section className="relative min-h-[460px] overflow-hidden bg-navy-900 text-white">
-        <Image src={page.image} alt="" fill priority sizes="100vw" className="object-cover opacity-55" />
+        <Image src={page.image} alt="" fill preload sizes="100vw" className="object-cover opacity-55" />
         <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/85 to-navy-900/30" />
         <div className="relative mx-auto flex min-h-[460px] max-w-7xl items-center px-4 py-16">
           <div className="max-w-3xl animate-fade-in-up">
             <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-orange-400">{page.eyebrow[locale]}</p>
-            <h1 className="text-4xl font-extrabold leading-tight md:text-6xl">{page.title[locale]}</h1>
+            <h1 className="text-4xl font-extrabold leading-tight [overflow-wrap:anywhere] md:text-6xl">{page.title[locale]}</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 md:text-lg">{page.intro[locale]}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href={page.primaryHref} className="rounded-full bg-orange-500 px-6 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition-colors hover:bg-orange-600">
@@ -45,6 +45,9 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
                 ))}
               </ul>
             )}
+            {section.link && (
+              <Link className="walk-text-link whitespace-normal! mt-3" href={section.link.href}>{section.link.label[locale]} →</Link>
+            )}
           </section>
         ))}
 
@@ -61,10 +64,14 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
         </section>
 
         <nav aria-label={locale === "nl" ? "Meer over Leiden" : locale === "de" ? "Mehr über Leiden" : "More about Leiden"} className="mt-10 grid gap-3 sm:grid-cols-4">
-          <Link href="/leiden" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">Leiden</Link>
-          <Link href="/leiden/places" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Alle plekken" : locale === "de" ? "Alle Orte" : "All places"}</Link>
+          <Link href="/leiden" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Stadswandeling Leiden" : locale === "de" ? "Rundgang durch Leiden" : "Leiden walking tour"}</Link>
+          <Link href="/leiden/places" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Bezienswaardigheden" : locale === "de" ? "Sehenswürdigkeiten" : "Leiden sights"}</Link>
           <Link href="/leiden/things-to-do" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Wat te doen" : locale === "de" ? "Aktivitäten" : "Things to do"}</Link>
-          <Link href="/leiden/schaapsvishandel" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">Schaapsvishandel</Link>
+          <Link href={page.slug === "leiden-tours" ? "/pricing" : "/blog/weekend-in-leiden"} className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">
+            {page.slug === "leiden-tours"
+              ? { nl: "Volledige gids", en: "Full city guide", de: "Ganzer Stadtführer" }[locale]
+              : { nl: "Weekend in Leiden", en: "Weekend in Leiden", de: "Wochenende in Leiden" }[locale]}
+          </Link>
         </nav>
       </article>
 

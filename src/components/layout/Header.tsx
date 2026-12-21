@@ -78,10 +78,10 @@ export function Header() {
   ];
   const menuLinks = [
     ...links,
-    ...(isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
+    ...(hasPaid && isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
     ["/#how", t("home.howItWorks")],
     ...(hasPaid ? [["/ontdek?category=saved", t("walk.saved")]] : []),
-    ["/sample", t("sample.try")],
+    ...(!hasPaid ? [["/trial", t("guideGate.trial")]] : []),
     ["/blog", t("nav.blog")],
     ["/pricing", t("nav.pricing")],
   ];

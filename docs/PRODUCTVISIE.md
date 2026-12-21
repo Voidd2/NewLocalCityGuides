@@ -12,7 +12,7 @@ Leg op een swipkaart meteen uit waarom de plek er is of wat er gebeurde. Kies wa
 
 ## Hoe we het uitje presenteren
 
-CityWalkStories is een betaalde gids waarmee bezoekers zelf een dagje uit in de stad plannen. Begin op de homepage, in zoekresultaten en in teksten voor partners die naar ons linken met wat de bezoeker onderweg beleeft. De eerste halte en de introductiefilm laten mensen kennismaken met de gids. Zet de toegangsvoorwaarden erbij waar iemand kiest om te lezen, te kijken of verder te wandelen.
+CityWalkStories is een betaalde gids waarmee bezoekers zelf een dagje uit in de stad plannen. Begin op de homepage, in zoekresultaten en in teksten voor partners die naar ons linken met wat de bezoeker onderweg beleeft. Bezoekers kunnen een openbaar voorbeeld lezen. Wie een gratis account maakt, kan de welkomstfilm en de film van één zelfgekozen halte bekijken. Zet de toegangsvoorwaarden erbij waar iemand kiest om te lezen, te kijken of verder te wandelen.
 
 Een voorbeeld voor een vermelding bij een hotel of een gezinsblog is [Plan je eigen dagje Leiden met CityWalkStories](https://citywalkstories.com/nl/leiden).
 
@@ -24,17 +24,24 @@ Kies voor een verwijzing de pagina die bij de lezers past, bijvoorbeeld [Leiden 
 
 | Bezoeker | Wat is beschikbaar? |
 | --- | --- |
-| Zonder account | De eerste halte bij De Burcht, met het verhaal en de kijkvraag. Ook praktische bezoekinformatie, korte routevoorbeelden, losse tickets en Schaapsvishandel zijn openbaar. |
-| Ingelogd met een gratis account | Ook de introductiefilm en de film bij De Burcht, met hun audiogidsen en ondertitels. |
+| Zonder account | Op `/sample` het verhaal en de kijkvraag van De Burcht. Ook praktische bezoekinformatie, korte routevoorbeelden, losse tickets en Schaapsvishandel zijn openbaar. |
+| Ingelogd met een gratis account | Op `/trial` de welkomstfilm en, na bevestiging, de film van één gekozen halte. Inclusief de bijbehorende audiogidsen en ondertitels. |
 | Ingelogd met gidsrechten | De hele wandeling, planner, interactieve kaart, fotolocaties, speuropdrachten, overige verhalen en alle vrijgegeven films en audiogidsen. |
 
-De Vismarkt en de Koornbrug horen bij de volledige wandeling. De eerste halte van de kennismaking is altijd De Burcht. Bij de volledige wandeling kies je zelf waar je begint. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
+De volledige route, de kaart en de gidsverhalen bij de Vismarkt en de Koornbrug vereisen gidsrechten. Bij de volledige wandeling kies je zelf waar je begint. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
+
+## De proefwandeling op de telefoon
+
+1. **Starten.** De bezoeker kiest de proefwandeling en maakt een account aan of logt in. De welkomstfilm start zodra de browser dat toelaat. Als de telefoon automatisch afspelen blokkeert, kan de bezoeker zelf het geluid aanzetten of op afspelen tikken.
+2. **Een halte kiezen.** Na toestemming voor locatiegebruik zoekt de telefoon een filmhalte met de kortste geschatte loopafstand. Ontbreekt het wandelnetwerk, dan toont de gids een afstand in vogelvlucht. De bezoeker kan ook zelf een halte kiezen. De Burcht is de eerste suggestie zonder locatie. De keuze blijft aanpasbaar tot de bezoeker op **Ik ben er** tikt.
+3. **Kijken.** De bezoeker kan de route naar de halte openen of direct **Ik ben er** kiezen, ook thuis. De eerste bevestigde halte blijft bij dit account horen. Bij terugkeer laat de proefwandeling die film en de optie om de welkomstfilm opnieuw te bekijken zien.
+4. **De dag verder plannen.** Het dashboard verwijst naar de proefwandeling, de markt, musea, rondvaarten, gezinstips en ideeën voor regenachtige dagen. Met gidsrechten kun je een eigen wandeling plannen en een begonnen route hervatten. Via Mijn account zijn onder meer contact, privacy en afmelden voor de nieuwsbrief bereikbaar.
 
 ## Wat er lokaal is gebouwd
 
 - Log in met een testaccount met [lokale gidsrechten](backend-guide.md). Open [de planner](http://localhost:3123/nl/plan?start=L023). De lokale aanbevelingen gebruiken gelijkenis met bewaarde favorieten, de vaste wandeling, swipevoorkeuren en loopafstanden. Voor het plannen is geen taalmodel nodig. De [technische verantwoording](WANDELNETWERK.md) beschrijft de aannames en de [GPS-handleiding](GPS-ROUTES-AND-MAPS.md) het herstel na uitval.
 - Benoem het voordeel van een eigen vertrektijd en eigen gezelschap. Vermijd een algemeen prijsvoordeel, vaste groepsgrootte of gemiddeld tarief zonder representatief onderzoek. [Gilde Leiden](https://www.visitleiden.nl/nl/cultuur/stadswandelingen/gidsen/gilde-leiden) en [Explore Leiden](https://www.visitleiden.nl/nl/cultuur/stadswandelingen/gidsen/explore-leiden) bieden verschillende ervaringen aan. Zie [concurrentievergelijking](CONCURRENTEN-LEIDEN.md).
-- Gebruik één leeg vakje voor aanbiedingen en reclame van CityWalkStories per e-mail. Aankondigingen van stadswandelingen in nieuwe steden horen bij deze nieuwsbrief. Eerdere keuzes en afmeldingen blijven gelden. Stuur geen marketing op grond van een account, ticket of gekocht product alleen. Een bewuste aanmelding geldt direct, zonder verificatiemail. Maak afmelden eenvoudig. Zie [nieuwsbrief](NEWSLETTER.md). Geen GPS-gegevens naar de nieuwsbrieflijst.
+- Toon bij registratie en bij het losse nieuwsbriefformulier één leeg vakje voor aanbiedingen en reclame van CityWalkStories per e-mail. Bij registratie is dit vakje optioneel. De proefwandeling blijft ook zonder aanmelding beschikbaar. Aankondigingen van stadswandelingen in nieuwe steden horen bij deze nieuwsbrief. Eerdere keuzes en afmeldingen blijven gelden. Stuur geen marketing op grond van een account, ticket of gekocht product alleen. Een bewuste aanmelding geldt direct, zonder verificatiemail. Maak afmelden eenvoudig. Zie [nieuwsbrief](NEWSLETTER.md). Geen GPS-gegevens naar de nieuwsbrieflijst.
 
 - Bezoekers swipen naar rechts voor een voorkeur en naar links voor een afwijzing. ‘Gezien’ blijft bewaard voor de volgende route. ‘Overslaan’ geldt alleen voor de huidige wandeling. ‘Mijn keuzes’ laat de gebruiker alles terugdraaien. Gastkeuzes gaan alleen op verzoek mee naar het eigen account.
 - Met kinderen krijgt de wandeling een lager tempo en speuropdrachten met sterren. Houd de voortgang bij per wandeling. Kinderen hebben geen profiel of e-mailadres nodig.
@@ -45,10 +52,16 @@ Houd de wandeling bruikbaar zonder bijbestellingen. Geef bij de juiste plek rele
 
 [Schaap’s Vishandel](https://schaapsvishandel.nl/nl) is een eigen familiebedrijf. Laat toeristen desgewenst kennismaken met haring of kibbeling. Houd de pauze optioneel, pas de locatie aan op dag en verwachte aankomst en noem de meerprijs als die vaststaat. De [markt](https://schaapsvishandel.nl/nl/marktkraam-leiden) staat woensdag aan de Botermarkt en zaterdag bij de Waag. De winkel is aan Herenstraat 48. De kraam krijgt voorrang op de winkel als het tijdstip past. Geef op zondag alleen een kaaspauze als Fromagerie Bon open is. Controleer aankomst en duur en laat de wandeling doorlopen bij een sluiting. De [uren en uitzonderingen](PROEVEN.md) leggen ook uit waarom een winkelbezoek geen geboekte proeverij is.
 
-Lucas heeft de toekomstige aanwezigheid op Tripadvisor geregeld. Voeg de geverifieerde vermelding toe zodra die beschikbaar is. Latere ideeën zijn lokale partners op passende routes en een proefbon met een vast bedrag en aantal deelnemers. Er is geen actieve kortingsbon, afgesproken portie of toegezegde korting. Test eerst vraag, capaciteit en afhandeling. Geplande steden omvatten Amsterdam en Rotterdam en later onder meer Duitsland, Spanje en Frankrijk. Controleer per stad de taal, tijden, historische feiten, kaarten, beeldrechten en partners.
+Voeg een verwijzing naar Tripadvisor toe zodra de vermelding is gecontroleerd.
+
+## Ideeën voor later
+
+- Onderzoek of hotels in Leiden folders met een link naar de gids willen aanbieden.
+- Geef tips voor eten en drinken onderweg. Onderzoek met lokale ondernemers een eventuele korting of proefbon per gezelschap. Controleer eerst prijs, porties, openingstijden en inwisseling. Er is nog geen actieve kortingsbon.
+- Help bezoekers later ook met een dagtrip vanuit hun verblijfplaats naar een nabijgelegen stad. Begin met Leiden en verken daarna Amsterdam en Rotterdam. Bij uitbreiding naar onder meer Duitsland, Spanje en Frankrijk vraagt iedere stad eigen controle van taal, tijden, historische feiten, kaarten, beeldrechten en partners.
 
 ## Films
 
-De definitieve selectie omvat een welkomstfilm, dertien haltes van de rondwandeling en zes extra verhalen. De gids toont de films op verzoek. Alleen de welkomstfilm (`WELCOME`) en De Burcht (`L001`) zijn beschikbaar met een gratis account. De bibliotheek staat onder `/nl/films` en is ook beschikbaar in het Engels en Duits. Gebruik één Engelse vertelstem met Nederlandse, Engelse en Duitse ondertiteling. Volg voor de vaste codes de indeling van het laatste aangeleverde pakket. De [eerdere filmkeuze](FILMKEUZE.md) is de oorspronkelijke productieplanning.
+De definitieve selectie omvat een welkomstfilm, dertien haltes van de rondwandeling en zes extra verhalen. De proefwandeling combineert de welkomstfilm (`WELCOME`) met één film uit de beschikbare locaties. De dertien routehaltes en de extra verhalen kunnen hiervoor in aanmerking komen. De complete bibliotheek op `/nl/films` vereist gidsrechten en is ook beschikbaar in het Engels en Duits. Gebruik één Engelse vertelstem met Nederlandse, Engelse en Duitse ondertiteling. Volg voor de vaste codes de indeling van het laatste aangeleverde pakket. De [eerdere filmkeuze](FILMKEUZE.md) is de oorspronkelijke productieplanning.
 
 Videobronnen gaan uitsluitend privé naar Lucas met de maker of uitgever, bronlink, tijdcodes en bekende voorwaarden. Geen credits in beeld, gesproken tekst, ondertitels of publicatietekst. Lucas beslist hoe hij met publicatievoorwaarden omgaat. Sluit materiaal uit zolang de gewenste toepassing niet is vrijgegeven. De lokale overdracht staat onder `output/videoplan` en hoort buiten Git en de publieke website. Zie [publicatie van media](VIDEO-PUBLISHING-WORKFLOW.md).

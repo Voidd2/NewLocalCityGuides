@@ -28,7 +28,7 @@ De voorgestelde prijs voor de gids met drie routes en 44 verhalen bedraagt € 1
 ## Nu lokaal te proberen
 
 1. [De eerste halte bij De Burcht](http://localhost:3123/nl/sample) met het verhaal van gravin Ada en een kijkvraag. Je hebt hiervoor geen account nodig. [Onderzoek naar plekken en beelden](research/leiden-stops.md).
-2. [De filmbibliotheek](http://localhost:3123/nl/films) met de introductie en de film bij De Burcht. Hiervoor heb je een gratis account en lokaal geladen films nodig.
+2. [De proefwandeling](http://localhost:3123/nl/trial) met de welkomstfilm en één gekozen halte. Hiervoor heb je een gratis account en lokaal geladen films nodig. Probeer het locatieadvies of kies zelf een halte en tik op **Ik ben er**.
 3. [De planner](http://localhost:3123/nl/plan) met een [testaccount met gidsrechten](backend-guide.md). Kies een startpunt voor **Het beste van Leiden** en vergelijk de wandeltijd met en zonder kinderen.
 
 De gids werkt in drie talen. De website heeft onderweg internet nodig. De verkoop staat uit.

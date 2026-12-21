@@ -20,9 +20,9 @@ export function filmDuration(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
 
-type FilmProps = { id: string; name: string; audioOnly?: boolean };
+type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: boolean };
 
-export function GuideFilm({ id, name, audioOnly = false }: FilmProps) {
+export function GuideFilm({ id, name, audioOnly = false, autoStart = false }: FilmProps) {
   const locale = useLocale() as Locale;
   const copy = guideCopy[locale];
   const [failed, setFailed] = useState(false);
@@ -33,10 +33,10 @@ export function GuideFilm({ id, name, audioOnly = false }: FilmProps) {
       <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
     </div>
   );
-  return <Playback key={id} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
+  return <Playback key={id} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
 }
 
-function Playback({ id, name, audioOnly, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
+function Playback({ id, name, audioOnly, autoStart, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {
   const [language, setLanguage] = useState<Locale | "off">(locale);
   const [line, setLine] = useState("");
   const [started, setStarted] = useState(false);
@@ -47,6 +47,25 @@ function Playback({ id, name, audioOnly, locale, onError }: FilmProps & { locale
   const film = publishedVideos[id]!;
   const t = labels[locale];
   const copy = guideCopy[locale];
+
+  const video = useRef<HTMLVideoElement>(null);
+  const [prompt, setPrompt] = useState<"sound" | "play" | null>(null);
+  useEffect(() => {
+    const element = video.current;
+    if (!element || !autoStart) return;
+    let active = true;
+    void element.play().catch(async (error) => {
+      if (!active || error?.name !== "NotAllowedError") return;
+      element.muted = true;
+      try {
+        await element.play();
+        if (active && element.muted) setPrompt("sound");
+      } catch {
+        if (active) setPrompt("play");
+      }
+    });
+    return () => { active = false; };
+  }, [autoStart, audioOnly]);
 
   // Let the browser time and parse WebVTT. Keep captions clear of titles in the picture.
   // Native fullscreen players take over rendering when the separate strip is out of view.
@@ -103,7 +122,9 @@ function Playback({ id, name, audioOnly, locale, onError }: FilmProps & { locale
   return (
     <div>
       <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
-        <video playsInline controls preload="none" className="block aspect-video w-full" onPlay={() => setStarted(true)}
+        <video ref={video} playsInline controls preload="none" className="block aspect-video w-full"
+          onPlay={event => { setStarted(true); if (!event.currentTarget.muted) setPrompt(null); }}
+          onVolumeChange={event => { if (!event.currentTarget.muted) setPrompt(null); }}
           poster={film.poster} src={base + "video.mp4"} aria-label={name} onError={onError}>
           {language !== "off" && <track key={language} ref={track} kind="captions" label={languages[language]}
             src={base + language + ".vtt"} srcLang={language} onError={() => setMissing(true)} />}
@@ -113,6 +134,17 @@ function Playback({ id, name, audioOnly, locale, onError }: FilmProps & { locale
           {missing ? t.failed : line || (!started && <span aria-hidden="true" className="text-sm text-white/85">{name} · {filmDuration(film.durationSeconds)}</span>)}
         </div>}
       </div>
+      {prompt && <button className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-orange-300 font-bold text-navy-900"
+        onClick={() => {
+          const element = video.current;
+          if (!element) return;
+          element.muted = false;
+          void element.play().catch(() => setPrompt("play"));
+        }} type="button">
+        <Play size={16} aria-hidden />
+        {prompt === "play" ? { nl: "Film afspelen", en: "Play film", de: "Film abspielen" }[locale]
+          : { nl: "Geluid aan", en: "Turn on sound", de: "Ton einschalten" }[locale]}
+      </button>}
       <div className="mt-1 flex flex-wrap items-center justify-between gap-1 text-sm font-semibold text-navy-800">
         <span className="flex items-center gap-1.5"><Headphones size={16} aria-hidden />{t.voice}</span>
         <label className="flex items-center gap-1">

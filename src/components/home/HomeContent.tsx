@@ -60,7 +60,7 @@ export function HomeContent() {
                 <Plus size={20} />
               </summary>
               {n === 2 && isLocationVideoPublished("WELCOME") ? (
-                <p>{films.note} <Link href="/films" className="font-semibold underline">{films.explore}</Link></p>
+                <p>{films.note} <Link href="/trial" className="font-semibold underline">{t("guideGate.trial")}</Link></p>
               ) : <p>{t(`home.faq${n}A`)}</p>}
             </details>
           ))}

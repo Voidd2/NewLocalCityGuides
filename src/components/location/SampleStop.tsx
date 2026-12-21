@@ -2,7 +2,6 @@
 
 import { SeenButton } from "./SeenButton";
 import { isLocationVideoPublished } from "@/data/video-status";
-import { filmCopy } from "./film-copy";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -180,8 +179,8 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
               <ArrowRight size={17} />
             </Link>
             {isLocationVideoPublished(stop.id) && (
-              <Link className="walk-text-link" href={"/films?film=" + stop.id}>
-                {filmCopy[locale].preview} · {filmCopy[locale].explore}
+              <Link className="walk-text-link" href="/trial">
+                {t("guideGate.trial")}
               </Link>
             )}
           </section>

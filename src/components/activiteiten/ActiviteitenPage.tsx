@@ -71,8 +71,8 @@ export function ActiviteitenPage({ offers }: Props) {
       </Link>
       <div className="guide-band">
         <h2>{t("tickets.guide")}</h2>
-        <Link href="/sample" className="walk-button">
-          {t("sample.try")}
+        <Link href="/trial" className="walk-button">
+          {t("guideGate.trial")}
           <ArrowRight size={17} />
         </Link>
         <Link href="/ontdek" className="walk-text-link">

@@ -1,6 +1,10 @@
 // Shared by Next and the streaming Worker. Only a live session in D1 grants access.
 export const SESSION_COOKIE = "cws_session";
 
+// A former demo login was included in historical, public documentation.
+// Retire that identity for new and existing sessions, including the media Worker.
+export const retiredDemo = (email: string) => email.trim().toLowerCase() === "test@citywalkstories.com";
+
 export function bytesToBase64Url(bytes: Uint8Array) {
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
@@ -22,5 +26,5 @@ export async function lookupSession(token: string | undefined, database: () => P
     WHERE sessions.token_hash = ? AND typeof(sessions.expires_at) = 'integer'
       AND sessions.expires_at > ?`)
     .bind(await sha256(token), Date.now()).first<{ id: string; email: string; name: string; has_paid: number }>();
-  return row;
+  return row && !retiredDemo(row.email) ? row : null;
 }

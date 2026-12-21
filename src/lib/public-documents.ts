@@ -5,7 +5,7 @@ type Files = Record<string, string>;
 type Assets = { fetch: (request: Request) => Promise<Response> };
 
 // Keep personalized pages, Next's router protocol and API requests on OpenNext.
-// The build manifest is generated solely from the public sitemap and discovery files.
+// The manifest also includes the four noindex, client-only account shells.
 export async function publicDocument(request: Request, url: URL, files: Files, assets: Assets) {
   const { pathname } = url;
   const { headers, method } = request;
@@ -29,7 +29,8 @@ export async function publicDocument(request: Request, url: URL, files: Files, a
   }
   if (!Object.hasOwn(files, pathname)) return null;
   const mime = files[pathname];
-  if (mime === "text/html" && cookies.includes(SESSION_COOKIE + "=")) return null;
+  const clientShell = /^\/(nl|en|de)\/(login|trial|account|dashboard)$/.test(pathname);
+  if (!clientShell && mime === "text/html" && cookies.includes(SESSION_COOKIE + "=")) return null;
 
   // The binding fetches a deployment asset. Never forward visitor cookies or headers.
   const resource = new URL("/_next/static/cws-public" + pathname + ".body", url);
@@ -38,7 +39,9 @@ export async function publicDocument(request: Request, url: URL, files: Files, a
   const response = new Response(method === "HEAD" ? null : file.body, {
     headers: {
       "Content-Type": mime + "; charset=utf-8",
-      "Cache-Control": "private, max-age=0, must-revalidate",
+      "Cache-Control": clientShell ? "private, no-store" : "private, max-age=0, must-revalidate",
+      "Content-Security-Policy": "base-uri 'self'; frame-ancestors 'none'; form-action 'self'; object-src 'none'",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=(self)",
       Vary: "Cookie, RSC, Next-Router-State-Tree, Next-Router-Prefetch, Next-Router-Segment-Prefetch",
       "X-Content-Type-Options": "nosniff",
       "X-Frame-Options": "DENY",
@@ -46,6 +49,7 @@ export async function publicDocument(request: Request, url: URL, files: Files, a
       "X-CWS-Document": "static",
     },
   });
+  if (clientShell) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   const locale = pathname.split("/")[1];
   if (mime === "text/html" && !cookies.split(";").some(part => part.trim() === "NEXT_LOCALE=" + locale)) {
     response.headers.append("Set-Cookie", "NEXT_LOCALE=" + locale + "; Path=/; SameSite=Lax");

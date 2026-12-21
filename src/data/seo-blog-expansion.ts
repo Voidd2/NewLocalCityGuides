@@ -1,4 +1,5 @@
 import type { BlogPost, LocalizedText } from "./seo-content";
+import { leidenTrial } from "./city-pages";
 
 const lt = (nl: string, en: string, de: string): LocalizedText => ({ nl, en, de });
 
@@ -10,13 +11,14 @@ const visitLeidenSource = {
 export const seoExpansionBlogPosts: BlogPost[] = [
   {
     slug: "leiden-with-children",
+    related: ["free-things-to-do-leiden", "self-guided-walking-tour-leiden"],
     title: lt("Leiden met kinderen: musea, routes en pauzes", "Leiden with children: museums, walks and breaks", "Leiden mit Kindern: Museen, Wege und Pausen"),
     description: lt("Praktische gids voor Leiden met kinderen, met kindvriendelijke musea, korte wandelingen, parken en een haalbare dagindeling.", "A practical guide to Leiden with children, including family-friendly museums, short walks, parks and a realistic itinerary.", "Praktischer Guide für Leiden mit Kindern: familienfreundliche Museen, kurze Wege, Parks und ein entspannter Tagesplan."),
     excerpt: lt("Combineer één echte publiekstrekker met een korte stadsroute en genoeg ruimte om te spelen.", "Combine one major attraction with a short city walk and enough time to play.", "Eine große Attraktion, ein kurzer Stadtrundgang und genügend Zeit zum Spielen."),
     category: lt("Met kinderen", "Family travel", "Mit Kindern"),
     publishedAt: "2026-09-27",
     updatedAt: "2026-12-21",
-    readingMinutes: 7,
+    readingMinutes: 2,
     image: "/images/locations/10020-de-burcht-leiden.jpg",
     sections: [
       {
@@ -28,6 +30,14 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         },
       },
       {
+        preview: {
+          text: lt(
+            "Laat de kinderen de route even bepalen. Wie ziet een brug met een dak of een gevel met een jaartal? Spreek af dat de vinder de volgende opdracht mag verzinnen. Bewaar na twee of drie opdrachten tijd voor iets lekkers aan de gracht.",
+            "Put the kids in charge for a while. Who can spot a bridge with a roof or a year on a façade? Let whoever finds it set the next challenge. After two or three rounds, stop for a treat by the canal.",
+            "Lasst die Kinder eine Weile führen. Wer entdeckt eine Brücke mit Dach oder eine Jahreszahl an einem Haus? Wer etwas findet, darf sich die nächste Aufgabe ausdenken. Nach zwei oder drei Runden ist Zeit für eine Pause an der Gracht.",
+          ),
+          link: { href: "/leiden-tours", label: lt("Zo werkt de wandeling op je telefoon", "How the walk works on your phone", "So läuft der Rundgang auf dem Handy ab") },
+        },
         heading: lt("Een haalbare familieroute", "A realistic family route", "Eine entspannte Familienroute"),
         paragraphs: {
           nl: ["Start bij Leiden Centraal en kies óf Naturalis óf het centrum. In het centrum vormen de Burcht, Nieuwe Rijn, Koornbrug en Pieterskerk een korte lus zonder lange afstanden. Op woensdag en zaterdag kun je de markt toevoegen, maar reken dan op meer drukte.", "Laat kinderen onderweg een brug, gevelsteen of hofjespoort zoeken. Wie ziet als eerste de twee gekruiste sleutels van Leiden?"],
@@ -49,13 +59,22 @@ export const seoExpansionBlogPosts: BlogPost[] = [
   },
   {
     slug: "leiden-rainy-day",
+    related: ["best-museums-leiden", "weekend-in-leiden"],
     title: lt("Wat te doen in Leiden bij regen?", "What to do in Leiden on a rainy day", "Was kann man bei Regen in Leiden machen?"),
-    description: lt("Regen in Leiden? Combineer een museum, overdekte historische plek en korte wandelstukken met deze praktische slechtweerplanning.", "Rain in Leiden? Combine a museum, covered historic stop and short walks with this practical wet-weather plan.", "Regen in Leiden? Dieser Plan kombiniert Museum, historische Innenräume und kurze Wege."),
-    excerpt: lt("Een regendag hoeft geen verloren dag te zijn: Leiden heeft genoeg musea en compacte binnenroutes.", "A rainy day need not be lost: Leiden has plenty of museums and compact indoor-friendly routes.", "Ein Regentag ist nicht verloren: Leiden bietet viele Museen und kurze Wege."),
+    description: lt(
+      "Plan een regenachtige dag in Leiden. Kies een museum voor de ochtend, zoek beschutting op de Koornbrug en bewaar de hofjes voor een droge middag.",
+      "Plan a rainy day in Leiden. Pick a museum for the morning, find shelter on the Koornbrug and save a courtyard walk for a dry afternoon.",
+      "Plane einen Regentag in Leiden. Wähle ein Museum für den Vormittag, finde Schutz auf der Koornbrug und besuche die Innenhöfe bei trockenem Wetter.",
+    ),
+    excerpt: lt(
+      "Wat doe je bij een bui en waar kun je met gemak een hele middag doorbrengen? Kies een museum en houd buitenplannen flexibel.",
+      "Where can you duck out of a shower or spend a whole afternoon indoors? Pick a museum and keep outdoor plans flexible.",
+      "Wo kannst du dich bei einem Schauer unterstellen oder einen Nachmittag im Trockenen verbringen? Wähle ein Museum und plane den Rest flexibel.",
+    ),
     category: lt("Slecht weer", "Rainy day", "Bei Regen"),
     publishedAt: "2026-09-27",
     updatedAt: "2026-12-21",
-    readingMinutes: 6,
+    readingMinutes: 2,
     image: "/images/locations/10025-pieterskerk-leiden.jpg",
     sections: [
       {
@@ -67,7 +86,11 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         },
       },
       {
-        heading: lt("Slim plannen zonder verouderde openingstijden", "Plan without relying on outdated hours", "Planen ohne veraltete Öffnungszeiten"),
+        link: {
+          href: "/leiden/places",
+          label: lt("Bekijk musea en andere bezienswaardigheden", "Explore museums and other sights", "Museen und Sehenswürdigkeiten entdecken"),
+        },
+        heading: lt("Wat als de bui voorbij is?", "What if the rain stops?", "Was tun, wenn der Regen aufhört?"),
         paragraphs: {
           nl: ["Openingstijden, tijdelijke tentoonstellingen en beschikbare tijdsloten veranderen. Gebruik deze gids daarom om te kiezen, maar controleer op de bezoekdag de officiële museumsite. Reserveer bij populaire weekenden vooraf als het museum met tijdsloten werkt.", "Bewaar de hofjes en het Singelpark voor een droge periode. Loop bij een korte bui even onder het dak van de Koornbrug en kijk of je de bloemvormige openingen in het plafond kunt vinden."],
           en: ["Opening hours, temporary exhibitions and available time slots change. Use this guide to choose, then check the museum's official website on the day of your visit. Book ahead on busy weekends when timed entry applies.", "Save the courtyards and Singelpark for a dry spell. During a quick shower, shelter under the roof of the Koornbrug and look for the flower-shaped openings in the ceiling."],
@@ -83,16 +106,25 @@ export const seoExpansionBlogPosts: BlogPost[] = [
   },
   {
     slug: "free-things-to-do-leiden",
+    related: ["leiden-with-children", "leiden-market-days-schaapsvishandel"],
     title: lt("Gratis doen in Leiden: wandeling, hofjes en uitzicht", "Free things to do in Leiden: walks, courtyards and views", "Leiden kostenlos entdecken: Wege, Höfe und Ausblicke"),
     description: lt("Ontdek gratis activiteiten in Leiden, van Burcht en grachten tot hofjes, markt en Singelpark, met een praktische wandelindeling.", "Discover free things to do in Leiden, from De Burcht and canals to courtyards, the market and Singelpark.", "Kostenlose Aktivitäten in Leiden: Burcht, Grachten, Höfe, Markt und Singelpark als praktische Route."),
     excerpt: lt("De historische binnenstad is zelf al de belangrijkste gratis bezienswaardigheid.", "The historic city centre is the city's most important free attraction in its own right.", "Die historische Innenstadt ist selbst Leidens wichtigste kostenlose Sehenswürdigkeit."),
     category: lt("Budgettips", "Budget travel", "Kostenlos"),
     publishedAt: "2026-09-27",
     updatedAt: "2026-12-21",
-    readingMinutes: 6,
+    readingMinutes: 2,
     image: "/images/leiden/avond.jpg",
     sections: [
       {
+        preview: {
+          text: lt(
+            "Voor het uitzicht vanaf De Burcht heb je geen kaartje nodig. Klim de trap op en kijk vanaf de ringmuur over de daken. Liever een vlakke wandeling? Bekijk de gevels aan het Rapenburg of neem een picknick mee naar het Singelpark.",
+            "You don’t need a ticket for the view from De Burcht. Climb the steps and look over the rooftops from the circular wall. Prefer a level walk? Admire the houses along Rapenburg or pack a picnic for the Singelpark.",
+            "Für den Blick von der Burcht brauchst du keine Eintrittskarte. Steig die Treppe hinauf und schau von der Ringmauer über die Dächer. Lieber ohne Treppen? Betrachte die Fassaden am Rapenburg oder nimm ein Picknick mit in den Singelpark.",
+          ),
+          link: { href: "/sample", label: leidenTrial.sample },
+        },
         heading: lt("Wat kun je gratis doen in Leiden?", "What can you do in Leiden for free?", "Was kann man in Leiden kostenlos machen?"),
         paragraphs: {
           nl: ["Wandel vanaf Leiden Centraal via het Rapenburg naar de Pieterskerk en steek daarna door naar de Burcht. De straten, grachten en gevels vormen samen een gratis openluchtintroductie tot de stad. Vanaf de Burcht krijg je overzicht over het compacte centrum.", "Vervolg langs Nieuwe Rijn, Koornbrug en Vismarkt. Op woensdag en zaterdag geeft de markt extra sfeer zonder dat je iets hoeft te kopen. Een rondje door het Singelpark is eveneens gratis en past goed bij droog weer."],
@@ -115,7 +147,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       },
     ],
     faq: [
-      { question: lt("Is de stadswandeling van CityWalkStories gratis?", "Is the CityWalkStories walking tour free?", "Ist der Rundgang von CityWalkStories kostenlos?"), answer: lt("Je leest het verhaal bij De Burcht zonder account. Met een gratis account bekijk je de introductiefilm en de film bij deze eerste halte. Voor de volledige wandeling en de overige films heb je de betaalde gids nodig.", "Read the story at De Burcht without signing up. With a free account you can watch the introduction and the film at this first stop. The full walk and the rest of the films require the paid guide.", "Die Geschichte an der Burcht kannst du ohne Anmeldung lesen. Mit einem kostenlosen Konto siehst du die Einführung und den Film zur ersten Station. Für die ganze Runde und die übrigen Filme brauchst du den kostenpflichtigen Stadtführer.") },
+      { question: lt("Is de stadswandeling van CityWalkStories gratis?", "Is the CityWalkStories walking tour free?", "Ist der Rundgang von CityWalkStories kostenlos?"), answer: leidenTrial.offer },
       { question: lt("Kun je de Burcht van Leiden gratis bezoeken?", "Can you visit De Burcht in Leiden for free?", "Kann man die Burcht in Leiden kostenlos besuchen?"), answer: lt("De Burcht is normaal vrij toegankelijk. Controleer ter plaatse of er door werkzaamheden of evenementen tijdelijke beperkingen zijn.", "De Burcht is normally free to enter. Check locally for temporary restrictions caused by works or events.", "Die Burcht ist normalerweise frei zugänglich. Prüfe vor Ort, ob Arbeiten oder Veranstaltungen den Zugang vorübergehend einschränken.") },
       { question: lt("Zijn alle hofjes in Leiden openbaar?", "Are all Leiden courtyards public?", "Sind alle Höfe in Leiden öffentlich?"), answer: lt("Nee. Toegang en tijden verschillen en bewoners moeten rust houden. Ga alleen naar binnen wanneer een hofje duidelijk geopend is voor bezoekers.", "No. Access and hours vary and residents need privacy. Enter only when a courtyard is clearly open to visitors.", "Nein. Zugang und Zeiten unterscheiden sich, und Bewohner brauchen Ruhe. Betritt einen Hof nur, wenn er eindeutig für Besucher geöffnet ist.") },
     ],
@@ -123,16 +155,29 @@ export const seoExpansionBlogPosts: BlogPost[] = [
   },
   {
     slug: "weekend-in-leiden",
+    related: ["leiden-market-days-schaapsvishandel", "leiden-rainy-day"],
     title: lt("Weekend Leiden: een rustige planning voor twee dagen", "A weekend in Leiden: a relaxed two-day itinerary", "Wochenende in Leiden: entspannter Plan für zwei Tage"),
     description: lt("Plan een weekend Leiden met historische binnenstad, markt, een passend museum en ruimte voor Singelpark, lokale winkels en pauzes.", "Plan a weekend in Leiden with the historic centre, market, one well-chosen museum, Singelpark and local stops.", "Plane ein Wochenende in Leiden mit Altstadt, Markt, passendem Museum, Singelpark und lokalen Pausen."),
-    excerpt: lt("Verdeel centrum en singels over twee dagen; zo voelt Leiden niet als een afvinklijst.", "Split the centre and outer canals across two days so Leiden never feels like a checklist.", "Verteile Altstadt und Singelpark auf zwei Tage, damit Leiden nicht zur Checkliste wird."),
+    excerpt: lt(
+      "Proef op zaterdag iets op de markt en maak op zondag tijd voor een museum en een wandeling langs de singels.",
+      "Try a market snack on Saturday and make time for a museum and a walk along the canals on Sunday.",
+      "Probiere am Samstag etwas auf dem Markt und nimm dir am Sonntag Zeit für ein Museum und einen Spaziergang an den Grachten.",
+    ),
     category: lt("Weekend", "Weekend trip", "Wochenende"),
     publishedAt: "2026-09-27",
     updatedAt: "2026-12-21",
-    readingMinutes: 8,
+    readingMinutes: 2,
     image: "/images/leiden/haven.jpg",
     sections: [
       {
+        preview: {
+          text: lt(
+            "Plan de markt op zaterdag. Langs de Nieuwe Rijn vind je de kramen normaal tussen 08.00 en 17.00 uur. Neem iets mee voor de lunch en kies voor de middag één plek waar je rustig wilt rondkijken. Bij regen is de tempel van Taffeh in het Rijksmuseum van Oudheden een mooie aanleiding om naar binnen te gaan.",
+            "Save the market for Saturday. The stalls along the Nieuwe Rijn usually open from 8 am to 5 pm. Pick up lunch and choose one place to explore in the afternoon. If it rains, head indoors to see the Temple of Taffeh in the National Museum of Antiquities.",
+            "Plane den Markt für Samstag ein. Die Stände am Nieuwe Rijn öffnen in der Regel von 8 bis 17 Uhr. Hol dir dort etwas zum Mittagessen und wähle für den Nachmittag ein einzelnes Ziel aus. Bei Regen lohnt sich der Tempel von Taffeh im Rijksmuseum van Oudheden.",
+          ),
+          link: { href: "/leiden/things-to-do", label: lt("Ideeën voor de zaterdagmiddag", "Ideas for Saturday afternoon", "Ideen für den Samstagnachmittag") },
+        },
         heading: lt("Dag één: historische binnenstad en markt", "Day one: historic centre and market", "Tag eins: Altstadt und Markt"),
         paragraphs: {
           nl: ["Begin bij de Burcht en loop via Nieuwe Rijn, Koornbrug en Vismarkt naar de Pieterskerk. Daarna passen Rapenburg, Academiegebouw en eventueel de Hortus in dezelfde centrumdag. Kies maximaal één groot museum, anders blijft er weinig tijd over om de stad zelf te ervaren.", "Op zaterdag is de markt aan de Nieuwe Rijn een goede plek voor de lunch. Proef haring of kibbeling bij de Waag en neem een warme stroopwafel mee voor onderweg."],
@@ -162,13 +207,18 @@ export const seoExpansionBlogPosts: BlogPost[] = [
   },
   {
     slug: "best-museums-leiden",
+    related: ["leiden-rainy-day", "leiden-in-one-day"],
     title: lt("Welke musea in Leiden passen bij jou?", "Which Leiden museums suit you?", "Welche Museen in Leiden passen zu dir?"),
     description: lt("Vergelijk Leidse musea op thema: kunst, geschiedenis, wetenschap, natuur, Japan en wereldculturen, inclusief praktische keuzehulp.", "Compare Leiden museums by theme: art, history, science, nature, Japan and world cultures, with practical planning advice.", "Leidener Museen nach Thema vergleichen: Kunst, Geschichte, Wissenschaft, Natur, Japan und Weltkulturen."),
-    excerpt: lt("Kies niet het bekendste museum, maar het museum dat bij je interesse en beschikbare tijd past.", "Choose the museum that fits your interests and available time, not simply the most famous one.", "Wähle nicht nur das bekannteste Museum, sondern das passende für Interesse und Zeit."),
+    excerpt: lt(
+      "Liever Egyptische oudheden, Leidse schilderkunst of een dinosaurus? Ontdek welk museum bij je plannen past.",
+      "Egyptian antiquities, paintings from Leiden or a dinosaur? Find a museum that fits your plans.",
+      "Ägyptische Altertümer, Malerei aus Leiden oder ein Dinosaurier? Finde das passende Museum für deinen Besuch.",
+    ),
     category: lt("Musea", "Museums", "Museen"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-09-27",
-    readingMinutes: 8,
+    updatedAt: "2026-12-21",
+    readingMinutes: 2,
     image: "/images/locations/10033-academiegebouw-leiden.jpg",
     sections: [
       {
@@ -180,6 +230,10 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         },
       },
       {
+        link: {
+          href: "/activiteiten",
+          label: lt("Bekijk museumtickets en prijzen", "See museum tickets and prices", "Museumstickets und Preise ansehen"),
+        },
         heading: lt("Hoeveel musea passen in één dag?", "How many museums fit into one day?", "Wie viele Museen schafft man an einem Tag?"),
         paragraphs: {
           nl: ["Voor de meeste bezoekers is één groot museum plus een stadswandeling prettiger dan twee uitgebreide musea. Twee kleinere bezoeken kunnen wel werken wanneer ze dicht bij elkaar liggen en je vooraf weet welke zalen je wilt zien.", "Prijzen, openingstijden, tentoonstellingen en reserveringsregels kunnen wijzigen. Vergelijk de officiële websites op de datum van je bezoek. De CityGuide helpt daarna om het museum te combineren met de dichtstbijzijnde historische plekken."],

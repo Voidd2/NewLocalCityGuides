@@ -1,31 +1,92 @@
 "use client";
 
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
-import { Wordmark } from "@/components/brand/Wordmark";
 import type { Locale } from "@/i18n/config";
 import { Link, useRouter } from "@/i18n/navigation";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
 import { loginDestination } from "@/lib/login-destination";
+import { newsletterCopy } from "@/lib/newsletter-copy";
+import { registerNewsletter } from "./registration-newsletter";
+
+const signupCopy = {
+  nl: {
+    title: "Probeer de wandeling",
+    intro: "Met je account bekijk je gratis de welkomstfilm en één halte in Leiden. Zoek de dichtstbijzijnde halte of kies er zelf een. De overige haltes horen bij de betaalde gids.",
+    start: "Account aanmaken en starten",
+    ready: "Je account is klaar",
+    unconfirmed: "We konden je aanmelding voor de nieuwsbrief niet bevestigen. Je kunt het later opnieuw proberen.",
+    next: "Ga verder",
+  },
+  en: {
+    title: "Try the walk",
+    intro: "Your account includes the welcome film and one free stop in Leiden. Find the nearest stop or choose one yourself. The remaining stops are part of the paid guide.",
+    start: "Create account and start",
+    ready: "Your account is ready",
+    unconfirmed: "We couldn’t confirm your newsletter signup. You can try again later.",
+    next: "Continue",
+  },
+  de: {
+    title: "Probiere den Rundgang aus",
+    intro: "Mit deinem Konto sind der Willkommensfilm und eine Station in Leiden kostenlos. Finde die nächste Station oder wähle selbst eine aus. Der restliche Stadtführer ist kostenpflichtig.",
+    start: "Konto erstellen und starten",
+    ready: "Dein Konto ist bereit",
+    unconfirmed: "Wir konnten deine Newsletter-Anmeldung nicht bestätigen. Du kannst es später erneut versuchen.",
+    next: "Weiter",
+  },
+};
 
 export function LoginPage() {
+  const t = useTranslations("login");
+  return (
+    <Suspense fallback={<p role="status" className="p-10 text-center">{t("pleaseWait")}</p>}>
+      <LoginByDestination />
+    </Suspense>
+  );
+}
+
+function LoginByDestination() {
+  const params = useSearchParams();
+  const destination = loginDestination(params.get("next"));
+  return <LoginForm key={destination} destination={destination} />;
+}
+
+function LoginForm({ destination }: { destination: string }) {
   const router = useRouter();
   const { login, register, isLoggedIn, isLoading } = useAuth();
   const t = useTranslations("login");
   const locale = useLocale() as Locale;
   const copy = authFeedback[locale];
+  const signup = signupCopy[locale];
+  const newsletter = newsletterCopy[locale];
+  const trial = destination === "/trial";
   const pending = useRef(false);
   const [visible, setVisible] = useState(false);
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register">(trial ? "register" : "login");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [newsletterUnconfirmed, setNewsletterUnconfirmed] = useState(false);
 
   useEffect(() => {
-    if (isLoggedIn) router.replace(loginDestination(new URLSearchParams(window.location.search).get("next")));
-  }, [isLoggedIn, router]);
-  if (isLoggedIn) return null;
+    if (!isLoggedIn || isSubmitting || newsletterUnconfirmed) return;
+    // Fetch the trial with the new session cookie, even after an anonymous prefetch.
+    if (trial) window.location.replace(`/${locale}/trial`);
+    else router.replace(destination);
+  }, [destination, isLoggedIn, isSubmitting, locale, newsletterUnconfirmed, router, trial]);
+
+  if (isLoggedIn) {
+    if (!newsletterUnconfirmed) return <p role="status" className="p-10 text-center">{t("pleaseWait")}</p>;
+    return (
+      <div className="mx-auto max-w-md px-5 py-12 text-center text-navy-900">
+        <h1 className="font-display text-3xl">{signup.ready}</h1>
+        <p role="status" className="mt-4">{signup.unconfirmed}</p>
+        <Link href={destination} prefetch={false} className="mt-6 block rounded-full bg-navy-900 px-6 py-3 font-semibold text-white">{signup.next}</Link>
+      </div>
+    );
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -37,11 +98,15 @@ export function LoginPage() {
     const name = String(form.get("name") ?? "").trim();
     const password = String(form.get("password") ?? "");
     setError("");
+    setNewsletterUnconfirmed(false);
     setVisible(false);
     setIsSubmitting(true);
     try {
       const result = mode === "login" ? await login(email, password) : await register(name, email, password);
-      if (!result.user) setError(result.error === "email_exists" ? t("emailExists")
+      if (result.user) {
+        const status = await registerNewsletter(mode, result.user.email, form.has("consent"), locale);
+        setNewsletterUnconfirmed(status === "unconfirmed");
+      } else setError(result.error === "email_exists" ? t("emailExists")
         : result.error === "invalid_input" ? t(mode === "register" ? "registerInvalid" : "errorMessage")
         : result.error === "invalid_credentials" ? t("errorMessage")
         : result.error === "too_many_attempts" ? copy.limited
@@ -53,17 +118,19 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-5 py-10 md:grid-cols-2 md:items-center md:py-16">
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-6 md:grid-cols-2 md:items-center md:px-5 md:py-12">
       <aside className="relative hidden min-h-[610px] overflow-hidden rounded-[2rem] bg-navy-900 md:block">
         <Image src="/images/locations/10022-koornbrug-leiden.jpg" alt="Koornbrug, Leiden" fill sizes="50vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-9 text-white"><p className="text-xs uppercase tracking-widest text-orange-300">CityWalkStories · Leiden</p><h2 className="mt-3 text-4xl font-bold leading-tight">{t("brandIntro")}</h2><p className="mt-5 text-sm text-white/70">Koornbrug · Leiden</p></div>
       </aside>
       <div className="mx-auto w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="mb-6 flex justify-center"><Wordmark /></div>
-          <h1 className="font-display text-4xl text-navy-800">{mode === "login" ? t("title") : t("registerTitle")}</h1>
-          <p className="text-sm text-gray-500 mt-1">{mode === "login" ? t("subtitle") : t("registerSubtitle")}</p>
+        <div className="mb-2 text-center">
+          <h1 className="font-display text-3xl text-navy-800 sm:text-4xl">{mode === "login" ? t("title") : trial ? signup.title : t("registerTitle")}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-gray-600">{trial ? signup.intro : mode === "login" ? t("subtitle") : t("registerSubtitle")}</p>
+          <button type="button" disabled={isSubmitting} onClick={() => { setMode(mode === "login" ? "register" : "login"); setVisible(false); setError(""); }} className="min-h-11 w-full text-sm font-semibold text-navy-800 underline underline-offset-4 disabled:opacity-60">
+            {mode === "login" ? t("createAccount") : t("backToLogin")}
+          </button>
         </div>
 
         <SessionNotice locale={locale} />
@@ -102,7 +169,7 @@ export function LoginPage() {
             />
           </div>
 
-          <div className="mb-6">
+          <div className="mb-4">
             <label htmlFor="password" className="block text-sm font-medium text-navy-800 mb-1">
               {t("password")}
             </label>
@@ -134,18 +201,27 @@ export function LoginPage() {
             {mode === "register" && <p id="password-hint" className="mt-1 text-sm text-gray-600">{copy.passwordHint}</p>}
           </div>
 
+          {mode === "register" && (
+            <div className="mb-4 text-sm text-navy-900">
+              <label className="flex min-h-11 cursor-pointer items-start gap-3">
+                <input type="checkbox" name="consent" autoComplete="off" disabled={isSubmitting} className="mt-0.5 size-5 shrink-0 accent-navy-900" />
+                <span>{newsletter.consent}</span>
+              </label>
+              <div className="ml-8 flex gap-4 text-xs underline-offset-4">
+                <Link href="/privacy#newsletter" className="py-2 underline">{newsletter.privacy}</Link>
+                <Link href="/privacy/newsletter" className="py-2 underline">{newsletter.unsubscribe}</Link>
+              </div>
+            </div>
+          )}
+
           <button
             type="submit"
             disabled={isSubmitting || isLoading}
             className="w-full bg-navy-900 hover:bg-navy-700 disabled:opacity-60 text-white font-semibold py-3 rounded-full transition-colors text-sm"
           >
-            {isSubmitting || isLoading ? t("pleaseWait") : mode === "login" ? t("loginButton") : t("registerButton")}
+            {isSubmitting || isLoading ? t("pleaseWait") : mode === "login" ? t("loginButton") : trial ? signup.start : t("registerButton")}
           </button>
         </form>
-
-        <button type="button" disabled={isSubmitting} onClick={() => { setMode(mode === "login" ? "register" : "login"); setVisible(false); setError(""); }} className="mb-2 block min-h-11 w-full text-center text-sm font-semibold text-navy-800 underline underline-offset-4 disabled:opacity-60">
-          {mode === "login" ? t("createAccount") : t("backToLogin")}
-        </button>
 
         <Link href="/routes" className="mb-6 block text-center text-sm font-semibold text-navy-800 underline underline-offset-4">{t("viewRoutes")}</Link>
       </div>

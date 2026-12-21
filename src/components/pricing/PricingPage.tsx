@@ -32,8 +32,8 @@ export function PricingPage({ count }: { count: number }) {
           )}
           <p className="sale-note">{hasPaid ? t("home.packageActive") : t("walk.priceNote")}</p>
           <div className="walk-actions">
-            <Link className="walk-button" href={hasPaid ? "/routes" : "/sample"}>
-              {t(hasPaid ? "home.viewRoutes" : "sample.try")}
+            <Link className="walk-button" href={hasPaid ? "/routes" : "/trial"}>
+              {t(hasPaid ? "home.viewRoutes" : "guideGate.trial")}
               <ArrowRight size={18} />
             </Link>
             <Link href="/activiteiten" className="walk-text-link">
@@ -58,7 +58,7 @@ export function PricingPage({ count }: { count: number }) {
           </ul>
           {isLocationVideoPublished("WELCOME") ? (
             <p>{filmCopy[locale].note}{" "}
-              <Link href="/films" className="font-bold underline">{filmCopy[locale].explore}</Link>
+              <Link href={hasPaid ? "/films" : "/trial"} className="font-bold underline">{hasPaid ? filmCopy[locale].explore : t("guideGate.trial")}</Link>
             </p>
           ) : <p>{t("walk.videoNote")}</p>}
           <p>{t("tickets.a1")}</p>

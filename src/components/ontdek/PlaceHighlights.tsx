@@ -47,7 +47,7 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
       <p className="walk-label">{t("nav.ontdek")}</p>
       <h1 className="story-heading">{copy.title}</h1>
       <p className="guide-intro">{copy.description}</p>
-      <Link href="/sample" className="walk-button mt-5">{t("sample.try")} <ArrowRight size={18} /></Link>
+      <Link href="/trial" className="walk-button mt-5">{t("guideGate.trial")} <ArrowRight size={18} /></Link>
       <div className="mt-8 grid gap-5 md:grid-cols-3">
         {stops.map((place) => (
           <Link className="overflow-hidden rounded-2xl border border-navy-900/10 bg-white" key={place.key} href={publicEntityPath(place)}>
@@ -101,8 +101,8 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
           {offer && offer.sponsored && <p className="mb-4 text-base text-navy-900">{t("tickets.independent")}</p>}
           {offer && <TicketPanel id={entity.sourceId} placement="place" />}
           <div className="walk-actions">
-            <Link href={index < 0 ? "/sample" : sampleLink(index)} className="walk-button">
-              {t("sample.try")} <ArrowRight size={18} />
+            <Link href={index < 0 ? "/trial" : sampleLink(index)} className="walk-button">
+              {t(index < 0 ? "guideGate.trial" : "sample.try")} <ArrowRight size={18} />
             </Link>
             <FilmLibraryLink id={id} />
           </div>

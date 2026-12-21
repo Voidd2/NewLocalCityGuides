@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createSessionClient } from "../src/lib/auth-context";
 import { setRouteAccount } from "../src/lib/saved-routes";
 import { authRetryAfter } from "../src/lib/auth-server";
+import { selectedFilmIds } from "../src/data/film-selection";
 import { hasGuideAccess } from "../src/lib/guide-access";
 import { loginDestination } from "../src/lib/login-destination";
+import { GET as trial, POST as arrive } from "../src/app/api/trial/route";
 import { serveFilm } from "../src/lib/media-worker";
 import { POST as login } from "../src/app/api/session/login/route";
 import { POST as register } from "../src/app/api/session/register/route";
@@ -85,6 +87,17 @@ describe("session route compatibility", () => {
   });
   afterEach(() => { db.close(); store.clear(); });
 
+  it("retires the previously documented demo identity, including earlier paid sessions", async () => {
+    const password = crypto.randomUUID();
+    const email = "test@citywalkstories.com";
+    expect((await register(post("register", { ...user, password }))).status).toBe(201);
+    db.prepare("UPDATE users SET email = ?, has_paid = 1").run(email);
+    await expectDenied(401);
+    expect((await login(post("login", { email, password }))).status).toBe(401);
+    db.exec("DELETE FROM sessions; DELETE FROM users");
+    expect((await register(post("register", { ...user, email: email.toUpperCase(), password }))).status).toBe(409);
+  });
+
   const place = { params: Promise.resolve({ id: "L001" }) };
   const file = { params: Promise.resolve({ id: "L001", name: "audio-en.mp3" }) };
   const storyUrl = "https://local.test/api/premium/stories/L001?locale=nl";
@@ -98,7 +111,7 @@ describe("session route compatibility", () => {
     const paidStatus = session !== "valid" ? session : !released ? 404 : paid ? 206 : 403;
     expect((await edge(mediaUrl.replace("L001", "L023"), { Range: "bytes=0-63" })).status).toBe(paidStatus);
     expect((await edge(mediaUrl, { Range: "bytes=0-63" })).status)
-      .toBe(session === "valid" ? (released ? 206 : 404) : session);
+      .toBe(paidStatus);
     expect((await edge(mediaUrl, { cookie: cookie + "; cws_session=bad" })).status).toBe(401);
     expect((await edge(mediaUrl.replace("audio-en.mp3", "voice-en.mp3"))).status)
       .toBe(session === "valid" ? 404 : session);
@@ -111,7 +124,7 @@ describe("session route compatibility", () => {
         }), { params: Promise.resolve({ id: "WELCOME", name }) })),
     ]);
     for (const [index, response] of responses.entries()) {
-      const expected = session === "valid" ? (released ? (index ? 206 : 200) : 404) : session;
+      const expected = session === "valid" ? (released ? (index < 2 && !paid ? 403 : index ? 206 : 200) : 404) : session;
       expect(response.status).toBe(expected);
       expect(response.headers.get("cache-control")).toBe("private, no-store");
       if (!response.ok) expect(await response.json()).toEqual({ error: expect.any(String) });
@@ -134,6 +147,149 @@ describe("session route compatibility", () => {
     }
     expect((await (await premiumStatus()).json()).hasPaid).toBe(false);
   }
+
+  describe("one trial stop per account", () => {
+    const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
+    const credentials = { name: "Sam", email: "sam@example.invalid", password: crypto.randomUUID() };
+    const rows = () => db.prepare("SELECT * FROM trial_unlocks ORDER BY film_id").all();
+    const unlock = (owner: string, id: string, origin = "https://local.test") =>
+      arrive(new Request("https://local.test/api/trial", {
+        method: "POST", headers: { "content-type": "application/json", origin },
+        body: JSON.stringify({ owner, id }),
+      }));
+
+    async function json(response: Response, expectedStatus: number) {
+      expect(response.status).toBe(expectedStatus);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+      return response.json();
+    }
+
+    async function signup(email = credentials.email) {
+      const { user } = await json(await register(post("register", { ...credentials, email })), 201);
+      return user.id as string;
+    }
+
+    async function expectAccess(id: string, expected: 206 | 401 | 403 | 404 | 503) {
+      const cookie = "cws_session=" + (store.get("cws_session")?.value ?? "");
+      for (const name of ["video.mp4", "audio-en.mp3", "poster.webp", "nl.vtt"]) {
+        const url = "https://local.test/api/premium/media/" + id + "/" + name;
+        const params = Promise.resolve({ id, name });
+        for (const method of ["GET", "HEAD"]) {
+          const request = new Request(url, { method, headers: { cookie, range: "bytes=0-63" } });
+          const next = method === "HEAD" ? mediaHead : media;
+          const responses = await Promise.all([serveFilm(request, env as CloudflareEnv), next(request, { params })]);
+          for (const response of responses) {
+            expect(response.status, method + " " + id + "/" + name).toBe(expected === 206 && method === "HEAD" ? 200 : expected);
+            expect(response.headers.get("cache-control")).toBe("private, no-store");
+            if (response.status === 206) expect(response.headers.get("content-range")).toBe("bytes 0-63/64");
+          }
+        }
+      }
+    }
+
+    it("requires a live session and returns only public stop labels and coordinates when released", async () => {
+      expect(await json(await trial(), 401)).toEqual({ error: "login_required" });
+      expect(await json(await unlock("guest", "L023"), 401)).toEqual({ error: "login_required" });
+      const owner = await signup();
+      expect(await json(await unlock(owner, "L023", "https://elsewhere.test"), 403)).toEqual({ error: "forbidden" });
+      for (const id of ["WELCOME", "L004", "L999"]) {
+        expect(await json(await unlock(owner, id), 400)).toEqual({ error: "invalid_stop" });
+      }
+      if (!released) {
+        expect(await json(await trial(), 503)).toEqual({ error: "unavailable" });
+        expect(await json(await unlock(owner, "L023"), 400)).toEqual({ error: "invalid_stop" });
+      } else {
+        const body = await json(await trial(), 200);
+        expect(body).toEqual({ owner, unlockedId: null, stops: expect.any(Array) });
+        const ids = body.stops.map((stop: { id: string }) => stop.id);
+        expect([...ids].sort()).toEqual([...selectedFilmIds].sort());
+        expect(ids).not.toEqual(selectedFilmIds);
+        for (const stop of body.stops) {
+          expect(stop).toEqual({
+            id: expect.any(String), name: expect.any(String),
+            coords: { lat: expect.any(Number), lng: expect.any(Number) },
+          });
+        }
+        expect(body.stops).toContainEqual(expect.objectContaining({ id: "L009", name: "Van der Werfpark" }));
+      }
+      expect(rows()).toEqual([]);
+      await expectAccess("WELCOME", released ? 206 : 404);
+      await expectAccess("L023", released ? 403 : 404);
+    });
+
+    it.runIf(released)("accepts arrival without GPS, survives sign-out and keeps both media handlers in sync", async () => {
+      const owner = await signup();
+      expect(await json(await unlock(owner, "L023"), 200)).toEqual({ unlockedId: "L023" });
+      const recorded = rows();
+      expect(recorded).toEqual([{ user_id: owner, film_id: "L023", unlocked_at: expect.any(Number) }]);
+      expect(await json(await unlock(owner, "L023"), 200)).toEqual({ unlockedId: "L023" });
+      expect(await json(await unlock(owner, "L001"), 409)).toEqual({ unlockedId: "L023" });
+      expect(rows()).toEqual(recorded);
+      await expectAccess("L023", 206);
+      await expectAccess("L001", 403);
+      await expectAccess("WELCOME", 206);
+      expect((await routes()).status).toBe(403);
+      expect((await story(new Request(storyUrl), place)).status).toBe(403);
+      await logout(post("logout", {}));
+      await json(await trial(), 401);
+      await json(await unlock(owner, "L023"), 401);
+      await expectAccess("L023", 401);
+      await json(await login(post("login", credentials)), 200);
+      expect((await json(await trial(), 200)).unlockedId).toBe("L023");
+      await expectAccess("L023", 206);
+    });
+
+    it.runIf(released)("allows a single winner across simultaneous arrivals and isolates account switches", async () => {
+      const owner = await signup();
+      const results = await Promise.all([unlock(owner, "L001"), unlock(owner, "L023")]);
+      expect(results.map(response => response.status).sort()).toEqual([200, 409]);
+      const winner = results[0].status === 200 ? "L001" : "L023";
+      for (const response of results) expect(await response.json()).toEqual({ unlockedId: winner });
+      expect(rows()).toHaveLength(1);
+      const next = await signup("ana@example.invalid");
+      expect((await json(await trial(), 200)).unlockedId).toBeNull();
+      expect(await json(await unlock(owner, winner), 403)).toEqual({ error: "account_changed" });
+      await expectAccess(winner, 403);
+      await json(await unlock(next, "L010"), 200);
+      await expectAccess("L010", 206);
+      expect(rows()).toHaveLength(2);
+      await json(await login(post("login", credentials)), 200);
+      await expectAccess(winner, 206);
+      await expectAccess("L010", 403);
+    });
+
+    it.runIf(released)("keeps the original trial when a paid account watches other stops", async () => {
+      const owner = await signup();
+      await json(await unlock(owner, "L023"), 200);
+      db.exec("UPDATE users SET has_paid = 1");
+      expect((await json(await trial(), 200)).unlockedId).toBeNull();
+      expect(await json(await unlock(owner, "L001"), 200)).toEqual({ unlockedId: "L001" });
+      await expectAccess("L001", 206);
+      await expectAccess("L010", 206);
+      db.exec("UPDATE users SET has_paid = 0");
+      expect((await json(await trial(), 200)).unlockedId).toBe("L023");
+      await expectAccess("L001", 403);
+      await expectAccess("L023", 206);
+    });
+
+    it.runIf(released)("migrates a legacy database on first access and fails closed on other storage errors", async () => {
+      const owner = await signup();
+      db.exec("DROP TABLE trial_unlocks");
+      await expectAccess("L023", 403);
+      expect(rows()).toEqual([]);
+      db.exec("DROP TABLE trial_unlocks");
+      expect((await json(await trial(), 200)).unlockedId).toBeNull();
+      db.exec("DROP TABLE trial_unlocks");
+      expect(await json(await unlock(owner, "L023"), 200)).toEqual({ unlockedId: "L023" });
+      db.exec(readFileSync("scripts/local-guide.sql", "utf8"));
+      expect(rows()).toHaveLength(1);
+      db.exec("ALTER TABLE trial_unlocks RENAME COLUMN film_id TO missing");
+      expect(await json(await trial(), 503)).toEqual({ error: "unavailable" });
+      expect(await json(await unlock(owner, "L023"), 503)).toEqual({ error: "unavailable" });
+      await expectAccess("L023", 503);
+    });
+  });
 
   it("limits free accounts to the introduction and first stop until the D1 grant is active", async () => {
     await expectDenied(401);

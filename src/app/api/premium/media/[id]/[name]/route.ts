@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { requireSession } from "@/lib/session-server";
 import { privateJson } from "@/lib/private-response";
-import { canWatchFilm, resolveMedia, streamMedia } from "@/lib/media-delivery";
+import { mayStreamFilm, resolveMedia, streamMedia } from "@/lib/media-delivery";
 
 export const dynamic = "force-dynamic";
 
@@ -11,10 +11,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id, name } = await params;
   const media = resolveMedia(id, name);
   if (!media) return privateJson({ error: "not_found" }, 404);
-  if (!canWatchFilm(id, member.hasPaid)) return privateJson({ error: "access_required" }, 403);
 
   try {
     const { env } = await getCloudflareContext({ async: true });
+    if (!await mayStreamFilm(env.CWS_AUTH_DB, member.id, id, member.hasPaid))
+      return privateJson({ error: "access_required" }, 403);
     if (env.CWS_MEDIA) return await streamMedia(request, env.CWS_MEDIA, media);
   } catch {
     // Storage details and object identifiers stay private.

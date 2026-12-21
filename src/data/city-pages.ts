@@ -3,6 +3,21 @@ import type { Locale } from "@/i18n/config";
 type Localized = Record<Locale, string>;
 const t = (nl: string, en: string, de: string): Localized => ({ nl, en, de });
 
+export const leidenTrial = {
+  start: t("Probeer de wandeling gratis", "Start your free trial", "Rundgang kostenlos testen"),
+  sample: t("Lees een fragment over De Burcht", "Read an excerpt about De Burcht", "Eine Leseprobe zur Burcht"),
+  offer: t(
+    "Met een gratis account bekijk je de introductiefilm en de film bij één halte naar keuze. De volledige route en de overige films horen bij de betaalde gids.",
+    "A free account gives you the introduction and a film at one stop of your choice. The full route and the remaining films are part of the paid guide.",
+    "Mit einem kostenlosen Konto siehst du den Einführungsfilm und einen Film an einer Station deiner Wahl. Die ganze Route und die übrigen Filme gehören zum kostenpflichtigen Stadtführer.",
+  ),
+  arrival: t(
+    "Deel je locatie om de dichtstbijzijnde halte te vinden of kies zelf een plek. Wandel erheen en tik op ‘Ik ben er’. Daarmee leg je je proefhalte vast en start je de film. Dat kan ook thuis.",
+    "Share your location to find the nearest stop or choose one yourself. Walk there and tap “Arrived” to confirm your one free stop and play the film. You can also do this from home.",
+    "Gib deinen Standort frei, um die nächste Station zu finden, oder wähle selbst eine aus. Geh dorthin und tippe auf „Ich bin da“. Damit legst du deine Probestation fest und startest den Film. Das geht auch von zu Hause.",
+  ),
+};
+
 export const leidenHub = {
   title: t("Stadswandeling Leiden op je eigen tempo", "Self-guided walking tour of Leiden", "Leiden auf eigene Faust zu Fuß entdecken"),
   heading: t("Stadswandeling door Leiden", "Self-guided walking tour of Leiden", "Stadtrundgang durch Leiden"),
@@ -17,30 +32,34 @@ export const leidenHub = {
     "Why is there a fortress on a hill in the middle of Leiden? Let the kids guess first. Discover what happened to Countess Ada, then follow the canals at your own pace. Stop for ice cream and pick up the story when you’re ready.",
     "Warum steht mitten in Leiden eine Burg auf einem Hügel? Lass die Kinder zuerst raten. Entdeckt zusammen, was Gräfin Ada widerfuhr, und schlendert an den Grachten entlang. Lust auf ein Eis? Ihr entscheidet, wann es weitergeht.",
   ),
-  start: t("Begin bij De Burcht", "Start at De Burcht", "An der Burcht starten"),
-  pricing: t("Bekijk de stadsgids", "Explore the city guide", "Zum Stadtführer"),
+  trialHint: t(
+    "Gratis account · Introductiefilm en één halte",
+    "Free account · Introduction and one stop",
+    "Kostenloses Konto · Einführung und eine Station",
+  ),
   imageAlt: t(
     "De verlichte Koornbrug over de Nieuwe Rijn in Leiden bij schemering",
     "The covered Koornbrug lit up at dusk over the Nieuwe Rijn in Leiden",
     "Die beleuchtete Koornbrug über dem Nieuwe Rijn in Leiden bei Dämmerung",
   ),
   accessTitle: t("Zo werkt de wandeling", "How the walk works", "So funktioniert der Rundgang"),
-  firstStop: t(
-    "Probeer de eerste halte gratis. Lees onder aan de trap hoe gravin Ada hier bescherming zocht. Je kunt het verhaal op je telefoon volgen en daarna naar boven klimmen voor het uitzicht.",
-    "Try the first stop for free. At the foot of the steps, read how Countess Ada sought refuge here. You can follow the story on your phone before climbing up for a view over the rooftops.",
-    "Die erste Station ist kostenlos. Lies am Fuß der Treppe auf deinem Handy, wie Gräfin Ada hier Zuflucht suchte. Für den Blick über die Dächer kannst du anschließend hinaufsteigen.",
+  burcht: t(
+    "In 1203 zocht gravin Ada haar toevlucht in De Burcht toen haar oom Willem de macht opeiste. Vanaf de ringmuur kijk je nu uit over de daken van Leiden.",
+    "In 1203 Countess Ada sought refuge in De Burcht when her uncle William challenged her rule. Today the circular wall gives you a view over the rooftops of Leiden.",
+    "Als ihr Onkel Wilhelm die Macht beanspruchte, suchte Gräfin Ada 1203 Schutz in der Burcht. Von der Ringmauer blickst du heute über die Dächer von Leiden.",
   ),
-  filmTitle: t("Introductiefilm", "Introduction video", "Einführungsfilm"),
+  filmTitle: t("Bekijk de introductie", "Watch the introduction", "Einführung ansehen"),
   film: t(
-    "Log in of maak een gratis account aan om de introductiefilm en de film bij De Burcht te bekijken. Beide zijn Engels gesproken, met Nederlandse ondertitels.",
-    "Sign in or create a free account to watch the introduction and the film about De Burcht. Both have English narration and subtitles.",
-    "Melde dich an oder erstelle ein kostenloses Konto. So kannst du den Einführungsfilm und den Film zur Burcht auf Englisch mit deutschen Untertiteln ansehen.",
+    "Maak een gratis account aan of log in. De korte introductiefilm laat je kennismaken met Leiden. Je hoort een Engelse vertelstem en kunt Nederlandse, Engelse of Duitse ondertitels kiezen.",
+    "Create a free account or sign in. Get to know Leiden in a short introduction with English narration and a choice of English, Dutch or German subtitles.",
+    "Erstelle ein kostenloses Konto oder melde dich an. Lerne Leiden in einem kurzen Film kennen. Du hörst eine englische Erzählstimme und kannst deutsche, englische oder niederländische Untertitel wählen.",
   ),
+  stopTitle: t("Kies één proefhalte", "Pick one stop to try", "Eine Station ausprobieren"),
   guideTitle: t("Volledige gids", "Full guide", "Kompletter Stadtführer"),
   guide: t(
-    "Met de betaalde gids kies je een startpunt en volg je de kaart langs dertien haltes. Combineer de wandeling met een rondvaart of stap onderweg een museum binnen.",
-    "With the paid guide, pick a starting point and follow the map to thirteen stops. Leave time for a canal cruise or step inside a museum along the way.",
-    "Mit dem kostenpflichtigen Stadtführer wählst du deinen Startpunkt und folgst der Karte zu dreizehn Stationen. Plane unterwegs eine Grachtenfahrt oder einen Museumsbesuch ein.",
+    "De betaalde gids bevat de volledige route langs dertien haltes en alle films. Combineer de wandeling met een rondvaart of stap onderweg een museum binnen.",
+    "The paid guide includes the full route with thirteen stops and all the films. Leave time for a canal cruise or step inside a museum along the way.",
+    "Der kostenpflichtige Stadtführer enthält die ganze Route mit dreizehn Stationen und alle Filme. Plane unterwegs eine Grachtenfahrt oder einen Museumsbesuch ein.",
   ),
   moreTitle: t("Verder op pad in Leiden", "More to explore in Leiden", "Noch mehr von Leiden entdecken"),
   links: [
@@ -49,6 +68,8 @@ export const leidenHub = {
     { href: "/leiden/things-to-do", title: t("Wat te doen in Leiden", "Things to do in Leiden", "Sehenswertes in Leiden") },
     { href: "/blog/leiden-rainy-day", title: t("Tips voor een regenachtige dag", "Leiden on a rainy day", "Leiden bei Regen") },
     { href: "/leiden-tours", title: t("Wandelen door het centrum", "Walks in the city centre", "Spaziergänge im Zentrum") },
+    { href: "/blog/best-museums-leiden", title: t("Welk museum past bij jou?", "Which museum should you visit?", "Welches Museum passt zu dir?") },
+    { href: "/blog/weekend-in-leiden", title: t("Een weekend in Leiden", "A weekend in Leiden", "Ein Wochenende in Leiden") },
     { href: "/leiden/schaapsvishandel", title: t("Haring proeven bij Schaapsvishandel", "Try Dutch herring at Schaapsvishandel", "Hering bei Schaapsvishandel probieren") },
   ],
 };
@@ -58,17 +79,35 @@ export const thingsToDo = {
   description: t("Ontdek wat je kunt doen in Leiden: historische plekken, musea, markten, wandelroutes en lokale stops voor één dag of weekend.", "Discover things to do in Leiden: historic places, museums, markets, walks and local stops for a day or weekend.", "Entdecke Aktivitäten in Leiden: historische Orte, Museen, Märkte, Rundgänge und lokale Stopps für einen Tag oder ein Wochenende."),
   intro: t("Leiden is compact: veel bekende plekken liggen op loopafstand van elkaar. Combineer een wandeling door het historische centrum met één museum, de markt of een rustige stop langs de singels.", "Leiden is compact: many well-known places are within walking distance. Combine a historic-centre walk with one museum, the market or a quiet stop along the outer canals.", "Leiden ist kompakt: Viele bekannte Orte liegen nah beieinander. Verbinde einen Altstadtspaziergang mit einem Museum, dem Markt oder einer ruhigen Pause an der Singel."),
   ideas: [
-    { title: t("Loop door het historische centrum", "Walk through the historic centre", "Durch die Altstadt spazieren"), text: t("Verbind De Burcht, de Vismarkt, Pieterskerk en het Rapenburg in een compacte wandeling.", "Link De Burcht, the fish market, Pieterskerk and Rapenburg in one compact walk.", "Verbinde Burcht, Fischmarkt, Pieterskerk und Rapenburg zu einem kompakten Rundgang."), href: "/routes" },
-    { title: t("Kies één museum", "Choose one museum", "Ein Museum auswählen"), text: t("Plan voldoende tijd voor een museum en houd de rest van de dag flexibel met de interactieve kaart.", "Allow enough time for one museum and keep the rest of your day flexible with the interactive map.", "Plane genug Zeit für ein Museum ein und bleibe mit der interaktiven Karte flexibel."), href: "/map" },
-    { title: t("Bezoek de markt", "Visit the market", "Den Markt besuchen"), text: t("De centrum­markt vindt normaal plaats op woensdag en zaterdag. Rond feestdagen kunnen tijden veranderen.", "The city-centre market normally takes place on Wednesday and Saturday. Times may change around public holidays.", "Der Innenstadtmarkt findet normalerweise mittwochs und samstags statt. Rund um Feiertage können sich Zeiten ändern."), href: "/blog/leiden-market-days-schaapsvishandel" },
     {
-      title: t("Probeer de eerste halte bij De Burcht", "Try the first stop at De Burcht", "Die erste Station an der Burcht entdecken"),
-      text: t(
-        "Lees het verhaal van De Burcht gratis zonder account. Met een gratis account bekijk je ook de introductiefilm en de film bij De Burcht. Voor de overige haltes en films heb je de betaalde gids nodig.",
-        "Read the story of De Burcht for free without signing up. A free account lets you watch the introduction and the film about De Burcht. The other stops and films require the paid guide.",
-        "Lies die Geschichte der Burcht kostenlos ohne Anmeldung. Mit einem kostenlosen Konto kannst du auch den Einführungsfilm und den Film zur Burcht ansehen. Für die weiteren Stationen und Filme brauchst du den kostenpflichtigen Stadtführer.",
-      ),
+      title: t("Verken de binnenstad te voet", "Explore the old town on foot", "Die Altstadt zu Fuß entdecken"),
+      text: t("Bekijk de introductiefilm met een gratis account en probeer één halte. Je telefoon kan de dichtstbijzijnde plek voorstellen. Je kunt ook zelf kiezen.", "Watch the introduction with a free account and try one stop. Your phone can suggest the nearest spot or you can pick one yourself.", "Mit einem kostenlosen Konto kannst du den Einführungsfilm ansehen und eine Station testen. Lass dir die nächste Station vorschlagen oder wähle selbst."),
+      href: "/leiden-tours",
+      label: t("Bekijk de wandelroute met 13 haltes", "Explore the 13-stop walk", "Rundgang mit 13 Stationen ansehen"),
+    },
+    {
+      title: t("Zoek de torens vanaf De Burcht", "Spot the towers from De Burcht", "Türme von der Burcht aus suchen"),
+      text: leidenHub.burcht,
       href: "/sample",
+      label: leidenTrial.sample,
+    },
+    {
+      title: t("Kies één museum", "Choose one museum", "Ein Museum auswählen"),
+      text: t("Liever een tempel uit Egypte of de geschiedenis van de Leidse lakenhandel? Vergelijk het Rijksmuseum van Oudheden, De Lakenhal en andere musea.", "An Egyptian temple or the story of Leiden’s cloth trade? Compare the National Museum of Antiquities, De Lakenhal and other museums.", "Ein ägyptischer Tempel oder die Geschichte des Leidener Tuchhandels? Vergleiche das Rijksmuseum van Oudheden, De Lakenhal und weitere Museen."),
+      href: "/blog/best-museums-leiden",
+      label: t("Vergelijk de Leidse musea", "Compare Leiden’s museums", "Museen in Leiden vergleichen"),
+    },
+    {
+      title: t("Proef iets op de markt", "Try a market snack", "Auf dem Markt probieren"),
+      text: t("Op woensdag en zaterdag vind je langs de Nieuwe Rijn kramen met onder meer vis en poffertjes. Rond feestdagen kan de markt verschuiven.", "On Wednesdays and Saturdays, try fresh fish or poffertjes, little Dutch pancakes, along the Nieuwe Rijn. Market days can change around public holidays.", "Mittwochs und samstags findest du am Nieuwe Rijn unter anderem Fisch und Poffertjes, kleine niederländische Pfannkuchen. An Feiertagen können sich die Markttage ändern."),
+      href: "/blog/leiden-market-days-schaapsvishandel",
+      label: t("Bekijk marktdagen en standplaatsen", "Find market days and stalls", "Markttage und Standorte ansehen"),
+    },
+    {
+      title: t("Maak er een speurtocht van", "Turn the walk into a treasure hunt", "Eine kleine Schatzsuche machen"),
+      text: t("Wie ziet als eerste een brug met een dak? Laat kinderen om de beurt een detail aanwijzen dat de anderen moeten vinden.", "Who can spot a bridge with a roof first? Let the kids take turns choosing a detail for everyone else to find.", "Wer entdeckt zuerst eine Brücke mit Dach? Lasst die Kinder abwechselnd ein Detail aussuchen, das die anderen finden sollen."),
+      href: "/blog/leiden-with-children",
+      label: t("Meer tips voor Leiden met kinderen", "More ideas for Leiden with kids", "Weitere Tipps für Leiden mit Kindern"),
     },
   ],
 };
@@ -85,5 +124,5 @@ export const schaapsvisPage = {
   footnote: t("De route naar een marktkraam brengt je naar het herkenningspunt ernaast. Controleer bij feestdagen en evenementen of de tijden of standplaatsen afwijken.", "Walking directions take you to the landmark beside each market stall. Check for changes to hours and locations on holidays and during events.", "Die Wegbeschreibung führt zum Orientierungspunkt direkt neben dem Marktstand. An Feiertagen und bei Veranstaltungen können sich Zeiten und Standorte ändern."),
   mapCta: t("Looproute", "Walking directions", "Fußweg"),
   official: t("Bekijk actuele openingstijden", "Check current opening hours", "Aktuelle Öffnungszeiten prüfen"),
-  route: t("Wandelroute Markt & Ambacht", "Market & Craft walk", "Rundgang Markt & Handwerk"),
+  marketGuide: t("Marktdagen en proeftips in Leiden", "Market days and local food in Leiden", "Markttage und Spezialitäten in Leiden"),
 };

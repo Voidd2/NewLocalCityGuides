@@ -1,4 +1,4 @@
-export { canWatchFilm } from "../data/video-status";
+export { mayStreamFilm } from "./trial-access";
 import { filmLengths, historicalPhotoOnly } from "../data/film-selection";
 import { publishedVideos } from "../data/published-videos";
 import { isLocationVideoPublished } from "../data/video-status";

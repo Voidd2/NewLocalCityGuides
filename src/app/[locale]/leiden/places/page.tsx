@@ -1,3 +1,4 @@
+import { leidenHub, leidenTrial } from "@/data/city-pages";
 import { PaywallGuard } from "@/components/auth/PaywallGuard";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -12,7 +13,7 @@ import { placePreview, previewName } from "@/lib/place-previews";
 const copy = {
   nl: {
     title: "Bezienswaardigheden en musea in Leiden",
-    description: "Kies een plek in Leiden voor je dagje uit. Probeer de eerste halte bij De Burcht gratis of vergelijk een museumbezoek, de Hortus en een rondvaart.",
+    description: "Kies een plek in Leiden voor je dagje uit. Lees over De Burcht of vergelijk een museumbezoek, de Hortus en een rondvaart.",
     eyebrow: "Ontdek Leiden per plek",
     intro: "Plan je bezoek met de verhalen en praktische informatie bij elke plek.",
     sections: {
@@ -25,7 +26,7 @@ const copy = {
   },
   en: {
     title: "Leiden attractions and museums to visit",
-    description: "Choose what to see in Leiden. Try the first stop at De Burcht for free or plan a museum visit, a trip to the botanical garden or a canal cruise.",
+    description: "Choose what to see in Leiden. Read about De Burcht or plan a museum visit, a trip to the botanical garden or a canal cruise.",
     eyebrow: "Explore Leiden place by place",
     intro: "Plan your visit with stories and practical details for each place.",
     sections: {
@@ -38,7 +39,7 @@ const copy = {
   },
   de: {
     title: "Sehenswürdigkeiten und Museen in Leiden",
-    description: "Finde ein Ausflugsziel in Leiden. Teste die erste Station an der Burcht kostenlos oder plane einen Museumsbesuch, den Hortus oder eine Grachtenfahrt.",
+    description: "Finde ein Ausflugsziel in Leiden. Lies die Geschichte der Burcht oder plane einen Museumsbesuch, den Hortus oder eine Grachtenfahrt.",
     eyebrow: "Leiden Ort für Ort entdecken",
     intro: "Plane deinen Besuch mit Geschichten und praktischen Tipps zu jedem Ort.",
     sections: { museums: "Museen", attractions: "Historische Orte", markets: "Märkte", local: "Lokale Favoriten" },
@@ -74,7 +75,7 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
     // Only public summaries and ticket descriptions, never the paid directory or walk order.
     const entries = publicEntities.filter((e) => !e.aliasOf && !e.seasonal && placePreview(e.sourceId));
     const groups = [
-      { title: { nl: "Gratis eerste halte", en: "Free first stop", de: "Kostenlose erste Station" }[locale],
+      { title: { nl: "Verhaal uit de stad", en: "A story from the city", de: "Eine Stadtgeschichte" }[locale],
         places: entries.filter((e) => placePreview(e.sourceId) === "highlight") },
       { title: { nl: "Musea en tuinen", en: "Museums and gardens", de: "Museen und Gärten" }[locale],
         places: entries.filter((e) => e.section === "museums" && placePreview(e.sourceId) === "ticket") },
@@ -95,7 +96,13 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
         <header className="mt-8 max-w-4xl">
           <h1 className="story-heading" style={{ fontSize: "clamp(1.625rem, 8.6vw, 4.5rem)" }}>{text.title}</h1>
           <p className="guide-intro">{text.description}</p>
-          <Link className="walk-button mt-5" href="/sample">{t("sample.try")} →</Link>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link className="walk-button" href="/trial">{leidenTrial.start[locale]} →</Link>
+            <Link className="walk-text-link whitespace-normal!" href="/blog/best-museums-leiden">
+              {locale === "nl" ? "Vergelijk de musea" : locale === "de" ? "Museen vergleichen" : "Compare museums"} →
+            </Link>
+          </div>
+          <p className="mt-2 text-sm text-navy-700">{leidenHub.trialHint[locale]}</p>
         </header>
         {groups.map(({ title, places }) => (
           <section className="mt-10" key={title}>
@@ -118,8 +125,8 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
           </section>
         ))}
         <nav className="mt-8 flex flex-wrap gap-5">
-          <Link href="/activiteiten" className="walk-text-link">{t("tickets.title")} →</Link>
-          <Link href="/activiteiten/hulp" className="walk-text-link">{t("tickets.help")} →</Link>
+          <Link href="/activiteiten" className="walk-text-link whitespace-normal!">{t("tickets.title")} →</Link>
+          <Link href="/activiteiten/hulp" className="walk-text-link whitespace-normal!">{t("tickets.help")} →</Link>
         </nav>
       </div>
     );

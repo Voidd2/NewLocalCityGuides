@@ -31,7 +31,7 @@ export default async function FilmsPage({ params, searchParams }: Props) {
     }
     return <p className="walk-wrap py-12" role="alert">{guideCopy[locale].service}</p>;
   }
-  if (!canWatchFilm(id, member.hasPaid)) return redirect({ href: "/pricing", locale });
+  if (!member.hasPaid) return redirect({ href: "/trial", locale });
   // Alphabetical browsing without sending guide content or the paid circuit.
   const films = locations.filter(place => isLocationVideoPublished(place.id) && canWatchFilm(place.id, member.hasPaid))
     .map(({ id, name, image }) => ({

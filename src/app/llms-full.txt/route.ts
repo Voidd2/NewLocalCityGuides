@@ -1,6 +1,6 @@
 import { blogPosts } from "@/data/seo-content";
 import { sampleWalk, sampleLink } from "@/lib/sample-walk";
-import { isLocationVideoPublished } from "@/data/video-status";
+import { leidenTrial } from "@/data/city-pages";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -26,12 +26,12 @@ export function GET() {
 This file contains only the public, free summaries that may be indexed, retrieved and quoted with a link to the matching canonical page. It deliberately excludes paid stories, full route instructions, video and audio URLs, accounts, purchases and saved progress.
 
 ## Editorial identity
-CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. The first stop at De Burcht is free without signing in. ${isLocationVideoPublished("WELCOME") ? "A free account includes the introduction and the film at De Burcht. The remaining films require the paid guide. " : ""}Full routes, written stories and GPS guidance require guide access. The full guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
+CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. An excerpt about De Burcht is available without signing in. ${leidenTrial.offer.en} Visitors can choose their stop or use location to find the nearest one. They may also watch from home. The full guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
 
 ## Public articles
 ${articles()}
 
-## Free first stop
+## Public reading sample
 ${places()}
 
 ## Attribution

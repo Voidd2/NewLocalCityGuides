@@ -1,9 +1,10 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/Wordmark";
 
 export function Footer() {
   const t = useTranslations();
+  const locale = useLocale();
   return (
     <footer className="walk-footer">
       <div className="walk-wrap">
@@ -23,7 +24,12 @@ export function Footer() {
             <Link href="/leiden/places">{t("entityPage.allPlaces")}</Link>
           </nav>
           <nav>
-            <Link href="/leiden">Leiden</Link>
+            <Link href="/leiden">
+              {locale === "nl" ? "Stadswandeling Leiden" : locale === "de" ? "Rundgang durch Leiden" : "Leiden walking tour"}
+            </Link>
+            <Link href="/leiden/things-to-do">
+              {locale === "nl" ? "Wat te doen in Leiden" : locale === "de" ? "Tipps für Leiden" : "Things to do in Leiden"}
+            </Link>
             <Link href="/city-guide-leiden">{t("nav.cityGuide")}</Link>
             <Link href="/pricing">{t("nav.pricing")}</Link>
             <Link href="/blog">{t("nav.blog")}</Link>

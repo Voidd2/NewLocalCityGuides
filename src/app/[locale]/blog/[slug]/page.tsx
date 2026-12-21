@@ -3,7 +3,6 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { hasGuideAccess } from "@/lib/guide-access";
-import { highlightCopy } from "@/lib/place-previews";
 import { Link } from "@/i18n/navigation";
 import { BlogPlaces } from "@/components/seo/BlogPlaces";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -14,16 +13,6 @@ import { locales } from "@/i18n/config";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 export const dynamicParams = false;
-
-// These sections contain walking directions. Retain the editorial articles and
-// their practical tips publicly, and substitute the sample walk for the itinerary.
-const guideSection: Record<string, number> = {
-  "leiden-in-one-day": 0,
-  "leiden-market-days-schaapsvishandel": 3,
-  "leiden-with-children": 1,
-  "free-things-to-do-leiden": 0,
-  "weekend-in-leiden": 0,
-};
 
 export function generateStaticParams() {
   return locales.flatMap((locale) => blogPosts.map((post) => ({ locale, slug: post.slug })));
@@ -59,27 +48,28 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           <div className="mx-auto max-w-4xl">
             <Link href="/blog" className="text-sm font-semibold text-orange-400 hover:text-orange-300">← {labels.back}</Link>
             <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">{post.category[locale]}</p>
-            <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-6xl">{post.title[locale]}</h1>
+            <h1 className="mt-3 text-4xl font-extrabold leading-tight [overflow-wrap:anywhere] md:text-6xl">{post.title[locale]}</h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">{post.excerpt[locale]}</p>
             <p className="mt-5 text-xs text-white/50">{post.readingMinutes} {labels.min} · {labels.updated} {new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(post.updatedAt))}</p>
           </div>
         </header>
         <div className="relative mx-auto -mt-1 aspect-[21/9] max-w-6xl overflow-hidden md:rounded-b-3xl">
-          <Image src={post.image} alt={post.title[locale] + " · Leiden"} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+          <Image src={post.image} alt="" fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
         </div>
         <div className="mx-auto max-w-3xl px-4 py-12 md:py-16">
           <Breadcrumbs locale={locale} items={[{ label: labels.back, href: "/blog" }, { label: post.title[locale] }]} />
-          {post.sections.map((section, index) => !member && guideSection[slug] === index ? (
+          {post.sections.map((section, index) => !member && section.preview ? (
             <section key={post.slug} className="mt-10">
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
-              <p className="my-4 leading-7 text-slate-600">{highlightCopy[locale].description}</p>
-              <Link href="/sample" className="walk-text-link">{highlightCopy[locale].title} →</Link>
+              <p className="my-4 leading-7 text-slate-600">{section.preview.text[locale]}</p>
+              <Link href={section.preview.link.href} className="walk-text-link whitespace-normal!">{section.preview.link.label[locale]} →</Link>
             </section>
           ) : (
             <section key={section.heading[locale]} className={index ? "mt-12" : "mt-10"}>
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
               <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">{section.paragraphs[locale].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
               {section.bullets && <ul className="mt-6 space-y-3 rounded-2xl bg-orange-50 p-5">{section.bullets[locale].map((item) => <li key={item} className="flex gap-3 text-sm font-semibold text-navy-800"><span className="text-orange-500">✓</span>{item}</li>)}</ul>}
+              {section.link && <Link href={section.link.href} className="walk-text-link whitespace-normal! mt-3">{section.link.label[locale]} →</Link>}
             </section>
           ))}
           {post.slug === "leiden-market-days-schaapsvishandel" && (
@@ -124,13 +114,17 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
             </aside>
           )}
           <div className="mt-14 flex flex-col gap-3 border-t border-warm-200 pt-8 sm:flex-row">
-            <Link href="/city-guide-leiden" className="rounded-full bg-navy-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-navy-900">City guide Leiden</Link>
-            <Link href="/leiden-tours" className="rounded-full bg-orange-500 px-5 py-3 text-center text-sm font-bold text-white hover:bg-orange-600">Leiden tours</Link>
+            <Link href="/city-guide-leiden" className="rounded-full bg-navy-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-navy-900">
+              {{ nl: "Plan een dag in Leiden", en: "Plan a day in Leiden", de: "Einen Tag in Leiden planen" }[locale]}
+            </Link>
+            <Link href="/leiden-tours" className="rounded-full bg-orange-500 px-5 py-3 text-center text-sm font-bold text-white hover:bg-orange-600">
+              {{ nl: "Wandelroute door Leiden", en: "Leiden walking route", de: "Rundgang durch Leiden" }[locale]}
+            </Link>
           </div>
           <section className="mt-12 border-t border-warm-200 pt-8">
             <h2 className="text-2xl font-extrabold text-navy-800">{locale === "nl" ? "Lees ook" : locale === "de" ? "Auch lesen" : "Read next"}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {blogPosts.filter((item) => item.slug !== post.slug).slice(0, 2).map((item) => (
+              {post.related.map(getBlogPost).map((item) => item && (
                 <Link key={item.slug} href={`/blog/${item.slug}`} className="rounded-2xl border border-warm-200 p-5 font-bold text-navy-800 hover:border-orange-300 hover:text-orange-600">{item.title[locale]}</Link>
               ))}
             </div>

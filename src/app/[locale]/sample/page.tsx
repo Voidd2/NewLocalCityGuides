@@ -11,9 +11,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return createDynamicMetadata({
     locale,
     title: {
-      nl: "De Burcht in Leiden – probeer de eerste halte gratis",
-      en: "Try the first stop at De Burcht in Leiden for free",
-      de: "Erste Station gratis – die Burcht in Leiden",
+      nl: "De Burcht in Leiden – lees over gravin Ada",
+      en: "De Burcht in Leiden – read about Countess Ada",
+      de: "Die Burcht in Leiden – eine Geschichte über Gräfin Ada",
     }[asLocale(locale)],
     description: t("description"),
     path: "/sample",

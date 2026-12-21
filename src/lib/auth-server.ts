@@ -2,7 +2,7 @@ import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-import { SESSION_COOKIE, bytesToBase64Url, sha256, lookupSession } from "./session-lookup";
+import { SESSION_COOKIE, bytesToBase64Url, sha256, lookupSession, retiredDemo } from "./session-lookup";
 export { SESSION_COOKIE };
 const SESSION_LIFETIME_SECONDS = 60 * 60 * 24 * 30;
 
@@ -101,6 +101,7 @@ export async function findUserByEmail(email: string) {
 }
 
 export async function verifyCredentials(email: string, password: string) {
+  if (retiredDemo(email)) return null;
   const user = await findUserByEmail(email);
   if (!user) return null;
   const expected = await passwordHash(password, user.password_salt);
@@ -112,6 +113,7 @@ export async function verifyCredentials(email: string, password: string) {
 
 export async function createUser(input: { email: string; password: string; name: string }) {
   const email = input.email.trim().toLowerCase();
+  if (retiredDemo(email)) throw new Error("email_exists");
   const name = input.name.trim();
   if (!/^\S+@\S+\.\S+$/.test(email) || name.length < 2 || input.password.length < 10) throw new Error("invalid_input");
 
@@ -129,11 +131,18 @@ export async function createUser(input: { email: string; password: string; name:
   return { id, email, name, hasPaid: false } satisfies AuthUser;
 }
 
-export async function createSession(userId: string) {
+export async function createSession(userId: string, previousToken?: string) {
   const token = randomToken();
   const db = await database();
-  await db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
-    .bind(await sha256(token), userId, Date.now() + SESSION_LIFETIME_SECONDS * 1000, Date.now()).run();
+  const now = Date.now();
+  const insert = db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+    .bind(await sha256(token), userId, now + SESSION_LIFETIME_SECONDS * 1000, now);
+  if (previousToken) {
+    // Replace only this browser's session in one D1 transaction.
+    await db.batch([insert, db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(previousToken))]);
+  } else {
+    await insert.run();
+  }
   return token;
 }
 

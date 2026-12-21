@@ -46,9 +46,9 @@ export function HeroSection() {
           </h1>
           <p>{t("walk.subtitle")}</p>
           <div className="hero-actions">
-            <Link href={hasPaid ? "/plan" : "/sample"} className="walk-button">
+            <Link href={hasPaid ? "/plan" : "/trial"} className="walk-button">
               <Route size={19} />
-              {hasPaid ? { nl: "Plan je wandeling", en: "Plan a walk", de: "Route planen" }[locale] : t("sample.try")}
+              {hasPaid ? { nl: "Plan je wandeling", en: "Plan a walk", de: "Route planen" }[locale] : t("guideGate.trial")}
             </Link>
             <Link href={hasPaid ? "/map" : "/pricing"} className="walk-button outline-button">
               {hasPaid && <MapIcon size={19} />}

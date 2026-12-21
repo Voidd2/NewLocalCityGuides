@@ -4,7 +4,7 @@ import {
   authRetryAfter, createSession, createUser, getUserFromSession, sessionCookie, SESSION_COOKIE,
   verifyCredentials, type AuthUser,
 } from "./auth-server";
-import { privateJson, sameOrigin, validCredentials } from "./private-response";
+import { privateJson, readPrivateJson, validCredentials } from "./private-response";
 
 export const progressEnabled = process.env.NODE_ENV === "development" || process.env.CWS_PROGRESS_SYNC === "enabled";
 
@@ -39,12 +39,9 @@ export async function requireGuideAccess() {
 }
 
 export async function authenticate(request: Request, mode: "login" | "register") {
-  if (!sameOrigin(request)) return privateJson({ error: "forbidden" }, 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    return privateJson({ error: "invalid_input" }, 415);
-  }
-  if (Number(request.headers.get("content-length")) > 8192) return privateJson({ error: "invalid_input" }, 413);
-  const credentials = validCredentials(await request.json().catch(() => null), mode);
+  const body = await readPrivateJson(request);
+  if (body instanceof Response) return body;
+  const credentials = validCredentials(body, mode);
   if (!credentials) return privateJson({ error: "invalid_input" }, 400);
   try {
     const retryAfter = await authRetryAfter(request, mode, credentials.email);
@@ -57,7 +54,9 @@ export async function authenticate(request: Request, mode: "login" | "register")
       ? await createUser(credentials)
       : await verifyCredentials(credentials.email, credentials.password);
     if (!user) return privateJson({ error: "invalid_credentials" }, 401);
-    (await cookies()).set(sessionCookie(await createSession(user.id)));
+    const store = await cookies();
+    const previous = store.get(SESSION_COOKIE)?.value;
+    store.set(sessionCookie(await createSession(user.id, previous)));
     return privateJson({ user: publicUser(user) }, mode === "register" ? 201 : 200);
   } catch (error) {
     if (error instanceof Error && error.message === "email_exists") return privateJson({ error: "email_exists" }, 409);

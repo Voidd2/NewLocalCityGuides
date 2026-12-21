@@ -17,8 +17,8 @@ export function RoutesOverview() {
       <h1>{t(hasPaid ? "walk.routes" : "guideGate.routesTitle")}</h1>
       <p className="guide-intro">{t("walk.routesIntro")}</p>
       <div className="mb-5 flex flex-wrap items-center gap-5">
-        <Link href={hasPaid ? "/plan" : "/sample"} className="walk-button">
-          {hasPaid ? { nl: "Plan vanaf je locatie", en: "Plan from your location", de: "Ab deinem Standort planen" }[locale] : t("guideGate.sample")}
+        <Link href={hasPaid ? "/plan" : "/trial"} className="walk-button">
+          {hasPaid ? { nl: "Plan vanaf je locatie", en: "Plan from your location", de: "Ab deinem Standort planen" }[locale] : t("guideGate.trial")}
           <ArrowRight size={18} />
         </Link>
         <Link href={hasPaid ? "/sample" : "/pricing"} className="walk-text-link">

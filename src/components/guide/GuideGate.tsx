@@ -26,8 +26,8 @@ export function GuideGate({ start, compact = false }: { start?: string; compact?
         <Heading>{t("guideGate.title")}</Heading>
         <p>{t("guideGate.description")}</p>
         <div className={styles.actions}>
-          <Link className="walk-button" href="/sample">
-            {t("guideGate.sample")}<ArrowRight size={18} />
+          <Link className="walk-button" href="/trial">
+            {t("guideGate.trial")}<ArrowRight size={18} />
           </Link>
           {!isLoggedIn && (
             <Link href={"/login?next=" + encodeURIComponent(next)} className="walk-text-link">

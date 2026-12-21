@@ -6,12 +6,19 @@ De nieuwsbrief gebruikt één leeg selectievakje met de tekst **Ja, ik wil e-mai
 
 Het formulier stuurt geen verificatie- of welkomstmail. Een nieuwe inschrijving wordt direct in Cloudflare D1 vastgelegd. De website geeft bewust hetzelfde antwoord voor een nieuwe inschrijving, een bestaand adres en een eerdere afmelding. Zo kan niemand het ledenbestand opvragen via het formulier. Een dubbele aanvraag wijzigt geen bestaande keuzes. De website verstuurt zelf geen campagnes.
 
+## Bij een nieuw account
+
+Het [registratieformulier](../src/components/dashboard/LoginPage.tsx) toont hetzelfde vakje. Het staat standaard uit. De bezoeker kan zonder nieuwsbrief een account maken en de proefwandeling starten. Alleen na een geslaagde registratie met het vakje aan stuurt [de browser](../src/components/dashboard/registration-newsletter.ts) een afzonderlijk verzoek naar `POST /api/newsletter`. Dat bevat het geregistreerde e-mailadres, de gegeven toestemming, de taal, de bron `account` en de versie van de toestemming. Een gewone login stuurt dit verzoek nooit.
+
+Als de nieuwsbriefaanmelding na vijf seconden nog geen bevestiging heeft, kan de bezoeker doorgaan met het nieuwe account. De melding gaat alleen over de nieuwsbrief. Wie zich eerder afmeldde, blijft afgemeld. Via Mijn account kan de bezoeker ook rechtstreeks naar de [afmeldpagina](http://localhost:3123/nl/privacy/newsletter).
+
 ## Lokaal testen
 
 1. Start `npm run dev -- --port 3123`. De voorbereiding maakt de tabellen in [newsletter.sql](../scripts/newsletter.sql). De ontwikkelserver accepteert uitsluitend adressen op `.invalid` en gebruikt geen externe maildienst.
 2. Open de homepage en voer een nieuw adres in, bijvoorbeeld `wandeling-1@voorbeeld.invalid`. Vink de toestemming aan en meld je aan. Je bent meteen klaar.
 3. Kies **Afmelden** bij het formulier of open [de afmeldpagina](http://localhost:3123/nl/privacy/newsletter). Vul het testadres in en druk op **Afmelden**. Er is geen inlog of e-mailbevestiging nodig.
 4. Met `node tests/newsletter-local.mjs 3123` controleer je de lokale API en D1 met een tijdelijk testadres. `npm test -- tests/newsletter.test.ts` controleert onder meer oude aanvragen, afmeldingen, limieten en een gesimuleerde maildienst.
+5. Gebruik op [de registratiepagina](http://localhost:3123/nl/login?next=/trial) twee verschillende lokale testadressen op `.invalid`. Controleer dat alleen het account met het aangevinkte vakje een aanvraag voor de nieuwsbrief oplevert en dat beide accounts verder kunnen naar de proefwandeling.
 
 ## In productie inschakelen
 

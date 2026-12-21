@@ -27,7 +27,7 @@ type PageKey =
 const pageCopy: Record<Locale, Record<PageKey, { title: string; description: string }>> = {
   nl: {
     home: { title: "Stadswandeling Leiden met je telefoon", description: "Plan zelf een dagje uit in Leiden. Wandel langs de grachten met verhalen en korte films op je telefoon. Speur met de kinderen naar details en pauzeer waar je wilt." },
-    routes: { title: "Wandelroutes en fietsroutes in Leiden", description: "Bekijk de afstand en duur van routes door de binnenstad en langs de singels van Leiden. Probeer de eerste halte bij De Burcht gratis." },
+    routes: { title: "Wandelroutes en fietsroutes in Leiden", description: "Vergelijk afstand en duur van routes in Leiden. Met een gratis account probeer je de stadswandeling met de introductiefilm en één halte." },
     map: { title: "Interactieve kaart van Leiden", description: "Vind historische locaties, musea, markten en lokale plekken op de interactieve kaart van Leiden." },
     discover: { title: "Musea en lokale plekken in Leiden", description: "Ontdek musea, winkels, markten, restaurants en verborgen parels in Leiden." },
     activities: { title: "Tickets in Leiden voor musea en rondvaarten", description: "Vergelijk tickets voor de Hortus, Leidse musea en rondvaarten. Bekijk prijzen voor volwassenen en kinderen en kies wat bij je dag in Leiden past." },
@@ -43,7 +43,7 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
   },
   en: {
     home: { title: "Leiden city guide on your phone", description: "Plan a day out in Leiden at your pace. Explore the historic centre with short films and stories on your phone, spot clues with the kids and take a break by the water." },
-    routes: { title: "Walking and cycling routes in Leiden", description: "Compare the distance and duration of Leiden’s city walks and bike route. Try the first stop at De Burcht for free." },
+    routes: { title: "Walking and cycling routes in Leiden", description: "Compare distances and times for walking and cycling in Leiden. Try the city walk with a free account for the introduction and one stop." },
     map: { title: "Interactive map of Leiden", description: "Find historic locations, museums, markets and local places on the interactive Leiden map." },
     discover: { title: "Museums and local places in Leiden", description: "Discover museums, shops, markets, restaurants and hidden gems in Leiden." },
     activities: { title: "Leiden museum tickets and canal cruises", description: "Compare tickets for the botanical garden, museums and canal cruises in Leiden. Check adult and child prices and plan a stop along your walk." },
@@ -59,7 +59,7 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
   },
   de: {
     home: { title: "Stadtrundgang durch Leiden auf eigene Faust", description: "Plane deinen Ausflug nach Leiden. Entdecke mit kurzen Filmen und Geschichten auf dem Handy die Altstadt, löse mit den Kindern Rätsel und mach Pause, wann du willst." },
-    routes: { title: "Spaziergänge und Fahrradrouten in Leiden", description: "Vergleiche Länge und Dauer der Routen durch Leiden. Die erste Station an der Burcht kannst du kostenlos ausprobieren." },
+    routes: { title: "Spaziergänge und Fahrradrouten in Leiden", description: "Vergleiche Länge und Dauer der Routen in Leiden. Mit einem kostenlosen Konto kannst du den Einführungsfilm und eine Station des Rundgangs ausprobieren." },
     map: { title: "Interaktive Karte von Leiden", description: "Finde historische Orte, Museen, MÃ¤rkte und lokale PlÃ¤tze auf der interaktiven Leiden-Karte." },
     discover: { title: "Museen und lokale Orte in Leiden", description: "Entdecke Museen, GeschÃ¤fte, MÃ¤rkte, Restaurants und versteckte SchÃ¤tze in Leiden." },
     activities: { title: "Leiden-Tickets für Museen und Grachtenfahrten", description: "Vergleiche Tickets für den Hortus, Museen und Grachtenfahrten in Leiden. Finde Preise für Erwachsene und Kinder und plane deinen Besuch." },

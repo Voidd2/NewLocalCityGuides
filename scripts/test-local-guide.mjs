@@ -79,6 +79,14 @@ try {
   assert.match(session, /HttpOnly/i);
   cookie = session.split(";")[0];
   for (const path of [story, routes, progress]) await call(path, 403);
+  await call(audio, films ? 403 : 404, { method: "HEAD" });
+  if (films) {
+    const { owner, unlockedId, stops } = await (await call("trial", 200)).json();
+    assert.equal(unlockedId, null);
+    assert.ok(stops.some(s => s.id === "L001"));
+    await call("trial", 200, { method: "POST", body: JSON.stringify({ owner, id: "L001" }) });
+    await call("trial", 409, { method: "POST", body: JSON.stringify({ owner, id: "L023" }) });
+  }
   for (const path of [audio, video]) {
     const available = films && (await env.CWS_MEDIA.head(path.replace("premium/media/", "leiden/")))?.size;
     await call(path, available ? 200 : 404, { method: "HEAD" });

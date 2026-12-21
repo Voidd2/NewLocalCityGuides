@@ -1,36 +1,61 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, BookOpen, Heart, LogOut, Map, Plus, UserRound } from "lucide-react";
-import { Link, useRouter } from "@/i18n/navigation";
+import {
+  ArrowRight, BookOpen, ChevronRight, Heart, Landmark, Map, MapPin, Plus, Ship,
+  Smile, Store, Umbrella,
+} from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
+import { useAuth } from "@/lib/auth-context";
 import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
 import { RouteCards } from "@/components/routes/RouteCards";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
 import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
+import { isLocationVideoPublished } from "@/data/video-status";
 import { guideCopy } from "@/components/location/guide-copy";
+import { plannerCopy } from "../planner/copy";
+import { AccountShell } from "../account/AccountShell";
+import { accountCopy } from "../account/copy";
+import styles from "../account/Account.module.css";
 
-export function Dashboard() {
+function WalkCover({ active, hasPaid }: { active?: SavedRoute; hasPaid: boolean }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const copy = guideCopy[locale];
-  const router = useRouter();
-  const { user, isLoading, hasPaid, logout, sessionError, isLoggingOut } = useAuth();
-  const leaving = useRef(false);
+  const copy = accountCopy[locale];
+  const planner = plannerCopy[locale];
+  const trial = !hasPaid && isLocationVideoPublished("WELCOME");
+  const href = active ? `/my-routes/${encodeURIComponent(active.id)}` : hasPaid ? "/plan" : "/sample";
+
+  return (
+    <section className={styles.cover}>
+      <Image src="/images/leiden/koornbrug.webp" fill alt="" sizes="(min-width: 900px) 55vw, 95vw" loading="eager" />
+      <div>
+        <span><MapPin size={16} aria-hidden /> {active ? t("dashboard.activeRoute") : "Leiden"}</span>
+        <h2>{active ? <bdi>{active.name}</bdi> : hasPaid ? planner.title : copy.trial}</h2>
+        {active ? (
+          <div className={styles.progress}>
+            <p>{getVisitedCount(active)} / {active.locationIds.length} {t("dashboard.stopsVisited")}</p>
+            <progress aria-label={t("dashboard.stopsVisited")} value={getVisitedCount(active)} max={active.locationIds.length} />
+          </div>
+        ) : <p>{hasPaid ? planner.intro : trial ? copy.intro(t("walk.here")) : t("sample.description")}</p>}
+        {trial ? <div className={styles.trial}><FilmLibraryLink /></div> : (
+          <Link className="walk-button" href={href}>
+            {active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
+            <ArrowRight size={18} aria-hidden />
+          </Link>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function MyWalk() {
+  const t = useTranslations();
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
   const favourites = useFavourites();
-
-  useEffect(() => {
-    if (!isLoading && !user && !sessionError) router.replace(leaving.current ? "/" : "/login");
-  }, [isLoading, user, sessionError, router]);
-
-  async function handleLogout() {
-    if (leaving.current) return;
-    leaving.current = true;
-    if ((await logout()).error) leaving.current = false;
-  }
 
   useEffect(() => {
     const refresh = () => setSavedRoutes(getSavedRoutes());
@@ -44,47 +69,73 @@ export function Dashboard() {
     };
   }, []);
 
-  if (sessionError && !user) return <SessionNotice locale={locale} />;
-  if (isLoading || !user) return <p className="p-12 text-center">{t("common.loading")}</p>;
-  const active = hasPaid && savedRoutes.find((route) => getVisitedCount(route) > 0 && getVisitedCount(route) < route.locationIds.length);
+  const active = savedRoutes.find((route) => {
+    const visited = getVisitedCount(route);
+    return visited > 0 && visited < route.locationIds.length;
+  });
 
-  return <section className="walk-wrap guide-page text-navy-900">
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <Link href="/account" className="walk-text-link min-h-11"><UserRound size={17} /> {t("nav.account")}</Link>
-      <button type="button" className="walk-text-link min-h-11 disabled:opacity-60" disabled={isLoggingOut} onClick={handleLogout}>
-        {isLoggingOut ? authFeedback[locale].signingOut : t("common.logout")} <LogOut size={17} />
-      </button>
-    </div>
-    <SessionNotice locale={locale} />
-    <h1 className="break-words">{t("dashboard.welcome", { name: user.name })}</h1>
-    <div className="flex flex-wrap gap-3">
-      {hasPaid && <Link href="/my-routes" className="walk-button">
-        <BookOpen size={18} /> {t("dashboard.myRoutes")} ({savedRoutes.length})
-      </Link>}
-      {hasPaid && <Link className="walk-text-link min-h-11 px-2" href="/routes/custom"><Plus size={18} /> {t("dashboard.createOwnRoute")}</Link>}
-      {hasPaid && <Link className="walk-text-link min-h-11 px-2" href="/map"><Map size={18} /> {t("dashboard.mapOfLeiden")}</Link>}
-      {hasPaid ? <Link className="walk-text-link min-h-11 px-2" href="/ontdek?category=saved">
-        <Heart size={18} /> {t("walk.saved")} ({favourites.size})
-      </Link> : <Link className="walk-button" href="/sample">{t("guideGate.sample")} <ArrowRight size={17} /></Link>}
-    </div>
-    {active && <div className="guide-band">
-      <div>
-        <span className="walk-label">{t("dashboard.activeRoute")}</span>
-        <h2 className="mt-3 break-words">{active.name}</h2>
-        <p>{getVisitedCount(active)}/{active.locationIds.length} {t("dashboard.stopsVisited")}</p>
+  return (
+    <>
+      <WalkCover hasPaid active={active} />
+      <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
+        <Link href="/my-routes"><BookOpen size={19} aria-hidden /> {t("dashboard.myRoutes")} ({savedRoutes.length})</Link>
+        <Link href="/routes/custom"><Plus size={19} aria-hidden /> {t("account.buildRoute")}</Link>
+        <Link href="/map"><Map size={19} aria-hidden /> {t("dashboard.mapOfLeiden")}</Link>
+        <Link href="/ontdek?category=saved"><Heart size={19} aria-hidden /> {t("walk.saved")} ({favourites.size})</Link>
+      </nav>
+    </>
+  );
+}
+
+function DayTips() {
+  const t = useTranslations();
+  const copy = accountCopy[useLocale() as Locale];
+  const tips = [
+    { href: "/blog/leiden-with-children", label: copy.children, icon: Smile },
+    { href: "/activiteiten", label: copy.tickets, icon: Ship },
+    { href: "/blog/best-museums-leiden", label: copy.museums, icon: Landmark },
+    { href: "/blog/leiden-market-days-schaapsvishandel", label: copy.market, icon: Store },
+    { href: "/blog/leiden-rainy-day", label: copy.rain, icon: Umbrella },
+  ];
+
+  return (
+    <section className={styles.tips}>
+      <h2>{copy.day}</h2>
+      <ul className={styles.list}>
+        {tips.map(({ href, label, icon: Icon }) => (
+          <li key={href}>
+            <Link href={href}>
+              <Icon size={20} aria-hidden /> {label} <ChevronRight size={18} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link className="walk-text-link" href="/city-guide-leiden">{t("nav.cityGuide")} <ArrowRight size={17} aria-hidden /></Link>
+    </section>
+  );
+}
+
+export function Dashboard() {
+  const t = useTranslations();
+  const { hasPaid } = useAuth();
+
+  return (
+    <AccountShell dashboard>
+      <div className={styles.grid}>
+        <div>
+          {hasPaid ? <MyWalk /> : <WalkCover hasPaid={false} />}
+          {hasPaid && <FilmLibraryLink />}
+        </div>
+        <DayTips />
       </div>
-      <Link className="walk-button" href={`/my-routes/${active.id}`}>{copy.resume} <ArrowRight size={17} /></Link>
-    </div>}
-    <FilmLibraryLink />
-    {!hasPaid && <div className="guide-band">
-      <div><h2>{t("dashboard.noPackage")}</h2><p>{t("walk.priceNote")}</p></div>
-      <Link className="walk-button" href="/pricing">{t("dashboard.viewPackage")} <ArrowRight size={17} /></Link>
-    </div>}
-    <h2 className="mb-6 mt-12">{t(hasPaid ? "dashboard.yourRoutes" : "dashboard.routesPreview")}</h2>
-    <RouteCards />
-    <div className="mt-8 flex flex-wrap gap-6">
-      <Link href="/ontdek" className="walk-text-link">{t("dashboard.discoverLeiden")} <ArrowRight size={18} /></Link>
-      <Link href="/activiteiten" className="walk-text-link">{t("dashboard.bookActivities")} <ArrowRight size={18} /></Link>
-    </div>
-  </section>;
+      <div className={styles.sectionHead}>
+        <h2>{t(hasPaid ? "dashboard.yourRoutes" : "dashboard.routesPreview")}</h2>
+        {!hasPaid && (
+          <Link className="walk-text-link" href="/pricing">{t("dashboard.viewPackage")} <ArrowRight size={17} aria-hidden /></Link>
+        )}
+      </div>
+      <RouteCards />
+      <Link href="/ontdek" className="walk-text-link mt-6">{t("dashboard.discoverLeiden")} <ArrowRight size={18} aria-hidden /></Link>
+    </AccountShell>
+  );
 }

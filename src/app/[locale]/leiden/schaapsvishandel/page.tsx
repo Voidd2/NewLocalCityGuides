@@ -89,8 +89,8 @@ export default async function SchaapsvishandelPage({ params }: { params: Promise
         })}
       </div>
       <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-600">{copy.footnote[locale]}</p>
-      <Link href="/routes/markt-en-ambacht" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-orange-700">
-        {copy.route[locale]} <ArrowRight size={18} aria-hidden />
+      <Link href="/blog/leiden-market-days-schaapsvishandel" className="mt-5 inline-flex min-h-11 items-center gap-2 font-bold text-orange-700">
+        {copy.marketGuide[locale]} <ArrowRight size={18} aria-hidden />
       </Link>
     </article>
   );

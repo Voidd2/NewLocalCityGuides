@@ -17,7 +17,7 @@ Date: 2026-09-17
 - [x] Custom route builder: pick locations, smart zone-based ordering, Google Maps/Apple Maps link
 - [x] Map page: category filters, list/map toggle, location list with search
 - [x] Location experience page: "Ik ben er" flow (preview -> choose -> video/story/practical)
-- [x] Test login: paid account (test@citywalkstories.com / LeidenTest2026!) and free account
+- [x] Test login with a free account and a temporary account with guide access. Use [the local testing instructions](backend-guide.md).
 - [x] Dashboard: paid view (all routes + locations) vs free view (locked preview)
 - [x] Header with language switcher, search, hamburger menu, login link
 - [x] Bottom navigation bar (mobile)

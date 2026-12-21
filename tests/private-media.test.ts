@@ -23,7 +23,9 @@ vi.mock("@/lib/session-server", () => ({
 }));
 
 const bucket = vi.hoisted(() => ({ head: vi.fn(), get: vi.fn() }));
-vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: async () => ({ env: { CWS_MEDIA: bucket } }) }));
+vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: async () => ({ env: { CWS_MEDIA: bucket, CWS_AUTH_DB: {
+  prepare: () => ({ bind: () => ({ first: async () => ({ film_id: "L001" }) }) }),
+} } }) }));
 
 const vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nBrücke am Café\n";
 const bytes = new TextEncoder().encode(vtt);

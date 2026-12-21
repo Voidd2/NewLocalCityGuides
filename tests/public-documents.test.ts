@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { publicDocument } from "../src/lib/public-documents";
 
-const files = { "/nl/leiden": "text/html", "/sitemap.xml": "application/xml" };
+const files = { "/nl/trial": "text/html", "/nl/leiden": "text/html", "/sitemap.xml": "application/xml" };
 function serve(path: string, init?: RequestInit, status = 200) {
   const url = new URL(path, "https://citywalkstories.com");
   const fetch = vi.fn(async (request: Request) => new Response(request.method === "HEAD" ? null : "public", {
@@ -22,6 +22,15 @@ describe("public documents on Cloudflare", () => {
     expect(response?.headers.has("x-robots-tag")).toBe(false);
     expect(response?.headers.get("set-cookie")).toMatch(/^NEXT_LOCALE=nl;/);
     expect(response?.headers.get("cache-control")).toContain("private");
+  });
+
+  it("keeps the anonymous trial UI unindexed and never forwards the member cookie", async () => {
+    const { fetch, result } = serve("/nl/trial", { headers: { cookie: "cws_session=member" } });
+    const response = await result;
+    expect(response?.headers.get("cache-control")).toBe("private, no-store");
+    expect(response?.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+    expect(response?.headers.get("permissions-policy")).toContain("geolocation=(self)");
+    expect(fetch.mock.calls[0][0].headers.has("cookie")).toBe(false);
   });
 
   it("preserves the OpenNext handler for member, app router and non-public requests", async () => {

@@ -2,7 +2,7 @@ import type { Locale } from "../i18n/config";
 import { ticketOrder } from "../data/affiliate-offers";
 import { sampleWalk } from "./sample-walk";
 
-// Only the first stop has an editorial preview. Other public
+// Only De Burcht has a public reading sample. Other public
 // destination pages show the booking offer without the guide's text or location.
 const highlights = new Set<string>(sampleWalk.map((s) => s.id));
 const tickets = new Set(ticketOrder.filter((id) => !id.startsWith("b")));
@@ -25,17 +25,17 @@ export const featuredPlaces = [sampleWalk[0].id, "L010", "L024"] as const;
 export const highlightCopy = {
   nl: {
     title: "De Burcht, de Hortus of De Lakenhal?",
-    description: "Probeer het eerste verhaal bij De Burcht gratis. Kies daarna voor de tropische kassen van de Hortus of de kunstcollectie van Museum De Lakenhal.",
+    description: "Lees een fragment over gravin Ada bij De Burcht. Kies daarna voor de tropische kassen van de Hortus of de kunstcollectie van Museum De Lakenhal.",
     guide: "Met de stadsgids krijg je alle plekken, verhalen en de interactieve kaart van Leiden.",
   },
   en: {
     title: "De Burcht, the Hortus or Museum De Lakenhal?",
-    description: "Try the first story at De Burcht for free. Then choose between the tropical greenhouses of the Hortus and the art collection at Museum De Lakenhal.",
+    description: "Read an excerpt about Countess Ada at De Burcht. Then choose between the tropical greenhouses of the Hortus and the art collection at Museum De Lakenhal.",
     guide: "The city guide includes all the places, stories and the interactive map of Leiden.",
   },
   de: {
     title: "Die Burcht, der Hortus oder Museum De Lakenhal?",
-    description: "Die erste Geschichte an der Burcht ist kostenlos. Besuche danach die tropischen Gewächshäuser des Hortus oder die Kunstsammlung im Museum De Lakenhal.",
+    description: "Lies einen Auszug über Gräfin Ada an der Burcht. Besuche danach die tropischen Gewächshäuser des Hortus oder die Kunstsammlung im Museum De Lakenhal.",
     guide: "Mit dem Stadtführer bekommst du alle Orte, Geschichten und die interaktive Karte von Leiden.",
   },
 };

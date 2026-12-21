@@ -121,7 +121,7 @@ export function HowItWorks() {
           ))}
         </div>
         <div className="sr-only" aria-live="polite" aria-atomic="true">{count}. {title}. {t(`${current}Body`)}</div>
-        <Link className={"walk-button " + styles.try} href="/sample">
+        <Link className={"walk-button " + styles.try} href="/trial">
           {t("sample")} <ArrowRight size={18} />
         </Link>
       </div>

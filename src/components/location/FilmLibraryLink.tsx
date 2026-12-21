@@ -11,17 +11,17 @@ import { useAuth } from "@/lib/auth-context";
 const labels = {
   nl: {
     title: (count: number) => `Bekijk alle ${count} films`,
-    preview: "Introductie en De Burcht",
+    preview: "Mijn proefwandeling",
     description: "Engels gesproken, met ondertitels in drie talen.",
   },
   en: {
     title: (count: number) => `Watch all ${count} films`,
-    preview: "Introduction and De Burcht",
+    preview: "My trial walk",
     description: "English audio with subtitles in three languages.",
   },
   de: {
     title: (count: number) => `Alle ${count} Filme ansehen`,
-    preview: "Einführung und die Burcht",
+    preview: "Mein Probespaziergang",
     description: "Englischer Ton mit Untertiteln in drei Sprachen.",
   },
 };
@@ -45,7 +45,7 @@ export function FilmLibraryLink({ id }: { id?: string }) {
   const copy = labels[locale];
   return (
     <Link
-      href="/films"
+      href={hasPaid ? "/films" : "/trial"}
       className="my-4 flex items-center gap-3 rounded-2xl bg-navy-800 p-4 text-white transition-colors hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy-800 sm:gap-4 sm:p-5"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-300 text-navy-900 sm:size-12">

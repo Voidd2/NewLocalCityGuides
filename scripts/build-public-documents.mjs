@@ -70,6 +70,21 @@ try {
     }
     await save(path, html, "text/html");
   }
+  // These four pages contain only the anonymous UI. Session and trial data always
+  // come from no-store endpoints after hydration, even on an authenticated visit.
+  for (const locale of ["nl", "en", "de"]) {
+    for (const page of ["login", "trial", "account", "dashboard"]) {
+      const path = "/" + locale + "/" + page;
+      const response = await fetch(base + path, { redirect: "error", signal: AbortSignal.timeout(30000) });
+      const html = await response.text();
+      if (!response.ok || !html.includes('<html lang="' + locale + '"') || path in manifest ||
+          !html.includes('name="robots" content="noindex') || !html.includes("</html>") ||
+          html.includes("NEXT_HTTP_ERROR_FALLBACK") || html.includes("cws_session=")) {
+        throw new Error("Unexpected account shell for " + path + " (" + response.status + ")");
+      }
+      await save(path, html, "text/html");
+    }
+  }
   await writeFile(".next/cws-documents.json", JSON.stringify(manifest));
   console.log("Prepared " + pages.length + " public HTML pages and " + Object.keys(documents).length + " discovery files.");
 } finally {
