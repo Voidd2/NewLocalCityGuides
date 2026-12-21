@@ -20,3 +20,29 @@
   color: #fff;
   text-wrap: pretty;
 }
+.bookable:global(.place-card) {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  padding-bottom: clamp(18px, 1.6vw, 26px);
+}
+.bookable :global(.place-link) {
+  position: static;
+  flex: 1;
+  height: auto;
+  padding-bottom: 0;
+}
+.visit {
+  align-self: flex-start;
+  margin-inline: clamp(18px, 1.6vw, 26px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  min-height: 44px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 15px/1.35 var(--font-sans);
+}

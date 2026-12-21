@@ -215,6 +215,7 @@ export function DiscoverBrowser({ map, items }: { map: boolean; items: Discovery
                   {t("walk.readMore")}
                   <ArrowUpRight size={17} />
                 </Link>
+                <TicketLink id={current.id} />
                 {current.coords && (
                   <>
                     <Link href={`/plan?start=${current.id}`} className="walk-text-link">
@@ -226,7 +227,6 @@ export function DiscoverBrowser({ map, items }: { map: boolean; items: Discovery
                     </div>
                   </>
                 )}
-                <TicketLink id={current.id} />
                 {hasPaid && current.coords && (
                   <button className="walk-text-link" onClick={() => setPicker(true)}>
                     <Plus size={17} />

@@ -493,7 +493,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                           {f.done}
                         </button>
                       )}
-                      <Directions place={p} locale={locale} compact /> <TicketLink id={p.id} />
+                      <TicketLink id={p.id} /> <Directions place={p} locale={locale} compact />
                     </div>
                   )}
                 </li>

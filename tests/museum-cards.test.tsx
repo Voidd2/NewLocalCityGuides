@@ -54,7 +54,7 @@ describe("museum previews for first-time visitors", () => {
         expect(markup).toContain(museumIntro[id]![locale]);
         expect(markup).toContain(museumImages[id]!.alt[locale]);
         expect(markup).toContain(action);
-        expect(markup).toContain(href);
+        expect(markup).toContain(href + "#tickets");
         expect(markup).not.toContain(shortDescriptionLocalized[locale]);
       }
     }
@@ -64,5 +64,19 @@ describe("museum previews for first-time visitors", () => {
       </NextIntlClientProvider>,
     );
     expect(card).toContain(museumIntro[places[0].id]![locale]);
+    expect(card).toContain(places[0].href + "#tickets");
+  });
+
+  it("uses the ticket action for bookable stops in family, weekend and rainy-day articles", () => {
+    for (const slug of ["leiden-with-children", "weekend-in-leiden", "leiden-rainy-day"]) {
+      const markup = renderToStaticMarkup(
+        <NextIntlClientProvider locale="nl" messages={nl} timeZone="Europe/Amsterdam">
+          <BlogPlaces slug={slug} locale="nl" member={false} />
+        </NextIntlClientProvider>,
+      );
+      expect(markup.match(/#tickets"/g)).toHaveLength(1);
+      expect(markup.indexOf("Bus of lopen")).toBeGreaterThan(-1);
+      expect(markup.indexOf("Bezoek en tickets")).toBeGreaterThan(markup.indexOf("Bus of lopen"));
+    }
   });
 });

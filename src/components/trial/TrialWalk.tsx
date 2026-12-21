@@ -127,8 +127,8 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
             <p className="mb-1 flex items-center gap-2 text-sm font-bold"><MapPin size={16} aria-hidden />{t.saved}</p>
             <h2 className="mb-3 font-display text-2xl font-semibold">{saved.name}</h2>
             <p className="mb-2 leading-relaxed">{landmarks[saved.id]?.[locale]}</p>
-            <Directions place={saved} locale={locale} compact />
             <TicketLink id={saved.id} />
+            <Directions place={saved} locale={locale} compact />
             <p className="my-4 leading-relaxed">{t.more}</p>
             <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}<ArrowRight size={17} aria-hidden /></Link>
           </> : <Choose resume={resume} data={data} locale={locale} onOpen={(id, alreadyChosen) => {

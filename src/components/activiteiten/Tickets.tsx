@@ -15,7 +15,7 @@ export function useTitle(offer: TicketOffer) {
   return offer.title;
 }
 
-export function Book({ offer }: { offer: TicketOffer }) {
+export function Book({ offer, placeHref }: { offer: TicketOffer; placeHref?: string }) {
   const t = useTranslations("tickets");
   const label =
     offer.kind === "water" || offer.kind === "duo"
@@ -47,7 +47,14 @@ export function Book({ offer }: { offer: TicketOffer }) {
         )}
         <ArrowUpRight size={20} aria-hidden />
       </BookingLink>
-      {offer.kind !== "duo" && <JourneyPlanner id={offer.place} />}
+      {offer.kind !== "duo" && (
+        <div className={styles.secondaryActions}>
+          <JourneyPlanner id={offer.place} secondary />
+          {placeHref && <Link className={styles.info} href={placeHref}>
+            {t("toPlace")} <ArrowRight size={15} aria-hidden />
+          </Link>}
+        </div>
+      )}
     </div>
   );
 }
@@ -64,12 +71,12 @@ function OfferPanel({ offer, placement }: { offer: TicketOffer; placement: Place
   const title = useTitle(offer);
   const Heading = placement === "place" ? "h2" : "h3";
   return (
-    <aside className={styles.panel}>
+    <aside id={placement === "place" ? "tickets" : undefined} className={styles.panel}>
       <div className={styles.kicker}>
         <Ticket size={17} />
         {t("separate")}
       </div>
-      <Heading>{offer.id === "L010" ? t("hortus.title") : offer.kind === "water" || offer.kind === "tour" ? title : t("heading")}</Heading>
+      <Heading>{offer.id === "L010" ? t("hortus.title") : placement === "place" || offer.kind === "water" || offer.kind === "tour" ? title : t("heading")}</Heading>
       <p>{t("desc." + offer.id)}</p>
       <TicketRates offer={offer} full />
       <Book offer={offer} />
@@ -90,9 +97,9 @@ export function TicketLink({ id }: { id?: string }) {
   const ticket = id ? ticketFor(id, locale, "map") : null;
   if (id && !ticket) return null;
   return (
-    <Link href={ticket ? "/activiteiten#" + ticket.id : "/activiteiten"} className="walk-text-link">
-      <Ticket size={17} />
-      {t("nav")}
+    <Link href={ticket ? "/activiteiten#" + ticket.id : "/activiteiten"} className={ticket ? styles.inlineTicket : "walk-text-link"}>
+      <Ticket size={17} aria-hidden />
+      {t(ticket ? "cta" : "nav")}
       <ArrowRight size={16} />
     </Link>
   );

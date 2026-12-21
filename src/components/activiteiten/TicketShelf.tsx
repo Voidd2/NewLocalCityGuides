@@ -1,6 +1,6 @@
 import "server-only";
 import Image from "next/image";
-import { ArrowUpRight, ArrowRight, Landmark, Ship, Leaf, Footprints, Tickets, MapPin } from "lucide-react";
+import { ArrowUpRight, Landmark, Ship, Leaf, Footprints, Tickets } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
@@ -52,14 +52,7 @@ export function TicketCard({ offer, eager = false, heading: Heading = "h3" }: { 
         <Heading>{title}</Heading>
         <p>{t("tickets.desc." + offer.id)}</p>
         <TicketRates offer={offer} />
-        <Book offer={offer} />
-        {place && offer.kind !== "duo" && (
-          <Link className={styles.info} href={publicEntityPath(place)}>
-            <MapPin size={16} />
-            {t("tickets.toPlace")}
-            <ArrowRight size={15} />
-          </Link>
-        )}
+        <Book offer={offer} placeHref={place && publicEntityPath(place)} />
       </div>
     </article>
   );

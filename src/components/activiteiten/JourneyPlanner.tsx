@@ -288,15 +288,15 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
   );
 }
 
-export function JourneyPlanner({ id }: { id: string }) {
+export function JourneyPlanner({ id, secondary = false }: { id: string; secondary?: boolean }) {
   const [open, show] = useState(false);
   const t = copy[useLocale() as Locale];
   if (!Object.hasOwn(entrances, id)) return null;
   return (
     <>
-      <button type="button" className={styles.trigger} aria-haspopup="dialog"
+      <button type="button" className={secondary ? styles.secondary : styles.trigger} aria-haspopup="dialog"
         aria-label={t.label + " · " + entrances[id].name} onClick={() => show(true)}>
-        <BusFront size={18} aria-hidden />{t.label}
+        <BusFront size={secondary ? 16 : 18} aria-hidden />{t.label}
       </button>
       {open && <JourneyDialog key={id} id={id} close={() => show(false)} />}
     </>

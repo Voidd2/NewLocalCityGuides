@@ -24,6 +24,22 @@
 .trigger {
   margin: 10px 0 0;
 }
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  background: transparent;
+  border: none;
+  color: #435d55;
+  font: 600 14px/1.35 var(--font-sans);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.secondary:hover { color: var(--ink); }
+.secondary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
 .trigger:hover,
 .maps a:hover,
 .header button:hover {

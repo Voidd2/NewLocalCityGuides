@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { hasGuideAccess } from "@/lib/guide-access";
 import { placePreview, previewName } from "@/lib/place-previews";
+import { VisitButton } from "@/components/activiteiten/VisitActions";
 
 const copy = {
   nl: {
@@ -109,9 +110,9 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
             <h2 className="font-display text-3xl text-navy-800">{title}</h2>
             <ul className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
               {places.map((e) => (
-                <li key={e.key}>
+                <li key={e.key} className="flex flex-col gap-4 rounded-2xl border border-navy-800/15 bg-white p-5 hover:border-orange-600">
                   <Link href={publicEntityPath(e)} prefetch={false}
-                    className="block h-full rounded-2xl border border-navy-800/15 bg-white p-5 hover:border-orange-600">
+                    className="block grow">
                     <h3 className="flex items-start justify-between gap-3 font-display text-2xl leading-tight">
                       {previewName(e.sourceId, e.name, locale)} <span aria-hidden="true">→</span>
                     </h3>
@@ -119,6 +120,9 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
                       {placePreview(e.sourceId) === "highlight" ? e.intro[locale] : t("tickets.desc." + e.sourceId)}
                     </p>
                   </Link>
+                  {placePreview(e.sourceId) === "ticket" && (
+                    <VisitButton href={publicEntityPath(e)} name={previewName(e.sourceId, e.name, locale)} locale={locale} />
+                  )}
                 </li>
               ))}
             </ul>

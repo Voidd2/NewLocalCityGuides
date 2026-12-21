@@ -6,6 +6,7 @@ import { sampleWalk } from "./sample-walk";
 // destination pages show the booking offer without the guide's text or location.
 const highlights = new Set<string>(sampleWalk.map((s) => s.id));
 const tickets = new Set(ticketOrder.filter((id) => !id.startsWith("b")));
+export const visitLabel = { nl: "Bezoek en tickets", en: "Visit and tickets", de: "Besuch und Tickets" };
 
 export function placePreview(id: string) {
   if (highlights.has(id)) return "highlight";

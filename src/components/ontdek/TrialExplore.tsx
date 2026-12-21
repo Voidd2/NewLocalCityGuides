@@ -6,20 +6,20 @@ import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { museumImages, museumIntro } from "@/data/museum-intro";
 import { placePreview, previewName } from "@/lib/place-previews";
 import { DashboardBack, MemberLink } from "../guide/MemberNavigation";
-import { JourneyPlanner } from "../activiteiten/JourneyPlanner";
+import { VisitActions } from "../activiteiten/VisitActions";
 
 const labels = {
   nl: {
     title: "Ontdek Leiden", trial: "Mijn proefwandeling", full: "Plan mijn route",
-    choose: "Wat wil je van dichtbij zien?", tickets: "Bezoek en tickets", more: "Alle tickets en rondvaarten",
+    choose: "Wat wil je van dichtbij zien?", more: "Alle tickets en rondvaarten",
   },
   en: {
     title: "Explore Leiden", trial: "My trial walk", full: "Plan my walk",
-    choose: "What would you like to see up close?", tickets: "Visit and tickets", more: "All tickets and canal cruises",
+    choose: "What would you like to see up close?", more: "All tickets and canal cruises",
   },
   de: {
     title: "Leiden entdecken", trial: "Mein Probespaziergang", full: "Rundgang planen",
-    choose: "Was möchtest du aus der Nähe sehen?", tickets: "Besuch und Tickets", more: "Alle Tickets und Bootsfahrten",
+    choose: "Was möchtest du aus der Nähe sehen?", more: "Alle Tickets und Bootsfahrten",
   },
 };
 
@@ -71,11 +71,8 @@ export async function TrialExplore({ locale }: { locale: Locale }) {
                   <p className="mt-2 leading-6 text-slate-700">{museumIntro[id]?.[locale] ?? t(id)}</p>
                 </div>
               </MemberLink>
-              <div className="flex flex-wrap items-center justify-between gap-x-2 px-5 pt-2 pb-3">
-                <MemberLink className="inline-flex min-h-11 items-center text-sm font-bold underline underline-offset-4" href={publicEntityPath(place)}>
-                  {text.tickets}<span className="sr-only"> {name}</span>
-                </MemberLink>
-                <JourneyPlanner id={id} />
+              <div className="px-5 pb-5">
+                <VisitActions id={id} name={name} locale={locale} href={publicEntityPath(place)} />
               </div>
             </article>
           );

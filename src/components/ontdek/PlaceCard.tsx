@@ -2,9 +2,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { archivalImages } from "@/data/archival-images";
 import { museumImages, museumIntro } from "@/data/museum-intro";
+import { placePreview, visitLabel } from "@/lib/place-previews";
 import type { Locale } from "@/i18n/config";
 import Image from "next/image";
-import { Heart, ArrowUpRight, Landmark, Store } from "lucide-react";
+import { Heart, ArrowUpRight, Landmark, Store, Ticket } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
@@ -70,11 +71,14 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
   const locale = useLocale() as Locale;
   const exhibit = museumImages[id];
   const summary = museumIntro[id]?.[locale] ?? (!image && intro);
+  const visit = placePreview(id) === "ticket" && !!museumIntro[id];
   return (
-    <article className={`place-card ${image ? "with-photo" : "no-photo"} ${image && summary ? styles.museum : ""}`}>
+    <article className={`place-card ${image ? "with-photo" : "no-photo"} ${image && summary ? styles.museum : ""} ${visit ? styles.bookable : ""}`}>
       <Link href={href} className="place-link">
         {image ? (
-          <Image src={exhibit?.src ?? image} alt={exhibit?.alt[locale] ?? ""} sizes="(min-width: 860px) 25vw, 90vw" className="object-cover" fill />
+          <span className="absolute inset-0 -z-2">
+            <Image src={exhibit?.src ?? image} alt={exhibit?.alt[locale] ?? ""} sizes="(min-width: 860px) 25vw, 90vw" className="object-cover" fill />
+          </span>
         ) : (
           <Symbol size={35} strokeWidth={1.35} />
         )}
@@ -86,6 +90,9 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
           {summary && <p>{summary}</p>}
         </div>
       </Link>
+      {visit && <Link className={styles.visit} href={href + "#tickets"}>
+        <Ticket size={17} aria-hidden />{visitLabel[locale]}<span className="sr-only"> {name}</span>
+      </Link>}
       <Favourite id={id} name={name} />
     </article>
   );

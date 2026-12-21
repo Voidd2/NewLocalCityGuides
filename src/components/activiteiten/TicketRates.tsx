@@ -14,7 +14,6 @@ export function TicketRates({ offer, full = false }: { offer: TicketOffer; full?
   const garden = offer.id === "L010";
   return (
     <>
-      {garden && full && <p>{t("more")}</p>}
       {garden && full && <p>{t("included")}</p>}
       <div className={styles.tariffs}>
         <dl>
@@ -37,6 +36,7 @@ export function TicketRates({ offer, full = false }: { offer: TicketOffer; full?
               </dl>
               <p>{t("closed")}</p>
               <p>{t("extra")}</p>
+              {full && <p>{t("more")}</p>}
             </div>
           </details>
         )}

@@ -1,4 +1,5 @@
-import { museumImages } from "@/data/museum-intro";
+import { museumImages, museumIntro } from "@/data/museum-intro";
+import { VisitActions } from "../activiteiten/VisitActions";
 import { MuseumPhoto } from "@/components/ontdek/MuseumPhoto";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -52,18 +53,25 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
       <Link href="/trial" className="walk-button mt-5">{t("guideGate.trial")} <ArrowRight size={18} /></Link>
       <div className="mt-8 grid gap-5 md:grid-cols-3">
         {stops.map((place) => (
-          <Link className="overflow-hidden rounded-2xl border border-navy-900/10 bg-white" key={place.key} href={publicEntityPath(place)}>
-            {place.image && <div className="relative aspect-[2/1]">
-              <Image src={museumImages[place.sourceId]?.src ?? place.image} fill alt={museumImages[place.sourceId]?.alt[locale] ?? ""} sizes="(min-width:768px) 30vw, 90vw" className="object-cover" />
-              {archivalImages.has(place.sourceId) && <span className="archive-label">{t("walk.archive")}</span>}
-            </div>}
-            <div className="p-5">
-              <h2 className="flex items-center justify-between gap-2 font-display text-2xl">
-                {place.name} <ArrowRight size={18} />
-              </h2>
-              <p className="mt-2 text-sm leading-6">{placePreview(place.sourceId) === "highlight" ? place.intro[locale] : t("tickets.desc." + place.sourceId)}</p>
+          <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-navy-900/10 bg-white" key={place.key}>
+            <Link href={publicEntityPath(place)} className="grow">
+              {place.image && <div className="relative aspect-[2/1]">
+                <Image src={museumImages[place.sourceId]?.src ?? place.image} fill alt={museumImages[place.sourceId]?.alt[locale] ?? ""} sizes="(min-width:768px) 30vw, 90vw" className="object-cover" />
+                {archivalImages.has(place.sourceId) && <span className="archive-label">{t("walk.archive")}</span>}
+              </div>}
+              <div className="px-5 pt-4 pb-2">
+                <h2 className="flex items-center justify-between gap-2 font-display text-2xl">
+                  {place.name} <ArrowRight size={18} />
+                </h2>
+                <p className="mt-2 leading-6">{placePreview(place.sourceId) === "highlight" ? place.intro[locale] : museumIntro[place.sourceId]?.[locale] ?? t("tickets.desc." + place.sourceId)}</p>
+              </div>
+            </Link>
+            <div className="px-5 pb-5">
+              {placePreview(place.sourceId) === "ticket" && (
+                <VisitActions id={place.sourceId} name={place.name} locale={locale} href={publicEntityPath(place)} />
+              )}
             </div>
-          </Link>
+          </article>
         ))}
       </div>
       <More locale={locale} />

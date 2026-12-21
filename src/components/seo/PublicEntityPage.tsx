@@ -112,6 +112,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
           )}
           {hasDetail && <p>{entity.whyVisit[locale]}</p>}
           {spot?.eventDates && <p>{formatEventDates(spot.eventDates, locale)}</p>}
+          <TicketPanel id={entity.aliasOf ?? entity.sourceId} placement="place" />
           {entity.coords && (
             <div className="walk-actions">
               <Link className="walk-button" href={`/plan?start=${entity.aliasOf ?? entity.sourceId}`}>
@@ -126,7 +127,6 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
               {(entity.aliasOf ?? entity.sourceId).startsWith("L") && <SeenButton id={entity.aliasOf ?? entity.sourceId} locale={locale}/> }
             </div>
           )}
-          <TicketPanel id={entity.aliasOf ?? entity.sourceId} placement="place" />
           {entity.image && spot && (
             <details className="mt-5 border-t border-navy-900/15 pt-2">
               <summary className="cursor-pointer py-3 font-semibold">{t("walk.practical")}</summary>
