@@ -4,8 +4,9 @@ import { Suspense, useRef, useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { CircleHelp, ArrowRight } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import styles from "./Tickets.module.css";
+import { LastTicketRoute } from "./JourneyPlanner";
 
 type Props = { offers: { id: string; kind: string; card: ReactNode }[] };
 
@@ -61,6 +62,7 @@ export function ActiviteitenPage({ offers }: Props) {
     <div className={"walk-wrap guide-page " + styles.page}>
       <h1>{t("tickets.title")}</h1>
       <p className="guide-intro">{t("tickets.intro")}</p>
+      <LastTicketRoute />
       <Suspense fallback={<Catalogue type="everything" offers={offers} />}>
         <Filtered offers={offers} />
       </Suspense>

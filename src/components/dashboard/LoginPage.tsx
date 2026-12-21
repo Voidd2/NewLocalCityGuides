@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import type { Locale } from "@/i18n/config";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { Suspense, useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
@@ -55,7 +55,6 @@ function LoginByDestination() {
 }
 
 function LoginForm({ destination }: { destination: string }) {
-  const router = useRouter();
   const { login, register, isLoggedIn, isLoading } = useAuth();
   const t = useTranslations("login");
   const locale = useLocale() as Locale;
@@ -69,13 +68,14 @@ function LoginForm({ destination }: { destination: string }) {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newsletterUnconfirmed, setNewsletterUnconfirmed] = useState(false);
+  const [newTrial, setNewTrial] = useState(false);
+  const landing = newTrial ? "/dashboard?welcome=1" : "/dashboard";
 
   useEffect(() => {
     if (!isLoggedIn || isSubmitting || newsletterUnconfirmed) return;
-    // Fetch the trial with the new session cookie, even after an anonymous prefetch.
-    if (trial) window.location.replace(`/${locale}/trial`);
-    else router.replace(destination);
-  }, [destination, isLoggedIn, isSubmitting, locale, newsletterUnconfirmed, router, trial]);
+    // Drop any anonymous router cache and never return to a marketing page after sign-in.
+    window.location.replace(`/${locale}${landing}`);
+  }, [isLoggedIn, isSubmitting, locale, newsletterUnconfirmed, landing]);
 
   if (isLoggedIn) {
     if (!newsletterUnconfirmed) return <p role="status" className="p-10 text-center">{t("pleaseWait")}</p>;
@@ -83,7 +83,7 @@ function LoginForm({ destination }: { destination: string }) {
       <div className="mx-auto max-w-md px-5 py-12 text-center text-navy-900">
         <h1 className="font-display text-3xl">{signup.ready}</h1>
         <p role="status" className="mt-4">{signup.unconfirmed}</p>
-        <Link href={destination} prefetch={false} className="mt-6 block rounded-full bg-navy-900 px-6 py-3 font-semibold text-white">{signup.next}</Link>
+        <Link href={landing} prefetch={false} className="mt-6 block rounded-full bg-navy-900 px-6 py-3 font-semibold text-white">{signup.next}</Link>
       </div>
     );
   }
@@ -104,6 +104,7 @@ function LoginForm({ destination }: { destination: string }) {
     try {
       const result = mode === "login" ? await login(email, password) : await register(name, email, password);
       if (result.user) {
+        setNewTrial(trial && mode === "register");
         const status = await registerNewsletter(mode, result.user.id, form.has("consent"), locale);
         setNewsletterUnconfirmed(status === "unconfirmed");
       } else setError(result.error === "email_exists" ? t("emailExists")

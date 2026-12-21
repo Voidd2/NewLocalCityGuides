@@ -1,6 +1,7 @@
 import app from "./.open-next/worker.js";
 import { purgeNewsletter } from "./src/lib/newsletter.ts";
 import { serveFilm } from "./src/lib/media-worker.ts";
+import { busDepartures } from "./src/lib/bus-feed.ts";
 import { publicDocument } from "./src/lib/public-documents.ts";
 import documents from "./.next/cws-documents.json";
 
@@ -17,6 +18,7 @@ const worker = {
       return Response.redirect(url, 308);
     }
     if (url.pathname.startsWith("/api/premium/media/")) return serveFilm(request, env);
+    if (url.pathname === "/api/bus-departures") return busDepartures(request, caches.default);
     if (env.ASSETS) {
       const document = await publicDocument(request, url, documents, env.ASSETS);
       if (document) return document;

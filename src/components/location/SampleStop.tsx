@@ -8,7 +8,7 @@ import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, BookOpen, Check, LocateFixed, MapPin, ScanEye } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import type { LocationData } from "@/data/locations";
 import type { comparisonFor } from "./display-media";

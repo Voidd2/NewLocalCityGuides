@@ -3,7 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { hasGuideAccess } from "@/lib/guide-access";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "@/components/guide/MemberNavigation";
 import { BlogPlaces } from "@/components/seo/BlogPlaces";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -54,7 +54,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           </div>
         </header>
         <div className="relative mx-auto -mt-1 aspect-[21/9] max-w-6xl overflow-hidden md:rounded-b-3xl">
-          <Image src={post.image} alt="" fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
+          <Image src={post.image} alt={post.imageAlt?.[locale] ?? ""} fill preload sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
         </div>
         <div className="mx-auto max-w-3xl px-4 py-12 md:py-16">
           <Breadcrumbs locale={locale} items={[{ label: labels.back, href: "/blog" }, { label: post.title[locale] }]} />

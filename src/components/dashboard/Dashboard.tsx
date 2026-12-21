@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight, BookOpen, ChevronRight, Heart, Landmark, Map, MapPin, Plus, Ship,
   Smile, Store, Umbrella,
 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/lib/auth-context";
 import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
@@ -90,8 +90,8 @@ function MyWalk() {
 }
 
 function DayTips() {
-  const t = useTranslations();
-  const copy = accountCopy[useLocale() as Locale];
+  const locale = useLocale() as Locale;
+  const copy = accountCopy[locale];
   const tips = [
     { href: "/blog/leiden-with-children", label: copy.children, icon: Smile },
     { href: "/activiteiten", label: copy.tickets, icon: Ship },
@@ -112,17 +112,18 @@ function DayTips() {
           </li>
         ))}
       </ul>
-      <Link className="walk-text-link" href="/city-guide-leiden">{t("nav.cityGuide")} <ArrowRight size={17} aria-hidden /></Link>
+      <Link className="walk-text-link" href="/city-guide-leiden">{{ nl: "Plan een dag in Leiden", en: "Plan a day in Leiden", de: "Einen Tag in Leiden planen" }[locale]} <ArrowRight size={17} aria-hidden /></Link>
     </section>
   );
 }
 
-export function Dashboard() {
+export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
   const t = useTranslations();
   const { hasPaid } = useAuth();
 
   return (
     <AccountShell dashboard>
+      {recent}
       <div className={styles.grid}>
         <div>
           {hasPaid ? <MyWalk /> : <WalkCover hasPaid={false} />}

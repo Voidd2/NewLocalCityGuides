@@ -168,6 +168,13 @@ body:has(.walk-hero) {
   min-height: 63px;
   color: var(--muted);
 }
+.walk-bottom[data-member] {
+  grid-template-columns: 1.24fr repeat(4, minmax(0, 1fr));
+}
+.walk-bottom[data-member] a {
+  font-size: clamp(11px, 3.1vw, 12px);
+  letter-spacing: -.025em;
+}
 .walk-bottom [aria-current] {
   color: var(--red);
 }

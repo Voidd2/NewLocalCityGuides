@@ -5,7 +5,7 @@ import {
   ArrowRight, BookOpen, CheckCircle, ChevronRight, FileText, MailMinus, MessageCircle,
   Plus, ShieldCheck, UserRound,
 } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/lib/auth-context";
 import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";

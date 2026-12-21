@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { ArrowRight, LockKeyhole } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link, usePathname } from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
+import { MemberLink as Link } from "./MemberNavigation";
 import { useAuth } from "@/lib/auth-context";
 import styles from "./GuideGate.module.css";
 

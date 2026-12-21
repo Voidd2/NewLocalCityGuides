@@ -44,6 +44,7 @@ export interface BlogPost {
   updatedAt: string;
   readingMinutes: number;
   image: string;
+  imageAlt?: LocalizedText;
   sections: ContentSection[];
   faq?: Array<{ question: LocalizedText; answer: LocalizedText }>;
   sources?: Array<{ label: LocalizedText; url: string }>;
@@ -215,7 +216,15 @@ export const blogPosts: BlogPost[] = [
         en: ["Head to Nieuwe Rijn for lunch by the canal. On Wednesdays the Schaapsvishandel fish stall is by Dille & Kamille on Botermarkt. On Saturdays it is beside De Waag on Aalmarkt."],
         de: ["Für eine Mittagspause am Wasser gehst du zur Nieuwe Rijn. Mittwochs steht der Fischwagen von Schaapsvishandel bei Dille & Kamille am Botermarkt, samstags bei De Waag am Aalmarkt."],
       } },
-      { heading: lt("Een middag in het museum", "An afternoon at the museum", "Ein Nachmittag im Museum"), paragraphs: { nl: ["Kies één museum dat echt bij je interesse past. Voor oudheid is er het Rijksmuseum van Oudheden, voor wetenschap Rijksmuseum Boerhaave en voor kunst en stadsgeschiedenis Museum De Lakenhal. Naturalis vraagt meer tijd en ligt buiten de meest compacte centrumlus.", "Sluit af bij de Hortus of wandel langs het Rapenburg terug richting station. Door niet meerdere grote musea op één dag te stapelen, blijft de dag ontspannen."], en: ["Choose one museum that genuinely matches your interests: the National Museum of Antiquities for archaeology, Rijksmuseum Boerhaave for science, or Museum De Lakenhal for art and city history. Naturalis takes more time and sits outside the tightest city-centre loop.", "Finish at the botanical garden or follow Rapenburg back towards the station. Limiting the day to one major museum keeps the itinerary relaxed."], de: ["Wähle ein Museum passend zu deinen Interessen: das Rijksmuseum van Oudheden für Archäologie, Rijksmuseum Boerhaave für Wissenschaft oder Museum De Lakenhal für Kunst und Stadtgeschichte. Naturalis benötigt mehr Zeit und liegt außerhalb der kompaktesten Zentrumsrunde.", "Beende den Tag im Botanischen Garten oder gehe am Rapenburg zurück zum Bahnhof. Mit nur einem großen Museum bleibt der Tagesplan entspannt."] }, bullets: { nl: ["Reken op 2 tot 3 uur wandelen, exclusief museum", "Controleer openingstijden op de officiële website", "Kies voor de lunch een plek aan de Nieuwe Rijn"], en: ["Allow 2 to 3 hours of walking, excluding the museum", "Check opening hours on the official website", "Pick a lunch spot on the Nieuwe Rijn"], de: ["Plane 2 bis 3 Stunden Gehzeit ohne Museum ein", "Öffnungszeiten auf der offiziellen Website prüfen", "Plane eine Mittagspause am Nieuwe Rijn ein"] } },
+      {
+        heading: lt("Een middag in het museum", "An afternoon at the museum", "Ein Nachmittag im Museum"),
+        paragraphs: {
+          nl: ["Kies één museum voor de middag. Sta voor de Egyptische tempel in het Rijksmuseum van Oudheden, zoek de vroege schilderijen van Rembrandt in Museum De Lakenhal of stap het Anatomisch Theater van Rijksmuseum Boerhaave binnen.", "Wil je T. rex Trix zien? Kies bij Naturalis in het museumoverzicht voor ‘Bus of lopen’. Je kunt de route bekijken vanaf de plek waar je nu bent."],
+          en: ["Pick one museum for the afternoon. See the Egyptian temple in the National Museum of Antiquities, find early paintings by Rembrandt at Museum De Lakenhal or step into the Anatomical Theatre at Rijksmuseum Boerhaave.", "Want to see Trix the T. rex? Choose ‘Bus or walk’ under Naturalis in our museum guide to find a route from where you are."],
+          de: ["Wähle ein Museum für den Nachmittag. Besuche den ägyptischen Tempel im Rijksmuseum van Oudheden, suche frühe Werke von Rembrandt im Museum De Lakenhal oder betritt das Anatomische Theater im Rijksmuseum Boerhaave.", "Du möchtest Trix, den T. rex, sehen? Wähle in der Museumsübersicht bei Naturalis „Bus oder zu Fuß“ für den Weg von deinem Standort aus."],
+        },
+        link: { href: "/blog/best-museums-leiden", label: lt("Vergelijk musea en plan je route", "Compare museums and find your route", "Museen vergleichen und Route planen") },
+        bullets: { nl: ["Reken op 2 tot 3 uur wandelen, exclusief museum", "Controleer openingstijden op de officiële website", "Kies voor de lunch een plek aan de Nieuwe Rijn"], en: ["Allow 2 to 3 hours of walking, excluding the museum", "Check opening hours on the official website", "Pick a lunch spot on the Nieuwe Rijn"], de: ["Plane 2 bis 3 Stunden Gehzeit ohne Museum ein", "Öffnungszeiten auf der offiziellen Website prüfen", "Plane eine Mittagspause am Nieuwe Rijn ein"] } },
     ],
   },
   {

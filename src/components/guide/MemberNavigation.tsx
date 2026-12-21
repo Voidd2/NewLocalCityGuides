@@ -1,0 +1,149 @@
+"use client";
+
+import { createContext, useContext, useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, BusFront, Clapperboard, LockKeyhole, Map, Route, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/config";
+import { useAuth } from "@/lib/auth-context";
+import { memberDestination, type GuideFeature } from "../../lib/member-navigation";
+import styles from "./MemberNavigation.module.css";
+
+const copy = {
+  nl: {
+    title: { map: "De interactieve kaart", plan: "Plan je eigen dag", routes: "Je wandelroute door Leiden", guide: "De volledige stadsgids" },
+    access: "Voor deze functie heb je de volledige gids nodig. Je proefwandeling blijft beschikbaar.",
+    walk: "Kies waar je begint en wandel langs 13 hoogtepunten. Pauzeer wanneer je wilt.",
+    films: "Bekijk alle 20 films en luister naar de verhalen bij de haltes.",
+    map: "Volg de route op de kaart en vind onderweg speurvragen voor kinderen.",
+    travel: "Al in je proefwandeling",
+    transit: "Vergelijk lopen en de bus naar je museum. Bekijk actuele vertrektijden waar beschikbaar.",
+    future: "Kortingen bij restaurants, musea en evenementen zijn in voorbereiding. Er zijn nog geen acties.",
+    sales: "De volledige gids is nog niet te koop.",
+    close: "Sluiten", trial: "Mijn proefwandeling", full: "Mijn films", back: "Terug naar dashboard",
+  },
+  en: {
+    title: { map: "The interactive map", plan: "Plan your own day", routes: "Your walk through Leiden", guide: "The full city guide" },
+    access: "This feature requires the full guide. You can keep using your trial walk.",
+    walk: "Pick your starting point and explore 13 highlights. Take a break whenever you like.",
+    films: "Watch all 20 films and listen to the stories at each stop.",
+    map: "Follow your route on the map and try the children’s challenges along the way.",
+    travel: "Already in your trial",
+    transit: "Compare walking and bus routes to your museum, with live departure times where available.",
+    future: "Discounts for restaurants, museums and events are planned. No offers are active yet.",
+    sales: "The full guide is not on sale yet.",
+    close: "Close", trial: "My trial walk", full: "My films", back: "Back to dashboard",
+  },
+  de: {
+    title: { map: "Die interaktive Karte", plan: "Plane deinen Tag", routes: "Dein Rundgang durch Leiden", guide: "Der komplette Stadtführer" },
+    access: "Für diese Funktion brauchst du den Stadtführer. Dein Probespaziergang bleibt verfügbar.",
+    walk: "Starte, wo du möchtest, und entdecke 13 Höhepunkte. Leg jederzeit eine Pause ein.",
+    films: "Sieh dir alle 20 Filme an und höre die Geschichten an den Stationen.",
+    map: "Folge der Route auf der Karte und löse unterwegs Rätsel mit den Kindern.",
+    travel: "Schon im Probespaziergang",
+    transit: "Vergleiche Fußweg und Bus zum Museum. Wenn verfügbar, siehst du die aktuellen Abfahrtszeiten.",
+    future: "Rabatte für Restaurants, Museen und Veranstaltungen sind geplant. Derzeit gibt es keine Angebote.",
+    sales: "Der Stadtführer ist noch nicht im Verkauf.",
+    close: "Schließen", trial: "Mein Probespaziergang", full: "Meine Filme", back: "Zum Dashboard",
+  },
+};
+
+const GuideDialog = createContext<((feature: GuideFeature) => void) | null>(null);
+
+export function MemberLink({ href, children, onClick, ...rest }: ComponentProps<typeof Link>) {
+  const { isLoggedIn, hasPaid } = useAuth();
+  const labels = copy[useLocale() as Locale];
+  const open = useContext(GuideDialog);
+  if (!isLoggedIn || typeof href !== "string") return <Link {...rest} href={href} onClick={onClick}>{children}</Link>;
+  const target = memberDestination(href, hasPaid);
+  return (
+    <Link {...rest} href={target.href} aria-haspopup={target.feature && open ? "dialog" : rest["aria-haspopup"]}
+      onClick={event => {
+        onClick?.(event);
+        if (!open || !target.feature || event.defaultPrevented || event.button !== 0 ||
+            event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open(target.feature);
+      }}>
+      {href === "/trial" ? (hasPaid ? labels.full : labels.trial) : children}
+    </Link>
+  );
+}
+
+export function MemberTrail({ children }: { children: ReactNode }) {
+  const { isLoggedIn } = useAuth();
+  const t = useTranslations("nav");
+  if (!isLoggedIn) return children;
+  return <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <DashboardBack />
+    <Link href="/ontdek" className="walk-text-link"><ArrowLeft size={16} aria-hidden />{t("ontdek")}</Link>
+  </div>;
+}
+
+export function DashboardBack({ className = "" }: { className?: string }) {
+  const labels = copy[useLocale() as Locale];
+  return <Link className={styles.back + " " + className} href="/dashboard">
+    <ArrowLeft size={17} aria-hidden /> {labels.back}
+  </Link>;
+}
+
+function Benefits({ feature, close }: { feature: GuideFeature; close?: () => void }) {
+  const text = copy[useLocale() as Locale];
+  const Heading = close ? "h2" : "h1";
+  return (
+    <div className={styles.info}>
+      <div className={styles.label}><LockKeyhole size={15} aria-hidden /> CityWalkStories · Leiden</div>
+      <Heading id={close ? "guide-title" : undefined}>{text.title[feature]}</Heading>
+      <p>{text.access}</p>
+      <ul>
+        <li><Route aria-hidden />{text.walk}</li>
+        <li><Clapperboard aria-hidden />{text.films}</li>
+        <li><Map aria-hidden />{text.map}</li>
+      </ul>
+      <div className={styles.travel}>
+        <BusFront aria-hidden /><div><strong>{text.travel}</strong><p>{text.transit}</p></div>
+      </div>
+      <p className={styles.note}>{text.future}</p>
+      <p className={styles.note}><strong>{text.sales}</strong></p>
+      <Link href="/trial" onClick={close} className="walk-button w-full">{text.trial} <ArrowRight size={17} aria-hidden /></Link>
+      <Link href="/dashboard" onClick={close} className="walk-text-link w-full justify-center">{text.back}</Link>
+    </div>
+  );
+}
+
+export function MemberNavigation({ children }: { children: ReactNode }) {
+  const { user, hasPaid } = useAuth();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [feature, setFeature] = useState<GuideFeature | null>(null);
+  const path = usePathname();
+  const text = copy[useLocale() as Locale];
+  function close() { dialog.current?.close(); }
+  useEffect(() => { close(); }, [path, user?.id, hasPaid]);
+  useEffect(() => {
+    if (feature) dialog.current?.showModal();
+  }, [feature]);
+  return <GuideDialog.Provider value={setFeature}>
+    {children}
+    {feature && user && !hasPaid && <dialog ref={dialog} aria-labelledby="guide-title" className={styles.dialog}
+        onClose={() => setFeature(null)}
+        onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      <button type="button" className={styles.close} aria-label={text.close} onClick={close}><X size={21} /></button>
+      <Benefits feature={feature} close={close} />
+    </dialog>}
+  </GuideDialog.Provider>;
+}
+
+// Direct visits, saved links and browser history must match the in-app links.
+// This is presentation only. The server still checks every protected resource.
+export function MemberPage({ children }: { children: ReactNode }) {
+  const { isLoggedIn, hasPaid } = useAuth();
+  const t = useTranslations();
+  const path = usePathname();
+  const router = useRouter();
+  const target = isLoggedIn ? memberDestination(path, hasPaid) : { href: path };
+  const redirect = !target.feature && target.href !== path ? target.href : null;
+  useEffect(() => { if (redirect) router.replace(redirect); }, [redirect, router]);
+  if (redirect) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;
+  if (target.feature) return <div className={styles.standalone}><Benefits feature={target.feature} /></div>;
+  return <>{children}</>;
+}

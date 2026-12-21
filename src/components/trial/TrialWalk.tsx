@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, LocateFixed, MapPin, Play } from "lucide-react";
+import { ArrowRight, LocateFixed, MapPin, Play } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
+import { DashboardBack, MemberLink as Link } from "../guide/MemberNavigation";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
 import { isFreshFix, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
 import { nearestTrialStop, type TrialStop } from "@/lib/trial-nearest";
@@ -12,6 +13,7 @@ import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import { GuideFilm } from "../location/GuideFilm";
 import { filmCopy } from "../location/film-copy";
 import { guideCopy } from "../location/guide-copy";
+import { TicketLink } from "../activiteiten/Tickets";
 import { Directions } from "../map/Directions";
 import { trialCopy } from "./copy";
 import { landmarks } from "./landmarks";
@@ -28,7 +30,8 @@ export function TrialWalk() {
     if (!isLoading && !sessionError && !user) router.replace(register);
   }, [router, user, isLoading, sessionError]);
   return (
-    <div className="walk-wrap py-6 sm:py-10">
+    <div className="walk-wrap py-4 sm:py-8">
+      {user && <div className="mx-auto mb-4 max-w-5xl"><DashboardBack /></div>}
       <SessionNotice locale={locale} />
       {!sessionError && (isLoading ? <p role="status">{t("pleaseWait")}</p> : !user
         ? <Link className="walk-button" href={register}>{trialCopy[locale].title}</Link>
@@ -57,7 +60,14 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
     const controller = new AbortController();
     const timeout = setTimeout(() => { controller.abort(); setFailed(true); }, 15000);
     async function load() {
-      const response = await fetch("/api/trial", { cache: "no-store", signal: controller.signal });
+      const read = () => fetch("/api/trial", { cache: "no-store", signal: controller.signal });
+      let response = await read();
+      // A transient upstream failure while resuming is safe to retry on GET only.
+      if ([502, 503, 504].includes(response.status)) {
+        await new Promise(resolve => setTimeout(resolve, 450));
+        if (controller.signal.aborted) return;
+        response = await read();
+      }
       if (response.status === 401) void refreshSession();
       if (!response.ok) throw new Error();
       const result: TrialData = await response.json();
@@ -95,10 +105,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
   }
   return (
     <div className="mx-auto max-w-5xl text-navy-900">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-sm font-bold">{t.title} · Leiden</h1>
-        <Link className="walk-text-link" href="/dashboard"><ArrowLeft size={16} aria-hidden />{t.dash}</Link>
-      </div>
+      <h1 className="mb-2 text-sm font-bold">{t.title} · Leiden</h1>
       <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr] lg:gap-9">
         <div ref={player} tabIndex={-1} className="min-w-0 scroll-mt-24 outline-none">
           <h2 className="mb-3 font-display text-3xl leading-tight font-semibold sm:text-4xl">{film.name}</h2>
@@ -117,6 +124,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
             <h2 className="mb-3 font-display text-2xl font-semibold">{saved.name}</h2>
             <p className="mb-2 leading-relaxed">{landmarks[saved.id]?.[locale]}</p>
             <Directions place={saved} locale={locale} compact />
+            <TicketLink id={saved.id} />
             <p className="my-4 leading-relaxed">{t.more}</p>
             <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}<ArrowRight size={17} aria-hidden /></Link>
           </> : <Choose resume={resume} data={data} locale={locale} onOpen={(id, alreadyChosen) => {
@@ -128,6 +136,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
           }} />}
         </div>
       </div>
+      <DashboardBack className="mt-5 w-full sm:w-auto" />
       <div className="mt-7 border-t border-navy-800/15 pt-5">
         <h2 className="font-display text-2xl font-semibold">{t.plan}</h2>
         <div className="flex flex-wrap gap-x-6">

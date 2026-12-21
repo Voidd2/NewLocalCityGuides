@@ -1,4 +1,4 @@
-import { Link } from "@/i18n/navigation";
+import { MemberTrail, MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localizedUrl } from "@/lib/seo";
@@ -23,6 +23,7 @@ export function Breadcrumbs({ items, locale, className = "" }: { items: Breadcru
           })),
         }}
       />
+      <MemberTrail>
       <nav aria-label="Breadcrumb" className={`text-sm text-slate-500 ${className}`}>
         <ol className="flex flex-wrap items-center gap-2">
           {allItems.map((item, index) => (
@@ -37,6 +38,7 @@ export function Breadcrumbs({ items, locale, className = "" }: { items: Breadcru
           ))}
         </ol>
       </nav>
+      </MemberTrail>
     </>
   );
 }

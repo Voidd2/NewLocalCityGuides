@@ -1,3 +1,5 @@
+import { museumImages } from "@/data/museum-intro";
+import { MuseumPhoto } from "@/components/ontdek/MuseumPhoto";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -8,7 +10,7 @@ import { archivalImages } from "@/data/archival-images";
 import { ticketFor } from "@/data/affiliate-offers";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import type { Locale } from "@/i18n/config";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import { sampleLink, sampleWalk } from "@/lib/sample-walk";
 import { featuredPlaces, highlightCopy, placePreview, previewName } from "@/lib/place-previews";
 import { localizedUrl, SITE_URL } from "@/lib/seo";
@@ -52,7 +54,7 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
         {stops.map((place) => (
           <Link className="overflow-hidden rounded-2xl border border-navy-900/10 bg-white" key={place.key} href={publicEntityPath(place)}>
             {place.image && <div className="relative aspect-[2/1]">
-              <Image src={place.image} fill alt="" sizes="(min-width:768px) 30vw, 90vw" className="object-cover" />
+              <Image src={museumImages[place.sourceId]?.src ?? place.image} fill alt={museumImages[place.sourceId]?.alt[locale] ?? ""} sizes="(min-width:768px) 30vw, 90vw" className="object-cover" />
               {archivalImages.has(place.sourceId) && <span className="archive-label">{t("walk.archive")}</span>}
             </div>}
             <div className="p-5">
@@ -95,7 +97,7 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
       <div className="story-layout">
         <section>
           <p className="walk-label">{t("entityPage.sections." + entity.section)}</p>
-          <h1 className="story-heading">{name}</h1>
+          <h1 className="story-heading">{id === "L029" ? "Naturalis" : name}</h1>
           {preview === "highlight" && <p className="story-intro">{entity.intro[locale]}</p>}
           {tip && <p className="my-4 max-w-prose text-base leading-7 text-slate-700">{tip}</p>}
           {offer && offer.sponsored && <p className="mb-4 text-base text-navy-900">{t("tickets.independent")}</p>}
@@ -107,10 +109,10 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
             <FilmLibraryLink id={id} />
           </div>
         </section>
-        {entity.image && <div className="detail-photo">
+        {entity.image && (museumImages[id] ? <MuseumPhoto id={id} exterior={entity.image} name={name} /> : <div className="detail-photo">
           <Image src={entity.image} alt={entity.name} fill priority sizes="(min-width:860px) 44vw, 95vw" className="object-cover" />
           {archivalImages.has(entity.sourceId) && <span className="archive-label">{t("walk.archive")}</span>}
-        </div>}
+        </div>)}
       </div>
       <More locale={locale} />
     </div>

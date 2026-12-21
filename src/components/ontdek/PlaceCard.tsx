@@ -1,10 +1,13 @@
 "use client";
 import { useSyncExternalStore } from "react";
 import { archivalImages } from "@/data/archival-images";
+import { museumImages, museumIntro } from "@/data/museum-intro";
+import type { Locale } from "@/i18n/config";
 import Image from "next/image";
 import { Heart, ArrowUpRight, Landmark, Store } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import styles from "./PlaceCard.module.css";
 
 const KEY = "cws:favourites:v1";
 let memory: string | null = null;
@@ -71,11 +74,14 @@ export type PlaceProps = {
 export function PlaceCard({ id, name, href, image, label, distance, intro, local }: PlaceProps) {
   const Symbol = local ? Store : Landmark;
   const t = useTranslations("walk");
+  const locale = useLocale() as Locale;
+  const exhibit = museumImages[id];
+  const summary = museumIntro[id]?.[locale] ?? (!image && intro);
   return (
-    <article className={`place-card ${image ? "with-photo" : "no-photo"}`}>
+    <article className={`place-card ${image ? "with-photo" : "no-photo"} ${image && summary ? styles.museum : ""}`}>
       <Link href={href} className="place-link">
         {image ? (
-          <Image src={image} alt="" sizes="(min-width: 860px) 25vw, 75vw" className="object-cover" fill />
+          <Image src={exhibit?.src ?? image} alt={exhibit?.alt[locale] ?? ""} sizes="(min-width: 860px) 25vw, 90vw" className="object-cover" fill />
         ) : (
           <Symbol size={35} strokeWidth={1.35} />
         )}
@@ -84,7 +90,7 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
             {archivalImages.has(id) ? [t("archive"), distance].filter(Boolean).join(" · ") : (distance ?? label)}
           </small>
           <h3>{name}</h3>
-          {!image && intro && <p>{intro}</p>}
+          {summary && <p>{summary}</p>}
         </div>
       </Link>
       <Favourite id={id} name={name} />

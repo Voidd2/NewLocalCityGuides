@@ -6,6 +6,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { locales, type Locale } from "@/i18n/config";
 import { publishedVideos } from "@/data/published-videos";
 import { isLocationVideoPublished } from "@/data/video-status";
+import { useAuth } from "@/lib/auth-context";
+import { FilmSummary } from "./FilmSummary";
 import { guideCopy } from "./guide-copy";
 import { filmCopy } from "./film-copy";
 
@@ -24,16 +26,23 @@ type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: bo
 
 export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEnded }: FilmProps) {
   const locale = useLocale() as Locale;
+  const { user, sessionError } = useAuth();
   const copy = guideCopy[locale];
   const [failed, setFailed] = useState(false);
   if (!isLocationVideoPublished(id)) return null;
-  if (failed) return (
-    <div role="alert" className="space-y-2 rounded-2xl bg-warm-100 p-4">
-      <p>{copy.error}</p>
-      <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
-    </div>
+  return (
+    <>
+      {failed ? (
+        <div role="alert" className="space-y-2 rounded-2xl bg-warm-100 p-4">
+          <p>{copy.error}</p>
+          <button type="button" className="min-h-11 font-bold underline" onClick={() => setFailed(false)}>{copy.retry}</button>
+        </div>
+      ) : <Playback key={id} onEnded={onEnded} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />}
+      {id !== "WELCOME" && user && !sessionError && (
+        <FilmSummary key={[id, locale, user.id, user.hasPaid].join("-")} id={id} locale={locale} owner={user.id} />
+      )}
+    </>
   );
-  return <Playback key={id} onEnded={onEnded} autoStart={autoStart} id={id} name={name} audioOnly={audioOnly} locale={locale} onError={() => setFailed(true)} />;
 }
 
 function Playback({ id, name, audioOnly, autoStart, onEnded, locale, onError }: FilmProps & { locale: Locale; onError: () => void }) {

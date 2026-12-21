@@ -1,0 +1,22 @@
+/* Keep the exhibit visible above the caption even on a narrow phone. */
+.museum:global(.place-card) {
+  min-height: 320px;
+  min-width: 0;
+  aspect-ratio: auto;
+}
+
+.museum:global(.with-photo)::after {
+  background: linear-gradient(transparent, #071f1d26 27%, #071f1de8 64%, #071f1d);
+}
+
+.museum :global(.place-link) {
+  padding-top: 112px;
+}
+
+.museum :global(.place-caption) p {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.4;
+  color: #fff;
+  text-wrap: pretty;
+}

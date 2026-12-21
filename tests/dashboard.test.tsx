@@ -53,9 +53,11 @@ describe("private walking dashboard", () => {
     expect(home).toContain({ nl: "Het beste van Leiden", en: "The best of Leiden", de: "Das Beste von Leiden" }[locale]);
     expect(home).not.toContain("data-route-cards");
     expect(home).not.toContain("rosa@example.invalid");
-    for (const path of ["/account", "/blog/leiden-with-children", "/blog/best-museums-leiden", "/activiteiten", "/city-guide-leiden"]) {
+    for (const path of ["/account", "/blog/leiden-with-children", "/blog/best-museums-leiden", "/activiteiten", "/ontdek"]) {
       expect(home).toContain(`href="${path}"`);
     }
+    expect(home).not.toContain('href="/city-guide-leiden"');
+    expect(home).not.toContain("guideGate.trial");
     expect(account).toContain("rosa@example.invalid");
     expect(account).toContain('href="/dashboard"');
     expect(account).toContain('href="/privacy/newsletter"');

@@ -10,7 +10,7 @@ export const blogPlaceIds: Record<string, string[]> = {
   "leiden-rainy-day": ["L006", "L014"],
   "free-things-to-do-leiden": ["L001", "L008"],
   "weekend-in-leiden": ["L003", "L010"],
-  "best-museums-leiden": ["L024", "L029"],
+  "best-museums-leiden": ["L024", "L029", "L025", "L026"],
 };
 
 export function getBlogPlaces(slug: string) {

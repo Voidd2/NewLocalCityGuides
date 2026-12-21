@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, Globe2, LockKeyhole, Menu, UserRound, X } from "lucide-react";
+import { MemberLink } from "../guide/MemberNavigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -70,8 +71,8 @@ export function Header() {
 
   const overPhoto = pathname === "/" && !scrolled && !open;
   const links = [
-    ["/", t("nav.home")],
-    ["/ontdek", t("walk.places")],
+    [isLoggedIn ? "/dashboard" : "/", t(isLoggedIn ? "nav.dashboard" : "nav.home")],
+    ["/ontdek", t(isLoggedIn ? "nav.ontdek" : "walk.places")],
     ["/routes", t("nav.routes")],
     ["/map", t("nav.map")],
     ["/activiteiten", t("tickets.nav")],
@@ -79,18 +80,18 @@ export function Header() {
   const menuLinks = [
     ...links,
     ...(hasPaid && isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
-    ["/#how", t("home.howItWorks")],
+    ...(!isLoggedIn ? [["/#how", t("home.howItWorks")]] : []),
     ...(hasPaid ? [["/ontdek?category=saved", t("walk.saved")]] : []),
     ...(!hasPaid ? [["/trial", t("guideGate.trial")]] : []),
     ["/blog", t("nav.blog")],
-    ["/pricing", t("nav.pricing")],
+    ...(!hasPaid ? [["/pricing", t(isLoggedIn ? "dashboard.viewPackage" : "nav.pricing")]] : []),
   ];
   if (hasPaid) menuLinks.push(["/my-routes", t("nav.myRoutes")], ["/routes/custom", t("nav.buildRoute")]);
-  const account = isLoggedIn ? "/dashboard" : "/login";
+  const account = isLoggedIn ? "/account" : "/login";
   const nav = ([href, label]: string[]) => (
-    <Link key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
-      {href === "/map" && !hasPaid && <LockKeyhole className="mr-1 inline-block align-text-bottom" size={14} />}{label}
-    </Link>
+    <MemberLink key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
+      {(href === "/map" || (href === "/routes" && isLoggedIn)) && !hasPaid && <LockKeyhole className="mr-1 inline-block align-text-bottom" size={14} />}{label}
+    </MemberLink>
   );
 
   return (
@@ -99,7 +100,7 @@ export function Header() {
         {t("walk.skip")}
       </a>
       <div className="walk-wrap top-row">
-        <Link href="/" onClick={close}>
+        <Link href={isLoggedIn ? "/dashboard" : "/"} onClick={close}>
           <Wordmark />
         </Link>
         <nav className="main-links" aria-label={t("walk.navigation")}>
@@ -140,7 +141,7 @@ export function Header() {
           </div>
           <Link className="account-link" href={account} onClick={close}>
             <UserRound size={17} />
-            {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+            {isLoggedIn ? t("nav.account") : t("nav.login")}
           </Link>
           <button
             type="button"
@@ -157,7 +158,7 @@ export function Header() {
         <nav className="mobile-links" aria-label={t("walk.navigation")}>
           {menuLinks.map(nav)}
           <Link href={account} onClick={close}>
-            {isLoggedIn ? t("nav.dashboard") : t("nav.login")}
+            {isLoggedIn ? t("nav.account") : t("nav.login")}
           </Link>
         </nav>
       )}

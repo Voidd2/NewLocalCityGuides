@@ -1,5 +1,35 @@
 // Website photography only. This register does not grant rights for video production.
 export const photography: Record<string, { by: string; src: string; license: string; link?: string }> = {
+  "De Lakenhal · De brillenverkoper": {
+    by: "Rembrandt van Rijn",
+    src: "https://commons.wikimedia.org/wiki/File:Sight,_by_Rembrandt.jpg",
+    license: "Public domain",
+    link: "https://creativecommons.org/publicdomain/mark/1.0/",
+  },
+  "Rijksmuseum van Oudheden · Taffeh": {
+    by: "Sailko",
+    src: "https://commons.wikimedia.org/wiki/File:Epoca_romana,_tempio_di_Taffeh,_1-14_dc,_01.jpg",
+    license: "CC BY 3.0",
+    link: "https://creativecommons.org/licenses/by/3.0/",
+  },
+  "Rijksmuseum van Oudheden · Taffeh (detail)": {
+    by: "Sailko",
+    src: "https://commons.wikimedia.org/wiki/File:Epoca_romana,_tempio_di_Taffeh,_1-14_dc,_02.jpg",
+    license: "CC BY 3.0",
+    link: "https://creativecommons.org/licenses/by/3.0/",
+  },
+  "Rijksmuseum Boerhaave · Anatomisch Theater": {
+    by: "Hnapel",
+    src: "https://commons.wikimedia.org/wiki/File:Leiden_Museum_Boerhaave_Theatrum_Anatomicum_071915_07.jpg",
+    license: "CC BY-SA 4.0",
+    link: "https://creativecommons.org/licenses/by-sa/4.0/",
+  },
+  "Naturalis · Trix": {
+    by: "Hay Kranen",
+    src: "https://commons.wikimedia.org/wiki/File:Naturalis-Trix-Trex-1.jpg",
+    license: "CC BY 4.0",
+    link: "https://creativecommons.org/licenses/by/4.0/",
+  },
   "Koornbrug · 1890–1905": {
     by: "Unknown / Library of Congress · LC-DIG-ppmsc-05825",
     src: "https://commons.wikimedia.org/wiki/File:Leiden_-_Korenbeurs_1900.jpg",

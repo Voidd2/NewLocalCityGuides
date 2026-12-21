@@ -3,6 +3,7 @@ import type { Locale } from "../i18n/config";
 import { locations, type LocationData } from "./locations";
 import { localSpots, type LocalSpot, type SpotCategory } from "./local-spots";
 import { isLocationVideoPlanned } from "./video-status";
+import { museumIntro } from "./museum-intro";
 
 export type PublicEntitySection = "museums" | "attractions" | "markets" | "local";
 
@@ -71,8 +72,8 @@ function sectionForSpot(category: SpotCategory): PublicEntitySection {
 }
 
 function locationCopy(location: LocationData): Pick<PublicEntity, "intro" | "whyVisit" | "metaDescription"> {
-  const intro = location.shortDescriptionLocalized;
-  const whyVisit = stopDetails[location.id] ?? intro;
+  const intro = museumIntro[location.id] ?? location.shortDescriptionLocalized;
+  const whyVisit = stopDetails[location.id] ?? location.shortDescriptionLocalized;
   return {
     intro,
     whyVisit,

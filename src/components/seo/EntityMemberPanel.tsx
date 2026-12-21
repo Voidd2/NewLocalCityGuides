@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight, BookOpen, Plus } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import { useAuth } from "@/lib/auth-context";
 import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
 

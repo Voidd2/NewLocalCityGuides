@@ -4,7 +4,7 @@ import { leidenTrial } from "./city-pages";
 const lt = (nl: string, en: string, de: string): LocalizedText => ({ nl, en, de });
 
 const visitLeidenSource = {
-  label: lt("Officiële bezoekersinformatie van Visit Leiden", "Official visitor information from Visit Leiden", "Offizielle Besucherinformationen von Visit Leiden"),
+  label: lt("Praktische tips voor een dag in Leiden", "Visitor information for Leiden", "Praktische Informationen für Leiden"),
   url: "https://www.visitleiden.nl/nl/doen",
 };
 
@@ -40,9 +40,9 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         },
         heading: lt("Een haalbare familieroute", "A realistic family route", "Eine entspannte Familienroute"),
         paragraphs: {
-          nl: ["Start bij Leiden Centraal en kies óf Naturalis óf het centrum. In het centrum vormen de Burcht, Nieuwe Rijn, Koornbrug en Pieterskerk een korte lus zonder lange afstanden. Op woensdag en zaterdag kun je de markt toevoegen, maar reken dan op meer drukte.", "Laat kinderen onderweg een brug, gevelsteen of hofjespoort zoeken. Wie ziet als eerste de twee gekruiste sleutels van Leiden?"],
-          en: ["Start at Leiden Centraal and choose either Naturalis or the historic centre. In the centre, De Burcht, Nieuwe Rijn, Koornbrug and Pieterskerk form a compact loop. Add the market on Wednesday or Saturday, but expect larger crowds.", "Ask children to find a bridge, a carved plaque or the entrance to a courtyard. Who can spot Leiden’s two crossed keys first?"],
-          de: ["Beginne am Bahnhof Leiden Centraal und entscheide dich entweder für Naturalis oder für die Altstadt. Im Zentrum bilden Burcht, Nieuwe Rijn, Koornbrug und Pieterskerk eine kurze Runde. Mittwochs und samstags kannst du den Markt ergänzen, musst aber mit mehr Betrieb rechnen.", "Lasst die Kinder nach einer Brücke, einem Hauszeichen oder einem Hoftor suchen. Wer entdeckt zuerst die beiden gekreuzten Schlüssel von Leiden?"],
+          nl: ["Begin waar je bent. Klim bij De Burcht naar de ronde muur, zoek de overdekte brug over de gracht en wandel naar de Pieterskerk. Liever eerst naar de dinosaurussen? Kies bij Naturalis ‘Bus of lopen’ om de route vanaf je eigen plek te bekijken. Op woensdag en zaterdag kun je de markt toevoegen, maar reken dan op meer drukte.", "Laat kinderen onderweg een brug, gevelsteen of hofjespoort zoeken. Wie ziet als eerste de twee gekruiste sleutels van Leiden?"],
+          en: ["Start wherever you are. Climb up to the circular wall at De Burcht, look for the covered bridge over the canal and walk on to Pieterskerk. Dinosaurs first? Select ‘Bus or walk’ for Naturalis to plan your journey from where you are. Add the market on Wednesday or Saturday, but expect larger crowds.", "Ask children to find a bridge, a carved plaque or the entrance to a courtyard. Who can spot Leiden’s two crossed keys first?"],
+          de: ["Starte dort, wo du gerade bist. Steige zur Ringmauer der Burcht hinauf, suche die überdachte Brücke und gehe weiter zur Pieterskerk. Lieber zuerst zu den Dinosauriern? Wähle bei Naturalis „Bus oder zu Fuß“ für den Weg von deinem Standort aus. Mittwochs und samstags kannst du den Markt ergänzen, musst aber mit mehr Betrieb rechnen.", "Lasst die Kinder nach einer Brücke, einem Hauszeichen oder einem Hoftor suchen. Wer entdeckt zuerst die beiden gekreuzten Schlüssel von Leiden?"],
         },
         bullets: {
           nl: ["Kies één groot museum", "Houd de stadswandeling kort en speels", "Controleer actuele kinderactiviteiten vooraf"],
@@ -55,7 +55,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       { question: lt("Welk museum in Leiden is leuk voor kinderen?", "Which Leiden museum is good for children?", "Welches Museum in Leiden eignet sich für Kinder?"), answer: lt("Naturalis past bij natuur- en dinofans, Boerhaave bij nieuwsgierige kinderen die van wetenschap houden en het Rijksmuseum van Oudheden bij liefhebbers van Egyptenaren en Romeinen.", "Naturalis suits nature and dinosaur fans, Boerhaave curious children interested in science, and the National Museum of Antiquities young visitors fascinated by Egyptians and Romans.", "Naturalis passt zu Natur- und Dinosaurierfans, Boerhaave zu neugierigen Kindern mit Interesse an Wissenschaft und das Rijksmuseum van Oudheden zu Fans von Ägyptern und Römern.") },
       { question: lt("Kun je Leiden met een kinderwagen bezoeken?", "Can you visit Leiden with a pushchair?", "Kann man Leiden mit Kinderwagen besuchen?"), answer: lt("Veel centrumstraten zijn beloopbaar, maar bruggen, klinkers en historische gebouwen kunnen minder praktisch zijn. Controleer toegankelijkheid per museum en kies een korte wandeling.", "Much of the centre is walkable, although bridges, cobbles and historic buildings can be less convenient. Check accessibility with each museum and keep your walk short.", "Viele Wege im Zentrum sind gut begehbar, doch Brücken, Pflaster und historische Gebäude können umständlicher sein. Prüfe die Barrierefreiheit beim jeweiligen Museum und wähle eine kurze Route.") },
     ],
-    sources: [visitLeidenSource, { label: lt("Visit Leiden: informatie voor gezinnen", "Visit Leiden: family information", "Visit Leiden: Informationen für Familien"), url: "https://www.visitleiden.nl/en/what-to-do/With-children" }],
+    sources: [visitLeidenSource, { label: lt("Leiden met kinderen", "Leiden for families", "Leiden für Familien"), url: "https://www.visitleiden.nl/en/what-to-do/With-children" }],
   },
   {
     slug: "leiden-rainy-day",
@@ -127,9 +127,9 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         },
         heading: lt("Wat kun je gratis doen in Leiden?", "What can you do in Leiden for free?", "Was kann man in Leiden kostenlos machen?"),
         paragraphs: {
-          nl: ["Wandel vanaf Leiden Centraal via het Rapenburg naar de Pieterskerk en steek daarna door naar de Burcht. De straten, grachten en gevels vormen samen een gratis openluchtintroductie tot de stad. Vanaf de Burcht krijg je overzicht over het compacte centrum.", "Vervolg langs Nieuwe Rijn, Koornbrug en Vismarkt. Op woensdag en zaterdag geeft de markt extra sfeer zonder dat je iets hoeft te kopen. Een rondje door het Singelpark is eveneens gratis en past goed bij droog weer."],
-          en: ["Walk from Leiden Centraal via Rapenburg to Pieterskerk, then continue to De Burcht. Streets, canals and façades form a free open-air introduction to the city, while De Burcht gives you an overview of the compact centre.", "Continue along Nieuwe Rijn, Koornbrug and the historic fish market. On Wednesday and Saturday the market adds atmosphere without requiring a purchase. A Singelpark walk is also free and works especially well in dry weather."],
-          de: ["Gehe vom Bahnhof Leiden Centraal über den Rapenburg zur Pieterskerk und weiter zur Burcht. Straßen, Grachten und Fassaden bilden eine kostenlose Einführung unter freiem Himmel. Von der Burcht bekommst du einen guten Überblick über das kompakte Zentrum.", "Weiter geht es über Nieuwe Rijn, Koornbrug und Fischmarkt. Mittwochs und samstags sorgt der Markt für zusätzliche Atmosphäre, ohne dass du etwas kaufen musst. Bei trockenem Wetter ist auch eine Runde durch den Singelpark kostenlos."],
+          nl: ["Begin aan de gracht bij het Rijksmuseum van Oudheden. Loop langs de hoge grachtenhuizen naar de Pieterskerk en wandel door naar De Burcht. De straten, grachten en gevels vormen samen een gratis openluchtintroductie tot de stad. Vanaf de Burcht krijg je overzicht over het compacte centrum.", "Vervolg langs Nieuwe Rijn, Koornbrug en Vismarkt. Op woensdag en zaterdag geeft de markt extra sfeer zonder dat je iets hoeft te kopen. Een rondje door het Singelpark is eveneens gratis en past goed bij droog weer."],
+          en: ["Start by the canal at the National Museum of Antiquities. Walk past the tall canal houses to Pieterskerk and continue to De Burcht. Streets, canals and façades form a free open-air introduction to the city, while De Burcht gives you an overview of the compact centre.", "Continue along Nieuwe Rijn, Koornbrug and the historic fish market. On Wednesday and Saturday the market adds atmosphere without requiring a purchase. A Singelpark walk is also free and works especially well in dry weather."],
+          de: ["Beginne an der Gracht beim Rijksmuseum van Oudheden. Gehe an den hohen Grachtenhäusern vorbei zur Pieterskerk und weiter zur Burcht. Straßen, Grachten und Fassaden bilden eine kostenlose Einführung unter freiem Himmel. Von der Burcht bekommst du einen guten Überblick über das kompakte Zentrum.", "Weiter geht es über Nieuwe Rijn, Koornbrug und Fischmarkt. Mittwochs und samstags sorgt der Markt für zusätzliche Atmosphäre, ohne dass du etwas kaufen musst. Bei trockenem Wetter ist auch eine Runde durch den Singelpark kostenlos."],
         },
       },
       {
@@ -209,7 +209,11 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     slug: "best-museums-leiden",
     related: ["leiden-rainy-day", "leiden-in-one-day"],
     title: lt("Welke musea in Leiden passen bij jou?", "Which Leiden museums suit you?", "Welche Museen in Leiden passen zu dir?"),
-    description: lt("Vergelijk Leidse musea op thema: kunst, geschiedenis, wetenschap, natuur, Japan en wereldculturen, inclusief praktische keuzehulp.", "Compare Leiden museums by theme: art, history, science, nature, Japan and world cultures, with practical planning advice.", "Leidener Museen nach Thema vergleichen: Kunst, Geschichte, Wissenschaft, Natur, Japan und Weltkulturen."),
+    description: lt(
+      "Ontdek musea in Leiden met een Egyptische tempel, een T. rex en schilderijen van Rembrandt. Vergelijk tickets en vind de weg vanaf je eigen locatie.",
+      "Explore Leiden museums with an Egyptian temple, a T. rex and paintings by Rembrandt. Compare tickets and plan your route from wherever you are.",
+      "Entdecke Museen in Leiden mit einem ägyptischen Tempel, einem T. rex und Gemälden von Rembrandt. Vergleiche Tickets und plane den Weg von deinem Standort.",
+    ),
     excerpt: lt(
       "Liever Egyptische oudheden, Leidse schilderkunst of een dinosaurus? Ontdek welk museum bij je plannen past.",
       "Egyptian antiquities, paintings from Leiden or a dinosaur? Find a museum that fits your plans.",
@@ -219,14 +223,28 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     publishedAt: "2026-09-27",
     updatedAt: "2026-12-21",
     readingMinutes: 2,
-    image: "/images/locations/10033-academiegebouw-leiden.jpg",
+    image: "/images/museums/taffeh-detail.jpg",
+    imageAlt: lt(
+      "Gevleugelde zonneschijven boven de ingang van de Egyptische tempel van Taffeh in Leiden",
+      "Winged sun discs above the entrance of the Egyptian Temple of Taffeh in Leiden",
+      "Geflügelte Sonnenscheiben über dem Eingang des ägyptischen Tempels von Taffeh in Leiden",
+    ),
     sections: [
       {
-        heading: lt("Welk museum moet je kiezen in Leiden?", "Which museum should you choose in Leiden?", "Welches Museum sollte man in Leiden besuchen?"),
+        heading: lt("Waar wil je als eerste naar binnen?", "Where would you like to start?", "Was möchtest du zuerst sehen?"),
         paragraphs: {
-          nl: ["Voor kunst en Leidse stadsgeschiedenis is Museum De Lakenhal de logische keuze. Het Rijksmuseum van Oudheden past bij archeologie en oude beschavingen. Rijksmuseum Boerhaave vertelt over wetenschap en geneeskunde, terwijl Naturalis natuur en biodiversiteit centraal stelt.", "Japanmuseum SieboldHuis richt zich op Japan in een historisch pand aan het Rapenburg. Wereldmuseum Leiden draait om culturen en collecties uit verschillende delen van de wereld. De Hortus botanicus combineert levende plantencollecties met universiteitsgeschiedenis."],
-          en: ["Choose Museum De Lakenhal for art and Leiden's city history, the National Museum of Antiquities for archaeology and ancient civilisations, Rijksmuseum Boerhaave for science and medicine, or Naturalis for nature and biodiversity.", "Japan Museum SieboldHuis focuses on Japan in a historic Rapenburg house. Wereldmuseum Leiden explores cultures and collections from different parts of the world. The botanical garden combines living plant collections with university history."],
-          de: ["Für Kunst und Leidener Stadtgeschichte ist Museum De Lakenhal die passende Wahl. Das Rijksmuseum van Oudheden widmet sich Archäologie und alten Kulturen, Rijksmuseum Boerhaave Wissenschaft und Medizin, Naturalis der Natur und Biodiversität.", "Japanmuseum SieboldHuis zeigt Japan in einem historischen Haus am Rapenburg. Wereldmuseum Leiden beschäftigt sich mit Kulturen und Sammlungen aus verschiedenen Weltregionen. Der Botanische Garten verbindet lebende Pflanzensammlungen mit Universitätsgeschichte."],
+          nl: [
+            "Kijk eens naar de vleugels op de foto. Je vindt ze boven de deur van de Egyptische tempel van Taffeh, midden in het Rijksmuseum van Oudheden. Tijdens openingstijden kun je de Tempelzaal zonder kaartje in.",
+            "Wil je meer van de stad zelf zien? In Museum De Lakenhal ontdek je wat Rembrandt schilderde toen hij nog in Leiden woonde. Met kinderen kun je bij Naturalis de tanden van een T. rex tellen.",
+          ],
+          en: [
+            "Notice the wings in the photo? Look for them above the door of the Egyptian Temple of Taffeh inside the National Museum of Antiquities. You can visit the Temple Hall without a ticket during opening hours.",
+            "For a taste of local history, visit Museum De Lakenhal to see what Rembrandt painted while he lived in Leiden. With children, try looking up at the teeth of a T. rex at Naturalis.",
+          ],
+          de: [
+            "Siehst du die Flügel auf dem Foto? Du findest sie über der Tür des ägyptischen Tempels von Taffeh im Rijksmuseum van Oudheden. Den Tempelsaal kannst du während der Öffnungszeiten ohne Eintrittskarte besuchen.",
+            "Im Museum De Lakenhal siehst du, was Rembrandt malte, als er noch in Leiden lebte. Mit Kindern lohnt sich im Naturalis ein Blick hinauf zu den Zähnen eines T. rex.",
+          ],
         },
       },
       {
@@ -234,22 +252,45 @@ export const seoExpansionBlogPosts: BlogPost[] = [
           href: "/activiteiten",
           label: lt("Bekijk museumtickets en prijzen", "See museum tickets and prices", "Museumstickets und Preise ansehen"),
         },
-        heading: lt("Hoeveel musea passen in één dag?", "How many museums fit into one day?", "Wie viele Museen schafft man an einem Tag?"),
+        heading: lt("Hoeveel musea passen in één dag?", "How many museums fit into one day?", "Wie viele Museen passen in einen Tag?"),
         paragraphs: {
-          nl: ["Voor de meeste bezoekers is één groot museum plus een stadswandeling prettiger dan twee uitgebreide musea. Twee kleinere bezoeken kunnen wel werken wanneer ze dicht bij elkaar liggen en je vooraf weet welke zalen je wilt zien.", "Prijzen, openingstijden, tentoonstellingen en reserveringsregels kunnen wijzigen. Vergelijk de officiële websites op de datum van je bezoek. De CityGuide helpt daarna om het museum te combineren met de dichtstbijzijnde historische plekken."],
-          en: ["Most visitors will enjoy one major museum plus a city walk more than two extensive museum visits. Two shorter visits can work when the museums are close together and you already know which galleries matter to you.", "Prices, opening hours, exhibitions and booking rules may change. Compare official websites for your visit date. The CityGuide can then connect your museum choice with nearby historic places."],
-          de: ["Für die meisten Besucher ist ein großes Museum plus Stadtrundgang angenehmer als zwei umfangreiche Museumsbesuche. Zwei kürzere Besuche funktionieren, wenn die Häuser nah beieinanderliegen und du vorher weißt, welche Bereiche wichtig sind.", "Preise, Öffnungszeiten, Ausstellungen und Reservierungsregeln können sich ändern. Vergleiche für deinen Besuchstag die offiziellen Websites. Anschließend verbindet der CityGuide das Museum mit nahegelegenen historischen Orten."],
-        },
-        bullets: {
-          nl: ["Kunst: Museum De Lakenhal", "Oudheid: Rijksmuseum van Oudheden", "Wetenschap: Rijksmuseum Boerhaave", "Natuur: Naturalis", "Planten: Hortus botanicus"],
-          en: ["Art: Museum De Lakenhal", "Antiquity: National Museum of Antiquities", "Science: Rijksmuseum Boerhaave", "Nature: Naturalis", "Plants: the botanical garden"],
-          de: ["Kunst: Museum De Lakenhal", "Antike: Rijksmuseum van Oudheden", "Wissenschaft: Rijksmuseum Boerhaave", "Natur: Naturalis", "Pflanzen: Hortus botanicus"],
+          nl: [
+            "Met één groot museum houd je tijd over voor een wandeling en een lunch aan het water. Liever twee korte bezoeken? Combineer de Japanse prenten in het SieboldHuis met de orchideeën in de Hortus. Je loopt langs dezelfde gracht van het ene naar het andere.",
+          ],
+          en: [
+            "Choose one large museum to leave time for a walk and lunch by the water. Prefer two short visits? Pair the Japanese prints at SieboldHuis with the orchids in the botanical garden. Both are on the same canal.",
+          ],
+          de: [
+            "Mit einem großen Museum bleibt Zeit für einen Spaziergang und ein Mittagessen am Wasser. Lieber zwei kurze Besuche? Verbinde die japanischen Drucke im SieboldHuis mit den Orchideen im Botanischen Garten. Beide liegen an derselben Gracht.",
+          ],
         },
       },
     ],
     faq: [
-      { question: lt("Hoeveel musea heeft Leiden?", "How many museums does Leiden have?", "Wie viele Museen hat Leiden?"), answer: lt("Visit Leiden presenteert dertien Leidse musea. Het aanbod loopt van kunst en archeologie tot wetenschap, natuur en wereldculturen.", "Visit Leiden presents thirteen museums in and around the city, covering art, archaeology, science, nature and world cultures.", "Visit Leiden präsentiert dreizehn Museen in und um die Stadt – von Kunst und Archäologie bis Wissenschaft, Natur und Weltkulturen.") },
-      { question: lt("Welk museum ligt bij het centrum van Leiden?", "Which museums are near Leiden city centre?", "Welche Museen liegen im Zentrum von Leiden?"), answer: lt("Onder andere De Lakenhal, Boerhaave, het Rijksmuseum van Oudheden, SieboldHuis, Wereldmuseum en de Hortus liggen in of direct rond het centrum. Naturalis ligt dichter bij het station maar buiten de compacte centrumlus.", "De Lakenhal, Boerhaave, the National Museum of Antiquities, SieboldHuis, Wereldmuseum and the botanical garden are in or close to the centre. Naturalis is nearer the station but outside the tightest centre loop.", "De Lakenhal, Boerhaave, Rijksmuseum van Oudheden, SieboldHuis, Wereldmuseum und Hortus liegen im oder direkt am Zentrum. Naturalis liegt näher am Bahnhof, aber außerhalb der kompaktesten Altstadtrunde.") },
+      {
+        question: lt("Hoeveel musea heeft Leiden?", "How many museums does Leiden have?", "Wie viele Museen hat Leiden?"),
+        answer: lt(
+          "In en rond Leiden vind je 13 musea. Daar hoort ook CORPUS in het naburige Oegstgeest bij. Daar reis je door een reusachtig menselijk lichaam, van de knie tot de hersenen.",
+          "There are 13 museums in and around Leiden. That includes CORPUS in neighbouring Oegstgeest, where you travel through a giant human body from the knee to the brain.",
+          "In und um Leiden gibt es 13 Museen. Dazu gehört auch CORPUS im benachbarten Oegstgeest. Dort reist du vom Knie bis zum Gehirn durch einen riesigen menschlichen Körper.",
+        ),
+      },
+      {
+        question: lt("Welke musea kan ik te voet bereiken?", "Which museums can I walk to?", "Welche Museen erreiche ich zu Fuß?"),
+        answer: lt(
+          "Vanaf Museum De Lakenhal loop je in ongeveer vijf minuten naar Rijksmuseum Boerhaave. Naar het Rijksmuseum van Oudheden is het vanaf De Lakenhal zo’n tien minuten lopen. Ook de botanische tuin en het Wereldmuseum liggen op loopafstand.",
+          "From Museum De Lakenhal it’s about a five-minute walk to Rijksmuseum Boerhaave or ten minutes to the National Museum of Antiquities. The botanical garden and Wereldmuseum are within walking distance too.",
+          "Vom Museum De Lakenhal gehst du etwa fünf Minuten zum Rijksmuseum Boerhaave oder zehn Minuten zum Rijksmuseum van Oudheden. Auch den Botanischen Garten und das Wereldmuseum erreichst du gut zu Fuß.",
+        ),
+      },
+      {
+        question: lt("Hoe kom ik bij Naturalis?", "How do I get to Naturalis?", "Wie komme ich zum Naturalis?"),
+        answer: lt(
+          "Vanaf De Waag in het centrum is het zo’n 20 tot 25 minuten lopen naar Naturalis. Kies hierboven bij Naturalis ‘Bus of lopen’. We helpen je op weg vanaf je eigen locatie, ook als je al een ticket hebt.",
+          "It takes about 20 to 25 minutes to walk to Naturalis from De Waag in the city centre. Select ‘Bus or walk’ under Naturalis above to find the route from where you are, even if you already have a ticket.",
+          "Von der Waag in der Altstadt gehst du etwa 20 bis 25 Minuten zum Naturalis. Wähle oben bei Naturalis „Bus oder zu Fuß“. Wir zeigen dir den Weg von deinem Standort aus, auch wenn du schon ein Ticket hast.",
+        ),
+      },
     ],
     sources: [{ label: lt("Officieel overzicht van de dertien Leidse musea", "Official overview of Leiden's thirteen museums", "Offizielle Übersicht der dreizehn Leidener Museen"), url: "https://www.visitleiden.nl/nl/cultuur/musea/alle-13-leidse-musea" }],
   },

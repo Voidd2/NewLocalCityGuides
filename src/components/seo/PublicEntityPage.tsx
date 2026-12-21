@@ -1,3 +1,5 @@
+import { museumImages } from "@/data/museum-intro";
+import { MuseumPhoto } from "@/components/ontdek/MuseumPhoto";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { ticketFor } from "@/data/affiliate-offers";
 import { archivalImages } from "@/data/archival-images";
@@ -10,7 +12,7 @@ import { isTastingStop } from "@/data/tastings";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Clock, Phone, Map, MapPin, Route } from "lucide-react";
-import { Link } from "@/i18n/navigation";
+import { MemberLink as Link } from "../guide/MemberNavigation";
 import { EntityMemberPanel } from "./EntityMemberPanel";
 import { JsonLd } from "./JsonLd";
 import { Favourite } from "@/components/ontdek/PlaceCard";
@@ -100,7 +102,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
             <MapPin size={16} />
             {t("entityPage.sections." + entity.section)}
           </div>
-          <h1 className="story-heading">{entity.name}</h1>
+          <h1 className="story-heading">{entity.sourceId === "L029" ? "Naturalis" : entity.name}</h1>
           <p className="story-intro">{entity.intro[locale]}</p>
           {freeStop >= 0 && (
             <Link className="walk-text-link mt-3" href={sampleLink(freeStop)}>
@@ -132,7 +134,9 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
             </details>
           )}
         </section>
-        {entity.image ? (
+        {entity.image && museumImages[entity.sourceId] ? (
+          <MuseumPhoto id={entity.sourceId} exterior={entity.image} name={entity.name} />
+        ) : entity.image ? (
           <div className="detail-photo">
             <Image
               src={entity.image}

@@ -1,3 +1,6 @@
+"use client";
+
+import { useAuth } from "@/lib/auth-context";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Wordmark } from "@/components/brand/Wordmark";
@@ -5,6 +8,20 @@ import { Wordmark } from "@/components/brand/Wordmark";
 export function Footer() {
   const t = useTranslations();
   const locale = useLocale();
+  const { isLoggedIn } = useAuth();
+  if (isLoggedIn) return (
+    <footer className="walk-footer">
+      <div className="walk-wrap">
+        <nav className="footer-meta">
+          <Link href="/dashboard">{t("nav.dashboard")}</Link>
+          <Link href="/photos">{t("walk.photos")}</Link>
+          <Link href="/contact">{t("footer.contact")}</Link>
+          <Link href="/privacy">{t("footer.privacy")}</Link>
+          <Link href="/terms">{t("footer.terms")}</Link>
+        </nav>
+      </div>
+    </footer>
+  );
   return (
     <footer className="walk-footer">
       <div className="walk-wrap">

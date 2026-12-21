@@ -13,6 +13,7 @@ import "../walk.css";
 import { Header } from "@/components/layout/Header";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { AuthProvider } from "@/lib/auth-context";
+import { MemberNavigation, MemberPage } from "@/components/guide/MemberNavigation";
 import { Footer } from "@/components/layout/Footer";
 import { createPageMetadata, SITE_URL } from "@/lib/seo";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
@@ -74,12 +75,14 @@ export default async function LocaleLayout({
       <body className="flex min-h-screen flex-col bg-navy-900 pb-16 md:pb-0">
         <NextIntlClientProvider messages={messages}>
           <AuthProvider>
-            <ServiceWorkerRegistrar />
-            <OfflineBanner />
-            <Suspense><Header /></Suspense>
-            <main className="site-content flex-1 bg-warm-50" id="main">{children}</main>
-            <Footer />
-            <BottomNav />
+            <MemberNavigation>
+              <ServiceWorkerRegistrar />
+              <OfflineBanner />
+              <Suspense><Header /></Suspense>
+              <main className="site-content flex-1 bg-warm-50" id="main"><MemberPage>{children}</MemberPage></main>
+              <Footer />
+              <BottomNav />
+            </MemberNavigation>
           </AuthProvider>
         </NextIntlClientProvider>
       </body>

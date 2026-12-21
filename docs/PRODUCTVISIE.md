@@ -30,6 +30,14 @@ Kies voor een verwijzing de pagina die bij de lezers past, bijvoorbeeld [Leiden 
 
 De volledige route, de kaart en de gidsverhalen bij de Vismarkt en de Koornbrug vereisen gidsrechten. Bij de volledige wandeling kies je zelf waar je begint. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
 
+## Na het inloggen
+
+- Een bestaande gebruiker komt na inloggen en bij het opnieuw openen van de homepage op het dashboard. Het logo en de onderste navigatie brengen ook proefaccounts terug naar het dashboard. Bij registratie voor de proef opent de welkomstfilm vanuit het dashboard.
+- Ontdek geeft proefaccounts toegang tot bezoekinformatie en vervoer. De gratis proef blijft opnieuw te bekijken. Acties voor de planner, routes of kaart openen bij een proefaccount uitleg over de volledige gids. Een gebruiker met volledige toegang komt direct in de betreffende functie.
+- Geef onder de film van elke halte een korte historische samenvatting in de taal van de app. Toon deze alleen met dezelfde toegang als de film. Houd de welkomstfilm los van de haltes.
+- Vertel bij een museum wat er binnen te zien is en gebruik herkenbare beelden van de collectie en het gebouw. Vermijd lokale voorkennis bij de uitleg over vervoer. De knop **Bus of lopen** vergelijkt een wandeling met een directe rit. Toon alleen actuele vertrektijden als de bron bij de rit past. Zie [dienstregeling en onderhoud](OV-LEIDEN.md).
+- De laatst aangeklikte ticketbestemming is een hulpmiddel om de route terug te vinden in hetzelfde tabblad. Een klik is geen bevestiging van een aankoop. Toon kortingen alleen als er echt een aanbod is.
+
 ## De proefwandeling op de telefoon
 
 1. **Starten.** De bezoeker kiest de proefwandeling en maakt een account aan of logt in. De welkomstfilm start zodra de browser dat toelaat. Als de telefoon automatisch afspelen blokkeert, kan de bezoeker zelf het geluid aanzetten of op afspelen tikken.

@@ -74,7 +74,7 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
   let channel: BroadcastChannel | null = null;
 
   function apply(user: User | null) {
-    const owner = user?.hasPaid ? user.id : null;
+    const owner = user ? (user.hasPaid ? "guide:" : "trial:") + user.id : null;
     const changed = (guideOwner !== undefined || writing) && guideOwner !== owner;
     guideOwner = owner;
     setRouteAccount(user?.hasPaid ? { owner: user.id, sync: user.progressEnabled } : null);
@@ -118,6 +118,9 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
       } else {
         if (!isUser(data.user)) throw new Error("invalid_user");
         user = data.user;
+      }
+      if (signingOut) {
+        try { sessionStorage.removeItem("cws:last-ticket"); } catch { /* Storage is optional. */ }
       }
       apply(user);
       try { channel?.postMessage("refresh"); } catch { /* Refresh on tab focus instead. */ }

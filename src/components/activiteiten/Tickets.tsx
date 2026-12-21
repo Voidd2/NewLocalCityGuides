@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { ticketFor, type Placement, type TicketOffer } from "@/data/affiliate-offers";
 import styles from "./Tickets.module.css";
 import { TicketRates } from "./TicketRates";
+import { BookingLink, JourneyPlanner } from "./JourneyPlanner";
 
 export function useTitle(offer: TicketOffer) {
   const t = useTranslations("tickets");
@@ -28,7 +29,8 @@ export function Book({ offer }: { offer: TicketOffer }) {
   return (
     <div className={styles.actions}>
       {offer.sponsored && <p className={styles.ad}>{t("disclose")}</p>}
-      <a
+      <BookingLink
+        place={offer.place}
         data-product={offer.id}
         href={offer.href}
         target="_blank"
@@ -44,7 +46,8 @@ export function Book({ offer }: { offer: TicketOffer }) {
           </span>
         )}
         <ArrowUpRight size={20} aria-hidden />
-      </a>
+      </BookingLink>
+      {offer.kind !== "duo" && <JourneyPlanner id={offer.place} />}
     </div>
   );
 }

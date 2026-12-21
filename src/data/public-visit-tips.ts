@@ -18,14 +18,14 @@ export const publicVisitTips: Record<string, Record<Locale, string>> = {
     de: "Wenn du im Wereldmuseum einen ruhigen Ort suchst, geh in den Buddha-Saal. Die Figuren stammen aus japanischen Tempeln. Einige wurden 1648 für ein Mausoleum im heutigen Tokio gegossen.",
   },
   L029: {
-    nl: "Komen de kinderen vooral voor de T. rex Trix? Ga dan eerst naar de zaal Dinotijd op de derde verdieping. Op dezelfde verdieping vind je vulkanen en edelstenen in de zaal De aarde.",
-    en: "If the children are here to see Trix the T. rex, go straight to the Dinotijd gallery on level 3. Stay on that floor for volcanoes and gemstones in the Earth gallery.",
-    de: "Wollen die Kinder zuerst Trix, den Tyrannosaurus rex, sehen? Steuert den Saal Dinotijd auf Ebene 3 an. Auf derselben Ebene warten im Saal De aarde Vulkane und Edelsteine.",
+    nl: "Wil je de dinosaurussen meteen zien? Ga naar de zaal Dinotijd op de derde verdieping. Op dezelfde verdieping kun je ook vulkanen en edelstenen ontdekken in de zaal De aarde.",
+    en: "Want to see the dinosaurs first? Go straight to the Dinotijd gallery on level 3. Stay on that floor for volcanoes and gemstones in the Earth gallery.",
+    de: "Möchtest du zuerst die Dinosaurier sehen? Geh direkt in den Saal Dinotijd auf Ebene 3. Auf derselben Ebene warten im Saal De aarde Vulkane und Edelsteine.",
   },
   L025: {
-    nl: "Weinig tijd aan het Rapenburg? Je kunt de Tempelzaal tijdens de openingstijden zonder museumticket in. Het museumcafé ligt naast de tempel. Voor de tentoonstellingszalen heb je wel een toegangsbewijs nodig.",
-    en: "Short on time along the Rapenburg? You can enter the Temple Hall during opening hours without a museum ticket. The café is right beside the temple. You’ll need a ticket for the exhibition galleries.",
-    de: "Nur kurz am Rapenburg unterwegs? Während der Öffnungszeiten kannst du den Tempelsaal ohne Eintrittskarte besuchen. Das Museumscafé liegt gleich neben dem Tempel. Für die Ausstellungsräume brauchst du eine Karte.",
+    nl: "De Egyptische tempel van Taffeh staat in de hal van het museum. Tijdens openingstijden kun je deze zaal zonder kaartje bezoeken. Voor de tentoonstellingen heb je wel een ticket nodig.",
+    en: "The Egyptian Temple of Taffeh stands in the museum’s entrance hall. You can visit the hall for free during opening hours. You’ll need a ticket for the exhibitions.",
+    de: "Der ägyptische Tempel von Taffeh steht in der Eingangshalle. Während der Öffnungszeiten kannst du die Halle kostenlos besuchen. Für die Ausstellungen brauchst du ein Ticket.",
   },
   L028: {
     nl: "Kies bij een kort bezoek aan het SieboldHuis alvast een favoriete kamer. In de Panoramakamer staat het dagelijks leven in Japan centraal. De Flora en Faunakamer toont Siebolds verzameling planten en dieren.",
@@ -53,9 +53,9 @@ export const publicVisitTips: Record<string, Record<Locale, string>> = {
     de: "Wenn du dich für Malerei interessierst, beginne im Harteveltzaal. Dort hängt das Jüngste Gericht von Lucas van Leyden. Die Kinder eines Leidener Holzhändlers gaben das dreiteilige Gemälde zum Andenken an ihren Vater in Auftrag.",
   },
   L026: {
-    nl: "Begin met de introductiefilm van zeven minuten in het Anatomisch Theater. De zaal is een kopie van het theater dat de Leidse universiteit in 1594 opende. Rondom staan vitrines vol curiositeiten.",
-    en: "Start with the seven-minute introductory film in the Anatomical Theatre. The room recreates the theatre that Leiden University opened in 1594. Leave a few minutes to browse the cabinets of curiosities around it.",
-    de: "Beginne mit dem siebenminütigen Einführungsfilm im Anatomischen Theater. Der Saal ist ein Nachbau des Theaters, das die Universität Leiden 1594 eröffnete. Nimm dir danach Zeit für die Vitrinen voller Kuriositäten.",
+    nl: "Begin in het Anatomisch Theater. Tussen de skeletten zie je hoe de collegezaal eruitzag waar studenten vanaf 1594 het menselijk lichaam bestudeerden. De film duurt zeven minuten.",
+    en: "Start in the Anatomical Theatre. Stand among the skeletons in a replica of the hall where students studied the human body from 1594. The introductory film lasts seven minutes.",
+    de: "Beginne im Anatomischen Theater. Zwischen den Skeletten stehst du im Nachbau des Hörsaals, in dem Studenten ab 1594 den menschlichen Körper untersuchten. Der Film dauert sieben Minuten.",
   },
   L006: {
     nl: "Welk adres voer je in op je telefoon? Voor een bezoek aan het monument en museum is de ingang aan de Kloksteeg 16. Voor concerten en evenementen gebruik je de ingang aan het Pieterskerkhof 1A.",

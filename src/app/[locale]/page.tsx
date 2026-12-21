@@ -1,4 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { connection } from "next/server";
+import { redirect } from "@/i18n/navigation";
+import { requireSession } from "@/lib/session-server";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeContent } from "@/components/home/HomeContent";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -13,6 +16,8 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  await connection();
+  if (!((await requireSession()) instanceof Response)) return redirect({ href: "/dashboard", locale });
   const t = await getTranslations({ locale, namespace: "home" });
 
   const lang = asLocale(locale);
