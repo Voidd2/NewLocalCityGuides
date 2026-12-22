@@ -43,7 +43,27 @@
 .travel { background: #e7eee6; padding: 14px; border-radius: 16px; }
 .travel svg { color: var(--ink); }
 .travel p { font-size: 14px; }
-.note { color: var(--muted); font-size: 14px; margin-block: 12px; }
+.price {
+  margin: 16px 0 8px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+  font-size: 14px;
+}
+.price div:first-child {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-weight: 650;
+}
+.price b { font-size: 27px; letter-spacing: -.04em; line-height: 1.15; }
+.price p { margin-top: 8px; color: var(--muted); }
+.price [role="status"]:not(:empty) { margin-top: 12px; }
+.price strong { display: flex; align-items: center; gap: 6px; }
+.price button { margin-top: 12px; width: 100%; min-height: 46px; white-space: normal; cursor: pointer; }
+.price button:disabled { opacity: .8; cursor: wait; }
 .info a { min-height: 44px; white-space: normal; text-align: center; }
 .back {
   display: inline-flex;

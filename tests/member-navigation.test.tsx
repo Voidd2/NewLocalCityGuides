@@ -80,6 +80,15 @@ describe("member navigation", () => {
     expect(memberDestination("/", false).href).toBe("/dashboard");
     expect(memberDestination("/#how", true).href).toBe("/dashboard");
   });
+  it.each(["nl", "de", "en"] as const)("shows the introduction price and the opt-in before the guide features in %s", locale => {
+    const html = view(true, false, locale, "/pricing");
+    const price = locale === "en" ? "6.99" : "6,99";
+    expect(html).toContain(price);
+    expect(html.indexOf(price)).toBeLessThan(html.indexOf("<ul>"));
+    expect(html).toContain({ nl: "12 weken", en: "12 weeks", de: "12 Wochen" }[locale]);
+    expect(html).not.toMatch(/16[.,]99|href="\/login/);
+    expect(view(true, true, locale, "/pricing")).not.toContain(price);
+  });
   it.each([
     ["nl", "Je krijgt korting bij deelnemende restaurants en musea", "Er zijn nog geen acties"],
     ["en", "Get discounts at participating restaurants and museums", "No offers are active yet"],

@@ -118,7 +118,7 @@
   gap: 8px;
 }
 
-.tips, .profile, .account ul {
+.tips, .profile, .account > ul {
   background-color: white;
   border: 1px solid var(--line);
   border-radius: 22px;
@@ -205,11 +205,135 @@
   object-fit: cover;
 }
 
+.guideOffer {
+  min-height: 324px;
+  padding: clamp(20px, 3vw, 40px);
+  padding-top: clamp(64px, 6vw, 96px);
+}
+
+.guideOffer::before {
+  background: linear-gradient(0deg, #082622 0%, #082622f0 22%, #082622b8 78%, #08262221 100%);
+}
+
+.smallOffer {
+  margin-top: 20px;
+  background: #e6eee6;
+  padding: clamp(16px, 2vw, 24px);
+  border-radius: 16px;
+}
+
+.offerText > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.offerText > span > span {
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 3px 10px;
+  color: #71320e;
+  background: #ffe4c2;
+  margin-left: 4px;
+}
+
+.offerText h2 {
+  margin: 10px 0;
+  font: 520 clamp(31px, 3.4vw, 46px)/1.08 var(--font-display);
+  letter-spacing: -.04em;
+}
+
+.smallOffer .offerText h2 {
+  font-size: clamp(26px, 3vw, 34px);
+}
+
+.offerText p {
+  max-width: 55ch;
+  line-height: 1.45;
+}
+
+.offerText .facts {
+  color: inherit;
+  font-weight: 650;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+.buyRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 18px;
+}
+
+.buyRow strong {
+  font-size: 28px;
+  letter-spacing: -.04em;
+  line-height: 1.2;
+}
+
+.buyRow small {
+  font-size: 14px;
+  margin-left: 3px;
+}
+
+.buyRow a {
+  min-height: 50px;
+  text-align: center;
+}
+
+.trialRow .access {
+  background: white;
+  border: 1px solid var(--line);
+  padding: 20px clamp(18px, 2vw, 28px);
+  margin-top: 16px;
+  border-radius: 20px;
+}
+
+.trialRow h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.access svg {
+  flex-shrink: 0;
+}
+
+.access p {
+  font-size: 15px;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.access .trialLink {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 650;
+  min-height: 46px;
+  margin-top: 12px;
+  line-height: 1.3;
+  border-radius: 30px;
+  border: 1px solid #9db6aa;
+}
+
+.trialLink:hover {
+  background: #edf4ee;
+}
+
 .account {
   max-width: 720px;
 }
 
-.account ul {
+.account > ul {
   padding-block: 6px;
   margin-top: 16px;
 }
@@ -262,7 +386,7 @@
   .page {
     width: calc(100% - 32px);
   }
-  .cover > div > a, .access > a {
+  .buyRow a, .cover > div > a, .access > a {
     width: 100%;
     padding-inline: 12px;
   }
@@ -273,4 +397,34 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+}
+
+@media (max-width: 540px) {
+  .page h1 { margin-block: 4px 14px; }
+  .guideOffer::before { background: linear-gradient(0deg, #082622, #082622b8 88%, #08262248); }
+  .smallOffer { margin: 14px -6px 0; }
+  .offerText > span { font-size: 13px; }
+  .offerText > span > span { margin: 0; font-size: 11px; }
+  .guideOffer { padding: 46px 18px 18px; }
+  .guideOffer h2 { font-size: clamp(26px, 7.8vw, 33px); }
+  .guideOffer p { font-size: 15px; }
+  .offerText .facts { font-size: 13px; }
+  .buyRow { margin-top: 12px; gap: 10px; }
+  .trialRow .access { margin-top: 12px; padding: 16px; }
+  .access h2 { font-size: 17px; }
+}
+
+@media (max-width: 380px), (max-width: 540px) and (max-height: 700px) {
+  .guideOffer { padding: 32px 16px 16px; }
+  .offerText > span { gap: 5px; font-size: 12px; }
+  .offerText > span > span { padding-inline: 7px; }
+  .offerText h2 { margin: 8px 0; }
+  .smallOffer .offerText h2 { font-size: 23px; }
+  .guideOffer p { font-size: 14px; }
+  .offerText .facts { font-size: 13px; margin-top: 7px; }
+  .buyRow strong { font-size: 25px; }
+  .profile { padding: 14px; }
+  .identity { gap: 8px; }
+  .identity span { width: 38px; height: 38px; }
+  .identity p { font-size: 14px; }
 }

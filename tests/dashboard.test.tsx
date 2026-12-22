@@ -52,7 +52,16 @@ describe("private walking dashboard", () => {
     const account = render(AccountPage, locale);
     for (const page of [home, account]) {
       expect(page.match(/href="\/trial"/g)).toHaveLength(1);
-      expect(page).toContain('href="/pricing"');
+      const buy = { nl: "Gids kopen", en: "Buy the guide", de: "Stadtführer kaufen" }[locale];
+      // The separate, locked day planner also has /pricing as a fallback URL.
+      expect(page.match(new RegExp(`<a [^>]*href="/pricing"[^>]*>${buy}<`, "g"))).toHaveLength(1);
+      expect(page.indexOf(buy)).toBeLessThan(page.indexOf('href="/trial"'));
+      expect(page).toContain({ nl: "Binnenkort te koop", en: "Coming soon", de: "Bald erhältlich" }[locale]);
+      expect(page).toContain(locale === "en" ? "6.99" : "6,99");
+      expect(page).not.toMatch(/16[.,]99/);
+      expect(page).toContain('href="/leiden/schaapsvishandel"');
+      expect(page).toContain('href="/leiden/museums/naturalis#tickets"');
+      expect(page).toContain('href="/leiden/museums/museum-de-lakenhal#tickets"');
       expect(page).not.toMatch(/href="\/(plan|routes\/custom|my-routes|map|sample)"/);
     }
     expect(home).toContain({ nl: "13 haltes", en: "13 stops", de: "13 Stationen" }[locale]);
@@ -132,6 +141,8 @@ describe("private walking dashboard", () => {
       expect(page).toContain('href="/my-routes"');
       expect(page).toContain('href="/routes/custom"');
       expect(page).not.toContain('href="/trial"');
+      expect(page).not.toMatch(/Gids kopen|href="\/pricing"|6,99/);
+      expect(page).toContain('href="/leiden/schaapsvishandel"');
     }
   });
 

@@ -1,6 +1,6 @@
 export const LEIDEN_GUIDE = {
   id: "leiden-guide",
-  basePriceCents: 1699,
+  basePriceCents: 699,
   extraDevicePriceCents: 100,
 } as const;
 

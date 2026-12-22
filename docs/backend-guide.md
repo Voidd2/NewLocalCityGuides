@@ -110,4 +110,17 @@ Een historische aankomst in een eerder opgeslagen wandeling telt als gezien. 'We
 
 De formulieren op /nl/contact, /en/contact en /de/contact sturen naar `POST /api/contact`. De API controleert herkomst, lengte en de uurlimiet. Berichten staan alleen in de afgeschermde D1-database onder de binding CWS_AUTH_DB. Totdat de mailbox actief is, moet Haascom zelf de tabel contact_messages controleren. Het formulier verzendt geen e-mail en gebruikt geen nieuwsbriefinschrijving. Er bestaat geen publieke leesroute. De dagelijkse taak in worker.mjs verwijdert berichten vanaf 89 dagen oud bij de eerstvolgende uitvoering. Test het formulier lokaal met `node tests/contact-local.mjs 3123`.
 
+### Verzoeken om bericht bij verkoopstart
+
+Een proefgebruiker kan bij het gidsaanbod één bericht aanvragen voor de start van de verkoop binnen 12 weken. `/api/guide-interest` leest de eigen status met GET, registreert een uitdrukkelijk verzoek met POST en trekt dit in met DELETE. Per account is er hoogstens één contactverzoek met de sleutel `guide-interest:<account-id>`. Herhaald klikken verlengt de termijn niet. Na 84 dagen vervalt het verzoek. De gewone opruimtaak verwijdert verlopen gegevens. Er is geen koppeling aan de nieuwsbrief en er wordt geen e-mail verstuurd bij de aanvraag.
+
+Bij ingebruikname van de betaling verzorgt Haascom de eenmalige verzending. Selecteer vlak voor verzending alleen actuele verzoeken die nog bij een bestaand proefaccount en het actuele e-mailadres horen. Verwijder ieder afgehandeld verzoek na verzending. Houd de adressen privé.
+
+```sql
+SELECT c.id, c.email, c.locale, c.message
+FROM contact_messages AS c
+JOIN users AS u ON c.id = 'guide-interest:' || u.id AND c.email = u.email
+WHERE u.has_paid = 0 AND c.received_at > (unixepoch() - 84 * 86400) * 1000;
+```
+
 Bij installatie horen ook [contact.sql](../scripts/contact.sql) en [newsletter.sql](../scripts/newsletter.sql). Bewaar de bestaande sleutel voor de tijdelijke tellers en afmeldingen als Worker-geheim. De topconfiguratie in wrangler.jsonc zet routevoortgang en directe aanmelding aan voor het hoofddomein. De lokale en productiegegevens blijven gescheiden.

@@ -14,6 +14,7 @@ import { filmCopy } from "../location/film-copy";
 import { guideCopy } from "../location/guide-copy";
 import { TicketLink } from "../activiteiten/Tickets";
 import { Directions } from "../map/Directions";
+import { formatGuidePrice } from "../../lib/product";
 import { trialCopy } from "./copy";
 import { findTrialStop } from "./find-trial-stop";
 import { confirmTrialStop } from "./confirm-trial-stop";
@@ -130,7 +131,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
             <TicketLink id={saved.id} />
             <Directions place={saved} locale={locale} compact />
             <p className="my-4 leading-relaxed">{t.more}</p>
-            <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}<ArrowRight size={17} aria-hidden /></Link>
+            <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}{!hasPaid && " · " + formatGuidePrice(locale)}<ArrowRight size={17} aria-hidden /></Link>
           </> : <Choose resume={resume} data={data} locale={locale} onOpen={(id, alreadyChosen) => {
             saveDestination(window, owner, null);
             setResume(null);

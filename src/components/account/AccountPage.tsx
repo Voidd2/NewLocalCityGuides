@@ -12,6 +12,8 @@ import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { isLocationVideoPublished } from "@/data/video-status";
 import { AccountShell } from "./AccountShell";
 import { TrialSummary } from "./TrialSummary";
+import { GuideOffer } from "./GuideOffer";
+import { DaySuggestions } from "../dashboard/DaySuggestions";
 import { accountCopy } from "./copy";
 import styles from "./Account.module.css";
 
@@ -24,9 +26,7 @@ export function AccountPage() {
     ...(hasPaid ? [
       { href: "/my-routes", label: t("account.myRoutes"), icon: BookOpen },
       { href: "/routes/custom", label: t("account.buildRoute"), icon: Plus },
-    ] : [
-      { href: "/pricing", label: t("account.viewPackage"), icon: BookOpen },
-    ]),
+    ] : []),
     { href: "/contact", label: t("footer.contact"), icon: MessageCircle },
     { href: "/privacy/newsletter", label: copy.unsubscribe, icon: MailMinus },
     { href: "/privacy", label: t("account.privacyPolicy"), icon: ShieldCheck },
@@ -43,6 +43,7 @@ export function AccountPage() {
             <p><bdi>{user?.email}</bdi></p>
           </div>
         </div>
+        {!hasPaid && <GuideOffer compact />}
         {trial ? <TrialSummary compact /> : (
           <div className={styles.access}>
             <h2><CheckCircle size={19} aria-hidden /> {hasPaid ? t("account.packageActive") : copy.trial}</h2>
@@ -63,6 +64,7 @@ export function AccountPage() {
           </li>
         ))}
       </ul>
+      <DaySuggestions compact />
     </AccountShell>
   );
 }

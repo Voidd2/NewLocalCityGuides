@@ -7,43 +7,41 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
 import { memberDestination, type GuideFeature } from "../../lib/member-navigation";
+import { GuideInterest } from "./GuideInterest";
 import styles from "./MemberNavigation.module.css";
 
 const copy = {
   nl: {
     title: { map: "De interactieve kaart", plan: "Plan je eigen dag", routes: "Je wandelroute door Leiden", guide: "De volledige stadsgids" },
     access: "Voor deze functie heb je de volledige gids nodig. Je proefwandeling blijft beschikbaar.",
-    walk: "Kies waar je begint en wandel langs 13 hoogtepunten. Pauzeer wanneer je wilt.",
+    walk: "Start bij een van de 13 haltes en ontdek verhalen op 44 plekken in Leiden. Pauzeer wanneer je wilt.",
     films: "Bekijk alle 20 films en luister naar de verhalen bij de haltes.",
     map: "Volg de route op de kaart en vind onderweg speurvragen voor kinderen.",
     travel: "Al in je proefwandeling",
     transit: "Vergelijk lopen en de bus naar je museum. Bekijk actuele vertrektijden waar beschikbaar.",
     discounts: "Je krijgt korting bij deelnemende restaurants en musea en op geselecteerde evenementen.",
-    sales: "De volledige gids is nog niet te koop.",
     close: "Sluiten", trial: "Mijn proefwandeling", full: "Mijn films", back: "Terug naar dashboard",
   },
   en: {
     title: { map: "The interactive map", plan: "Plan your own day", routes: "Your walk through Leiden", guide: "The full city guide" },
     access: "This feature requires the full guide. You can keep using your trial walk.",
-    walk: "Pick your starting point and explore 13 highlights. Take a break whenever you like.",
+    walk: "Start at any of the 13 stops and discover stories at 44 places in Leiden. Pause whenever you like.",
     films: "Watch all 20 films and listen to the stories at each stop.",
     map: "Follow your route on the map and try the children’s challenges along the way.",
     travel: "Already in your trial",
     transit: "Compare walking and bus routes to your museum, with live departure times where available.",
     discounts: "Get discounts at participating restaurants and museums and on tickets to selected events.",
-    sales: "The full guide is not on sale yet.",
     close: "Close", trial: "My trial walk", full: "My films", back: "Back to dashboard",
   },
   de: {
     title: { map: "Die interaktive Karte", plan: "Plane deinen Tag", routes: "Dein Rundgang durch Leiden", guide: "Der komplette Stadtführer" },
     access: "Für diese Funktion brauchst du den Stadtführer. Dein Probespaziergang bleibt verfügbar.",
-    walk: "Starte, wo du möchtest, und entdecke 13 Höhepunkte. Leg jederzeit eine Pause ein.",
+    walk: "Starte an einer der 13 Stationen und entdecke Geschichten an 44 Orten in Leiden. Mach jederzeit eine Pause.",
     films: "Sieh dir alle 20 Filme an und höre die Geschichten an den Stationen.",
     map: "Folge der Route auf der Karte und löse unterwegs Rätsel mit den Kindern.",
     travel: "Schon im Probespaziergang",
     transit: "Vergleiche Fußweg und Bus zum Museum. Wenn verfügbar, siehst du die aktuellen Abfahrtszeiten.",
     discounts: "Du bekommst Rabatte in teilnehmenden Restaurants und Museen sowie auf Tickets für ausgewählte Veranstaltungen.",
-    sales: "Der Stadtführer ist noch nicht im Verkauf.",
     close: "Schließen", trial: "Mein Probespaziergang", full: "Meine Filme", back: "Zum Dashboard",
   },
 };
@@ -89,13 +87,14 @@ export function DashboardBack({ className = "" }: { className?: string }) {
 }
 
 function Benefits({ feature, close }: { feature: GuideFeature; close?: () => void }) {
-  const text = copy[useLocale() as Locale];
+  const locale = useLocale() as Locale;
+  const text = copy[locale];
   const Heading = close ? "h2" : "h1";
   return (
     <div className={styles.info}>
       <div className={styles.label}><LockKeyhole size={15} aria-hidden /> CityWalkStories · Leiden</div>
       <Heading id={close ? "guide-title" : undefined}>{text.title[feature]}</Heading>
-      <p>{text.access}</p>
+      {feature === "guide" ? <GuideInterest locale={locale} /> : <p>{text.access}</p>}
       <ul>
         <li><Route aria-hidden />{text.walk}</li>
         <li><Clapperboard aria-hidden />{text.films}</li>
@@ -105,8 +104,8 @@ function Benefits({ feature, close }: { feature: GuideFeature; close?: () => voi
       <div className={styles.travel}>
         <BusFront aria-hidden /><div><strong>{text.travel}</strong><p>{text.transit}</p></div>
       </div>
-      <p className={styles.note}><strong>{text.sales}</strong></p>
-      <Link href="/trial" onClick={close} className="walk-button w-full">{text.trial} <ArrowRight size={17} aria-hidden /></Link>
+      {feature !== "guide" && <GuideInterest locale={locale} />}
+      <Link href="/trial" onClick={close} className="walk-text-link w-full">{text.trial} <ArrowRight size={17} aria-hidden /></Link>
       <Link href="/dashboard" onClick={close} className="walk-text-link w-full justify-center">{text.back}</Link>
     </div>
   );

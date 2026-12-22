@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, Map as MapIcon, MapPin, Route } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { Link } from "@/i18n/navigation";
+import { formatGuidePrice } from "../../lib/product";
 
 const views = [
   { src: "avond", label: "Turfmarkt", position: "center 53%" },
@@ -52,7 +53,7 @@ export function HeroSection() {
             </Link>
             <Link href={hasPaid ? "/map" : "/pricing"} className="walk-button outline-button">
               {hasPaid && <MapIcon size={19} />}
-              {hasPaid ? t("home.openMap") : t("guideGate.see")}
+              {hasPaid ? t("home.openMap") : t("guideGate.see") + " · " + formatGuidePrice(locale)}
             </Link>
           </div>
           <Link className="hero-sample" href="/#how">

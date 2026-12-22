@@ -103,7 +103,7 @@ export function TrialInfo({ status, compact }: { status: TrialStatus; compact: b
         {saved && compact ? `${copy.saved} · ${saved}` : saved ?? pending ?? copy.trial}
       </h2>
       <p>{description}</p>
-      <Link className="walk-button" href="/trial">
+      <Link className={compact ? styles.trialLink : "walk-button"} href="/trial">
         {pending ? <MapPin size={17} aria-hidden /> : <Play size={16} fill="currentColor" aria-hidden />}
         {saved ? copy.replay(saved) : pending ? copy.continue : copy.open}
       </Link>

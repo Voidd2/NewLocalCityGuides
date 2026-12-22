@@ -18,7 +18,8 @@ import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { isLocationVideoPublished } from "@/data/video-status";
 import { guideCopy } from "@/components/location/guide-copy";
 import { plannerCopy } from "../planner/copy";
-import { WalkPreview } from "../routes/WalkPreview";
+import { GuideOffer } from "../account/GuideOffer";
+import { DaySuggestions } from "./DaySuggestions";
 import { AccountShell } from "../account/AccountShell";
 import { TrialSummary } from "../account/TrialSummary";
 import { accountCopy } from "../account/copy";
@@ -29,37 +30,34 @@ function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk
   const locale = useLocale() as Locale;
   const copy = accountCopy[locale];
   const planner = plannerCopy[locale];
-  const trial = !hasPaid && isLocationVideoPublished("WELCOME");
   const href = walk ? resumeWalkHref : active ? `/my-routes/${encodeURIComponent(active.id)}` : hasPaid ? "/plan" : "/sample";
 
   return (
     <section className={styles.cover}>
       <Image src="/images/leiden/koornbrug.webp" fill alt="" sizes="(min-width: 900px) 55vw, 95vw" loading="eager" />
-      {trial ? <TrialSummary /> : (
-        <div>
-          <span><MapPin size={16} aria-hidden /> {walk || active ? t("dashboard.activeRoute") : "Leiden"}</span>
-          <h2>{active ? <bdi>{active.name}</bdi> : hasPaid ? planner.title : copy.trial}</h2>
-          {walk ? (
-            <div className={styles.progress}>
-              <p>{walk.step === walk.ids.length
-                ? planner.returnLeg
-                : `${planner.step} ${walk.step + 1} / ${walk.ids.length}`}
-                {walk.family && ` · ★ ${walk.stars?.length ?? 0}`}
-              </p>
-              <progress aria-label={planner.step} value={walk.step + 1} max={walk.ids.length + Number(walk.loop)} />
-            </div>
-          ) : active ? (
-            <div className={styles.progress}>
-              <p>{getVisitedCount(active)} / {active.locationIds.length} {t("dashboard.stopsVisited")}</p>
-              <progress aria-label={t("dashboard.stopsVisited")} value={getVisitedCount(active)} max={active.locationIds.length} />
-            </div>
-          ) : <p>{hasPaid ? planner.intro : t("sample.description")}</p>}
-          <Link className="walk-button" href={href}>
-            {walk || active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
-            <ArrowRight size={18} aria-hidden />
-          </Link>
-        </div>
-      )}
+      <div>
+        <span><MapPin size={16} aria-hidden /> {walk || active ? t("dashboard.activeRoute") : "Leiden"}</span>
+        <h2>{active ? <bdi>{active.name}</bdi> : hasPaid ? planner.title : copy.trial}</h2>
+        {walk ? (
+          <div className={styles.progress}>
+            <p>{walk.step === walk.ids.length
+              ? planner.returnLeg
+              : `${planner.step} ${walk.step + 1} / ${walk.ids.length}`}
+              {walk.family && ` · ★ ${walk.stars?.length ?? 0}`}
+            </p>
+            <progress aria-label={planner.step} value={walk.step + 1} max={walk.ids.length + Number(walk.loop)} />
+          </div>
+        ) : active ? (
+          <div className={styles.progress}>
+            <p>{getVisitedCount(active)} / {active.locationIds.length} {t("dashboard.stopsVisited")}</p>
+            <progress aria-label={t("dashboard.stopsVisited")} value={getVisitedCount(active)} max={active.locationIds.length} />
+          </div>
+        ) : <p>{hasPaid ? planner.intro : t("sample.description")}</p>}
+        <Link className="walk-button" href={href}>
+          {walk || active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
+          <ArrowRight size={18} aria-hidden />
+        </Link>
+      </div>
     </section>
   );
 }
@@ -135,20 +133,24 @@ export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
 
   return (
     <AccountShell dashboard>
-      {recent}
       <div className={styles.grid}>
         <div>
-          {hasPaid ? <MyWalk /> : <WalkCover hasPaid={false} />}
+          {hasPaid ? <MyWalk /> : <>
+            <GuideOffer />
+            {isLocationVideoPublished("WELCOME") ? <div className={styles.trialRow}><TrialSummary compact /></div> : <WalkCover hasPaid={false} />}
+          </>}
           {hasPaid && <FilmLibraryLink />}
         </div>
         <DayTips />
       </div>
-      {hasPaid ? (
+      {recent}
+      {hasPaid && (
         <>
           <div className={styles.sectionHead}><h2>{t("dashboard.yourRoutes")}</h2></div>
           <RouteCards />
         </>
-      ) : <WalkPreview />}
+      )}
+      <DaySuggestions />
       <Link href="/ontdek" className="walk-text-link mt-6">{t("dashboard.discoverLeiden")} <ArrowRight size={18} aria-hidden /></Link>
     </AccountShell>
   );

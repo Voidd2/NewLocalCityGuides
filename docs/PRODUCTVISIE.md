@@ -28,7 +28,7 @@ Kies voor een verwijzing de pagina die bij de lezers past, bijvoorbeeld [Leiden 
 | Ingelogd met een gratis account | Op `/trial` de welkomstfilm en, na bevestiging, de film van één gekozen halte. Inclusief de bijbehorende audiogidsen en ondertitels. |
 | Ingelogd met gidsrechten | De hele wandeling, planner, interactieve kaart, fotolocaties, speuropdrachten, overige verhalen en alle vrijgegeven films en audiogidsen. |
 
-De volledige route, de kaart en de gidsverhalen bij de Vismarkt en de Koornbrug vereisen gidsrechten. Bij de volledige wandeling kies je zelf waar je begint. De huidige proefprijs is € 16,99 per persoon. De verkoop staat uit. Vergelijk prijs per persoon en per gezelschap in echte gebruikstests.
+De volledige route, de kaart en de gidsverhalen bij de Vismarkt en de Koornbrug vereisen gidsrechten. Bij de volledige wandeling kies je zelf waar je begint. De introductieprijs is € 6,99 per persoon. Lucas koppelt later de betaling. Tot die tijd staat de verkoop uit. Toon het aanbod vóór de proeffilm op het dashboard en in Mijn account. Een eenmalig verzoek om bericht bij de verkoopstart staat los van de nieuwsbrief.
 
 ## Na het inloggen
 
