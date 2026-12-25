@@ -3,7 +3,8 @@ import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { blogPosts } from "@/data/seo-content";
-import { asLocale, createDynamicMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { asLocale, createDynamicMetadata, localizedUrl, SITE_URL } from "@/lib/seo";
 
 const copy = {
   nl: { title: "Leiden blog: routes, tips en lokale verhalen", description: "Praktische artikelen over Leiden, stadswandelingen, marktdagen, musea en lokale plekken.", eyebrow: "Plan je bezoek", intro: "Lokale kennis en praktische routes voor een dag, weekend of spontane wandeling door Leiden.", read: "Lees artikel", min: "minuten lezen" },
@@ -22,8 +23,28 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
   const locale = asLocale(value);
   setRequestLocale(locale);
   const t = copy[locale];
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: t.title,
+    itemListElement: blogPosts.map((post, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "BlogPosting",
+        headline: post.title[locale],
+        description: post.description[locale],
+        image: `${SITE_URL}${post.image}`,
+        datePublished: post.publishedAt,
+        dateModified: post.updatedAt,
+        url: localizedUrl(locale, `/blog/${post.slug}`),
+      },
+    })),
+  };
+
   return (
     <>
+      <JsonLd data={structuredData} />
       <section className="relative isolate overflow-hidden bg-navy-900 px-4 py-16 text-white md:py-24">
         <Image src="/images/locations/10022-koornbrug-leiden.jpg" alt="Koornbrug, Leiden" fill priority sizes="100vw" className="-z-20 object-cover" /><div className="absolute inset-0 -z-10 bg-navy-900/85" />
         <div className="mx-auto max-w-7xl animate-fade-in-up">

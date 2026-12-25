@@ -137,7 +137,7 @@ export function Header() {
       <div id="site-menu" inert={!menuOpen} className={`fixed inset-0 z-40 transition-all duration-500 ${
         menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}>
-        <div className="absolute inset-0 bg-navy-900/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+        <button type="button" aria-label={t("nav.closeMenu")} className="absolute inset-0 bg-navy-900/60 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
         <div className={`absolute top-16 left-0 right-0 max-h-[calc(100vh-4rem)] overflow-y-auto transition-all duration-500 ${
           menuOpen ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
         }`}>

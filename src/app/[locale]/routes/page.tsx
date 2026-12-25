@@ -29,7 +29,7 @@ export default async function RoutesPage({
         name: route.title,
         description: route.description,
         touristType: route.type === "walking" ? "Walking tour" : "Cycling tour",
-        url: localizedUrl(safeLocale, "/routes"),
+        url: localizedUrl(safeLocale, `/routes/${route.slug}`),
       },
     })),
   };
