@@ -218,7 +218,30 @@
     "websiteLabel": "Website",
     "addressLabel": "Adresse",
     "durationLabel": "Besuchsdauer",
-    "priceRangeLabel": "Preisklasse"
+    "priceRangeLabel": "Preisklasse",
+    "heroTag": "Kostenloser Stadtführer · 49 Orte",
+    "heroCta": "Kompletten Guide ansehen",
+    "heroNote": "Routen mit GPS, Audio und verborgenen Geschichten",
+    "guideTag": "Mehr als eine Ortsliste",
+    "guideTitle": "Entdecke Leiden mit dem kompletten Guide",
+    "guideText": "Drei kuratierte Routen, Navigation von Stopp zu Stopp und Geschichten, die du auf der Straße nicht siehst.",
+    "guideCta": "Guide und Preis ansehen",
+    "guideMeta": "Einmalig · direkt auf deinem Telefon",
+    "searchLabel": "Ort in Leiden suchen",
+    "searchPlaceholder": "Orte, Viertel oder Interessen suchen",
+    "mapButton": "Karte",
+    "sortLabel": "Sortieren",
+    "sortRecommended": "Empfohlen",
+    "clearFilters": "Filter zurücksetzen",
+    "routeSectionTitle": "Entdecke die Stadt mit einer Geschichte",
+    "routeSectionText": "Sieh dir die öffentlichen Routenvorschauen an. Die vollständigen Geschichten und die geführte Route gehören zum Stadtguide.",
+    "walkingRoute": "Spaziergang",
+    "cyclingRoute": "Radtour",
+    "viewRoutePreview": "Routenvorschau ansehen",
+    "guidePrice": "Guide-Preis",
+    "partnerActivities": "Buchbare Partneraktivitäten",
+    "partnerDisclosure": "Einige Links führen zu Partnern. Bei einer Buchung können wir eine Vergütung erhalten.",
+    "viewWithProvider": "Beim Anbieter ansehen"
   },
   "routes": {
     "title": "Routen",
@@ -573,7 +596,17 @@
     "viewPricing": "Preise ansehen",
     "logout": "Abmelden",
     "visited": "besucht",
-    "stops": "Stops"
+    "stops": "Stops",
+    "readMore": "Mehr erfahren",
+    "moreInfo": "Mehr Informationen",
+    "home": "Startseite",
+    "openNow": "Jetzt geöffnet",
+    "netherlands": "Niederlande",
+    "faq": "Häufige Fragen",
+    "readNext": "Auch lesen",
+    "allPlaces": "Alle Orte",
+    "thingsToDo": "Aktivitäten",
+    "moreAboutLeiden": "Mehr über Leiden"
   },
   "myRoutes": {
     "title": "Meine Routen",
@@ -766,7 +799,8 @@
     "gpsUnavailable": "Dein Standort konnte nicht bestimmt werden. Die bestehende Reihenfolge bleibt verfugbar.",
     "routeOptimized": "Die verbleibenden Stationen wurden ab deiner aktuellen Position neu geordnet.",
     "nextStop": "Nachste Station",
-    "distanceAway": "ungefahr {distance} Meter"
+    "distanceAway": "ungefahr {distance} Meter",
+    "timedMarketOpen": "Zeitabhängiger Marktstopp · jetzt geöffnet"
   },
   "activities": {
     "title": "Aktivitaten in Leiden",
@@ -949,6 +983,35 @@
     "allPlaces": "Alle Orte",
     "thingsToDo": "Aktivitäten in Leiden",
     "leidenTours": "Stadtrundgänge durch Leiden",
-    "localStories": "Lokale Geschichten und Tipps"
+    "localStories": "Lokale Geschichten und Tipps",
+    "viewGuidePrice": "Guide-Preis ansehen"
+  },
+  "leidenPage": {
+    "planFree": "Kostenlos planen, dann mehr erleben",
+    "planFreeText": "Reiseführer, Artikel und Routenübersichten sind frei lesbar. Das Leiden-Paket schaltet vollständige Geschichten, Audio, Video, GPS-Navigation und gespeicherten Fortschritt frei.",
+    "viewPackage": "Leiden-Paket ansehen"
+  },
+  "schaapsvis": {
+    "familySince": "Familienbetrieb seit 1938",
+    "moreAbout": "Mehr über den Familienbetrieb",
+    "moreAboutText": "Auf der offiziellen Website findest du das aktuelle Angebot, Neuigkeiten und Kontaktdaten von Schaapsvishandel.",
+    "visitWebsite": "Schaapsvishandel.nl besuchen",
+    "fishShop": "Das Fischgeschäft",
+    "wednesday": "Mittwoch",
+    "saturday": "Samstag",
+    "marketRouteTitle": "Marktroute entdecken",
+    "marketRouteText": "Mittwochs und samstags wählt die Route den passenden Marktstand. An anderen Tagen wird das Geschäft empfohlen.",
+    "marketRouteCta": "Markt & Handwerk ansehen",
+    "disclaimer": "Markttage, Standorte und Öffnungszeiten können sich rund um Feiertage oder Veranstaltungen ändern. Prüfe vor der Abfahrt die aktuellen Informationen."
+  },
+  "blog": {
+    "schaapsvisLocationsText": "Sieh dir Geschäft und Marktstandorte zusammen an – mit dem passenden Ort für Mittwoch, Samstag und die übrigen Tage.",
+    "schaapsvisLocationsCta": "Standorte und Besuchsinformationen",
+    "schaapsvisWebsite": "Offizielle Website von Schaapsvishandel",
+    "allArticles": "Alle Artikel",
+    "minuteRead": "Minuten Lesezeit",
+    "updated": "Aktualisiert",
+    "faq": "Häufig gestellte Fragen",
+    "checkSources": "Aktuelle Informationen prüfen"
   }
 }

@@ -698,7 +698,7 @@ export function SavedRouteWalker() {
 
           {conditionalStops.map((stop) => (
             <div key={stop.id} className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700">{locale === "nl" ? "Tijdelijke marktstop · nu geopend" : locale === "de" ? "Zeitabhängiger Marktstopp · jetzt geöffnet" : "Timed market stop · open now"}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700">{t("timedMarketOpen")}</p>
               <p className="mt-1 font-bold text-navy-800">{stop.name}</p>
               <p className="mt-1 text-xs leading-5 text-gray-600">{stop.description}</p>
             </div>

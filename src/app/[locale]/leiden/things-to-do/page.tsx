@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -19,6 +19,7 @@ export default async function ThingsToDoPage({ params }: { params: Promise<{ loc
   const { locale: value } = await params;
   const locale = asLocale(value);
   setRequestLocale(locale);
+  const tCommon = await getTranslations({ locale, namespace: "common" });
   const list = thingsToDo.ideas.map((idea, index) => ({ "@type": "ListItem", position: index + 1, name: idea.title[locale], url: localizedUrl(locale, idea.href) }));
 
   return (
@@ -38,7 +39,7 @@ export default async function ThingsToDoPage({ params }: { params: Promise<{ loc
               <p className="text-xs font-extrabold text-orange-500">0{index + 1}</p>
               <h2 className="mt-2 text-2xl font-extrabold text-navy-800">{idea.title[locale]}</h2>
               <p className="mt-3 leading-7 text-slate-600">{idea.text[locale]}</p>
-              <Link href={idea.href} className="mt-5 inline-flex text-sm font-bold text-orange-600 hover:text-orange-700">{locale === "nl" ? "Meer informatie" : locale === "de" ? "Mehr Informationen" : "More information"} →</Link>
+              <Link href={idea.href} className="mt-5 inline-flex text-sm font-bold text-orange-600 hover:text-orange-700">{tCommon("moreInfo")} →</Link>
             </section>
           ))}
         </div>

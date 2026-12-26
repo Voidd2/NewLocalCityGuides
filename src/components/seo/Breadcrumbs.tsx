@@ -2,11 +2,13 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { localizedUrl } from "@/lib/seo";
+import { useTranslations } from "next-intl";
 
 export type BreadcrumbItem = { label: string; href?: string };
 
 export function Breadcrumbs({ items, locale, className = "" }: { items: BreadcrumbItem[]; locale: Locale; className?: string }) {
-  const home = locale === "nl" ? "Home" : locale === "de" ? "Startseite" : "Home";
+  const tCommon = useTranslations("common");
+  const home = tCommon("home");
   const allItems = [{ label: home, href: "/" }, ...items];
 
   return (

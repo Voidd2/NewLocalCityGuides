@@ -218,7 +218,30 @@
     "websiteLabel": "Website",
     "addressLabel": "Address",
     "durationLabel": "Visit duration",
-    "priceRangeLabel": "Price range"
+    "priceRangeLabel": "Price range",
+    "heroTag": "Free city guide · 49 places",
+    "heroCta": "Explore the complete guide",
+    "heroNote": "Routes with GPS, audio and hidden stories",
+    "guideTag": "More than a list of places",
+    "guideTitle": "Step into Leiden with the complete guide",
+    "guideText": "Get three curated routes, turn-by-turn navigation and stories you will not see from the street.",
+    "guideCta": "View guide and price",
+    "guideMeta": "One-time purchase · on your phone instantly",
+    "searchLabel": "Search places in Leiden",
+    "searchPlaceholder": "Search places, neighbourhoods or interests",
+    "mapButton": "Map",
+    "sortLabel": "Sort",
+    "sortRecommended": "Recommended",
+    "clearFilters": "Clear filters",
+    "routeSectionTitle": "Take the story with you",
+    "routeSectionText": "Explore public route previews. Complete stories and guided route details are part of the city guide.",
+    "walkingRoute": "Walking route",
+    "cyclingRoute": "Cycling route",
+    "viewRoutePreview": "View route preview",
+    "guidePrice": "Guide price",
+    "partnerActivities": "Bookable partner activities",
+    "partnerDisclosure": "Some links lead to partners. We may receive a commission when you book through them.",
+    "viewWithProvider": "View with provider"
   },
   "routes": {
     "title": "Routes",
@@ -573,7 +596,17 @@
     "viewPricing": "View pricing",
     "logout": "Log out",
     "visited": "visited",
-    "stops": "stops"
+    "stops": "stops",
+    "readMore": "Read more",
+    "moreInfo": "More information",
+    "home": "Home",
+    "openNow": "Open now",
+    "netherlands": "Netherlands",
+    "faq": "Frequently asked questions",
+    "readNext": "Read next",
+    "allPlaces": "All places",
+    "thingsToDo": "Things to do",
+    "moreAboutLeiden": "More about Leiden"
   },
   "myRoutes": {
     "title": "My routes",
@@ -766,7 +799,8 @@
     "gpsUnavailable": "Your location could not be determined. The existing route order remains available.",
     "routeOptimized": "The remaining stops have been reordered from your current position.",
     "nextStop": "Next stop",
-    "distanceAway": "about {distance} metres"
+    "distanceAway": "about {distance} metres",
+    "timedMarketOpen": "Timed market stop · open now"
   },
   "activities": {
     "title": "Activities in Leiden",
@@ -949,6 +983,35 @@
     "allPlaces": "All places",
     "thingsToDo": "Things to do in Leiden",
     "leidenTours": "Walking tours in Leiden",
-    "localStories": "Local stories and tips"
+    "localStories": "Local stories and tips",
+    "viewGuidePrice": "View guide price"
+  },
+  "leidenPage": {
+    "planFree": "Plan for free, then unlock more",
+    "planFreeText": "The city guide, articles and route overviews are free to read. The Leiden package unlocks full stories, audio, video, GPS guidance and saved progress.",
+    "viewPackage": "View the Leiden package"
+  },
+  "schaapsvis": {
+    "familySince": "Family business since 1938",
+    "moreAbout": "More about the family business",
+    "moreAboutText": "Visit the official website for the current selection, news and contact details for Schaapsvishandel.",
+    "visitWebsite": "Visit Schaapsvishandel.nl",
+    "fishShop": "The fish shop",
+    "wednesday": "Wednesday",
+    "saturday": "Saturday",
+    "marketRouteTitle": "Walk the market route",
+    "marketRouteText": "On Wednesday and Saturday the route selects the appropriate market stall. On other days it recommends the shop.",
+    "marketRouteCta": "View Market & Craft",
+    "disclaimer": "Market days, stall locations and opening hours may change around public holidays or events. Check current information before travelling."
+  },
+  "blog": {
+    "schaapsvisLocationsText": "See the shop and market locations together, including the right place for Wednesday, Saturday and all other days.",
+    "schaapsvisLocationsCta": "View locations and visitor information",
+    "schaapsvisWebsite": "Official Schaapsvishandel website",
+    "allArticles": "All articles",
+    "minuteRead": "minute read",
+    "updated": "Updated",
+    "faq": "Frequently asked questions",
+    "checkSources": "Check current information"
   }
 }

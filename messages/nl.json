@@ -218,7 +218,30 @@
     "websiteLabel": "Website",
     "addressLabel": "Adres",
     "durationLabel": "Bezoekduur",
-    "priceRangeLabel": "Prijsklasse"
+    "priceRangeLabel": "Prijsklasse",
+    "heroTag": "Gratis stadsgids · 49 plekken",
+    "heroCta": "Bekijk de complete gids",
+    "heroNote": "Routes met GPS, audio en verborgen verhalen",
+    "guideTag": "Meer dan een lijst met plekken",
+    "guideTitle": "Wandel Leiden binnen met de complete gids",
+    "guideText": "Krijg drie samengestelde routes, navigatie van stop naar stop en de verhalen die je op straat niet ziet.",
+    "guideCta": "Bekijk gids en prijs",
+    "guideMeta": "Eenmalig · direct op je telefoon",
+    "searchLabel": "Zoek een plek in Leiden",
+    "searchPlaceholder": "Zoek plekken, buurten of interesses",
+    "mapButton": "Kaart",
+    "sortLabel": "Sorteer",
+    "sortRecommended": "Aanbevolen",
+    "clearFilters": "Wis filters",
+    "routeSectionTitle": "Wandel verder met een verhaal",
+    "routeSectionText": "Bekijk de openbare routevoorbeelden. De volledige begeleide verhalen en routevolgorde zijn onderdeel van de stadsgids.",
+    "walkingRoute": "Wandeling",
+    "cyclingRoute": "Fietsroute",
+    "viewRoutePreview": "Bekijk routevoorbeeld",
+    "guidePrice": "Gidsprijs",
+    "partnerActivities": "Boekbare activiteiten van partners",
+    "partnerDisclosure": "Sommige links verwijzen naar partners. Bij een boeking kunnen wij een vergoeding ontvangen.",
+    "viewWithProvider": "Bekijk bij de aanbieder"
   },
   "routes": {
     "title": "Routes",
@@ -573,7 +596,17 @@
     "viewPricing": "Bekijk prijzen",
     "logout": "Uitloggen",
     "visited": "bezocht",
-    "stops": "stops"
+    "stops": "stops",
+    "readMore": "Lees verder",
+    "moreInfo": "Meer informatie",
+    "home": "Home",
+    "openNow": "Nu geopend",
+    "netherlands": "Nederland",
+    "faq": "Veelgestelde vragen",
+    "readNext": "Lees ook",
+    "allPlaces": "Alle plekken",
+    "thingsToDo": "Wat te doen",
+    "moreAboutLeiden": "Meer over Leiden"
   },
   "myRoutes": {
     "title": "Mijn routes",
@@ -766,7 +799,8 @@
     "gpsUnavailable": "Je locatie kon niet worden bepaald. De route blijft in de bestaande volgorde beschikbaar.",
     "routeOptimized": "De resterende stops zijn opnieuw gerangschikt vanaf je huidige positie.",
     "nextStop": "Volgende stop",
-    "distanceAway": "ongeveer {distance} meter"
+    "distanceAway": "ongeveer {distance} meter",
+    "timedMarketOpen": "Tijdelijke marktstop · nu geopend"
   },
   "activities": {
     "title": "Activiteiten in Leiden",
@@ -949,6 +983,35 @@
     "allPlaces": "Alle plekken",
     "thingsToDo": "Wat te doen in Leiden",
     "leidenTours": "Wandelroutes door Leiden",
-    "localStories": "Lokale verhalen en tips"
+    "localStories": "Lokale verhalen en tips",
+    "viewGuidePrice": "Bekijk de gidsprijs"
+  },
+  "leidenPage": {
+    "planFree": "Gratis oriënteren, daarna verder beleven",
+    "planFreeText": "De stadsgids, artikelen en route-overzichten zijn vrij te lezen. Het Leiden-pakket ontgrendelt de volledige verhalen, audio, video, GPS-routebegeleiding en opgeslagen voortgang.",
+    "viewPackage": "Bekijk het Leiden-pakket"
+  },
+  "schaapsvis": {
+    "familySince": "Familiebedrijf sinds 1938",
+    "moreAbout": "Meer over de familiezaak",
+    "moreAboutText": "Bekijk de officiële website voor het actuele aanbod, nieuws en contact met Schaapsvishandel.",
+    "visitWebsite": "Bezoek Schaapsvishandel.nl",
+    "fishShop": "De viswinkel",
+    "wednesday": "Woensdag",
+    "saturday": "Zaterdag",
+    "marketRouteTitle": "Loop de marktroute",
+    "marketRouteText": "De route kiest op woensdag en zaterdag de juiste marktkraam. Op andere dagen wordt de winkel aanbevolen.",
+    "marketRouteCta": "Bekijk Markt & Ambacht",
+    "disclaimer": "Marktdagen, standplaatsen en openingstijden kunnen rond feestdagen of evenementen wijzigen. Controleer actuele informatie voordat je vertrekt."
+  },
+  "blog": {
+    "schaapsvisLocationsText": "Bekijk de winkel- en marktlocaties bij elkaar, inclusief de juiste plek voor woensdag, zaterdag en de overige dagen.",
+    "schaapsvisLocationsCta": "Bekijk locaties en bezoekinformatie",
+    "schaapsvisWebsite": "Officiële website Schaapsvishandel",
+    "allArticles": "Alle artikelen",
+    "minuteRead": "minuten lezen",
+    "updated": "Bijgewerkt",
+    "faq": "Veelgestelde vragen",
+    "checkSources": "Controleer actuele informatie"
   }
 }

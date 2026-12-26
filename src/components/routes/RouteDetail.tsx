@@ -524,7 +524,7 @@ export function RouteDetail({ route: baseRoute }: { route: RouteData }) {
               {conditionalStops.map((stop) => (
                 <div key={stop.id} className="mb-5 rounded-2xl border-2 border-blue-200 bg-blue-50 p-4">
                   <div className="mb-2 flex items-center gap-2">
-                    <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">{locale === "nl" ? "Nu geopend" : locale === "de" ? "Jetzt geöffnet" : "Open now"}</span>
+                    <span className="rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white">{tCommon("openNow")}</span>
                     <span className="text-xs font-semibold text-blue-700">08:00–17:00</span>
                   </div>
                   <h3 className="font-bold text-navy-800">{stop.name}</h3>

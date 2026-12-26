@@ -2,8 +2,10 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { getBlogPlaces } from "@/data/blog-places";
 import type { Locale } from "@/i18n/config";
+import { useTranslations } from "next-intl";
 
 export function BlogPlaces({ slug, locale }: { slug: string; locale: Locale }) {
+  const tCommon = useTranslations("common");
   const places = getBlogPlaces(slug);
   if (!places.length) return null;
   const labels = {
@@ -18,7 +20,7 @@ export function BlogPlaces({ slug, locale }: { slug: string; locale: Locale }) {
       {places.map(place => <figure key={place.id} className="overflow-hidden rounded-2xl border border-warm-200 bg-white">
         <div className="relative aspect-[4/3]"><Image src={place.image} alt={place.name + ", Leiden"} fill sizes="(min-width: 640px) 360px, 100vw" className="object-cover" /></div>
         <figcaption className="p-5">
-          <p className="text-xs font-semibold uppercase tracking-widest text-orange-700">Leiden · {locale === "nl" ? "Nederland" : locale === "de" ? "Niederlande" : "Netherlands"}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-orange-700">Leiden · {tCommon("netherlands")}</p>
           <h3 className="mt-2 text-lg font-bold text-navy-800">{place.name}</h3>
           <p className="mt-1 text-xs tabular-nums text-gray-500">{place.coords.lat.toFixed(4)}° N · {place.coords.lng.toFixed(4)}° E</p>
           <Link href={place.href} className="mt-4 block text-sm font-semibold text-navy-800 underline underline-offset-4">{labels.detail} →</Link>

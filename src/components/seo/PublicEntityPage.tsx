@@ -96,7 +96,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
 
         {burchtCopy && <section className="grid gap-6 overflow-hidden rounded-3xl border border-orange-200 bg-[#FAF8F4] p-6 md:grid-cols-[1.1fr_0.9fr] md:p-9">
           <div><p className="text-xs font-bold uppercase tracking-widest text-orange-700">{burchtCopy.eyebrow}</p><h2 className="mt-3 text-3xl font-bold text-navy-800">{burchtCopy.title}</h2><p className="mt-4 max-w-xl leading-7 text-gray-700">{burchtCopy.text}</p></div>
-          <div className="rounded-2xl bg-navy-900 p-6 text-white"><span className="text-xs font-bold uppercase tracking-wide text-orange-300">CityWalkStories · Leiden</span><p className="mt-3 text-2xl font-bold">{formatGuidePrice(locale)}</p><p className="mt-3 text-sm leading-6 text-white/75">{burchtCopy.locked}</p><Link href="/pricing" className="cws-primary mt-6 inline-flex">{locale === "nl" ? "Bekijk de gidsprijs" : locale === "de" ? "Guide-Preis ansehen" : "View guide price"} <span aria-hidden="true">→</span></Link></div>
+          <div className="rounded-2xl bg-navy-900 p-6 text-white"><span className="text-xs font-bold uppercase tracking-wide text-orange-300">CityWalkStories · Leiden</span><p className="mt-3 text-2xl font-bold">{formatGuidePrice(locale)}</p><p className="mt-3 text-sm leading-6 text-white/75">{burchtCopy.locked}</p><Link href="/pricing" className="cws-primary mt-6 inline-flex">{t("viewGuidePrice")} <span aria-hidden="true">→</span></Link></div>
         </section>}
 
         <EntityMemberPanel premiumHref={entity.premiumHref} videoPlanned={false} />

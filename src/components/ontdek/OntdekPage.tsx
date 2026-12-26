@@ -151,16 +151,6 @@ export function OntdekPage() {
   const [activeCategory, setActiveCategory] = useState<SpotCategory | "alle">("alle");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortOrder, setSortOrder] = useState<"editorial" | "name">("editorial");
-  const copy = locale === "nl" ? {
-    heroTag: "Gratis stadsgids · 49 plekken", heroCta: "Bekijk de complete gids", heroNote: "Routes met GPS, audio en verborgen verhalen",
-    guideTag: "Meer dan een lijst met plekken", guideTitle: "Wandel Leiden binnen met de complete gids", guideText: "Krijg drie samengestelde routes, navigatie van stop naar stop en de verhalen die je op straat niet ziet.", guideCta: "Bekijk gids en prijs", guideMeta: "Eenmalig · direct op je telefoon",
-  } : locale === "de" ? {
-    heroTag: "Kostenloser Stadtführer · 49 Orte", heroCta: "Kompletten Guide ansehen", heroNote: "Routen mit GPS, Audio und verborgenen Geschichten",
-    guideTag: "Mehr als eine Ortsliste", guideTitle: "Entdecke Leiden mit dem kompletten Guide", guideText: "Drei kuratierte Routen, Navigation von Stopp zu Stopp und Geschichten, die du auf der Straße nicht siehst.", guideCta: "Guide und Preis ansehen", guideMeta: "Einmalig · direkt auf deinem Telefon",
-  } : {
-    heroTag: "Free city guide · 49 places", heroCta: "Explore the complete guide", heroNote: "Routes with GPS, audio and hidden stories",
-    guideTag: "More than a list of places", guideTitle: "Step into Leiden with the complete guide", guideText: "Get three curated routes, turn-by-turn navigation and stories you will not see from the street.", guideCta: "View guide and price", guideMeta: "One-time purchase · on your phone instantly",
-  };
 
   useEffect(() => {
     const syncFilters = () => {
@@ -218,18 +208,18 @@ export function OntdekPage() {
         <Image src="/images/heroes/10008-leiden-canal-panorama.jpg" alt={tHome("heroImageAlt")} fill priority sizes="100vw" className="object-cover" />
         <div className="relative flex min-h-[500px] items-center bg-gradient-to-r from-navy-950/95 via-navy-900/80 to-navy-900/45 text-white px-5 py-14 md:min-h-[580px] md:py-24">
           <div className="max-w-7xl mx-auto">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">{copy.heroTag}</p>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">{t("heroTag")}</p>
             <h1 className="mt-3 max-w-3xl text-4xl md:text-6xl font-bold leading-tight">{t("title")}</h1>
             <p className="mt-4 max-w-2xl text-base leading-7 text-white/80 md:text-lg">{t("subtitle")}</p>
             <div className="mt-8 flex max-w-2xl items-center rounded-2xl border border-white/30 bg-white p-2 text-navy-800 shadow-xl">
-              <label htmlFor="discover-search" className="sr-only">{locale === "nl" ? "Zoek een plek in Leiden" : locale === "de" ? "Ort in Leiden suchen" : "Search places in Leiden"}</label>
+              <label htmlFor="discover-search" className="sr-only">{t("searchLabel")}</label>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className="ml-3 h-5 w-5 shrink-0 text-gray-500"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-              <input id="discover-search" type="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); updateQuery({ q: event.target.value }); }} placeholder={locale === "nl" ? "Zoek plekken, buurten of interesses" : locale === "de" ? "Orte, Viertel oder Interessen suchen" : "Search places, neighbourhoods or interests"} className="min-h-11 min-w-0 flex-1 px-3 text-sm outline-none" />
-              <Link href="/map" className="shrink-0 rounded-xl bg-navy-800 px-4 py-3 text-sm font-semibold text-white hover:bg-navy-900">{locale === "nl" ? "Kaart" : locale === "de" ? "Karte" : "Map"}</Link>
+              <input id="discover-search" type="search" value={searchQuery} onChange={(event) => { setSearchQuery(event.target.value); updateQuery({ q: event.target.value }); }} placeholder={t("searchPlaceholder")} className="min-h-11 min-w-0 flex-1 px-3 text-sm outline-none" />
+              <Link href="/map" className="shrink-0 rounded-xl bg-navy-800 px-4 py-3 text-sm font-semibold text-white hover:bg-navy-900">{t("mapButton")}</Link>
             </div>
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link href="/pricing" className="inline-flex min-h-12 items-center rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-950/30 transition hover:bg-orange-400">{copy.heroCta} <span className="ml-2" aria-hidden="true">→</span></Link>
-              <p className="text-sm font-medium text-white/80">✓ {copy.heroNote}</p>
+              <Link href="/pricing" className="inline-flex min-h-12 items-center rounded-full bg-orange-500 px-6 text-sm font-bold text-white shadow-lg shadow-orange-950/30 transition hover:bg-orange-400">{t("heroCta")} <span className="ml-2" aria-hidden="true">→</span></Link>
+              <p className="text-sm font-medium text-white/80">✓ {t("heroNote")}</p>
             </div>
           </div>
         </div>
@@ -252,12 +242,12 @@ export function OntdekPage() {
         <div className="overflow-hidden rounded-3xl bg-navy-900 text-white shadow-xl">
           <div className="grid md:grid-cols-[1.05fr_.95fr]">
             <div className="p-7 sm:p-10">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">{copy.guideTag}</p>
-              <h2 className="mt-3 max-w-xl text-3xl font-bold leading-tight">{copy.guideTitle}</h2>
-              <p className="mt-4 max-w-xl text-sm leading-7 text-white/75">{copy.guideText}</p>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">{t("guideTag")}</p>
+              <h2 className="mt-3 max-w-xl text-3xl font-bold leading-tight">{t("guideTitle")}</h2>
+              <p className="mt-4 max-w-xl text-sm leading-7 text-white/75">{t("guideText")}</p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
-                <Link href="/pricing" className="inline-flex min-h-12 items-center rounded-full bg-orange-500 px-6 text-sm font-bold text-white transition hover:bg-orange-400">{copy.guideCta} <span className="ml-2" aria-hidden="true">→</span></Link>
-                <span className="text-sm font-medium text-white/65">{copy.guideMeta}</span>
+                <Link href="/pricing" className="inline-flex min-h-12 items-center rounded-full bg-orange-500 px-6 text-sm font-bold text-white transition hover:bg-orange-400">{t("guideCta")} <span className="ml-2" aria-hidden="true">→</span></Link>
+                <span className="text-sm font-medium text-white/65">{t("guideMeta")}</span>
               </div>
             </div>
             <div className="relative min-h-64"><Image src="/images/routes/10002-leiden-canal-pieterskerk.jpg" alt="Historische wandeling door Leiden" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" /><div className="absolute inset-0 bg-gradient-to-t from-navy-950/40 to-transparent" /><div className="absolute bottom-5 left-5 rounded-2xl bg-white/95 px-4 py-3 text-navy-800 shadow-lg"><p className="text-xs font-bold text-orange-700">CityWalkStories</p><p className="mt-1 text-sm font-bold">{formatGuidePrice(locale)}</p></div></div>
@@ -292,13 +282,13 @@ export function OntdekPage() {
           <p className="text-sm text-gray-600" aria-live="polite">
             {filtered.length} {t("results")}
           </p>
-          <label className="text-sm text-gray-600">{locale === "nl" ? "Sorteer" : locale === "de" ? "Sortieren" : "Sort"} <select value={sortOrder} onChange={(event) => { const value = event.target.value as "editorial" | "name"; setSortOrder(value); updateQuery({ sort: value }); }} className="ml-2 rounded-lg border border-gray-300 bg-white px-2 py-2 text-navy-800"><option value="editorial">{locale === "nl" ? "Aanbevolen" : locale === "de" ? "Empfohlen" : "Recommended"}</option><option value="name">A–Z</option></select></label>
+          <label className="text-sm text-gray-600">{t("sortLabel")} <select value={sortOrder} onChange={(event) => { const value = event.target.value as "editorial" | "name"; setSortOrder(value); updateQuery({ sort: value }); }} className="ml-2 rounded-lg border border-gray-300 bg-white px-2 py-2 text-navy-800"><option value="editorial">{t("sortRecommended")}</option><option value="name">A–Z</option></select></label>
         </div>
 
         {filtered.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-sm text-gray-400">{t("noResults")}</p>
-            <button type="button" onClick={() => { setActiveCategory("alle"); setSearchQuery(""); setSortOrder("editorial"); updateQuery({ category: "", q: "", sort: "" }); }} className="mt-4 rounded-full border border-navy-800 px-5 py-2 text-sm font-semibold text-navy-800">{locale === "nl" ? "Wis filters" : locale === "de" ? "Filter zurücksetzen" : "Clear filters"}</button>
+            <button type="button" onClick={() => { setActiveCategory("alle"); setSearchQuery(""); setSortOrder("editorial"); updateQuery({ category: "", q: "", sort: "" }); }} className="mt-4 rounded-full border border-navy-800 px-5 py-2 text-sm font-semibold text-navy-800">{t("clearFilters")}</button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-start">
@@ -312,19 +302,19 @@ export function OntdekPage() {
       <section className="bg-navy-900 py-12 text-white md:py-16">
         <div className="mx-auto max-w-7xl px-4">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300">CityWalkStories-gids · Leiden</p>
-          <h2 className="mt-3 text-3xl font-bold">{locale === "nl" ? "Wandel verder met een verhaal" : locale === "de" ? "Entdecke die Stadt mit einer Geschichte" : "Take the story with you"}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/70">{locale === "nl" ? "Bekijk de openbare routevoorbeelden. De volledige begeleide verhalen en routevolgorde zijn onderdeel van de stadsgids." : locale === "de" ? "Sieh dir die öffentlichen Routenvorschauen an. Die vollständigen Geschichten und die geführte Route gehören zum Stadtguide." : "Explore public route previews. Complete stories and guided route details are part of the city guide."}</p>
+          <h2 className="mt-3 text-3xl font-bold">{t("routeSectionTitle")}</h2>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-white/70">{t("routeSectionText")}</p>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {publicRoutePreviews.map((route) => <Link key={route.slug} href={`/routes/${route.slug}`} className="group overflow-hidden rounded-2xl bg-white text-navy-800 shadow-lg"><div className="relative aspect-[3/2]"><Image src={route.image} alt={route.copy[locale].title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-105" /></div><div className="p-5"><p className="text-xs font-bold uppercase tracking-wide text-orange-700">{route.type === "walking" ? (locale === "nl" ? "Wandeling" : locale === "de" ? "Spaziergang" : "Walking route") : (locale === "nl" ? "Fietsroute" : locale === "de" ? "Radtour" : "Cycling route")}</p><h3 className="mt-2 text-xl font-bold">{route.copy[locale].title}</h3><p className="mt-2 line-clamp-2 text-sm text-gray-600">{route.copy[locale].subtitle}</p><p className="mt-4 text-xs font-medium text-gray-500">{route.distance} · {route.duration[locale]}</p><span className="mt-5 inline-flex text-sm font-bold text-orange-700">{locale === "nl" ? "Bekijk routevoorbeeld" : locale === "de" ? "Routenvorschau ansehen" : "View route preview"} →</span></div></Link>)}
+            {publicRoutePreviews.map((route) => <Link key={route.slug} href={`/routes/${route.slug}`} className="group overflow-hidden rounded-2xl bg-white text-navy-800 shadow-lg"><div className="relative aspect-[3/2]"><Image src={route.image} alt={route.copy[locale].title} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-105" /></div><div className="p-5"><p className="text-xs font-bold uppercase tracking-wide text-orange-700">{route.type === "walking" ? t("walkingRoute") : t("cyclingRoute")}</p><h3 className="mt-2 text-xl font-bold">{route.copy[locale].title}</h3><p className="mt-2 line-clamp-2 text-sm text-gray-600">{route.copy[locale].subtitle}</p><p className="mt-4 text-xs font-medium text-gray-500">{route.distance} · {route.duration[locale]}</p><span className="mt-5 inline-flex text-sm font-bold text-orange-700">{t("viewRoutePreview")} →</span></div></Link>)}
           </div>
-          <p className="mt-6 text-sm text-white/75">{locale === "nl" ? "Gidsprijs" : locale === "de" ? "Guide-Preis" : "Guide price"}: <strong className="text-orange-300">{formatGuidePrice(locale)}</strong></p>
+          <p className="mt-6 text-sm text-white/75">{t("guidePrice")}: <strong className="text-orange-300">{formatGuidePrice(locale)}</strong></p>
         </div>
       </section>
 
       {affiliateOffers.length > 0 && <section className="mx-auto max-w-7xl px-4 py-12">
-        <h2 className="text-2xl font-bold text-navy-800">{locale === "nl" ? "Boekbare activiteiten van partners" : locale === "de" ? "Buchbare Partneraktivitäten" : "Bookable partner activities"}</h2>
-        <p className="mt-2 max-w-2xl text-sm text-gray-600">{locale === "nl" ? "Sommige links verwijzen naar partners. Bij een boeking kunnen wij een vergoeding ontvangen." : locale === "de" ? "Einige Links führen zu Partnern. Bei einer Buchung können wir eine Vergütung erhalten." : "Some links lead to partners. We may receive a commission when you book through them."}</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{affiliateOffers.map((offer) => <a key={offer.id} href={offer.destinationUrl} target="_blank" rel="sponsored noopener noreferrer" className="rounded-2xl border border-gray-200 bg-white p-5 hover:border-orange-300"><p className="text-xs text-gray-500">{offer.provider}</p><h3 className="mt-2 font-bold text-navy-800">{offer.title[locale]}</h3><span className="mt-4 inline-block text-sm font-bold text-orange-700">{locale === "nl" ? "Bekijk bij de aanbieder" : locale === "de" ? "Beim Anbieter ansehen" : "View with provider"} ↗</span></a>)}</div>
+        <h2 className="text-2xl font-bold text-navy-800">{t("partnerActivities")}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-gray-600">{t("partnerDisclosure")}</p>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{affiliateOffers.map((offer) => <a key={offer.id} href={offer.destinationUrl} target="_blank" rel="sponsored noopener noreferrer" className="rounded-2xl border border-gray-200 bg-white p-5 hover:border-orange-300"><p className="text-xs text-gray-500">{offer.provider}</p><h3 className="mt-2 font-bold text-navy-800">{offer.title[locale]}</h3><span className="mt-4 inline-block text-sm font-bold text-orange-700">{t("viewWithProvider")} ↗</span></a>)}</div>
       </section>}
 
       <section className="max-w-7xl mx-auto px-4 mb-6">

@@ -30,7 +30,6 @@ function LocationCard({
   onToggleExpand: () => void;
 }) {
   const tCustom = useTranslations("customRoute");
-  const locale = useLocale() as "nl" | "en" | "de";
 
   return (
     <div

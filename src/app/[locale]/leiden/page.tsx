@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -19,6 +19,8 @@ export default async function LeidenPage({ params }: { params: Promise<{ locale:
   const { locale: value } = await params;
   const locale = asLocale(value);
   setRequestLocale(locale);
+  const tCommon = await getTranslations({ locale, namespace: "common" });
+  const tLeiden = await getTranslations({ locale, namespace: "leidenPage" });
 
   return (
     <>
@@ -39,14 +41,14 @@ export default async function LeidenPage({ params }: { params: Promise<{ locale:
             <Link key={card.href} href={card.href} className="group rounded-3xl border border-warm-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg md:p-8">
               <h2 className="text-2xl font-extrabold text-navy-800 group-hover:text-orange-600">{card.title[locale]}</h2>
               <p className="mt-3 leading-7 text-slate-600">{card.text[locale]}</p>
-              <span className="mt-5 inline-block text-sm font-bold text-orange-600">{locale === "nl" ? "Lees verder" : locale === "de" ? "Mehr erfahren" : "Read more"} →</span>
+              <span className="mt-5 inline-block text-sm font-bold text-orange-600">{tCommon("readMore")} →</span>
             </Link>
           ))}
         </div>
         <section className="mt-12 rounded-3xl bg-orange-50 p-6 md:p-10">
-          <h2 className="text-2xl font-extrabold text-navy-800">{locale === "nl" ? "Gratis oriënteren, daarna verder beleven" : locale === "de" ? "Kostenlos planen, dann mehr erleben" : "Plan for free, then unlock more"}</h2>
-          <p className="mt-4 max-w-3xl leading-7 text-slate-600">{locale === "nl" ? "De stadsgids, artikelen en route-overzichten zijn vrij te lezen. Het Leiden-pakket ontgrendelt de volledige verhalen, audio, video, GPS-routebegeleiding en opgeslagen voortgang." : locale === "de" ? "Reiseführer, Artikel und Routenübersichten sind frei lesbar. Das Leiden-Paket schaltet vollständige Geschichten, Audio, Video, GPS-Navigation und gespeicherten Fortschritt frei." : "The city guide, articles and route overviews are free to read. The Leiden package unlocks full stories, audio, video, GPS guidance and saved progress."}</p>
-          <Link href="/pricing" className="mt-6 inline-flex rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600">{locale === "nl" ? "Bekijk het Leiden-pakket" : locale === "de" ? "Leiden-Paket ansehen" : "View the Leiden package"}</Link>
+          <h2 className="text-2xl font-extrabold text-navy-800">{tLeiden("planFree")}</h2>
+          <p className="mt-4 max-w-3xl leading-7 text-slate-600">{tLeiden("planFreeText")}</p>
+          <Link href="/pricing" className="mt-6 inline-flex rounded-full bg-orange-500 px-6 py-3 text-sm font-bold text-white hover:bg-orange-600">{tLeiden("viewPackage")}</Link>
         </section>
       </main>
     </>

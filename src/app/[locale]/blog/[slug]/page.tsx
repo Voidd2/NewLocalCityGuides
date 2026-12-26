@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BlogPlaces } from "@/components/seo/BlogPlaces";
 import { getBlogPlaces } from "@/data/blog-places";
@@ -30,11 +30,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
   setRequestLocale(locale);
   const post = getBlogPost(slug);
   if (!post) notFound();
-  const labels = locale === "nl"
-    ? { back: "Alle artikelen", min: "minuten lezen", updated: "Bijgewerkt", faq: "Veelgestelde vragen", sources: "Controleer actuele informatie" }
-    : locale === "de"
-      ? { back: "Alle Artikel", min: "Minuten Lesezeit", updated: "Aktualisiert", faq: "Häufig gestellte Fragen", sources: "Aktuelle Informationen prüfen" }
-      : { back: "All articles", min: "minute read", updated: "Updated", faq: "Frequently asked questions", sources: "Check current information" };
+  const tBlog = await getTranslations({ locale, namespace: "blog" });
+  const tCommon = await getTranslations({ locale, namespace: "common" });
   const places = getBlogPlaces(post.slug);
   const url = localizedUrl(locale, `/blog/${post.slug}`);
   return (
@@ -44,18 +41,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
       <article>
         <header className="bg-navy-900 px-4 py-10 text-white md:py-16">
           <div className="mx-auto max-w-4xl">
-            <Link href="/blog" className="text-sm font-semibold text-orange-400 hover:text-orange-300">← {labels.back}</Link>
+            <Link href="/blog" className="text-sm font-semibold text-orange-400 hover:text-orange-300">← {tBlog("allArticles")}</Link>
             <p className="mt-8 text-xs font-bold uppercase tracking-[0.2em] text-orange-400">{post.category[locale]}</p>
             <h1 className="mt-3 text-4xl font-extrabold leading-tight md:text-6xl">{post.title[locale]}</h1>
             <p className="mt-5 max-w-3xl text-lg leading-8 text-white/70">{post.excerpt[locale]}</p>
-            <p className="mt-5 text-xs text-white/50">{post.readingMinutes} {labels.min} · {labels.updated} {new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(post.updatedAt))}</p>
+            <p className="mt-5 text-xs text-white/50">{post.readingMinutes} {tBlog("minuteRead")} · {tBlog("updated")} {new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(post.updatedAt))}</p>
           </div>
         </header>
         <div className="relative mx-auto -mt-1 aspect-[21/9] max-w-6xl overflow-hidden md:rounded-b-3xl">
           <Image src={post.image} alt={post.title[locale] + " · Leiden"} fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
         </div>
         <div className="mx-auto max-w-3xl px-4 py-12 md:py-16">
-          <Breadcrumbs locale={locale} items={[{ label: labels.back, href: "/blog" }, { label: post.title[locale] }]} />
+          <Breadcrumbs locale={locale} items={[{ label: tBlog("allArticles"), href: "/blog" }, { label: post.title[locale] }]} />
           {post.sections.map((section, index) => (
             <section key={section.heading[locale]} className={index ? "mt-12" : "mt-10"}>
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
@@ -66,11 +63,11 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           {post.slug === "leiden-market-days-schaapsvishandel" && (
             <aside className="mt-12 rounded-3xl bg-orange-50 p-6 md:p-8">
               <h2 className="text-2xl font-extrabold text-navy-800">Schaapsvishandel Leiden</h2>
-              <p className="mt-3 leading-7 text-slate-600">{locale === "nl" ? "Bekijk de winkel- en marktlocaties bij elkaar, inclusief de juiste plek voor woensdag, zaterdag en de overige dagen." : locale === "de" ? "Sieh dir Geschäft und Marktstandorte zusammen an – mit dem passenden Ort für Mittwoch, Samstag und die übrigen Tage." : "See the shop and market locations together, including the right place for Wednesday, Saturday and all other days."}</p>
+              <p className="mt-3 leading-7 text-slate-600">{tBlog("schaapsvisLocationsText")}</p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Link href="/leiden/schaapsvishandel" className="inline-flex justify-center rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600">{locale === "nl" ? "Bekijk locaties en bezoekinformatie" : locale === "de" ? "Standorte und Besuchsinformationen" : "View locations and visitor information"}</Link>
+                <Link href="/leiden/schaapsvishandel" className="inline-flex justify-center rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600">{tBlog("schaapsvisLocationsCta")}</Link>
                 <a href={getSchaapsvishandelUrl(locale)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-navy-800 px-5 py-3 text-sm font-bold text-navy-800 hover:bg-white">
-                  {locale === "nl" ? "Officiële website Schaapsvishandel" : locale === "de" ? "Offizielle Website von Schaapsvishandel" : "Official Schaapsvishandel website"}
+                  {tBlog("schaapsvisWebsite")}
                   <span aria-hidden="true">↗</span>
                 </a>
               </div>
@@ -79,7 +76,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           <BlogPlaces slug={post.slug} locale={locale} />
           {post.faq && (
             <section className="mt-12 rounded-3xl bg-navy-900 p-6 text-white md:p-8">
-              <h2 className="text-2xl font-extrabold md:text-3xl">{labels.faq}</h2>
+              <h2 className="text-2xl font-extrabold md:text-3xl">{tBlog("faq")}</h2>
               <div className="mt-6 space-y-6">
                 {post.faq.map((item) => (
                   <div key={item.question[locale]}>
@@ -92,7 +89,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           )}
           {post.sources && (
             <aside className="mt-8 rounded-2xl border border-warm-200 bg-warm-50 p-5">
-              <h2 className="font-extrabold text-navy-800">{labels.sources}</h2>
+              <h2 className="font-extrabold text-navy-800">{tBlog("checkSources")}</h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {post.sources.map((source) => (
                   <li key={source.url}>
@@ -109,7 +106,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
             <Link href="/leiden-tours" className="rounded-full bg-orange-500 px-5 py-3 text-center text-sm font-bold text-white hover:bg-orange-600">Leiden tours</Link>
           </div>
           <section className="mt-12 border-t border-warm-200 pt-8">
-            <h2 className="text-2xl font-extrabold text-navy-800">{locale === "nl" ? "Lees ook" : locale === "de" ? "Auch lesen" : "Read next"}</h2>
+            <h2 className="text-2xl font-extrabold text-navy-800">{tCommon("readNext")}</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
               {blogPosts.filter((item) => item.slug !== post.slug).slice(0, 2).map((item) => (
                 <Link key={item.slug} href={`/blog/${item.slug}`} className="rounded-2xl border border-warm-200 p-5 font-bold text-navy-800 hover:border-orange-300 hover:text-orange-600">{item.title[locale]}</Link>

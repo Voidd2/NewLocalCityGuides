@@ -3,8 +3,10 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import type { SeoLanding } from "@/data/seo-content";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { useTranslations } from "next-intl";
 
 export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Locale }) {
+  const tCommon = useTranslations("common");
   return (
     <>
       <section className="relative min-h-[460px] overflow-hidden bg-navy-900 text-white">
@@ -49,7 +51,7 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
         ))}
 
         <section className="mt-16 rounded-3xl bg-navy-900 p-6 text-white md:p-10">
-          <h2 className="text-2xl font-extrabold">{locale === "nl" ? "Veelgestelde vragen" : locale === "de" ? "Häufige Fragen" : "Frequently asked questions"}</h2>
+          <h2 className="text-2xl font-extrabold">{tCommon("faq")}</h2>
           <div className="mt-6 divide-y divide-white/10">
             {page.faq.map((item) => (
               <details key={item.question[locale]} className="group py-5">
@@ -60,10 +62,10 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
           </div>
         </section>
 
-        <nav aria-label={locale === "nl" ? "Meer over Leiden" : locale === "de" ? "Mehr über Leiden" : "More about Leiden"} className="mt-10 grid gap-3 sm:grid-cols-4">
+        <nav aria-label={tCommon("moreAboutLeiden")} className="mt-10 grid gap-3 sm:grid-cols-4">
           <Link href="/leiden" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">Leiden</Link>
-          <Link href="/leiden/places" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Alle plekken" : locale === "de" ? "Alle Orte" : "All places"}</Link>
-          <Link href="/leiden/things-to-do" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Wat te doen" : locale === "de" ? "Aktivitäten" : "Things to do"}</Link>
+          <Link href="/leiden/places" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{tCommon("allPlaces")}</Link>
+          <Link href="/leiden/things-to-do" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{tCommon("thingsToDo")}</Link>
           <Link href="/leiden/schaapsvishandel" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">Schaapsvishandel</Link>
         </nav>
       </article>
