@@ -62,6 +62,15 @@ describe("film and guide language", () => {
     expect(render(<FilmOffer />, language)).toContain(welcome);
   });
 
+  it("explains the relief of Leiden in the selected language for the welcome film and audio guide", () => {
+    const film = <GuideFilm id="WELCOME" name="Leiden" />;
+    expect(render(film, "nl")).toContain("Watergeuzen");
+    expect(render(film, "en")).toContain("Sea Beggars");
+    expect(render(film, "en")).not.toContain("Wie bevrijdde");
+    expect(render(<GuideFilm id="WELCOME" name="Leiden" audioOnly />, "de")).toContain("Wassergeusen");
+    expect(render(film, "nl")).toContain("Louis Boisot");
+  });
+
   it("uses the page language for existing accounts until a language is picked", () => {
     const player = <GuideFilm id="L023" name="De Waag" />;
     expect(render(player, null)).toContain("summary-L023-nl");

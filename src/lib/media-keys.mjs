@@ -1,11 +1,16 @@
-// Only these MP4 files were remastered. Sidecars and the two other films stay on v2.
+// Each edit only replaces its own files. Unchanged tracks keep their prior key.
 const remasteredFilms = new Set([
   "WELCOME", "L001", "L002", "L003", "L006", "L010", "L013", "L015", "L016",
   "L017", "L019", "L022", "L024", "L025", "L031", "L032", "L036", "L039",
 ]);
+const revisedNarration = new Set(["WELCOME", "L009", "L015"]);
+const revisedPicture = new Set(["L001", "L019", "L024", "L031", "L036"]);
 
 /** Call only after validating the asset name and film ID. */
 export function mediaObjectKey(id, name) {
-  const version = name === "video.mp4" && remasteredFilms.has(id) ? "v3" : "v2";
+  const updated = (revisedNarration.has(id) && name !== "poster.webp")
+    || (revisedPicture.has(id) && name === "video.mp4")
+    || (id === "L022" && name === "de.vtt");
+  const version = updated ? "v4" : name === "video.mp4" && remasteredFilms.has(id) ? "v3" : "v2";
   return `leiden-${version}-${id}-${name}`;
 }

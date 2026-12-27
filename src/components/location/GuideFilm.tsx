@@ -19,6 +19,24 @@ const labels = {
 };
 const languages = { nl: "Nederlands", en: "English", de: "Deutsch" };
 
+const relief = {
+  nl: {
+    question: "Wie bevrijdde Leiden in 1574?",
+    flood: "Willem van Oranje liet dijkwerkers gaten in de dijken graven. De Watergeuzen, opstandelingen die tegen de Spaanse koning vochten, staken onderweg nog meer dijken door. Pas toen de wind het water over de velden stuwde, konden hun schepen verder.",
+    rescue: "De Spaanse troepen trokken zich terug. Op 3 oktober 1574 voeren de Watergeuzen onder admiraal Louis Boisot via de Vliet Leiden binnen. Ze brachten haring en wittebrood voor de uitgehongerde inwoners.",
+  },
+  en: {
+    question: "Who rescued Leiden in 1574?",
+    flood: "William of Orange ordered workers to cut openings in the dikes. The Sea Beggars, sailors fighting against the Spanish king, cut through more dikes along the way. Their boats could only get through once the wind drove enough water across the fields.",
+    rescue: "The Spanish troops withdrew. On 3 October 1574, Admiral Louis Boisot led the Sea Beggars into Leiden along the Vliet. They brought herring and white bread for the starving townspeople.",
+  },
+  de: {
+    question: "Wer befreite Leiden 1574?",
+    flood: "Auf Befehl Wilhelms von Oranien öffneten Arbeiter die Deiche. Die Wassergeusen, Seeleute im Kampf gegen den spanischen König, durchstachen unterwegs weitere Deiche. Erst als der Wind genug Wasser über die Felder trieb, konnten ihre Schiffe weiterfahren.",
+    rescue: "Die spanischen Truppen zogen sich zurück. Am 3. Oktober 1574 führte Admiral Louis Boisot die Wassergeusen über die Vliet nach Leiden. Sie brachten Hering und Weißbrot für die hungernde Bevölkerung.",
+  },
+};
+
 export function filmDuration(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
 }
@@ -33,6 +51,13 @@ export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEn
     <>
       <FilmPlayer key={user?.id + ":" + id} id={id} name={name} audioOnly={audioOnly} autoStart={autoStart}
         onEnded={onEnded} locale={locale} />
+      {id === "WELCOME" && user && !sessionError && (
+        <details lang={locale} className="mt-2 max-w-prose text-navy-900">
+          <summary className="min-h-11 cursor-pointer py-3 font-semibold">{relief[locale].question}</summary>
+          <p className="leading-relaxed">{relief[locale].flood}</p>
+          <p className="mt-2 mb-4 leading-relaxed">{relief[locale].rescue}</p>
+        </details>
+      )}
       {id !== "WELCOME" && user && !sessionError && (
         <FilmSummary key={[id, locale, user.id, user.hasPaid].join("-")} id={id} locale={locale} owner={user.id} />
       )}

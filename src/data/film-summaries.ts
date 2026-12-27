@@ -66,15 +66,15 @@ const summaries: Record<StopId, Record<Locale, Summary>> = {
   L009: {
     nl: {
       title: "Waarom hier een park ligt",
-      text: "Aan dit water stonden ooit rijen huizen. Op 12 januari 1807 ontplofte hier een schip vol buskruit. Ongeveer 160 mensen kwamen om. De open plek heette tientallen jaren de Grote Ruïne. Later legde de stad hier het Van der Werffpark aan.",
+      text: "Op 12 januari 1807 ontplofte hier een schip vol buskruit. Zo’n 160 mensen kwamen om. Waar eerst huizen stonden, lag jarenlang de Grote Ruïne. In het park staat nu een beeld van Pieter van der Werff, een van de burgemeesters tijdens het beleg van Leiden in 1574.",
     },
     en: {
       title: "Why there’s a park here",
-      text: "Rows of houses once lined this canal. On 12 January 1807 a ship carrying gunpowder exploded here, killing around 160 people. For decades people called the empty space the Great Ruin. It later became Van der Werffpark.",
+      text: "Rows of houses once lined this canal. On 12 January 1807 a ship carrying gunpowder exploded here, killing around 160 people. For decades people called the empty space the Great Ruin. The statue in the park honours Pieter van der Werff, one of Leiden’s mayors during the siege of 1574.",
     },
     de: {
       title: "Warum hier ein Park liegt",
-      text: "Am Ufer standen einst ganze Häuserzeilen. Am 12. Januar 1807 explodierte hier ein Schiff voller Schießpulver. Etwa 160 Menschen starben. Jahrzehntelang hieß die freie Fläche „Große Ruine“. Später entstand hier der Van der Werffpark.",
+      text: "Am 12. Januar 1807 explodierte hier ein Schiff voller Schießpulver. Etwa 160 Menschen starben. Wo einst Häuser standen, blieb die „Große Ruine“. Das Denkmal im Park erinnert an Pieter van der Werff, einen der Bürgermeister während der Belagerung von Leiden 1574.",
     },
   },
   L010: {

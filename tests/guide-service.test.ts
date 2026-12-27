@@ -47,7 +47,10 @@ describe("guide access and private playback", () => {
     expect(Object.keys(publishedVideos)).toEqual(released ? Object.keys(filmLengths) : []);
     for (const id of Object.keys(filmLengths)) {
       for (const name of ["video.mp4", "audio-en.mp3", "poster.webp", "nl.vtt", "en.vtt", "de.vtt"]) {
-        const version = name === "video.mp4" && !["L009", "L023"].includes(id) ? "v3" : "v2";
+        const picture = ["WELCOME", "L001", "L009", "L015", "L019", "L024", "L031", "L036"].includes(id);
+        const speech = ["WELCOME", "L009", "L015"].includes(id);
+        const version = name === "video.mp4" ? (picture ? "v4" : id === "L023" ? "v2" : "v3")
+          : name === "poster.webp" ? "v2" : speech || (id === "L022" && name === "de.vtt") ? "v4" : "v2";
         expect(resolveMedia(id, name)?.key).toBe(released ? `leiden-${version}-${id}-${name}` : undefined);
       }
     }
