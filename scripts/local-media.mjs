@@ -1,5 +1,6 @@
 import { readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { mediaObjectKey } from "../src/lib/media-keys.mjs";
 
 // Use only the playback files. Ignore project notes, contact sheets and masters.
 export const playbackFiles = {
@@ -20,6 +21,6 @@ export function localMediaAssets(directory) {
     const path = join(directory, id, name);
     const stat = statSync(path);
     if (!stat.isFile() || !stat.size) throw new Error(`Missing or empty media: ${id}/${name}`);
-    return { path, id, name, mime, key: `leiden-v2-${id}-${name}` };
+    return { path, id, name, mime, key: mediaObjectKey(id, name) };
   }));
 }

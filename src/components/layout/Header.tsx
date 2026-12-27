@@ -1,19 +1,26 @@
 "use client";
 
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
-import { useLocale, useTranslations } from "next-intl";
+import { useNavigationCopy } from "./use-navigation-copy";
 import { ChevronDown, Globe2, LockKeyhole, Menu, UserRound, X } from "lucide-react";
 import { MemberLink } from "../guide/MemberNavigation";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { isLocationVideoPublished } from "@/data/video-status";
+import { locales } from "../../i18n/config";
+
+const languageError = {
+  nl: "Je taalkeuze kon niet worden opgeslagen. Probeer het opnieuw.",
+  en: "We couldn’t save your language. Try again.",
+  de: "Deine Sprache konnte nicht gespeichert werden. Versuche es erneut.",
+};
 
 export function Header() {
-  const t = useTranslations();
-  const locale = useLocale();
+  const { t, locale } = useNavigationCopy();
   const pathname = usePathname();
-  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError, saveLanguage, savedLanguage, isLoading } = useAuth();
+  const [languageState, setLanguageState] = useState<"idle" | "saving" | "error">("idle");
   const [open, setOpen] = useState<"lang" | "menu" | null>(null);
   const [scrolled, setScrolled] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -95,12 +102,12 @@ export function Header() {
   );
 
   return (
-    <header ref={root} className={`site-top ${overPhoto ? "site-top-hero" : ""}`}>
+    <header ref={root} lang={locale} className={`site-top ${overPhoto ? "site-top-hero" : ""}`}>
       <a className="skip-guide" href="#main">
         {t("walk.skip")}
       </a>
       <div className="walk-wrap top-row">
-        <Link href={isLoggedIn ? "/dashboard" : "/"} onClick={close}>
+        <Link href={isLoggedIn ? "/dashboard" : "/"} locale={savedLanguage ?? undefined} onClick={close}>
           <Wordmark />
         </Link>
         <nav className="main-links" aria-label={t("walk.navigation")}>
@@ -111,7 +118,8 @@ export function Header() {
             <button
               type="button"
               className="lang-toggle"
-              onClick={() => setOpen(open === "lang" ? null : "lang")}
+              disabled={isLoading}
+              onClick={() => { setOpen(open === "lang" ? null : "lang"); if (languageState === "error") setLanguageState("idle"); }}
               aria-label={t("header.changeLanguage")}
               aria-expanded={open === "lang"}
             >
@@ -120,8 +128,8 @@ export function Header() {
               <ChevronDown size={14} />
             </button>
             {open === "lang" && (
-              <div className="header-dropdown">
-                {(["nl", "en", "de"] as const).map((lang) => (
+              <div className="header-dropdown" aria-busy={languageState === "saving"}>
+                {locales.map((lang) => (
                   <Link
                     key={lang}
                     lang={lang}
@@ -130,16 +138,33 @@ export function Header() {
                       (typeof window !== "undefined" ? window.location.search + window.location.hash : "")
                     }
                     locale={lang}
-                    onClick={close}
+                    onClick={async event => {
+                      if (event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+                      if (!isLoggedIn) { close(); return; }
+                      event.preventDefault();
+                      if (languageState === "saving") return;
+                      const href = event.currentTarget.href;
+                      const source = window.location.href;
+                      setLanguageState("saving");
+                      if (!await saveLanguage(lang)) {
+                        setLanguageState("error");
+                        return;
+                      }
+                      setLanguageState("idle");
+                      close();
+                      // A slow save must not take someone back to a page they already left.
+                      if (lang !== locale && window.location.href === source) window.location.replace(href);
+                    }}
                     aria-current={locale === lang ? "true" : undefined}
                   >
                     {{ nl: "Nederlands", en: "English", de: "Deutsch" }[lang]}
                   </Link>
                 ))}
+                {languageState === "error" && <p role="alert" className="p-3 text-sm text-red-800">{languageError[locale]}</p>}
               </div>
             )}
           </div>
-          <Link className="account-link" href={account} onClick={close}>
+          <Link className="account-link" href={account} locale={savedLanguage ?? undefined} onClick={close}>
             <UserRound size={17} />
             {isLoggedIn ? t("nav.account") : t("nav.login")}
           </Link>
@@ -157,7 +182,7 @@ export function Header() {
       {open === "menu" && (
         <nav className="mobile-links" aria-label={t("walk.navigation")}>
           {menuLinks.map(nav)}
-          <Link href={account} onClick={close}>
+          <Link href={account} locale={savedLanguage ?? undefined} onClick={close}>
             {isLoggedIn ? t("nav.account") : t("nav.login")}
           </Link>
         </nav>

@@ -3,7 +3,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { MemberLink, MemberNavigation, MemberPage } from "../src/components/guide/MemberNavigation";
 import { BottomNav } from "../src/components/layout/BottomNav";
-import { memberDestination } from "../src/lib/member-navigation";
+import { memberDestination, memberLanguageRedirect, memberVisit } from "../src/lib/member-navigation";
 import nl from "../messages/nl.json";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
@@ -30,6 +30,39 @@ function view(logged: boolean, paid: boolean, locale: "nl" | "en" | "de" = "nl",
     </NextIntlClientProvider>,
   );
 }
+
+describe("saved account language on arrival", () => {
+  it("uses the account locale for both kinds of dashboard entry without forwarding public parameters", () => {
+    for (const paid of [true, false]) {
+      const visit = memberVisit(null, "reader", "/", "nl", "en");
+      const target = memberDestination("/", paid);
+      expect(memberLanguageRedirect(visit, target.href, "?next=https://example.org", "#how")).toBe("/en/dashboard");
+    }
+  });
+  it.each([
+    ["/account", "", ""], ["/dashboard", "?welcome=1", ""], ["/trial", "", "#stop"],
+    ["/films", "?film=L023", "#player"], ["/plan", "?start=L001&resume=1", "#map"],
+  ])("aligns a direct %s visit once and keeps the selected film or stop", (path, query, hash) => {
+    const visit = memberVisit(null, "reader", path, "nl", "en");
+    expect(memberLanguageRedirect(visit, null, query, hash)).toBe("/en" + path + query + hash);
+    const aligned = memberVisit(visit, "reader", path, "en", "en");
+    expect(memberLanguageRedirect(aligned, null, query, hash)).toBeNull();
+  });
+  it("never restarts the current player after a save, but uses that language for the next page", () => {
+    const visit = memberVisit(null, "reader", "/trial", "nl", "nl");
+    const playing = memberVisit(visit, "reader", "/trial", "nl", "de");
+    expect(playing).toBe(visit);
+    expect(memberLanguageRedirect(playing, null, "", "")).toBeNull();
+    const next = memberVisit(playing, "reader", "/account", "nl", "de");
+    expect(memberLanguageRedirect(next, null, "", "")).toBe("/de/account");
+    const other = memberVisit(next, "visitor", "/account", "nl", null);
+    expect(memberLanguageRedirect(other, null, "", "")).toBeNull();
+  });
+  it("leaves login, signup and anonymous visits in control of their own destinations", () => {
+    expect(memberVisit(null, "reader", "/login", "nl", "en")).toBeNull();
+    expect(memberVisit(null, undefined, "/films", "nl", "en")).toBeNull();
+  });
+});
 
 describe("member navigation", () => {
   it("keeps crawlable public links for visitors", () => {

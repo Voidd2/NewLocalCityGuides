@@ -38,7 +38,7 @@ export default async function LocationPage({
         <LocationExperience
           key={id + language}
           location={{ id, name, image, coords, player: playerFor(id), comparison: comparisonFor(id) }}
-          intro={location.shortDescriptionLocalized[language]}
+          intro={location.shortDescriptionLocalized}
           details={place ? publicEntityPath(place) : "/map"}
           hasStory={Boolean(getLocationStory(id)?.readingText[language])}
         />

@@ -15,7 +15,8 @@ import {
   Pause,
   Check,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFilmLocale } from "../location/use-film-locale";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { useGuideData } from "@/components/guide/GuideData";
@@ -105,7 +106,7 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
   const [score, setScore] = useState<number | null>(null);
   const walking = useSearchParams().get("resume") === "1";
   const [lost, setLost] = useState(false);
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const t = plannerCopy[locale];
   function move(next: Walk | null, stay = false) {
     if (walk && next && walk.key !== next.key && !window.confirm(t.replace)) return;
@@ -114,7 +115,7 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
     if (!stay) showWalk(!!next);
   }
   return (
-    <div className={"walk-wrap " + css.wrap}>
+    <div lang={locale} className={"walk-wrap " + css.wrap}>
       {lost && <p role="status">{t.lost}</p>}
       {walking && walk ? (
         <Walker key={walk.key} walk={walk} onPause={() => showWalk(false)} onMove={move} />
@@ -162,7 +163,7 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
 }
 
 function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Walk) => void }) {
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
   const router = useRouter();
@@ -479,7 +480,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                   </button>
                   {selected === p.id && (
                     <div className={css.detail}>
-                      <p>{p.shortDescription}</p>
+                      <p>{p.shortDescriptionLocalized[locale]}</p>
                       {p.hasStory && (
                         <button
                           type="button"
@@ -539,7 +540,7 @@ function Walker({
   const { ids, step, loop } = walk;
   const { getRoutePlaceById, routePlaces, locations } = useGuideData();
   const profile = useWalkProfile(locations);
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const t = plannerCopy[locale];
   const { hasPaid } = useAuth();
   const gps = useGeolocation({ resumeKey: walk.key });
@@ -615,7 +616,7 @@ function Walker({
           {!returning && !closed && hasPaid && (
             <FilmOffer key={active.id} id={active.id} name={active.name} />
           )}
-          {!returning && !closed && <p className={css.story}>{taste?.description ?? active.shortDescription}</p>}
+          {!returning && !closed && <p className={css.story}>{taste?.description ?? active.shortDescriptionLocalized[locale]}</p>}
           {walk.family && !returning && !closed && (
             <Challenge
               id={active.id}

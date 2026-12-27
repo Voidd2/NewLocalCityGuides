@@ -1,10 +1,10 @@
 "use client";
 
 import { ArrowRight, Play } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useFilmLocale } from "./use-film-locale";
+import { filmCopy } from "./film-copy";
 import { publishedVideos } from "@/data/published-videos";
 import { canWatchFilm, isLocationVideoPublished } from "@/data/video-status";
-import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
@@ -27,24 +27,23 @@ const labels = {
 };
 
 export function FilmLibraryLink({ id }: { id?: string }) {
-  const { isLoggedIn, sessionError, hasPaid } = useAuth();
-  const locale = useLocale() as Locale;
-  const t = useTranslations("location");
+  const { isLoggedIn, sessionError, hasPaid, savedLanguage } = useAuth();
+  const locale = useFilmLocale();
   if (!isLoggedIn || sessionError || !isLocationVideoPublished("WELCOME")) return null;
 
   if (id !== undefined) {
     if (!isLocationVideoPublished(id) || !canWatchFilm(id, hasPaid)) return null;
     return (
-      <Link href={`/films?film=${id}`} className="walk-text-link">
+      <Link lang={locale} locale={savedLanguage ?? undefined} href={`/films?film=${id}`} className="walk-text-link">
         <Play size={16} fill="currentColor" aria-hidden />
-        {t("watchVideo")} · {publishedVideos[id]!.durationSeconds} s
+        {filmCopy[locale].watch} · {publishedVideos[id]!.durationSeconds} s
       </Link>
     );
   }
 
   const copy = labels[locale];
   return (
-    <Link
+    <Link lang={locale} locale={savedLanguage ?? undefined}
       href={hasPaid ? "/films" : "/trial"}
       className="my-4 flex items-center gap-3 rounded-2xl bg-navy-800 p-4 text-white transition-colors hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy-800 sm:gap-4 sm:p-5"
     >

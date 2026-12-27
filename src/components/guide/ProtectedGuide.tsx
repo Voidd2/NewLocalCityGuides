@@ -27,9 +27,8 @@ async function guidePayload() {
   const aliases = Object.fromEntries(publicEntities
     .filter((p) => p.sourceKind === "location" && p.spotId)
     .map((p) => [p.spotId!, p.sourceId]));
-  const clues = Object.fromEntries(Object.entries(familyClues)
-    .map(([id, translations]) => [id, translations[{ nl: 0, en: 1, de: 2 }[locale]]]));
-  return { places, criteria, starts, aliases, clues };
+  // A caption change must also update the clue below a playing film.
+  return { places, criteria, starts, aliases, clues: familyClues };
 }
 export type GuidePayload = Awaited<ReturnType<typeof guidePayload>>;
 

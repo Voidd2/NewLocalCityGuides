@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { setRouteAccount } from "./saved-routes";
-import type { Locale } from "@/i18n/config";
+import { isLocale, type Locale } from "../i18n/config";
 
 interface User {
   id: string;
@@ -12,11 +12,13 @@ interface User {
   name: string;
   hasPaid: boolean;
   city: string;
+  language: Locale | null;
 }
 
 type AuthResult = { user?: User; error?: string; retryAfter?: number };
 type SessionState = {
   user: User | null;
+  savedLanguage: Locale | null;
   isLoading: boolean;
   isLoggingOut: boolean;
   sessionError: boolean;
@@ -27,14 +29,15 @@ interface AuthContextValue extends SessionState {
   isLoggedIn: boolean;
   hasPaid: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
-  register: (name: string, email: string, password: string) => Promise<AuthResult>;
+  register: (name: string, email: string, password: string, language: Locale) => Promise<AuthResult>;
+  saveLanguage: (language: Locale) => Promise<boolean>;
   logout: () => Promise<AuthResult>;
   refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const initialSession: SessionState = {
-  user: null, isLoading: true, isLoggingOut: false, sessionError: false, logoutFailed: false,
+  user: null, savedLanguage: null, isLoading: true, isLoggingOut: false, sessionError: false, logoutFailed: false,
 };
 
 function isUser(value: unknown): value is User {
@@ -42,7 +45,8 @@ function isUser(value: unknown): value is User {
   const user = value as Partial<User>;
   return typeof user.id === "string" && !!user.id && typeof user.name === "string"
     && typeof user.email === "string" && typeof user.hasPaid === "boolean"
-    && typeof user.progressEnabled === "boolean" && typeof user.city === "string";
+    && typeof user.progressEnabled === "boolean" && typeof user.city === "string"
+    && (user.language == null || isLocale(user.language));
 }
 
 async function requestSession(path: string, payload?: Record<string, string>) {
@@ -53,6 +57,7 @@ async function requestSession(path: string, payload?: Record<string, string>) {
       method: payload ? "POST" : "GET",
       cache: "no-store",
       credentials: "same-origin",
+      keepalive: path === "/api/session/language",
       signal: controller.signal,
       ...(payload && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
     });
@@ -72,8 +77,18 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
   let writing = false;
   let queued = false;
   let channel: BroadcastChannel | null = null;
+  let activeUser: User | null = null;
+  let savedLanguage: Locale | null = null;
+  let languageChoice: { owner: string; language: Locale } | null = null;
+  let languageQueue = Promise.resolve(false);
+  let languageRevision = 0;
 
   function apply(user: User | null) {
+    if (user?.id !== languageChoice?.owner) languageChoice = null;
+    // A temporary preference read failure must not undo the current account's
+    // last confirmed choice. Never carry it over to another account.
+    savedLanguage = user?.language ?? (user && user.id === activeUser?.id ? savedLanguage : null);
+    activeUser = user && { ...user, language: languageChoice?.language ?? savedLanguage };
     const owner = user ? (user.hasPaid ? "guide:" : "trial:") + user.id : null;
     const changed = (guideOwner !== undefined || writing) && guideOwner !== owner;
     guideOwner = owner;
@@ -81,17 +96,49 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     // Login/logout use Route Handlers, so Next doesn't invalidate the current
     // Server Component payload for us. Refresh before the login redirect.
     if (changed) refreshGuide?.();
-    update({ user, isLoading: false, sessionError: false, ...(!user && { logoutFailed: false }) });
+    update({ user: activeUser, savedLanguage, isLoading: false, sessionError: false, ...(!user && { logoutFailed: false }) });
+  }
+
+  // Apply the choice immediately to all players. Queue writes so a slow request
+  // cannot overwrite a later choice. A failed write is local to this session.
+  function saveLanguage(owner: string | undefined, language: Locale): Promise<boolean> {
+    if (!owner || activeUser?.id !== owner || writing || !isLocale(language)) return Promise.resolve(false);
+    const choice = { owner, language };
+    languageChoice = choice;
+    activeUser = { ...activeUser, language };
+    update({ user: activeUser });
+    languageQueue = languageQueue.then(async () => {
+      if (activeUser?.id !== owner || writing) return false;
+      try {
+        const { ok, data } = await requestSession("/api/session/language", choice);
+        if (data.error === "account_changed" || data.error === "login_required") await refreshSession();
+        if (!ok || data.owner !== owner || data.language !== language || activeUser?.id !== owner) return false;
+        savedLanguage = language;
+        languageRevision++;
+        update({ savedLanguage });
+        if (choice === languageChoice) {
+          languageChoice = null;
+          try { channel?.postMessage("refresh"); } catch { /* Refresh on tab focus instead. */ }
+        }
+        return true;
+      } catch {
+        return false;
+      }
+    });
+    return languageQueue;
   }
 
   async function refreshSession() {
     if (writing) return;
     const current = ++version;
+    const atRead = languageRevision;
     try {
       const { ok, data } = await requestSession("/api/session/status");
       if (current !== version) return;
       if (!ok || (data.user !== null && !isUser(data.user))) throw new Error("invalid_status");
-      apply(data.user);
+      const { user } = data;
+      apply(user && user.id === activeUser?.id && atRead !== languageRevision
+        ? { ...user, language: savedLanguage } : user);
     } catch {
       if (current === version) update({ isLoading: false, sessionError: true });
     }
@@ -170,7 +217,9 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     connect,
     refreshSession,
     login: (email: string, password: string) => mutate("/api/session/login", { email, password }),
-    register: (name: string, email: string, password: string) => mutate("/api/session/register", { name, email, password }),
+    register: (name: string, email: string, password: string, language: Locale) =>
+      mutate("/api/session/register", { name, email, password, language }),
+    saveLanguage,
     logout: () => mutate("/api/session/logout", {}, true),
   };
 }
@@ -188,6 +237,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={{
       ...session, isLoggedIn: !!session.user, hasPaid: !session.sessionError && session.user?.hasPaid === true,
       login: client.login, register: client.register, logout: client.logout, refreshSession: client.refreshSession,
+      saveLanguage: language => client.saveLanguage(session.user?.id, language),
     }}>
       {children}
     </AuthContext.Provider>

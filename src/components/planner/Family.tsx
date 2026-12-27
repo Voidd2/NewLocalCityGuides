@@ -97,8 +97,8 @@ export function Challenge({
 }) {
   const { clues } = useGuideData();
   const t = familyText[locale];
-  const task =
-    custom ?? clues[id] ?? more[Number(id.slice(1)) % more.length][{ nl: 0, en: 1, de: 2 }[locale]];
+  const options = clues[id] ?? more[Number(id.slice(1)) % more.length];
+  const task = custom ?? options?.[{ nl: 0, en: 1, de: 2 }[locale]];
   return (
     <section className="my-4 rounded-2xl bg-[#f7ead4] p-4 text-sm">
       <h2 className="flex items-center gap-2 font-sans font-bold">

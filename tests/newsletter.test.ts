@@ -72,6 +72,7 @@ describe("registration and public newsletter endpoints", () => {
   beforeEach(() => {
     session.token = "";
     sql.exec(readFileSync("scripts/local-guide.sql", "utf8"));
+    sql.exec(readFileSync("scripts/account-language.sql", "utf8"));
     sql.exec(readFileSync("scripts/auth-attempts.sql", "utf8"));
     vi.stubEnv("CWS_NEWSLETTER_ENABLED", "1");
     vi.stubEnv("CWS_NEWSLETTER_SYNC", "local");
@@ -82,13 +83,13 @@ describe("registration and public newsletter endpoints", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   async function createAccount(email = address) {
-    const data = { email, name: "Visitor", password: crypto.randomUUID() };
+    const data = { email, name: "Visitor", language: "nl", password: crypto.randomUUID() };
     const response = await register(request(data, "/api/session/register"));
     expect(response.status).toBe(201);
     expect(response.headers.get("cache-control")).toBe("private, no-store");
     const body = await response.json();
     expect(body).toEqual({ user: {
-      id: expect.any(String), email, name: data.name, city: "leiden", hasPaid: false, progressEnabled: expect.any(Boolean),
+      id: expect.any(String), email, name: data.name, city: "leiden", hasPaid: false, progressEnabled: expect.any(Boolean), language: "nl",
     } });
     expect(session.token).toBeTruthy();
     return body.user.id as string;

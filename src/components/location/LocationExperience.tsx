@@ -7,7 +7,9 @@ import { useEffect, useState } from "react";
 import { archivalImages } from "@/data/archival-images";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFilmLocale } from "./use-film-locale";
+import { filmCopy } from "./film-copy";
 import { Link } from "@/i18n/navigation";
 import { GuideFilm, filmDuration } from "./GuideFilm";
 import type { Locale } from "@/i18n/config";
@@ -28,7 +30,7 @@ type GuideLocation = Pick<LocationData, "id" | "name" | "image" | "coords"> & {
   comparison: ReturnType<typeof comparisonFor>;
   player: ReturnType<typeof playerFor>;
 };
-type Props = { location: GuideLocation; intro: string; details: string; hasStory: boolean };
+type Props = { location: GuideLocation; intro: LocationData["shortDescriptionLocalized"]; details: string; hasStory: boolean };
 
 function Story({ text, location, locale }: { text: string; location: GuideLocation; locale: Locale }) {
   const { sections, facts, sources } = parseStoryText(text);
@@ -128,8 +130,8 @@ function GuideText({ location, locale }: { location: GuideLocation; locale: Loca
 }
 
 export function LocationExperience({ location, intro, details, hasStory }: Props) {
-  const t = useTranslations("location");
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
+  const t = filmCopy[locale];
   const copy = guideCopy[locale];
   const search = useSearchParams();
   const origin = search.get("back") ?? "";
@@ -149,7 +151,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   }
 
   return (
-    <section className="mx-auto max-w-3xl px-5 pb-12 pt-5 text-navy-900 md:pt-8">
+    <section lang={locale} className="mx-auto max-w-3xl px-5 pb-12 pt-5 text-navy-900 md:pt-8">
       <Link
         href={back ?? details}
         className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
@@ -174,24 +176,24 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
       <h1 className="my-3 font-display text-4xl leading-tight md:text-5xl">{location.name}</h1>
       {view === "arrival" || view === "choices" ? (
         <>
-          <p className="mb-5 text-base leading-7 text-navy-800/80">{intro}</p>
+          <p className="mb-5 text-base leading-7 text-navy-800/80">{intro[locale]}</p>
           {view === "arrival" && (hasStory || video) ? (
             <>
               <p className="mb-4 text-sm">{copy.arrival}</p>
               <button className={primary + " w-full"} onClick={() => open("choices")}>
-                {t("imHere")}
+                {t.arrived}
               </button>
             </>
           ) : (
             <div className="grid gap-3">
               {video && (
                 <button className={primary} onClick={() => open("video")}>
-                  {t("watchVideo")} · {filmDuration(location.player!.durationSeconds)}
+                  {t.watch} · {filmDuration(location.player!.durationSeconds)}
                 </button>
               )}
               {hasStory && (
                 <button className={video ? secondary : primary} onClick={() => open("story")}>
-                  {t("readStory")}
+                  {t.read}
                 </button>
               )}
               {video && (
@@ -206,14 +208,14 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
             <Directions place={location} locale={locale} />
             <SeenButton id={location.id} locale={locale}/>
             <Link className="flex min-h-11 items-center underline underline-offset-4" href={details}>
-              {t("practicalInfo")}
+              {t.info}
             </Link>
           </div>
         </>
       ) : (
         <div className="mt-6 space-y-6">
           {view === "story" ? (
-            <GuideText location={location} locale={locale} />
+            <GuideText key={locale} location={location} locale={locale} />
           ) : (
             <GuideFilm key={view} id={location.id} name={location.name} audioOnly={view === "audio"} />
           )}
@@ -224,7 +226,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
               </Link>
             )}
             <button className={secondary} onClick={() => open("choices")}>
-              {t("backToChoices")}
+              {t.choices}
             </button>
           </div>
         </div>

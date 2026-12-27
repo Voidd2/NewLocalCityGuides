@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { isLocale, type Locale } from "../i18n/config";
 
 import { SESSION_COOKIE, bytesToBase64Url, sha256, lookupSession, retiredDemo } from "./session-lookup";
 export { SESSION_COOKIE };
@@ -111,7 +112,18 @@ export async function verifyCredentials(email: string, password: string) {
   return mismatch === 0 ? toUser(user) : null;
 }
 
-export async function createUser(input: { email: string; password: string; name: string }) {
+export async function readAccountLanguage(owner: string): Promise<Locale | null> {
+  // Preferences must never block existing logins, including during rollout.
+  try {
+    const row = await (await database()).prepare("SELECT language FROM account_language WHERE user_id = ?")
+      .bind(owner).first<{ language: string }>();
+    return isLocale(row?.language) ? row.language : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function createUser(input: { email: string; password: string; name: string }, language: Locale) {
   const email = input.email.trim().toLowerCase();
   if (retiredDemo(email)) throw new Error("email_exists");
   const name = input.name.trim();
@@ -122,8 +134,12 @@ export async function createUser(input: { email: string; password: string; name:
   const salt = randomToken(16);
   const hash = await passwordHash(input.password, salt);
   try {
-    await db.prepare("INSERT INTO users (id, email, name, password_hash, password_salt, has_paid, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
-      .bind(id, email, name, hash, salt, Date.now()).run();
+    // Both rows are required on a new account. D1 rolls back the batch on failure.
+    await db.batch([
+      db.prepare("INSERT INTO users (id, email, name, password_hash, password_salt, has_paid, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
+        .bind(id, email, name, hash, salt, Date.now()),
+      db.prepare("INSERT INTO account_language (user_id, language) VALUES (?, ?)").bind(id, language),
+    ]);
   } catch (error) {
     if (String(error).toLowerCase().includes("unique")) throw new Error("email_exists");
     throw error;

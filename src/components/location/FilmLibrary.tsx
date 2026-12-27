@@ -3,9 +3,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowRight, Headphones, Play } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useFilmLocale } from "./use-film-locale";
 import { Link } from "@/i18n/navigation";
-import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/lib/auth-context";
 import { publishedVideos } from "@/data/published-videos";
 import { GuideFilm, filmDuration } from "./GuideFilm";
@@ -14,27 +13,28 @@ import { filmCopy } from "./film-copy";
 type Film = { id: string; name: string; thumbnail: string };
 
 export function FilmLibrary({ films, initial }: { films: Film[]; initial: string }) {
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const t = filmCopy[locale];
-  const { isLoggedIn, sessionError, hasPaid } = useAuth();
+  const { isLoggedIn, sessionError, hasPaid, savedLanguage } = useAuth();
   const [listen, setListen] = useState(false);
   const current = films.find(item => item.id === initial) ?? films[0];
   if (!isLoggedIn || sessionError) return null;
+  const title = current.id === "WELCOME" ? t.welcome : current.name;
   return (
-    <div className="walk-wrap grid items-start gap-6 py-6 text-navy-900 lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)] lg:gap-12 lg:py-12">
+    <div lang={locale} className="walk-wrap grid items-start gap-6 py-6 text-navy-900 lg:grid-cols-[minmax(0,1.7fr)_minmax(320px,1fr)] lg:gap-12 lg:py-12">
       <section className="min-w-0 lg:sticky lg:top-24">
         <p className="walk-label">{t.title}</p>
-        <h1 className="mt-2 mb-4 font-display text-[clamp(1.75rem,9vw,2.25rem)] leading-tight tracking-tight md:text-5xl">{current.name}</h1>
+        <h1 className="mt-2 mb-4 font-display text-[clamp(1.75rem,9vw,2.25rem)] leading-tight tracking-tight md:text-5xl">{title}</h1>
         {listen && <Image src={publishedVideos[current.id]!.poster} alt="" width={800} height={450}
           className="mb-4 aspect-video w-full rounded-2xl object-cover" unoptimized />}
-        <GuideFilm key={current.id} id={current.id} name={current.name} audioOnly={listen} />
+        <GuideFilm key={current.id} id={current.id} name={title} audioOnly={listen} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-navy-900/10 pt-2">
           <button onClick={() => setListen(!listen)} type="button"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-5 text-sm font-bold text-white">
             {listen ? <Play aria-hidden size={16}/> : <Headphones aria-hidden size={16}/>}
             {listen ? "Video" : t.listen}
           </button>
-          {hasPaid && <Link href={current.id === "WELCOME" ? "/plan" : "/plan?start=" + current.id}
+          {hasPaid && <Link locale={savedLanguage ?? undefined} href={current.id === "WELCOME" ? "/plan" : "/plan?start=" + current.id}
             className="inline-flex min-h-11 items-center gap-1 text-sm font-bold">
             {current.id === "WELCOME" ? t.intro : t.start} <ArrowRight size={16} aria-hidden />
           </Link>}
@@ -48,12 +48,12 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
             const active = id === current.id;
             return (
               <li key={id}>
-                <Link href={id === "WELCOME" ? "/films" : "/films?film=" + id}
+                <Link locale={savedLanguage ?? undefined} href={id === "WELCOME" ? "/films" : "/films?film=" + id}
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-16 items-center gap-3 rounded-2xl p-2 text-sm font-bold transition ${active ? "bg-[#e4ede3]" : "hover:bg-warm-100"}`}>
                   <Image loading="lazy" src={thumbnail} width={96} height={54} alt=""
                     className="aspect-video w-[25%] max-w-24 rounded-[10px] object-cover" />
-                  <span className="min-w-0 flex-1">{name}</span>
+                  <span className="min-w-0 flex-1">{id === "WELCOME" ? t.welcome : name}</span>
                   <span className="font-medium tabular-nums">{filmDuration(film.durationSeconds)}</span>
                   <Play className="mr-1" size={14} fill={active ? "currentColor" : "none"} aria-hidden />
                 </Link>

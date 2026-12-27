@@ -2,14 +2,16 @@ import "server-only";
 import { cookies } from "next/headers";
 import {
   authRetryAfter, createSession, createUser, getUserFromSession, sessionCookie, SESSION_COOKIE,
-  verifyCredentials, type AuthUser,
+  readAccountLanguage, verifyCredentials, type AuthUser,
 } from "./auth-server";
+import { isLocale, type Locale } from "../i18n/config";
 import { privateJson, readPrivateJson, validCredentials } from "./private-response";
 
 export const progressEnabled = process.env.NODE_ENV === "development" || process.env.CWS_PROGRESS_SYNC === "enabled";
 
-export function publicUser(user: AuthUser) {
-  return { id: user.id, email: user.email, name: user.name, hasPaid: user.hasPaid, city: "leiden", progressEnabled };
+export async function publicUser(user: AuthUser, selected?: Locale) {
+  const language = selected ?? await readAccountLanguage(user.id);
+  return { id: user.id, email: user.email, name: user.name, hasPaid: user.hasPaid, city: "leiden", progressEnabled, language };
 }
 
 export async function currentUser() {
@@ -43,6 +45,9 @@ export async function authenticate(request: Request, mode: "login" | "register")
   if (body instanceof Response) return body;
   const credentials = validCredentials(body, mode);
   if (!credentials) return privateJson({ error: "invalid_input" }, 400);
+  const selected = mode === "register" && body && typeof body === "object" && "language" in body && isLocale(body.language)
+    ? body.language : undefined;
+  if (mode === "register" && !selected) return privateJson({ error: "invalid_language" }, 400);
   try {
     const retryAfter = await authRetryAfter(request, mode, credentials.email);
     if (retryAfter) {
@@ -50,14 +55,14 @@ export async function authenticate(request: Request, mode: "login" | "register")
       response.headers.set("Retry-After", String(retryAfter));
       return response;
     }
-    const user = mode === "register"
-      ? await createUser(credentials)
+    const user = selected
+      ? await createUser(credentials, selected)
       : await verifyCredentials(credentials.email, credentials.password);
     if (!user) return privateJson({ error: "invalid_credentials" }, 401);
     const store = await cookies();
     const previous = store.get(SESSION_COOKIE)?.value;
     store.set(sessionCookie(await createSession(user.id, previous)));
-    return privateJson({ user: publicUser(user) }, mode === "register" ? 201 : 200);
+    return privateJson({ user: await publicUser(user, selected) }, mode === "register" ? 201 : 200);
   } catch (error) {
     if (error instanceof Error && error.message === "email_exists") return privateJson({ error: "email_exists" }, 409);
     return privateJson({ error: "service_unavailable" }, 503);

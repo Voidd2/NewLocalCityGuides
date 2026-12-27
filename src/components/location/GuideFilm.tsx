@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import { ChevronDown, Headphones, Play, Subtitles } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { locales, type Locale } from "@/i18n/config";
 import { publishedVideos } from "@/data/published-videos";
 import { isLocationVideoPublished } from "@/data/video-status";
@@ -11,6 +10,7 @@ import { FilmSummary } from "./FilmSummary";
 import { createFilmProgress } from "./film-progress";
 import { guideCopy } from "./guide-copy";
 import { filmCopy } from "./film-copy";
+import { useFilmLocale } from "./use-film-locale";
 
 const labels = {
   nl: { captions: "Ondertiteling", off: "Uit", voice: "Engelse stem", failed: "Ondertitels niet beschikbaar." },
@@ -26,7 +26,7 @@ export function filmDuration(seconds: number) {
 type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: boolean; onEnded?: () => void };
 
 export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEnded }: FilmProps) {
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const { user, sessionError } = useAuth();
   if (!isLocationVideoPublished(id)) return null;
   return (
@@ -41,10 +41,31 @@ export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEn
 }
 
 function FilmPlayer(props: FilmProps & { locale: Locale }) {
+  const { saveLanguage } = useAuth();
   const [progress] = useState(createFilmProgress);
-  const [language, setLanguage] = useState<Locale | "off">(props.locale);
-  return <Playback {...props} key={props.audioOnly ? "audio" : "video"} progress={progress}
-    language={language} setLanguage={setLanguage} />;
+  const [captionsOff, setCaptionsOff] = useState(false);
+  const [saveError, setSaveError] = useState<Locale | null>(null);
+  const selection = useRef(0);
+
+  async function choose(language: Locale | "off") {
+    // Off only hides this film's captions. It is not a language preference.
+    setCaptionsOff(language === "off");
+    if (language === "off") return;
+    const request = ++selection.current;
+    setSaveError(null);
+    const saved = await saveLanguage(language).catch(() => false);
+    if (!saved && request === selection.current) setSaveError(language);
+  }
+  return <>
+    <Playback {...props} key={props.audioOnly ? "audio" : "video"} progress={progress}
+      language={captionsOff ? "off" : props.locale} setLanguage={choose} />
+    {saveError === props.locale && <p role="status" lang={props.locale} className="text-sm">
+      {filmCopy[props.locale].saveFailed}{" "}
+      <button type="button" className="min-h-11 font-bold underline" onClick={() => choose(props.locale)}>
+        {guideCopy[props.locale].retry}
+      </button>
+    </p>}
+  </>;
 }
 
 function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, language, setLanguage }: FilmProps & {
@@ -155,7 +176,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
   </div>;
 
   if (audioOnly) return (
-    <div>
+    <div lang={locale}>
       <audio controls {...mediaEvents} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
         src={base + "audio-en.mp3"}>
         <track key={trackAttempt} kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} />
@@ -169,7 +190,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
     </div>
   );
   return (
-    <div>
+    <div lang={locale}>
       <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
         <video ref={video} {...mediaEvents} playsInline controls preload="none" className="block aspect-video w-full"
           onPlay={event => { setStarted(true); if (!event.currentTarget.muted) setPrompt(null); }}
@@ -209,27 +230,25 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
           </select>
         </label>
       </div>
-      {film.aiImpression && <p className="text-sm text-gray-600">{copy.impression}</p>}
     </div>
   );
 }
 
 // Only mount a player after an explicit request. Closing it also stops audio.
 export function FilmOffer({ id = "WELCOME", name }: { id?: string; name?: string }) {
-  const locale = useLocale() as Locale;
-  const t = useTranslations("location");
+  const locale = useFilmLocale();
   const [open, setOpen] = useState(false);
   const film = publishedVideos[id];
   if (!film) return null;
   const title = name ?? filmCopy[locale].welcome;
   return (
-    <div className="mb-4 max-w-xl rounded-2xl border border-navy-800/15 bg-white text-navy-900">
+    <div lang={locale} className="mb-4 max-w-xl rounded-2xl border border-navy-800/15 bg-white text-navy-900">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
         className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-3 py-2 text-left text-sm font-bold">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy-900 text-white">
           <Play size={16} fill="currentColor" aria-hidden />
         </span>
-        <span className="flex-1">{name ? t("watchVideo") : title}</span>
+        <span className="flex-1">{name ? filmCopy[locale].watch : title}</span>
         <span className="font-medium tabular-nums">{filmDuration(film.durationSeconds)}</span>
         <ChevronDown size={18} className={open ? "rotate-180" : ""} aria-hidden />
       </button>

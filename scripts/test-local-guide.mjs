@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { getPlatformProxy } from "wrangler";
 import { localMediaAssets } from "./local-media.mjs";
+import { mediaObjectKey } from "../src/lib/media-keys.mjs";
 
 // Only exercise a developer's local Next server with an isolated, temporary account.
 const port = process.argv[2] ?? "3000";
@@ -13,7 +14,7 @@ const assets = process.argv[3] ? localMediaAssets(process.argv[3]) : [];
 const { env, dispose } = await getPlatformProxy({ environment: "local", remoteBindings: false, envFiles: [] });
 const db = env.CWS_AUTH_DB;
 const email = crypto.randomUUID() + "@local.test";
-const body = JSON.stringify({ email, name: "Guide test", password: crypto.randomUUID() });
+const body = JSON.stringify({ email, name: "Guide test", language: "en", password: crypto.randomUUID() });
 let cookie = "";
 async function call(path, status, options = {}) {
   const res = await fetch(origin + "/api/" + path, {
@@ -26,7 +27,6 @@ async function call(path, status, options = {}) {
   return res;
 }
 const story = "premium/stories/L001?locale=nl";
-const mediaKey = path => path.replace("premium/media/", "leiden-v2-").replace("/", "-");
 const audio = "premium/media/L001/audio-en.mp3";
 const video = "premium/media/WELCOME/video.mp4";
 const media = [audio, video, "premium/media/L023/poster.webp", "premium/media/WELCOME/en.vtt"];
@@ -57,7 +57,8 @@ async function checkMedia() {
   }
   if (assets.length) console.log(`Matched ${assets.length} private responses to local files.`);
   for (const [url, type] of [[audio, "audio/mpeg"], [video, "video/mp4"]]) {
-    const key = mediaKey(url);
+    const [, , id, name] = url.split("/");
+    const key = mediaObjectKey(id, name);
     const info = await env.CWS_MEDIA.head(key);
     if (!info?.size) {
       await call(url, 404, { method: "HEAD" });

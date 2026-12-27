@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, LocateFixed, MapPin, Play } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
+import { useFilmLocale } from "../location/use-film-locale";
 import type { Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { DashboardBack, MemberLink as Link } from "../guide/MemberNavigation";
@@ -24,7 +25,7 @@ import { loadDestination, saveDestination } from "./trial-destination";
 type TrialData = { owner: string; stops: TrialStop[]; unlockedId: string | null };
 const register = "/login?next=/trial";
 export function TrialWalk() {
-  const locale = useLocale() as Locale;
+  const locale = useFilmLocale();
   const { user, isLoading, sessionError } = useAuth();
   const router = useRouter();
   const t = useTranslations("login");
@@ -32,7 +33,7 @@ export function TrialWalk() {
     if (!isLoading && !sessionError && !user) router.replace(register);
   }, [router, user, isLoading, sessionError]);
   return (
-    <div className="walk-wrap py-4 sm:py-8">
+    <div lang={locale} className="walk-wrap py-4 sm:py-8">
       {user && <div className="mx-auto mb-4 max-w-5xl"><DashboardBack /></div>}
       <SessionNotice locale={locale} />
       {!sessionError && (isLoading ? <p role="status">{t("pleaseWait")}</p> : !user
@@ -158,7 +159,7 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
   const { refreshSession, hasPaid } = useAuth();
   const [stop, setStop] = useState(() => data.stops.find(s => s.id === (resume ?? "L001")) ?? data.stops[0]);
   const [finding, setFinding] = useState(false);
-  const [hint, setHint] = useState("");
+  const [hint, setHint] = useState<"here" | "failed" | "far" | { meters: number; onFoot: boolean } | null>(null);
   const [suggested, setSuggested] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -185,17 +186,17 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
     showChoice();
     setFinding(true);
     setFailed(false);
-    setHint("");
+    setHint(null);
     const choice = await findTrialStop(data.stops, () => navigator.geolocation, loadWalkingNetwork, request.signal)
       .catch(() => undefined);
     if (request.signal.aborted) return;
     setFinding(false);
-    if (!choice) { setHint(t.failed); return; }
-    if (choice.meters > 5000) { setHint(t.far); return; }
+    if (!choice) { setHint("failed"); return; }
+    if (choice.meters > 5000) { setHint("far"); return; }
     setStop(choice.stop);
     saveDestination(window, data.owner, choice.stop.id);
     setSuggested(true);
-    setHint(choice.meters < 35 ? t.here : "≈ " + Math.round(choice.meters / 10) * 10 + " m " + (choice.onFoot ? t.meters : t.direct));
+    setHint(choice.meters < 35 ? "here" : { meters: Math.round(choice.meters / 10) * 10, onFoot: !!choice.onFoot });
   }
 
   async function arrive() {
@@ -226,14 +227,16 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
         setFinding(false);
         setFailed(false);
         setSuggested(false);
-        setHint("");
+        setHint(null);
         saveDestination(window, data.owner, event.target.value);
         setStop(data.stops.find(s => s.id === event.target.value)!);
       }} className="mt-1 mb-2 block min-h-12 w-full rounded-xl border border-navy-800/30 bg-white px-2 text-base font-bold">
         {data.stops.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
     </label>
-    <p role="status" className="mb-2 text-sm font-bold">{hint}</p>
+    <p role="status" className="mb-2 text-sm font-bold">
+      {typeof hint === "string" ? t[hint] : hint && `≈ ${hint.meters} m ${hint.onFoot ? t.meters : t.direct}`}
+    </p>
     <p className="mb-2 text-sm leading-relaxed" aria-live="polite">{landmarks[stop.id]?.[locale]}</p>
     <div inert={finding} className={finding ? "opacity-50" : undefined} onClickCapture={() => saveDestination(window, data.owner, stop.id)}>
       <Directions place={stop} locale={locale} compact />

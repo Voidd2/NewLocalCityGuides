@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
-import { memberDestination, type GuideFeature } from "../../lib/member-navigation";
+import { memberDestination, memberLanguageRedirect, memberVisit, type GuideFeature } from "../../lib/member-navigation";
 import { GuideInterest } from "./GuideInterest";
 import styles from "./MemberNavigation.module.css";
 
@@ -49,14 +49,14 @@ const copy = {
 const GuideDialog = createContext<((feature: GuideFeature) => void) | null>(null);
 
 export function MemberLink({ href, children, onClick, ...rest }: ComponentProps<typeof Link>) {
-  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError, savedLanguage } = useAuth();
   const labels = copy[useLocale() as Locale];
   const open = useContext(GuideDialog);
   if (!isLoggedIn || typeof href !== "string") return <Link {...rest} href={href} onClick={onClick}>{children}</Link>;
   // A failed status check is not a downgrade to a trial account.
   const target = sessionError ? { href } : memberDestination(href, hasPaid);
   return (
-    <Link {...rest} href={target.href} aria-haspopup={target.feature && open ? "dialog" : rest["aria-haspopup"]}
+    <Link {...rest} locale={rest.locale ?? savedLanguage ?? undefined} href={target.href} aria-haspopup={target.feature && open ? "dialog" : rest["aria-haspopup"]}
       onClick={event => {
         onClick?.(event);
         if (!open || !target.feature || event.defaultPrevented || event.button !== 0 ||
@@ -80,8 +80,10 @@ export function MemberTrail({ children, route = false }: { children: ReactNode; 
 }
 
 export function DashboardBack({ className = "" }: { className?: string }) {
-  const labels = copy[useLocale() as Locale];
-  return <Link className={styles.back + " " + className} href="/dashboard">
+  const { savedLanguage } = useAuth();
+  const locale = useLocale() as Locale;
+  const labels = copy[savedLanguage ?? locale];
+  return <Link className={styles.back + " " + className} href="/dashboard" locale={savedLanguage ?? undefined}>
     <ArrowLeft size={17} aria-hidden /> {labels.back}
   </Link>;
 }
@@ -138,19 +140,28 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
 // Direct visits, saved links and browser history must match the in-app links.
 // This is presentation only. The server still checks every protected resource.
 export function MemberPage({ children }: { children: ReactNode }) {
-  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const { isLoggedIn, hasPaid, sessionError, user, savedLanguage } = useAuth();
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const path = usePathname();
   const router = useRouter();
   const target = isLoggedIn && !sessionError ? memberDestination(path, hasPaid) : { href: path };
   const redirect = !target.feature && target.href !== path ? target.href : null;
-  useEffect(() => { if (redirect) router.replace(redirect); }, [redirect, router]);
+  const [previous, setPrevious] = useState<ReturnType<typeof memberVisit>>(null);
+  const visit = memberVisit(previous, user?.id, path, locale, savedLanguage);
+  if (visit !== previous) setPrevious(visit);
+  const changeLanguage = !sessionError && !!visit?.language && visit.language !== locale;
+  useEffect(() => {
+    if (changeLanguage) {
+      const url = memberLanguageRedirect(visit, redirect, window.location.search, window.location.hash);
+      if (url) window.location.replace(url);
+    } else if (redirect) router.replace(redirect);
+  }, [changeLanguage, visit, redirect, router]);
   // Public articles stay readable during a connection interruption.
   if (sessionError && (memberDestination(path, false).feature || path === "/ontdek" || path === "/films")) {
     return <div className="walk-wrap py-6">{isLoggedIn && <DashboardBack />}<SessionNotice locale={locale} /></div>;
   }
-  if (redirect) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;
+  if (redirect || changeLanguage) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;
   if (target.feature) return <div className={styles.standalone}><Benefits feature={target.feature} /></div>;
   return <>{children}</>;
 }

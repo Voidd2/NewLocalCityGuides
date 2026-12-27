@@ -11,6 +11,7 @@ import { GET as trial, POST as arrive } from "../src/app/api/trial/route";
 import { serveFilm } from "../src/lib/media-worker";
 import { POST as login } from "../src/app/api/session/login/route";
 import { POST as register } from "../src/app/api/session/register/route";
+import { POST as language } from "../src/app/api/session/language/route";
 import { POST as logout } from "../src/app/api/session/logout/route";
 import { GET as status } from "../src/app/api/session/status/route";
 import { POST as legacyLogin } from "../src/app/api/auth/login/route";
@@ -52,7 +53,7 @@ vi.mock("next/headers", () => ({
 }));
 
 const user = {
-  id: "local", name: "Visitor", email: "local@example.test", hasPaid: true, city: "leiden", progressEnabled: true,
+  id: "local", name: "Visitor", email: "local@example.test", hasPaid: true, city: "leiden", progressEnabled: true, language: "nl",
 };
 
 function post(path: string, data: unknown, origin = "https://local.test") {
@@ -69,6 +70,7 @@ describe("session route compatibility", () => {
     store.clear();
     db = new DatabaseSync(":memory:");
     db.exec(readFileSync("scripts/local-guide.sql", "utf8"));
+    db.exec(readFileSync("scripts/account-language.sql", "utf8"));
     db.exec(readFileSync("scripts/auth-attempts.sql", "utf8"));
     env.CWS_AUTH_DB = {
       prepare(query: string) {
@@ -86,6 +88,49 @@ describe("session route compatibility", () => {
     };
   });
   afterEach(() => { db.close(); store.clear(); });
+
+  it("requires an explicit supported language on registration only", async () => {
+    const credentials = { name: "Rosa", email: user.email, password: crypto.randomUUID() };
+    for (const choice of [undefined, "", "fr", ["nl"], null]) {
+      expect((await register(post("register", { ...credentials, language: choice }))).status).toBe(400);
+    }
+    expect(db.prepare("SELECT COUNT(*) AS n FROM users").get()?.n).toBe(0);
+    const response = await register(post("register", { ...credentials, language: "de" }));
+    expect((await response.json()).user.language).toBe("de");
+    const owner = (await (await status()).json()).user.id;
+    await logout(post("logout", {}));
+    const edit = { owner, language: "en" };
+    expect((await language(post("language", edit))).status).toBe(401);
+    const signedIn = await login(post("login", { ...credentials, language: "nl" }));
+    expect((await signedIn.json()).user.language).toBe("de");
+    expect((await language(post("language", edit, "https://other.invalid"))).status).toBe(403);
+    expect((await language(post("language", { ...edit, owner: "other" }))).status).toBe(403);
+    expect((await language(post("language", { ...edit, language: "EN" }))).status).toBe(400);
+    expect((await language(post("language", { ...edit, hasPaid: true }))).status).toBe(400);
+    expect((await (await status()).json()).user.language).toBe("de");
+    const changed = await language(post("language", edit));
+    expect(changed.headers.get("cache-control")).toBe("private, no-store");
+    expect(await changed.json()).toEqual(edit);
+    await logout(post("logout", {}));
+    expect((await (await login(post("login", credentials))).json()).user.language).toBe("en");
+    expect((await (await status()).json()).user).toMatchObject({ language: "en", hasPaid: false });
+  });
+
+  it("allows older accounts to choose a language later and tolerates missing preference storage at login", async () => {
+    const credentials = { name: "Rosa", email: user.email, password: crypto.randomUUID() };
+    const made = await register(post("register", { ...credentials, language: "nl" }));
+    const owner = (await made.json()).user.id;
+    db.exec("DELETE FROM account_language");
+    expect((await (await status()).json()).user.language).toBeNull();
+    const edit = { owner, language: "de" };
+    expect((await language(post("language", edit))).status).toBe(200);
+    expect((await (await status()).json()).user.language).toBe("de");
+    await logout(post("logout", {}));
+    db.exec("DROP TABLE account_language");
+    expect((await (await login(post("login", credentials))).json()).user).toMatchObject({ id: owner, language: null });
+    expect((await language(post("language", edit))).status).toBe(503);
+    expect((await (await status()).json()).user).toMatchObject({ id: owner, language: null });
+  });
 
   it("retires the previously documented demo identity, including earlier paid sessions", async () => {
     const password = crypto.randomUUID();
@@ -150,7 +195,7 @@ describe("session route compatibility", () => {
 
   describe("one trial stop per account", () => {
     const released = process.env.NEXT_PUBLIC_LEIDEN_FILMS === "1";
-    const credentials = { name: "Sam", email: "sam@example.invalid", password: crypto.randomUUID() };
+    const credentials = { name: "Sam", email: "sam@example.invalid", language: "nl", password: crypto.randomUUID() };
     const rows = () => db.prepare("SELECT * FROM trial_unlocks ORDER BY film_id").all();
     const unlock = (owner: string, id: string, origin = "https://local.test") =>
       arrive(new Request("https://local.test/api/trial", {
@@ -341,7 +386,7 @@ describe("session route compatibility", () => {
   it("uses one account and one cookie across the two URL prefixes", async () => {
     expect(legacyLogin).toBe(login);
     expect(legacyStatus).toBe(status);
-    const credentials = { email: user.email, name: user.name, password: crypto.randomUUID() };
+    const credentials = { email: user.email, name: user.name, language: "nl", password: crypto.randomUUID() };
     const made = await register(post("register", credentials));
     expect(made.status).toBe(201);
     expect(store.get("cws_session")).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
@@ -455,6 +500,60 @@ describe("mobile session transitions", () => {
 
   afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
+  it("immediately applies the latest language and serializes rapid changes across focus events", async () => {
+    const { state, api, network } = client();
+    const pending = Promise.withResolvers<Response>();
+    network.mockResolvedValueOnce(Response.json({ user })).mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ owner: user.id, language: "en" }));
+    await api.refreshSession();
+    const first = api.saveLanguage(user.id, "de");
+    await Promise.resolve();
+    const second = api.saveLanguage(user.id, "en");
+    expect(state.user).toMatchObject({ language: "en" });
+    expect(state.savedLanguage).toBe("nl");
+    expect(network).toHaveBeenCalledTimes(2);
+    await api.refreshSession();
+    expect(state.user).toMatchObject({ language: "en" });
+    pending.resolve(Response.json({ owner: user.id, language: "de" }));
+    expect(await first).toBe(true);
+    expect(await second).toBe(true);
+    expect(state.user).toMatchObject({ language: "en" });
+    expect(state.savedLanguage).toBe("en");
+    expect(JSON.parse(network.mock.calls[3][1].body)).toEqual({ owner: user.id, language: "en" });
+  });
+
+  it("keeps an offline choice on this page without leaking it to the next user", async () => {
+    const { state, api, network } = client();
+    network.mockResolvedValueOnce(Response.json({ user })).mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ user: { ...user, id: "another" } }));
+    await api.refreshSession();
+    expect(await api.saveLanguage(user.id, "de")).toBe(false);
+    await api.refreshSession();
+    expect(state.user).toMatchObject({ language: "de" });
+    expect(state.savedLanguage).toBe("nl");
+    await api.refreshSession();
+    expect(state.user).toMatchObject({ id: "another", language: "nl" });
+    expect(await api.saveLanguage(user.id, "en")).toBe(false);
+    expect(network).toHaveBeenCalledTimes(4);
+  });
+
+  it("retains a confirmed language when a status lookup fails only for the preference", async () => {
+    const { state, api, network } = client();
+    const unavailable = { ...user, language: null };
+    network.mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ owner: user.id, language: "en" }))
+      .mockResolvedValueOnce(Response.json({ user: unavailable }))
+      .mockResolvedValueOnce(Response.json({ user: { ...unavailable, id: "another" } }));
+    await api.refreshSession();
+    expect(await api.saveLanguage(user.id, "en")).toBe(true);
+    await api.refreshSession();
+    expect(state).toMatchObject({ user: { language: "en" }, savedLanguage: "en" });
+    await api.refreshSession();
+    expect(state).toMatchObject({ user: { id: "another", language: null }, savedLanguage: null });
+  });
+
   it("ignores an older anonymous status arriving after login", async () => {
     const { state, api, network } = client();
     const earlier = Promise.withResolvers<Response>();
@@ -506,9 +605,9 @@ describe("mobile session transitions", () => {
     const { state, api, network } = client();
     const pending = Promise.withResolvers<Response>();
     network.mockReturnValueOnce(pending.promise);
-    const first = api.register(user.name, user.email, crypto.randomUUID());
+    const first = api.register(user.name, user.email, crypto.randomUUID(), "nl");
     await api.refreshSession();
-    expect((await api.register(user.name, user.email, crypto.randomUUID())).error).toBe("busy");
+    expect((await api.register(user.name, user.email, crypto.randomUUID(), "nl")).error).toBe("busy");
     expect(network).toHaveBeenCalledTimes(1);
     pending.resolve(Response.json({ user }, { status: 201 }));
     await first;

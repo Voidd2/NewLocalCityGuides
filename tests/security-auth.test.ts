@@ -74,6 +74,7 @@ describe("session replacement on a shared browser", () => {
     state.token = "";
     db = new DatabaseSync(":memory:");
     db.exec(readFileSync("scripts/local-guide.sql", "utf8"));
+    db.exec(readFileSync("scripts/account-language.sql", "utf8"));
     db.exec(readFileSync("scripts/auth-attempts.sql", "utf8"));
     state.database = {
       prepare(query: string) {
@@ -100,9 +101,16 @@ describe("session replacement on a shared browser", () => {
   });
   afterEach(() => { db.close(); });
 
-  const first = { name: "Sam", email: "sam@example.invalid", password: crypto.randomUUID() };
-  const second = { name: "Ana", email: "ana@example.invalid", password: crypto.randomUUID() };
+  const first = { name: "Sam", email: "sam@example.invalid", language: "en", password: crypto.randomUUID() };
+  const second = { name: "Ana", email: "ana@example.invalid", language: "de", password: crypto.randomUUID() };
   const signIn = (data: typeof first, mode: "login" | "register") => authenticate(request(JSON.stringify(data)), mode);
+
+  it("rolls back a registration if the required preference cannot be saved", async () => {
+    db.exec("CREATE TRIGGER blocked BEFORE INSERT ON account_language BEGIN SELECT RAISE(ABORT, 'busy'); END");
+    expect((await signIn(first, "register")).status).toBe(503);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM users").get()?.n).toBe(0);
+    expect(state.token).toBe("");
+  });
 
   it("revokes only the replaced session on both registration and login", async () => {
     expect((await signIn(first, "register")).status).toBe(201);

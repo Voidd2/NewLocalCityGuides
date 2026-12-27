@@ -45,6 +45,9 @@ describe("trial login", () => {
   it.each(locales)("offers registration first and one optional unchecked consent in %s", (locale) => {
     const html = render(locale, "/trial");
     expect(html).toContain('name="name"');
+    expect(html).toMatch(/<select[^>]*name="language"[^>]*required/);
+    expect(html).toMatch(/<option[^>]*value=""[^>]*selected/);
+    for (const language of locales) expect(html).toContain(`value="${language}"`);
     expect(html).toContain("new-password");
     expect(html).toContain(messages[locale].login.backToLogin);
     expect(html).toContain(newsletterCopy[locale].consent);
@@ -59,6 +62,7 @@ describe("trial login", () => {
   it.each(["", "/plan?start=L023", "/films", "/trial?next=/other"])("opens normal sign-in for %s", (next) => {
     const html = render("nl", next);
     expect(html).toContain("current-password");
+    expect(html).not.toContain('name="language"');
     expect(html).toContain(nl.login.createAccount);
     expect(html).not.toContain('type="checkbox"');
   });

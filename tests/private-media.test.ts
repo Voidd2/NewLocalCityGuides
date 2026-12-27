@@ -54,7 +54,8 @@ describe("private film releases", () => {
     };
     for (const id of ["WELCOME", "L001", "L023"]) {
       for (const [name, mime] of Object.entries(types)) {
-        expect(resolveMedia(id, name)).toEqual({ key: `leiden-v2-${id}-${name}`, mime });
+        const version = name === "video.mp4" && id !== "L023" ? "v3" : "v2";
+        expect(resolveMedia(id, name)).toEqual({ key: `leiden-${version}-${id}-${name}`, mime });
       }
     }
     for (const id of ["welcome", "toString", "../WELCOME", "L002", "L009", "L999"]) {

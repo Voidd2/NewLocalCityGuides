@@ -1,12 +1,12 @@
 "use client";
 import { Map, LockKeyhole, Compass, Route, House, UserRound } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useNavigationCopy } from "./use-navigation-copy";
 import { MemberLink } from "../guide/MemberNavigation";
 import { usePathname } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
 export function BottomNav() {
-  const t = useTranslations("nav");
+  const { t, locale } = useNavigationCopy();
   const path = usePathname();
   const { isLoggedIn, hasPaid } = useAuth();
   if (path === "/") return null;
@@ -18,7 +18,7 @@ export function BottomNav() {
     [isLoggedIn ? "/account" : "/login", UserRound, isLoggedIn ? "account" : "login"],
   ] as const;
   return (
-    <nav className="walk-bottom md:hidden" data-member={isLoggedIn || undefined}>
+    <nav lang={locale} className="walk-bottom md:hidden" data-member={isLoggedIn || undefined}>
       {links.map(([href, Icon, key]) => (
         <MemberLink
           href={href}
@@ -26,7 +26,7 @@ export function BottomNav() {
           aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}
         >
           <Icon size={21} aria-hidden />
-          {t(key)}
+          {t(`nav.${key}`)}
         </MemberLink>
       ))}
     </nav>

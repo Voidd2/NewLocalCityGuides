@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
-import type { Locale } from "@/i18n/config";
+import { isLocale, locales, type Locale } from "../../i18n/config";
 import { Link } from "@/i18n/navigation";
 import { Suspense, useState, useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
@@ -18,6 +18,8 @@ const signupCopy = {
     title: "Probeer de wandeling",
     intro: "Met je account bekijk je gratis de welkomstfilm en één halte in Leiden. Zoek de dichtstbijzijnde halte of kies er zelf een. De overige haltes horen bij de betaalde gids.",
     start: "Account aanmaken en starten",
+    language: "Taal van je gids en ondertitels",
+    choose: "Kies je taal",
     ready: "Je account is klaar",
     unconfirmed: "We konden je aanmelding voor de nieuwsbrief niet bevestigen. Je kunt het later opnieuw proberen.",
     next: "Ga verder",
@@ -26,6 +28,8 @@ const signupCopy = {
     title: "Try the walk",
     intro: "Your account includes the welcome film and one free stop in Leiden. Find the nearest stop or choose one yourself. The remaining stops are part of the paid guide.",
     start: "Create account and start",
+    language: "Guide and subtitle language",
+    choose: "Choose your language",
     ready: "Your account is ready",
     unconfirmed: "We couldn’t confirm your newsletter signup. You can try again later.",
     next: "Continue",
@@ -34,6 +38,8 @@ const signupCopy = {
     title: "Probiere den Rundgang aus",
     intro: "Mit deinem Konto sind der Willkommensfilm und eine Station in Leiden kostenlos. Finde die nächste Station oder wähle selbst eine aus. Der restliche Stadtführer ist kostenpflichtig.",
     start: "Konto erstellen und starten",
+    language: "Sprache für Stadtführer und Untertitel",
+    choose: "Sprache wählen",
     ready: "Dein Konto ist bereit",
     unconfirmed: "Wir konnten deine Newsletter-Anmeldung nicht bestätigen. Du kannst es später erneut versuchen.",
     next: "Weiter",
@@ -56,7 +62,7 @@ function LoginByDestination() {
 }
 
 function LoginForm({ destination }: { destination: string }) {
-  const { login, register, isLoggedIn, isLoading } = useAuth();
+  const { login, register, isLoggedIn, isLoading, user } = useAuth();
   const t = useTranslations("login");
   const locale = useLocale() as Locale;
   const copy = authFeedback[locale];
@@ -71,12 +77,13 @@ function LoginForm({ destination }: { destination: string }) {
   const [newsletterUnconfirmed, setNewsletterUnconfirmed] = useState(false);
   const [newTrial, setNewTrial] = useState(false);
   const landing = newTrial ? "/dashboard?welcome=1" : "/dashboard";
+  const landingLanguage = user?.language ?? locale;
 
   useEffect(() => {
     if (!isLoggedIn || isSubmitting || newsletterUnconfirmed) return;
     // Drop any anonymous router cache and never return to a marketing page after sign-in.
-    window.location.replace(`/${locale}${landing}`);
-  }, [isLoggedIn, isSubmitting, locale, newsletterUnconfirmed, landing]);
+    window.location.replace(`/${landingLanguage}${landing}`);
+  }, [isLoggedIn, isSubmitting, landingLanguage, newsletterUnconfirmed, landing]);
 
   if (isLoggedIn) {
     if (!newsletterUnconfirmed) return <p role="status" className="p-10 text-center">{t("pleaseWait")}</p>;
@@ -84,7 +91,7 @@ function LoginForm({ destination }: { destination: string }) {
       <div className="mx-auto max-w-md px-5 py-12 text-center text-navy-900">
         <h1 className="font-display text-3xl">{signup.ready}</h1>
         <p role="status" className="mt-4">{signup.unconfirmed}</p>
-        <Link href={landing} prefetch={false} className="mt-6 block rounded-full bg-navy-900 px-6 py-3 font-semibold text-white">{signup.next}</Link>
+        <Link href={landing} locale={landingLanguage} prefetch={false} className="mt-6 block rounded-full bg-navy-900 px-6 py-3 font-semibold text-white">{signup.next}</Link>
       </div>
     );
   }
@@ -92,9 +99,14 @@ function LoginForm({ destination }: { destination: string }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (pending.current || isLoading) return;
-    pending.current = true;
     // Read the submitted DOM values, including changes made by mobile autofill.
     const form = new FormData(e.currentTarget as HTMLFormElement);
+    const language = mode === "register" ? form.get("language") : locale;
+    if (!isLocale(language)) {
+      setError(signup.choose);
+      return;
+    }
+    pending.current = true;
     const email = String(form.get("email") ?? "").trim();
     const name = String(form.get("name") ?? "").trim();
     const password = String(form.get("password") ?? "");
@@ -103,12 +115,13 @@ function LoginForm({ destination }: { destination: string }) {
     setVisible(false);
     setIsSubmitting(true);
     try {
-      const result = mode === "login" ? await login(email, password) : await register(name, email, password);
+      const result = mode === "login" ? await login(email, password) : await register(name, email, password, language);
       if (result.user) {
         setNewTrial(mode === "register" && isLocationVideoPublished("WELCOME"));
         const status = await registerNewsletter(mode, result.user.id, form.has("consent"), locale);
         setNewsletterUnconfirmed(status === "unconfirmed");
       } else setError(result.error === "email_exists" ? t("emailExists")
+        : result.error === "invalid_language" ? signup.choose
         : result.error === "invalid_input" ? t(mode === "register" ? "registerInvalid" : "errorMessage")
         : result.error === "invalid_credentials" ? t("errorMessage")
         : result.error === "too_many_attempts" ? copy.limited
@@ -145,6 +158,14 @@ function LoginForm({ destination }: { destination: string }) {
 
           {mode === "register" && (
             <div className="mb-4">
+              <label htmlFor="language" className="mb-1 block text-sm font-medium text-navy-800">{signup.language}</label>
+              <select id="language" name="language" required defaultValue="" disabled={isSubmitting}
+                className="mb-4 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-navy-900 focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
+                <option value="" disabled>{signup.choose}</option>
+                {locales.map(lang => <option key={lang} value={lang} lang={lang}>
+                  {{ nl: "Nederlands", en: "English", de: "Deutsch" }[lang]}
+                </option>)}
+              </select>
               <label htmlFor="name" className="block text-sm font-medium text-navy-800 mb-1">{t("name")}</label>
               <input id="name" name="name" autoComplete="name" readOnly={isSubmitting} minLength={2} maxLength={100} required className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
             </div>

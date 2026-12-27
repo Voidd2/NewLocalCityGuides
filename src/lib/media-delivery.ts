@@ -3,6 +3,7 @@ import { filmLengths, historicalPhotoOnly } from "../data/film-selection";
 import { publishedVideos } from "../data/published-videos";
 import { isLocationVideoPublished } from "../data/video-status";
 import { privateHeaders, privateJson } from "./private-response";
+import { mediaObjectKey } from "./media-keys.mjs";
 
 type Media = { key: string; mime: string };
 type ByteRange = { offset: number; length: number };
@@ -19,7 +20,7 @@ export function resolveMedia(id: string, name: string): Media | null {
   if (!isLocationVideoPublished(id)) return null;
   if (!Object.hasOwn(filmLengths, id)) return null;
   if (historicalPhotoOnly.includes(id) && publishedVideos[id]?.aiImpression) return null;
-  const key = `leiden-v2-${id}-${name}`;
+  const key = mediaObjectKey(id, name);
   if (name === "video.mp4") return { key, mime: "video/mp4" };
   if (name === "audio-en.mp3") return { key, mime: "audio/mpeg" };
   if (name === "poster.webp") return { key, mime: "image/webp" };
