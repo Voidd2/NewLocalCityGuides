@@ -224,6 +224,59 @@
 .info svg {
   flex-shrink: 0;
 }
+.advance {
+  container-type: inline-size;
+  scroll-margin-block: 6rem 10rem;
+  margin-block: 12px;
+  min-width: 0;
+  text-align: left;
+  border-radius: 16px;
+  background: #e8efe8;
+  color: var(--ink);
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.advanceTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 650 16px/1.3 var(--font-sans);
+}
+.advanceTitle svg { flex: none; }
+.advanceNote { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.advanceGrid {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+@container (min-width: 560px) {
+  .advanceGrid:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.advanceItem {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+  min-width: 0;
+}
+.advance .advanceItem > p {
+  font: 500 13px/1.4 var(--font-sans);
+  color: var(--ink);
+  margin: 0;
+}
+.advance .book {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+}
+.advance summary {
+  cursor: pointer;
+  padding-block: 12px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.advance details:not([open]) { margin-bottom: -10px; }
 .info {
   display: flex;
   align-items: center;

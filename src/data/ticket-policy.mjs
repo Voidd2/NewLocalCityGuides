@@ -87,7 +87,7 @@ export function resolveProduct(config, product, locale, placement) {
         url.searchParams.set("utm_medium", "travel_agent");
         url.searchParams.set("travel_agent", "1");
       }
-      const section = ["tickets", "route", "place", "story", "map", "sample", "home"].includes(placement)
+      const section = ["tickets", "planner", "route", "place", "story", "map", "sample", "home"].includes(placement)
         ? placement
         : "tickets";
       url.searchParams.set("cmp", ["cws", section, product, locale].join("_"));

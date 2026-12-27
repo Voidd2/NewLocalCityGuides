@@ -1,11 +1,11 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, BusFront, Clock3, Footprints, LocateFixed, MapPin, X } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { isFreshFix, oneTimePosition } from "@/lib/guide-navigation";
-import { useAuth } from "@/lib/auth-context";
+import { useLastTicketPlace } from "./BookingLink";
 import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import type { GeoPoint } from "@/lib/route-engine";
 import { entrances, journeyUrl, nsJourneyUrl, nsStartingPoints, sameEntrance, visitJourney, timeLabel, type BusTrip, type Timetable, type VisitJourney } from "@/lib/visit-journey";
@@ -303,39 +303,15 @@ export function JourneyPlanner({ id, secondary = false }: { id: string; secondar
   );
 }
 
-// Scope the last destination to this tab and account, never store GPS or payment details.
-const storage = "cws:last-ticket";
-function remember(id: string, owner = "") {
-  try {
-    if (id) sessionStorage.setItem(storage, JSON.stringify({ id, owner }));
-    else sessionStorage.removeItem(storage);
-    window.dispatchEvent(new Event(storage));
-  } catch { /* The route is still available on the ticket itself. */ }
-}
-function read(owner: string): string | null {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(storage) ?? "null");
-    return saved?.owner === owner && typeof saved.id === "string" ? saved.id : null;
-  } catch { return null; }
-}
-function subscribe(change: () => void) {
-  window.addEventListener(storage, change);
-  return () => window.removeEventListener(storage, change);
-}
-export function BookingLink({ place, ...props }: ComponentProps<"a"> & { place: string }) {
-  const { user, isLoading } = useAuth();
-  return <a {...props} onClick={() => { if (!isLoading) remember(place, user?.id); }} />;
-}
 export function LastTicketRoute() {
-  const { user, isLoading } = useAuth();
-  const id = useSyncExternalStore(subscribe, () => isLoading ? null : read(user?.id ?? ""), () => null);
+  const { id, clear } = useLastTicketPlace();
   const t = copy[useLocale() as Locale];
   if (!id || !Object.hasOwn(entrances, id)) return null;
   return (
     <aside className={styles.recent}>
       <div><small>{t.last}</small><strong><MapPin size={16} />{entrances[id].name}</strong></div>
       <JourneyPlanner id={id} />
-      <button type="button" aria-label={t.hide} onClick={() => remember("")}><X size={18} /></button>
+      <button type="button" aria-label={t.hide} onClick={clear}><X size={18} /></button>
     </aside>
   );
 }

@@ -902,7 +902,7 @@
     "giveRouteName": "Geef je route een naam (optioneel)",
     "startRouteNow": "Start route nu",
     "saveForLater": "Bewaar voor later",
-    "chooseMoreLocations": "Kies nog {count} locatie(s)",
+    "chooseMoreLocations": "{count, plural, one {Kies nog één halte} other {Kies nog # haltes}}",
     "defaultRouteName": "Mijn route",
     "video": "Video",
     "story": "Verhaal",
@@ -1159,7 +1159,16 @@
       "free": "Gratis",
       "boatNote": "Bij GetYourGuide geldt de kinderprijs ook voor 0 t/m 2 jaar. Bij de rederij varen zij gratis mee."
     },
-    "partnerCta": "Bekijk tickets via GetYourGuide"
+    "partnerCta": "Bekijk tickets via GetYourGuide",
+    "advance": "Boek je tickets vooraf",
+    "advanceVisit": "Plan je bezoek vooraf",
+    "reserveFree": "Reserveer gratis een plek",
+    "chooseSlot": "Kies een datum en tijd",
+    "observatoryEntry": "Voor de rondleiding in de koepel heb je ook een apart toegangsbewijs voor de Hortus nodig.",
+    "moreStops": "{count, plural, one {Toon nog # halte} other {Toon nog # haltes}}",
+    "keepPlanning": "Verder plannen",
+    "created": "Nieuwe route met deze halte opgeslagen.",
+    "removeStop": "Verwijder {name} uit de route"
   },
   "guideGate": {
     "title": "Alleen met de volledige gids",

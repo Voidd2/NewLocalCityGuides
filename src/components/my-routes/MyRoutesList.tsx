@@ -10,6 +10,7 @@ import { guideCopy } from "@/components/location/guide-copy";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
 import { useGuideData } from "@/components/guide/GuideData";
 import type { SupportedLocale } from "@/data/schaapsvis";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 
 export function MyRoutesList() {
   const { getRoutePlaceById } = useGuideData();
@@ -139,6 +140,7 @@ export function MyRoutesList() {
                   )}
                 </div>
 
+                <AdvanceTickets ids={route.locationIds} visited={route.arrivedLocationIds} />
                 <div className="flex gap-2">
                   {matchedRoute && (
                     <Link

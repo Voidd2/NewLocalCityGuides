@@ -14,6 +14,9 @@ import { optimizeRouteOrder } from "@/lib/route-engine";
 import { useWalkingNetwork } from "@/lib/use-walking-network";
 import { useGeolocation } from "@/lib/use-geolocation";
 import { ShareButton } from "@/components/sharing/ShareButton";
+import { AdvanceTickets } from "@/components/activiteiten/AdvanceTickets";
+import { advanceOffers } from "@/data/affiliate-offers";
+import { Ticket } from "lucide-react";
 
 const MUST_SEE_IDS = ["L001", "L006", "L003", "L010"];
 
@@ -39,6 +42,7 @@ function LocationCard({
 
   return (
     <div
+      id={"choice-" + loc.id}
       className={`rounded-2xl border-2 transition-all overflow-hidden hover-lift ${
         isSelected
           ? "border-orange-500 bg-orange-50/50 shadow-md shadow-orange-500/10"
@@ -50,9 +54,10 @@ function LocationCard({
           <Image
             src={loc.image}
             alt={loc.name}
+            loading={loc.id === "L001" ? "eager" : "lazy"}
             width={640}
             height={400}
-            sizes="(min-width: 768px) 33vw, 50vw"
+            sizes="(min-width: 1280px) 285px, (min-width: 1024px) 32vw, (min-width: 768px) 60vw, (min-width: 640px) 50vw, 100vw"
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
@@ -87,7 +92,7 @@ function LocationCard({
               e.stopPropagation();
               onToggleSelect();
             }}
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-lg ${
+            className={`size-11 rounded-full flex items-center justify-center transition-all shadow-lg ${
               isSelected
                 ? "bg-orange-500 text-white scale-110"
                 : "bg-white/90 backdrop-blur-sm text-gray-600 hover:bg-white hover:text-orange-500 hover:scale-110"
@@ -110,6 +115,9 @@ function LocationCard({
         </div>
       </div>
 
+      {isSelected && <div className="mx-3" aria-live="polite">
+        <AdvanceTickets ids={[loc.id]} />
+      </div>}
       <div className="px-4 pt-3 pb-3">
         <p className={`text-sm text-gray-600 leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>
           {loc.shortDescriptionLocalized[locale]}
@@ -183,6 +191,7 @@ function LocationCard({
 export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { initialStops?: string[]; initialName?: string }) {
   const { locations } = useGuideData();
   const tRoutes = useTranslations("routes");
+  const tickets = useTranslations("tickets");
   const tCustom = useTranslations("customRoute");
   const locale = useLocale() as "nl" | "en" | "de";
   const router = useRouter();
@@ -195,6 +204,15 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
     setSelected((prev) =>
       prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
     );
+    // Keep a newly inserted booking button clear of the mobile start bar.
+    requestAnimationFrame(() => {
+      const ticket = document.getElementById("choice-" + id)?.querySelector("[data-advance-tickets] a");
+      if (!ticket) return;
+      const bounds = ticket.getBoundingClientRect();
+      const bar = document.getElementById("builder-shortcuts")?.getBoundingClientRect();
+      const bottom = bar?.height ? bar.top : window.innerHeight;
+      if (bounds.bottom > bottom - 16 || bounds.top < 150) ticket.scrollIntoView({ block: "center" });
+    });
   }, []);
 
   const toggleExpand = useCallback((id: string) => {
@@ -208,6 +226,9 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
   const origin = gps.position && gps.position.accuracy <= MAX_GUIDE_ACCURACY ? gps.position : undefined;
   const { graph } = useWalkingNetwork();
   const orderedRoute = useMemo(() => graph?.order(selectedLocations, origin) ?? optimizeRouteOrder(selectedLocations, origin), [graph,selectedLocations,origin]);
+
+  const orderedIds = orderedRoute.map(loc => loc.id);
+  const bookingCount = advanceOffers(orderedIds, locale).length;
 
   const handleSave = () => {
     if (orderedRoute.length < 2) return;
@@ -231,8 +252,8 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
           <p className="text-sm text-gray-500">{tRoutes("customRouteDesc")}</p>
         </div>
 
-        <div className="grid md:grid-cols-[1fr,340px] gap-8">
-          <div>
+        <div className="grid md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-6">
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-navy-800">
                 {tCustom("allLocations")}
@@ -242,7 +263,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
               {locations.map((loc) => {
                 const isSelected = selected.includes(loc.id);
                 const order = isSelected ? orderedRoute.findIndex((l) => l.id === loc.id) + 1 : null;
@@ -264,27 +285,30 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
 
             {/* Keep the mobile shortcut within the choices, above the route summary. */}
             {selected.length > 0 && (
-              <div className="md:hidden sticky bottom-16 z-30 pb-3 pt-2 bg-gradient-to-t from-warm-50 via-warm-50 to-transparent">
+              <div id="builder-shortcuts" className="md:hidden sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-2 pb-3 pt-2 bg-gradient-to-t from-warm-50 via-warm-50 to-transparent">
+                {bookingCount > 0 && <a href="#route-tickets" className="flex min-h-12 shrink-0 items-center gap-1.5 rounded-full bg-navy-900 px-3 text-sm font-bold text-white">
+                  <Ticket size={17} aria-hidden />{tickets("nav")} ({bookingCount})
+                </a>}
                 {orderedRoute.length >= 2 ? (
                   <button
                     onClick={handleStartNow}
-                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
+                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold px-3 py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
                   >
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                       <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
                     </svg>
-                    {tCustom("startRouteNowCount", { count: orderedRoute.length })}
+                    {bookingCount ? tRoutes("startRoute") + " (" + orderedRoute.length + ")" : tCustom("startRouteNowCount", { count: orderedRoute.length })}
                   </button>
                 ) : (
-                  <div className="bg-white/90 backdrop-blur-sm rounded-full py-3 text-center text-sm font-medium text-orange-500 border border-orange-200 shadow-lg">
-                    {tCustom("nChosen", { count: selected.length })} - {tCustom("chooseMoreLocations", { count: 2 - orderedRoute.length })}
+                  <div className="w-full bg-white/90 backdrop-blur-sm rounded-full px-2 py-3 text-center text-sm font-medium text-orange-700 border border-orange-200 shadow-lg">
+                    {tCustom("chooseMoreLocations", { count: 2 - orderedRoute.length })}
                   </div>
                 )}
               </div>
             )}
           </div>
 
-          <div className="md:sticky md:top-20 self-start">
+          <div className="min-w-0 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto self-start">
             <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
               <h3 className="font-bold text-navy-800 text-lg mb-1">{tCustom("yourRoute")}</h3>
               <p className="text-xs text-gray-400 mb-4">
@@ -348,8 +372,9 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                           <span className="text-sm text-navy-800 truncate">{loc.name}</span>
                         </div>
                         <button
+                          aria-label={tickets("removeStop", { name: loc.name })}
                           onClick={() => toggle(loc.id)}
-                          className="text-gray-200 hover:text-red-400 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                          className="grid size-11 shrink-0 place-items-center text-navy-700 hover:text-red-600"
                         >
                           <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                             <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -358,6 +383,9 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                       </li>
                     ))}
                   </ol>
+                  {bookingCount > 0 && <div id="route-tickets" className="scroll-mt-24">
+                    <AdvanceTickets ids={orderedIds} priority={selected.at(-1)} />
+                  </div>}
 
                   <div className="flex items-center gap-2 text-[11px] text-gray-400 mb-4 bg-gray-50 rounded-lg p-2.5">
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-blue-400 shrink-0">

@@ -3,7 +3,8 @@
 import { Challenge } from "@/components/planner/Family";
 import {useWalkProfile} from "@/lib/use-walk-profile";
 import {TastingHours} from "@/components/planner/TastingHours";
-import { TicketPanel } from "@/components/activiteiten/Tickets";
+import { AdvanceTickets } from "@/components/activiteiten/AdvanceTickets";
+import { ticketFor } from "@/data/affiliate-offers";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
@@ -128,6 +129,7 @@ export function SavedRouteWalker() {
       </div>
     </header>
 
+    <AdvanceTickets ids={pending.map(place => place.id)} visited={route.arrivedLocationIds} priority={active?.id} />
     <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         {!pending.length && progress > 0 && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">
@@ -172,7 +174,6 @@ export function SavedRouteWalker() {
               <Directions place={active} locale={locale} cycling={source?.type==="cycling"} />
             </>}
           </div>
-          {visited && <TicketPanel id={active.id} placement="story" />}
         </article>}
 
         {skipped.length > 0 && <aside className="rounded-2xl bg-warm-100 p-5 text-sm">
@@ -207,7 +208,12 @@ export function SavedRouteWalker() {
               <button className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border p-3 text-left ${active?.id === place.id ? "border-navy-900 bg-warm-100" : "border-navy-900/10 bg-white"}`}
                 aria-pressed={active?.id === place.id} onClick={() => {
                   setSelected(place.id);
-                  requestAnimationFrame(() => document.getElementById("active-stop")?.scrollIntoView({ block: "nearest" }));
+                  requestAnimationFrame(() => {
+                    const card = document.getElementById("active-stop");
+                    const tickets = card?.closest("section")?.querySelector("[data-advance-tickets]");
+                    const relevant = !done && ticketFor(place.id, locale, "planner");
+                    (relevant && tickets ? tickets : card)?.scrollIntoView({ block: "nearest" });
+                  });
                 }}>
                 <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? "bg-navy-900 text-white" : "bg-warm-100"}`}>
                   {done ? <Check aria-label={t("visited")} size={18} /> : index + 1}

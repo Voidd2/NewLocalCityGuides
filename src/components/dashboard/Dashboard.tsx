@@ -21,6 +21,7 @@ import { plannerCopy } from "../planner/copy";
 import { GuideOffer } from "../account/GuideOffer";
 import { DaySuggestions } from "./DaySuggestions";
 import { AccountShell } from "../account/AccountShell";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 import { TrialSummary } from "../account/TrialSummary";
 import { accountCopy } from "../account/copy";
 import styles from "../account/Account.module.css";
@@ -89,6 +90,8 @@ function MyWalk() {
   return (
     <>
       <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
+      {walk ? <AdvanceTickets ids={walk.ids.slice(walk.step)} visited={walk.ids.slice(0, walk.step)} />
+        : active && <AdvanceTickets ids={active.locationIds} visited={active.arrivedLocationIds} />}
       <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
         <Link href="/my-routes"><BookOpen size={19} aria-hidden /> {t("dashboard.myRoutes")} ({savedRoutes.length})</Link>
         <Link href="/routes/custom"><Plus size={19} aria-hidden /> {t("account.buildRoute")}</Link>

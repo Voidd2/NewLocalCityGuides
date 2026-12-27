@@ -13,7 +13,7 @@ import { loadWalkingNetwork } from "@/lib/use-walking-network";
 import { GuideFilm } from "../location/GuideFilm";
 import { filmCopy } from "../location/film-copy";
 import { guideCopy } from "../location/guide-copy";
-import { TicketLink } from "../activiteiten/Tickets";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 import { Directions } from "../map/Directions";
 import { formatGuidePrice } from "../../lib/product";
 import { trialCopy } from "./copy";
@@ -129,7 +129,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
             <p className="mb-1 flex items-center gap-2 text-sm font-bold"><MapPin size={16} aria-hidden />{t.saved}</p>
             <h2 className="mb-3 font-display text-2xl font-semibold">{saved.name}</h2>
             <p className="mb-2 leading-relaxed">{landmarks[saved.id]?.[locale]}</p>
-            <TicketLink id={saved.id} />
+            <AdvanceTickets ids={[saved.id]} />
             <Directions place={saved} locale={locale} compact />
             <p className="my-4 leading-relaxed">{t.more}</p>
             <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}{!hasPaid && " · " + formatGuidePrice(locale)}<ArrowRight size={17} aria-hidden /></Link>
@@ -239,6 +239,7 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
     </p>
     <p className="mb-2 text-sm leading-relaxed" aria-live="polite">{landmarks[stop.id]?.[locale]}</p>
     <div inert={finding} className={finding ? "opacity-50" : undefined} onClickCapture={() => saveDestination(window, data.owner, stop.id)}>
+      <AdvanceTickets ids={[stop.id]} />
       <Directions place={stop} locale={locale} compact />
     </div>
     {!hasPaid && <p className="my-4 text-sm leading-relaxed">{t.note}</p>}

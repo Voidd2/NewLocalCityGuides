@@ -132,7 +132,11 @@ describe("Ticket products and partner approval", () => {
       for (const path of [office.nl, office.en, office.de].filter(Boolean)) {
         const url = new URL(path!);
         expect(url.protocol).toBe("https:");
-        expect(url.search).toBe("");
+        if (office.ids[0] === "L029") {
+          expect(url.href).toBe("https://tickets.naturalis.nl/Exhibitions/Register?ID=64D20EE4-2C9A-EC11-A2E5-DE402710EDD8&refresh=y&language=" + (path === office.nl ? "NL" : "EN"));
+        } else {
+          expect(url.search).toBe("");
+        }
       }
     }
     expect(ticketFor("S011", "nl", "place")).toEqual(ticketFor("L010", "nl", "place"));

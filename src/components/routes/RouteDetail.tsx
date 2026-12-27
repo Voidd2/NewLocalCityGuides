@@ -13,6 +13,7 @@ import { useWalkProfile } from "@/lib/use-walk-profile";
 import { useGuideData } from "@/components/guide/GuideData";
 import { GuideMap, GuideExtras } from "./GuideMap";
 import { guideCopy } from "@/components/location/guide-copy";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 
 export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData; reviewsEnabled: boolean }) {
   const t = useTranslations("routes");
@@ -68,6 +69,7 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
       <Link href="/plan" className="inline-flex min-h-11 items-center gap-2 font-semibold">{copy.plan}<ArrowRight size={18}/></Link>
     </div>}
     {route.activeVariant && <p className="rounded-2xl bg-orange-50 p-4">3 Oktober · Leidens Ontzet</p>}
+    {!profile.isLoading && <AdvanceTickets ids={places.map(place => place.id)} priority={selected ?? undefined} />}
     {places.length>0&&<div className="grid gap-6 lg:grid-cols-2">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         <GuideMap cycling={route.type === "cycling"} places={places} active={selected} loop={route.isLoop} onSelect={(id) => {

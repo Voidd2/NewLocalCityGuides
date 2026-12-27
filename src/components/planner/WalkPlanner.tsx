@@ -39,7 +39,7 @@ import { saveActiveWalk, useActiveWalk, type Walk } from "@/lib/active-walk";
 import { useAuth } from "@/lib/auth-context";
 import { GuideMap } from "@/components/routes/GuideMap";
 import { Directions, gpsCopy } from "@/components/map/Directions";
-import { TicketPanel, TicketLink } from "@/components/activiteiten/Tickets";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { sampleLink, sampleWalk } from "@/lib/sample-walk";
@@ -415,6 +415,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
               </button>
             )}
           </div>
+          <AdvanceTickets ids={result.ids} priority={picked?.id} />
           <GuideMap
             key={result.ids.join("-") + loop + present + (present ? fixTime : "")}
             active={picked?.id ?? null}
@@ -494,7 +495,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
                           {f.done}
                         </button>
                       )}
-                      <TicketLink id={p.id} /> <Directions place={p} locale={locale} compact />
+                      <Directions place={p} locale={locale} compact />
                     </div>
                   )}
                 </li>
@@ -612,6 +613,7 @@ function Walker({
             </>
           )}
           {closed && now && <p className={css.notice}>{f.closed}</p>}
+          <AdvanceTickets ids={ids.slice(step)} visited={ids.slice(0, step)} />
           {!closed && <Directions place={active} locale={locale} />}
           {!returning && !closed && hasPaid && (
             <FilmOffer key={active.id} id={active.id} name={active.name} />
@@ -689,7 +691,6 @@ function Walker({
             </button>
           )}
           <p className={css.hint}>{t.stopInfo}</p>
-          {!returning && !closed && <TicketPanel id={active.id} placement="route" />}
         </div>
       </div>
     </div>

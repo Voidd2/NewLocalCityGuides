@@ -3,7 +3,7 @@ import config from "../../content/affiliate-links.json";
 import offices from "../../content/ticket-offices.json";
 import { resolveProduct } from "./ticket-policy.mjs";
 
-export type Placement = "tickets" | "route" | "place" | "story" | "map" | "sample" | "home";
+export type Placement = "tickets" | "planner" | "route" | "place" | "story" | "map" | "sample" | "home";
 export type TicketKind = "water" | "garden" | "museum" | "tour" | "duo";
 export type TicketOffer = {
   id: string;
@@ -70,6 +70,22 @@ export function ticketFor(id: string, locale: Locale, placement: Placement): Tic
     sponsored: merchant?.sponsored ?? false,
     directLanguage: !merchant && directLanguage !== locale ? directLanguage.toUpperCase() : undefined,
   };
+}
+
+/** Sales belong to a venue, even when a route contains both a map pin and a story for it. */
+export function advanceOffers(ids: readonly string[], locale: Locale, visited: readonly string[] = []) {
+  const seen = new Set(visited.map(id => ticketFor(id, locale, "planner")?.place));
+  const offers: TicketOffer[] = [];
+  function add(id: string) {
+    const offer = ticketFor(id, locale, "planner");
+    if (!offer || offer.kind === "duo" || seen.has(offer.place)) return;
+    seen.add(offer.place);
+    offers.push(offer);
+    // The Observatory dome tour does not include entry to the botanical garden.
+    if (offer.place === "L032") add("L010");
+  }
+  ids.forEach(add);
+  return offers;
 }
 
 export const recommendations: Record<string, string[]> = {

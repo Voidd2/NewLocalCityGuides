@@ -5,7 +5,8 @@ import type { Locale } from "@/i18n/config";
 import { ticketFor, type Placement, type TicketOffer } from "@/data/affiliate-offers";
 import styles from "./Tickets.module.css";
 import { TicketRates } from "./TicketRates";
-import { BookingLink, JourneyPlanner } from "./JourneyPlanner";
+import { BookingLink } from "./BookingLink";
+import { JourneyPlanner } from "./JourneyPlanner";
 
 export function useTitle(offer: TicketOffer) {
   const t = useTranslations("tickets");

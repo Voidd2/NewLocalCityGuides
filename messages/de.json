@@ -902,7 +902,7 @@
     "giveRouteName": "Gib deiner Route einen Namen (optional)",
     "startRouteNow": "Route jetzt starten",
     "saveForLater": "Fur spater speichern",
-    "chooseMoreLocations": "Wahle noch {count} Standort(e)",
+    "chooseMoreLocations": "{count, plural, one {Wähle noch einen Halt} other {Wähle noch # Halte}}",
     "defaultRouteName": "Meine Route",
     "video": "Video",
     "story": "Geschichte",
@@ -1159,7 +1159,16 @@
       "free": "Kostenlos",
       "boatNote": "Bei GetYourGuide gilt der Kinderpreis auch für Kinder bis 2 Jahre. Bei der Reederei fahren sie kostenlos mit."
     },
-    "partnerCta": "Tickets bei GetYourGuide ansehen"
+    "partnerCta": "Tickets bei GetYourGuide ansehen",
+    "advance": "Buche deine Tickets im Voraus",
+    "advanceVisit": "Plane deinen Besuch im Voraus",
+    "reserveFree": "Kostenlosen Platz reservieren",
+    "chooseSlot": "Datum und Uhrzeit wählen",
+    "observatoryEntry": "Für die Kuppelführung brauchst du zusätzlich eine Eintrittskarte für den Hortus.",
+    "moreStops": "{count, plural, one {# weiteren Halt anzeigen} other {# weitere Halte anzeigen}}",
+    "keepPlanning": "Weiterplanen",
+    "created": "Neue Route mit diesem Halt gespeichert.",
+    "removeStop": "{name} aus der Route entfernen"
   },
   "guideGate": {
     "title": "Nur mit dem Stadtführer",
