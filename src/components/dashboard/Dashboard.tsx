@@ -90,14 +90,16 @@ function MyWalk() {
   return (
     <>
       <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
-      {walk ? <AdvanceTickets ids={walk.ids.slice(walk.step)} visited={walk.ids.slice(0, walk.step)} />
-        : active && <AdvanceTickets ids={active.locationIds} visited={active.arrivedLocationIds} />}
+      {walk ? <AdvanceTickets placement="dashboard" ids={walk.ids.slice(walk.step)} visited={walk.ids.slice(0, walk.step)} />
+        : active && <AdvanceTickets placement="dashboard" ids={active.locationIds} visited={active.arrivedLocationIds} />}
       <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
         <Link href="/my-routes"><BookOpen size={19} aria-hidden /> {t("dashboard.myRoutes")} ({savedRoutes.length})</Link>
         <Link href="/routes/custom"><Plus size={19} aria-hidden /> {t("account.buildRoute")}</Link>
         <Link href="/map"><Map size={19} aria-hidden /> {t("dashboard.mapOfLeiden")}</Link>
         <Link href="/ontdek?category=saved"><Heart size={19} aria-hidden /> {t("walk.saved")} ({favourites.size})</Link>
       </nav>
+      <FilmLibraryLink />
+      {!walk && !active && <AdvanceTickets placement="dashboard" ids={["L010", "L041"]} />}
     </>
   );
 }
@@ -142,7 +144,6 @@ export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
             <GuideOffer />
             {isLocationVideoPublished("WELCOME") ? <div className={styles.trialRow}><TrialSummary compact /></div> : <WalkCover hasPaid={false} />}
           </>}
-          {hasPaid && <FilmLibraryLink />}
         </div>
         <DayTips />
       </div>
@@ -154,6 +155,7 @@ export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
         </>
       )}
       <DaySuggestions />
+      {!hasPaid && <AdvanceTickets placement="dashboard" ids={["L010", "L041"]} />}
       <Link href="/ontdek" className="walk-text-link mt-6">{t("dashboard.discoverLeiden")} <ArrowRight size={18} aria-hidden /></Link>
     </AccountShell>
   );

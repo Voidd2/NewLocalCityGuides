@@ -72,7 +72,7 @@ export async function TrialExplore({ locale }: { locale: Locale }) {
                 </div>
               </MemberLink>
               <div className="px-5 pb-5">
-                <VisitActions id={id} name={name} locale={locale} href={publicEntityPath(place)} />
+                <VisitActions id={id} placement="discover" name={name} locale={locale} href={publicEntityPath(place)} />
               </div>
             </article>
           );

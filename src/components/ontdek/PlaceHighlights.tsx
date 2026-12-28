@@ -68,7 +68,7 @@ export function PlaceHighlights({ locale }: { locale: Locale }) {
             </Link>
             <div className="px-5 pb-5">
               {placePreview(place.sourceId) === "ticket" && (
-                <VisitActions id={place.sourceId} name={place.name} locale={locale} href={publicEntityPath(place)} />
+                <VisitActions id={place.sourceId} placement="discover" name={place.name} locale={locale} href={publicEntityPath(place)} />
               )}
             </div>
           </article>

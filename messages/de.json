@@ -519,7 +519,7 @@
     "rightsObject": "Widerspruch gegen die Verarbeitung und Widerruf einer früheren Einwilligung.",
     "complaintText": "Du kannst außerdem eine Beschwerde bei der niederländischen Datenschutzbehörde einreichen.",
     "cookiesTitle": "Cookies und Analyse",
-    "cookiesText": "Derzeit sind keine Werbe- oder Analyse-Cookies aktiv. Notwendiger Browserspeicher unterstützt die Kernfunktionen der App.",
+    "cookiesText": "Der Stadtführer nutzt notwendigen Browserspeicher. Der Buchungskalender wird nur mit deiner Zustimmung geladen. GetYourGuide kann dabei eigene Cookies setzen.",
     "contactTitle": "Kontakt",
     "form": "das Kontaktformular",
     "contactText": "Fragen zu dieser Datenschutzrichtlinie? Nutze dafür",
@@ -531,7 +531,7 @@
   "privacyConsent": {
     "title": "Deine Datenschutzauswahl",
     "description": "Wir verwenden notwendigen lokalen Speicher für Anmeldung, gespeicherte Routen, Fortschritt und Offline-Nutzung.",
-    "optionalNote": "Derzeit sind keine Werbe- oder Analyse-Cookies aktiv. Deine Auswahl wird lokal auf diesem Gerät gespeichert.",
+    "optionalNote": "Wir speichern deine Auswahl auf diesem Gerät. Vor dem Laden des optionalen GetYourGuide-Kalenders fragen wir gesondert nach deiner Zustimmung.",
     "continueEssential": "Mit notwendigem Speicher fortfahren",
     "privacyPolicy": "Datenschutz"
   },
@@ -1087,7 +1087,7 @@
     "all": "Alle Tickets",
     "near": "Mehr in Leiden",
     "everything": "Alle",
-    "water": "Grachtenfahrt",
+    "water": "Bootsfahrt",
     "garden": "Garten",
     "museum": "Museen",
     "tour": "Führungen",
@@ -1108,6 +1108,7 @@
     "guide": "Lieber zu Fuß unterwegs?",
     "count": "{count, plural, one {# Angebot} other {# Angebote}}",
     "desc": {
+      "kagerplassen": "Fahre von Leiden aus zwei Stunden lang an den Windmühlen und Poldern der Kagerplassen vorbei. Die Fahrt findet an ausgewählten Tagen statt. Sei 15 Minuten vor Abfahrt am Anleger gegenüber von Haven 14.",
       "L041": "Ab der Blauwpoortsbrug fährst du 50 Minuten mit dem Elektroboot am botanischen Garten und der Alten Sternwarte von 1860 vorbei. Der Kapitän erzählt auf Niederländisch und Englisch von der Geschichte Leidens.",
       "L010": "1590 bekam die Universität hier Land für einen Kräutergarten. Heute führt im Tropenhaus eine Brücke durch die Baumkronen.",
       "L024": "Im 17. Jahrhundert durfte Leidener Wolltuch erst nach der Prüfung in dieser Halle verkauft werden. Heute zeigt das Stadtmuseum hier den Brillenverkäufer des jungen Rembrandt.",
@@ -1136,7 +1137,7 @@
     "q4": "Erhält CityWalkStories eine Provision?",
     "a4": "CityWalkStories ist ein unabhängiger Stadtführer. Wenn wir eine Provision erhalten können, weisen wir am Buchungsbutton darauf hin.",
     "contact": "Fragen zum Stadtführer? Schreib uns",
-    "privacy": "Ticketlinks öffnen eine andere Website. Werbelinks können eine feste Partnerkennung und einen Kampagnennamen enthalten. Wir fügen keine GPS-Position oder Kontodaten hinzu. Anbieter können nach dem Klick eigene Cookies einsetzen.",
+    "privacy": "Ticketlinks öffnen die Website des Anbieters. Vor dem Laden des optionalen Kalenders fragen wir nach deiner Zustimmung. GetYourGuide erhält dann deine IP-Adresse und kann Cookies setzen. Schließe den Kalender, um ihn zu beenden. Links und Kalender können eine feste Partnerkennung und einen Kampagnennamen enthalten. Wir übermitteln weder deinen GPS-Standort noch Kontodaten.",
     "independent": "CityWalkStories ist ein unabhängiger Stadtführer. Diese Seite betreiben wir unabhängig vom Anbieter.",
     "hortus": {
       "title": "Im Hortus botanicus",
@@ -1152,6 +1153,9 @@
       "adult": "Erwachsene",
       "gardenChild": "Kinder von 4 bis 18 Jahren",
       "gardenLittle": "Kinder bis 3 Jahre",
+      "lakeAdult": "Erwachsene (ab 14 Jahren)",
+      "lakeChild": "Kinder bis 13 Jahre",
+      "lakeNote": "Richtpreise pro Person. Wähle eine Abfahrt, um den aktuellen Preis zu sehen.",
       "boatChild": "Kinder bis 12 Jahre",
       "boatChildDirect": "Kinder von 3 bis 12 Jahren",
       "boatLittle": "Kinder bis 2 Jahre",
@@ -1160,6 +1164,14 @@
       "boatNote": "Bei GetYourGuide gilt der Kinderpreis auch für Kinder bis 2 Jahre. Bei der Reederei fahren sie kostenlos mit."
     },
     "partnerCta": "Tickets bei GetYourGuide ansehen",
+    "calendar": {
+      "dates": "Verfügbare Termine ansehen",
+      "close": "Schließen",
+      "explain": "Wähle ein Datum und die Anzahl der Personen. Die Buchung schließt du bei GetYourGuide ab.",
+      "privacy": "Beim Laden des Kalenders erhält GetYourGuide deine IP-Adresse und kann Cookies setzen. Deine Zustimmung gilt nur für diesen Aufruf.",
+      "load": "Zustimmen und Kalender laden",
+      "unavailable": "Der Kalender konnte nicht geladen werden. Prüfe die verfügbaren Termine direkt bei GetYourGuide."
+    },
     "advance": "Buche deine Tickets im Voraus",
     "advanceVisit": "Plane deinen Besuch im Voraus",
     "reserveFree": "Kostenlosen Platz reservieren",

@@ -34,6 +34,18 @@
       }
     },
     {
+      "targetId": "kagerplassen",
+      "provider": "getYourGuide",
+      "product": "t390018",
+      "status": "verified",
+      "checkedAt": "2026-12-28",
+      "urls": {
+        "nl": "https://www.getyourguide.nl/leiden-l1275/leiden-boottocht-over-de-kagerplassen-t390018/",
+        "en": "https://www.getyourguide.com/leiden-l1275/leiden-kagerplassen-lakes-boat-cruise-t390018/",
+        "de": "https://www.getyourguide.com/de-de/leiden-l1275/leiden-kagerplassen-seen-bootsfahrt-t390018/"
+      }
+    },
+    {
       "targetId": "L010",
       "provider": "tiqets",
       "product": "b13768",

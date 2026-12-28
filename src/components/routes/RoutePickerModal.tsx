@@ -126,7 +126,7 @@ export function RoutePickerModal({
         {confirmation ? (
           <div className="overflow-y-auto p-4">
             <p role="status" className="break-words font-semibold text-navy-900">{confirmation.message}</p>
-            <AdvanceTickets ids={[placeId]} visited={confirmation.visited} />
+            <AdvanceTickets ids={[placeId]} visited={confirmation.visited} calendar={false} />
             <button type="button" className="min-h-11 w-full rounded-xl border border-navy-800/20 font-bold text-navy-900" onClick={onClose}>
               {tickets("keepPlanning")}
             </button>

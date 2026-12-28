@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { validateAffiliateConfig } from "../scripts/check-affiliate-links.mjs";
-import { resolveProduct } from "../src/data/ticket-policy.mjs";
-import { ticketOrder, ticketFor, recommendations } from "../src/data/affiliate-offers";
+import { availabilityFrame, resolveProduct } from "../src/data/ticket-policy.mjs";
+import { calendarFor, ticketOrder, ticketFor, recommendations } from "../src/data/affiliate-offers";
 import config from "../content/affiliate-links.json";
 import offices from "../content/ticket-offices.json";
 import { publicEntities } from "../src/data/public-entities";
@@ -73,7 +73,7 @@ describe("Ticket products and partner approval", () => {
     expect(new URL(offer.href).search).toBe("?partner=test-partner");
     expect(resolveProduct(active, "t856364", "de", "tickets")!.href).not.toContain("test-partner");
   });
-  it.each(["t416619", "t856364"])("matches the account's website link template for %s", (product) => {
+  it.each(["t416619", "t856364", "t390018"])("matches the account's website link template for %s", (product) => {
     const setup = {
       ...config,
       getYourGuide: { partnerId: "ABC1234", websiteApprovedFor: "ABC1234", linkMode: "travel_agent" },
@@ -85,6 +85,33 @@ describe("Ticket products and partner approval", () => {
         product +
         "_nl",
     );
+  });
+  it.each(["nl", "de", "en"] as const)("limits calendars and campaigns to reviewed activities in %s", locale => {
+    for (const [id, product] of [["L010", "t416619"], ["L041", "t856364"], ["kagerplassen", "t390018"]]) {
+      for (const placement of ["tickets", "discover", "blog", "dashboard", "map", "planner", "route", "home", "place", "story", "sample"] as const) {
+        const offer = ticketFor(id, locale, placement)!;
+        const link = new URL(offer.href);
+        expect(link.searchParams.get("cmp")).toBe(`cws_${placement}_${product}_${locale}`);
+        const calendar = new URL(calendarFor(offer, locale)!);
+        expect(calendar.origin + calendar.pathname).toBe("https://widget.getyourguide.com/default/availability.frame");
+        expect(Object.fromEntries(calendar.searchParams)).toEqual({
+          tour_id: product.slice(1), locale_code: { nl: "nl-NL", de: "de-DE", en: "en-US" }[locale],
+          currency: "EUR", widget: "availability", variant: "vertical",
+          partner_id: config.getYourGuide.partnerId, cmp: `cws_calendar_${product}_${locale}`,
+          website: "https://citywalkstories.com",
+        });
+        expect(calendarFor({ ...offer, place: "L029" }, locale)).toBeNull();
+        expect(calendarFor({ ...offer, sponsored: false }, locale)).toBeNull();
+      }
+      const paused = { ...config, getYourGuide: { ...config.getYourGuide, websiteApprovedFor: null } };
+      expect(availabilityFrame(paused, product, locale)).toBeNull();
+    }
+    expect(calendarFor(ticketFor("L029", locale, "tickets")!, locale)).toBeNull();
+    expect(availabilityFrame(config, "b13768", locale)).toBeNull();
+    const lake = ticketFor("kagerplassen", locale, "tickets")!;
+    expect(admissionFor(lake)).toEqual({ lakeAdult: 2450, lakeChild: 1950 });
+    expect(languages[locale].tickets.desc.kagerplassen).toContain("Haven 14");
+    expect(recommendations["buiten-de-stad"]).toContain("L010");
   });
   it.each([
     "https://www.getyourguide.com/leiden-l1275/",

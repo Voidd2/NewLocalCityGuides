@@ -37,10 +37,14 @@ export function BlogPlaces({ slug, locale, member }: {
               <Image src={exhibit?.src ?? place.image} alt={exhibit?.alt[locale] ?? place.name + ", Leiden"} fill sizes="(min-width: 640px) 360px, 100vw" className="object-cover object-[50%_35%]" />
             </div>
             <figcaption className="flex flex-1 flex-col p-5">
-              <h3 className="text-xl font-bold text-navy-800 [overflow-wrap:anywhere]">{place.name}</h3>
+              <h3 className="text-xl font-bold text-navy-800 [overflow-wrap:anywhere]">
+                {placePreview(place.id) === "ticket" ? (
+                  <Link href={place.href} className="inline-flex min-h-11 items-center underline underline-offset-4">{place.name} →</Link>
+                ) : place.name}
+              </h3>
               {intro && <p className="mt-2 text-base leading-6 text-slate-700">{intro}</p>}
               {placePreview(place.id) === "ticket" ? (
-                <VisitActions id={place.id} name={place.name} locale={locale} href={place.href} />
+                <VisitActions id={place.id} placement="blog" name={place.name} locale={locale} href={place.href} />
               ) : <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-3">
                 <Link href={place.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-navy-800 underline underline-offset-4">
                   {labels.detail}<span className="sr-only"> {place.name}</span> →

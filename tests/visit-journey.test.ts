@@ -68,6 +68,9 @@ describe("routes to Leiden museums and ticket entrances", () => {
       expect(graph.snap(entrances[id].coords), id).toBeGreaterThanOrEqual(0);
     }
     expect(entrances.L041.address).toBe("Blauwpoortsbrug 1");
+    expect(entrances.kagerplassen.address).toBe("Haven 14");
+    expect(sameEntrance("L041", "kagerplassen")).toBe(false);
+    expect(graph.snap(entrances.kagerplassen.coords)).toBeGreaterThanOrEqual(0);
     expect(entrances.L032.coords).toEqual(entrances.L010.coords);
     expect(entrances.L029.address).toBe("Darwinweg 2");
     expect(entrances.L030.address).toContain("Museumcafé Pieter");

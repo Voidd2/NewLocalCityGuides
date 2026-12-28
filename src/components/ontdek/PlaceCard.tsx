@@ -2,6 +2,8 @@
 import { useState, useSyncExternalStore } from "react";
 import { archivalImages } from "@/data/archival-images";
 import { museumImages, museumIntro } from "@/data/museum-intro";
+import { ticketFor } from "../../data/affiliate-offers";
+import { PartnerTicket } from "../activiteiten/PartnerTicket";
 import { placePreview, visitLabel } from "@/lib/place-previews";
 import type { Locale } from "@/i18n/config";
 import Image from "next/image";
@@ -70,10 +72,18 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
   const t = useTranslations("walk");
   const locale = useLocale() as Locale;
   const exhibit = museumImages[id];
-  const summary = museumIntro[id]?.[locale] ?? (!image && intro);
-  const visit = placePreview(id) === "ticket" && !!museumIntro[id];
+  const offer = ticketFor(id, locale, "discover");
+  const partner = offer?.provider === "GetYourGuide";
+  const summary = museumIntro[id]?.[locale] ?? ((!image || partner) && intro);
+  const visit = partner || (placePreview(id) === "ticket" && !!museumIntro[id]);
+  const classes = [
+    "place-card", image ? "with-photo" : "no-photo",
+    image && (summary || partner) && styles.museum,
+    visit && styles.bookable,
+    partner && styles.partner,
+  ].filter(Boolean).join(" ");
   return (
-    <article className={`place-card ${image ? "with-photo" : "no-photo"} ${image && summary ? styles.museum : ""} ${visit ? styles.bookable : ""}`}>
+    <article className={classes}>
       <Link href={href} className="place-link">
         {image ? (
           <span className="absolute inset-0 -z-2">
@@ -90,7 +100,7 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
           {summary && <p>{summary}</p>}
         </div>
       </Link>
-      {visit && <Link className={styles.visit} href={href + "#tickets"}>
+      {partner ? <PartnerTicket offer={offer} context="photo" /> : visit && <Link className={styles.visit} href={href + "#tickets"}>
         <Ticket size={17} aria-hidden />{visitLabel[locale]}<span className="sr-only"> {name}</span>
       </Link>}
       <Favourite id={id} name={name} />

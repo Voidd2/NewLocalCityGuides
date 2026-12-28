@@ -1,9 +1,9 @@
 import type { Locale } from "../i18n/config";
 import config from "../../content/affiliate-links.json";
 import offices from "../../content/ticket-offices.json";
-import { resolveProduct } from "./ticket-policy.mjs";
+import { availabilityFrame, resolveProduct } from "./ticket-policy.mjs";
 
-export type Placement = "tickets" | "planner" | "route" | "place" | "story" | "map" | "sample" | "home";
+export type Placement = "tickets" | "planner" | "route" | "place" | "story" | "map" | "sample" | "home" | "discover" | "blog" | "dashboard" | "calendar";
 export type TicketKind = "water" | "garden" | "museum" | "tour" | "duo";
 export type TicketOffer = {
   id: string;
@@ -18,12 +18,13 @@ export type TicketOffer = {
 };
 
 const tours = new Set(["L005", "L006", "L030", "L032", "L044"]);
-export const ticketOrder = [
+export const catalogueOrder = [
   "L041",
   "L010",
   "L024",
   "L027",
   "L029",
+  "kagerplassen",
   "L025",
   "L026",
   "L028",
@@ -36,7 +37,20 @@ export const ticketOrder = [
   "L044",
 ];
 
+// Only entries that have a corresponding stop in the city guide.
+export const ticketOrder = catalogueOrder.filter(id => id !== "kagerplassen");
+
 export function ticketFor(id: string, locale: Locale, placement: Placement): TicketOffer | null {
+  // This seasonal sailing has a separate pier. It is not a ticket for the Beestenmarkt stop.
+  if (id === "kagerplassen") {
+    const product = "t390018";
+    const merchant = resolveProduct(config, product, locale, placement);
+    if (!merchant) return null;
+    return {
+      ...merchant, id, place: id, product, kind: "water",
+      title: { nl: "Molentocht over de Kagerplassen", en: "Kaag Lakes windmill cruise", de: "Mühlenfahrt auf den Kagerplassen" }[locale],
+    };
+  }
   const bundle = id.startsWith("b");
   const link = config.links.find((l) =>
     bundle ? l.product === id : l.provider === "getYourGuide" && l.targetId === id,
@@ -72,12 +86,18 @@ export function ticketFor(id: string, locale: Locale, placement: Placement): Tic
   };
 }
 
+export function calendarFor(offer: TicketOffer, locale: Locale): string | null {
+  if (!offer.sponsored || offer.provider !== "GetYourGuide" || !offer.product) return null;
+  if (!config.links.some(l => l.product === offer.product && l.targetId === offer.place)) return null;
+  return availabilityFrame(config, offer.product, locale);
+}
+
 /** Sales belong to a venue, even when a route contains both a map pin and a story for it. */
-export function advanceOffers(ids: readonly string[], locale: Locale, visited: readonly string[] = []) {
-  const seen = new Set(visited.map(id => ticketFor(id, locale, "planner")?.place));
+export function advanceOffers(ids: readonly string[], locale: Locale, visited: readonly string[] = [], placement: Placement = "planner") {
+  const seen = new Set(visited.map(id => ticketFor(id, locale, placement)?.place));
   const offers: TicketOffer[] = [];
   function add(id: string) {
-    const offer = ticketFor(id, locale, "planner");
+    const offer = ticketFor(id, locale, placement);
     if (!offer || offer.kind === "duo" || seen.has(offer.place)) return;
     seen.add(offer.place);
     offers.push(offer);
@@ -90,7 +110,7 @@ export function advanceOffers(ids: readonly string[], locale: Locale, visited: r
 
 export const recommendations: Record<string, string[]> = {
   "centrum-route": ["L010", "L025", "L041"],
-  "buiten-de-stad": ["L029", "L027", "S012"],
+  "buiten-de-stad": ["L010", "L029", "L027"],
   "markt-en-ambacht": ["L024", "L041", "L026"],
   home: ["L041", "L010", "L024"],
 };

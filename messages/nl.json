@@ -519,7 +519,7 @@
     "rightsObject": "bezwaar maken en eerder gegeven toestemming intrekken.",
     "complaintText": "Je kunt daarnaast een klacht indienen bij de Autoriteit Persoonsgegevens.",
     "cookiesTitle": "Cookies en analyse",
-    "cookiesText": "Er zijn momenteel geen advertentie- of analysecookies actief. Noodzakelijke browseropslag ondersteunt de kernfuncties van de app.",
+    "cookiesText": "De gids gebruikt noodzakelijke browseropslag. De externe boekingskalender laadt alleen met je toestemming. GetYourGuide kan dan eigen cookies plaatsen.",
     "contactTitle": "Contact",
     "form": "het contactformulier",
     "contactText": "Vragen over dit privacybeleid? Neem contact met ons op via",
@@ -531,7 +531,7 @@
   "privacyConsent": {
     "title": "Jouw privacykeuze",
     "description": "We gebruiken noodzakelijke lokale opslag voor inloggen, opgeslagen routes, voortgang en offline gebruik.",
-    "optionalNote": "Er zijn momenteel geen advertentie- of analysecookies actief. Je keuze wordt lokaal op dit apparaat bewaard.",
+    "optionalNote": "We bewaren je keuze op dit apparaat. Voor de optionele boekingskalender van GetYourGuide vragen we apart toestemming.",
     "continueEssential": "Doorgaan met noodzakelijke opslag",
     "privacyPolicy": "Privacybeleid"
   },
@@ -1108,6 +1108,7 @@
     "guide": "Liever buiten op pad?",
     "count": "{count, plural, one {# mogelijkheid} other {# mogelijkheden}}",
     "desc": {
+      "kagerplassen": "Vaar in twee uur vanuit Leiden langs de molens en polders van de Kagerplassen. Op geselecteerde dagen. Zorg dat je 15 minuten voor vertrek bij de steiger tegenover Haven 14 bent.",
       "L041": "Stap bij de Blauwpoortsbrug op de elektrische boot. In 50 minuten vaar je langs de botanische tuin en de Oude Sterrewacht uit 1860. De schipper vertelt in het Nederlands en Engels over de geschiedenis van Leiden.",
       "L010": "In 1590 kreeg de universiteit hier grond voor een kruidentuin. Nu wandel je in de tropische kas over een brug tussen de boomtoppen.",
       "L024": "In de 17e eeuw mocht een rol Leidse wollen stof pas na keuring in deze hal de markt op. Nu vind je in dit stadsmuseum onder meer de Brillenverkoper van de jonge Rembrandt.",
@@ -1136,7 +1137,7 @@
     "q4": "Verdient CityWalkStories aan de boeking?",
     "a4": "CityWalkStories is een onafhankelijke stadsgids. Als we commissie kunnen ontvangen, staat dat bij de boekingsknop vermeld.",
     "contact": "Vraag over de gids? Neem contact op",
-    "privacy": "Ticketlinks openen een andere website. Bij advertenties kan de link een vaste partnercode en campagnenaam bevatten. We voegen geen gps-positie of accountgegevens toe. De aanbieder kan na de klik eigen cookies gebruiken.",
+    "privacy": "Ticketlinks openen de website van de aanbieder. Voor de optionele kalender vragen we eerst toestemming. GetYourGuide ontvangt bij het laden je IP-adres en kan cookies plaatsen. Sluit de kalender om hem te stoppen. De links en kalender kunnen een vaste partnercode en campagnenaam bevatten. We sturen geen gps-positie of accountgegevens mee.",
     "independent": "CityWalkStories is een onafhankelijke stadsgids. Deze pagina is van ons en staat los van de aanbieder.",
     "hortus": {
       "title": "Wat zie je in de Hortus?",
@@ -1152,6 +1153,9 @@
       "adult": "Volwassenen",
       "gardenChild": "Kinderen (4 t/m 18 jaar)",
       "gardenLittle": "Kinderen t/m 3 jaar",
+      "lakeAdult": "Volwassenen (vanaf 14 jaar)",
+      "lakeChild": "Kinderen t/m 13 jaar",
+      "lakeNote": "Richtprijzen per persoon. Kies een afvaart voor de actuele prijs.",
       "boatChild": "Kinderen t/m 12 jaar",
       "boatChildDirect": "Kinderen (3 t/m 12 jaar)",
       "boatLittle": "Kinderen t/m 2 jaar",
@@ -1160,6 +1164,14 @@
       "boatNote": "Bij GetYourGuide geldt de kinderprijs ook voor 0 t/m 2 jaar. Bij de rederij varen zij gratis mee."
     },
     "partnerCta": "Bekijk tickets via GetYourGuide",
+    "calendar": {
+      "dates": "Bekijk beschikbare data",
+      "close": "Sluiten",
+      "explain": "Kies een datum en het aantal personen. Je rondt de boeking af bij GetYourGuide.",
+      "privacy": "Als je de kalender laadt, ontvangt GetYourGuide je IP-adres en kan het cookies plaatsen. Je keuze geldt alleen voor deze keer.",
+      "load": "Akkoord en kalender laden",
+      "unavailable": "De kalender kon niet laden. Bekijk de beschikbare data rechtstreeks bij GetYourGuide."
+    },
     "advance": "Boek je tickets vooraf",
     "advanceVisit": "Plan je bezoek vooraf",
     "reserveFree": "Reserveer gratis een plek",

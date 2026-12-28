@@ -17,7 +17,7 @@ export function TicketCard({ offer, eager = false, heading: Heading = "h3" }: { 
   const t = useTranslations();
   const title = useTitle(offer);
   const place = publicEntities.find((e) => e.sourceId === offer.place);
-  const photo = place?.image;
+  const photo = offer.id === "kagerplassen" ? "/images/leiden/haven.jpg" : place?.image;
   const Icon = icons[offer.kind];
   const canal = publicEntities.find((e) => e.sourceId === "L040");
   const pair = offer.kind === "duo" && canal?.image;

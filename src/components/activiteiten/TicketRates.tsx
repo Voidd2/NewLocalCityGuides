@@ -25,6 +25,7 @@ export function TicketRates({ offer, full = false }: { offer: TicketOffer; full?
           ))}
         </dl>
         {offer.product === "t856364" && <p>{rates("boatNote")}</p>}
+        {offer.product === "t390018" && <p>{rates("lakeNote")}</p>}
         {garden && (
           <details>
             <summary>{t("details")}<ChevronDown size={17} aria-hidden /></summary>

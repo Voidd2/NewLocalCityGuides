@@ -129,7 +129,7 @@ export function SavedRouteWalker() {
       </div>
     </header>
 
-    <AdvanceTickets ids={pending.map(place => place.id)} visited={route.arrivedLocationIds} priority={active?.id} />
+    <AdvanceTickets placement="route" ids={pending.map(place => place.id)} visited={route.arrivedLocationIds} priority={active?.id} />
     <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         {!pending.length && progress > 0 && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">

@@ -3,12 +3,14 @@
 import { ArrowUpRight, Ticket } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
-import { advanceOffers, type TicketOffer } from "../../data/affiliate-offers";
+import { advanceOffers, type Placement, type TicketOffer } from "../../data/affiliate-offers";
+import { Availability } from "./Availability";
 import { BookingLink } from "./BookingLink";
 import styles from "./Tickets.module.css";
 
-function AdvanceLink({ offer }: { offer: TicketOffer }) {
+function AdvanceLink({ offer, calendar }: { offer: TicketOffer; calendar: boolean }) {
   const t = useTranslations("tickets");
+  const title = offer.place === "L041" ? t("boat") : offer.title;
   const action = offer.provider === "GetYourGuide" ? t("partnerCta")
     : offer.id === "L044" ? t("reserveFree")
     : offer.id === "L029" ? t("chooseSlot")
@@ -27,11 +29,12 @@ function AdvanceLink({ offer }: { offer: TicketOffer }) {
         className={styles.book}
       >
         <span>
-          {offer.kind === "water" ? t("boat") : offer.title}
+          {title}
           <small>{action}{offer.directLanguage && " (" + offer.directLanguage + ")"}</small>
         </span>
         <ArrowUpRight size={19} aria-hidden />
       </BookingLink>
+      {calendar && offer.sponsored && <Availability offer={offer} title={title} />}
     </div>
   );
 }
@@ -40,18 +43,20 @@ type Props = {
   ids: readonly string[];
   visited?: readonly string[];
   priority?: string;
+  placement?: Placement;
+  calendar?: boolean;
 };
 
 /** Recompute from the current stops. Booking is optional and never marks a stop as visited. */
-export function AdvanceTickets({ ids, visited, priority }: Props) {
+export function AdvanceTickets({ ids, visited, priority, placement = "planner", calendar = true }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations("tickets");
   // Keep the selected stop visible above the fold, without changing the walking order.
   const ordered = priority && ids.includes(priority) ? [priority, ...ids.filter(id => id !== priority)] : ids;
-  const offers = advanceOffers(ordered, locale, visited);
+  const offers = advanceOffers(ordered, locale, visited, placement);
   if (!offers.length) return null;
   const heading = t(offers.every(offer => offer.kind === "tour") ? "advanceVisit" : "advance");
-  const show = (offer: TicketOffer) => <AdvanceLink key={offer.place} offer={offer} />;
+  const show = (offer: TicketOffer) => <AdvanceLink key={offer.place} offer={offer} calendar={calendar} />;
   return (
     <aside className={styles.advance} aria-label={heading} data-advance-tickets="">
       <div className={styles.advanceTitle}>

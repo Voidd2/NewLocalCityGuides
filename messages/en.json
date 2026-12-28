@@ -519,7 +519,7 @@
     "rightsObject": "object to processing and withdraw previous consent.",
     "complaintText": "You may also lodge a complaint with the Dutch Data Protection Authority.",
     "cookiesTitle": "Cookies and analytics",
-    "cookiesText": "No advertising or analytics cookies are currently active. Essential browser storage supports the app's core functions.",
+    "cookiesText": "The guide uses essential browser storage. The booking calendar only loads with your consent. GetYourGuide may then set its own cookies.",
     "contactTitle": "Contact",
     "form": "our contact form",
     "contactText": "Questions about this privacy policy? Contact us using",
@@ -531,7 +531,7 @@
   "privacyConsent": {
     "title": "Your privacy choice",
     "description": "We use essential local storage for sign-in, saved routes, progress and offline use.",
-    "optionalNote": "No advertising or analytics cookies are currently active. Your choice is stored locally on this device.",
+    "optionalNote": "We save your choice on this device. We ask separately before loading the optional GetYourGuide calendar.",
     "continueEssential": "Continue with essential storage",
     "privacyPolicy": "Privacy policy"
   },
@@ -1087,7 +1087,7 @@
     "all": "All tickets",
     "near": "More to do in Leiden",
     "everything": "All",
-    "water": "Canal cruise",
+    "water": "Boat trip",
     "garden": "Garden",
     "museum": "Museums",
     "tour": "Guided tours",
@@ -1099,6 +1099,14 @@
     "tourLink": "View tour",
     "disclose": "Ad · We may earn a commission on your booking.",
     "separate": "Optional · book separately",
+    "calendar": {
+      "dates": "Check available dates",
+      "close": "Close",
+      "explain": "Choose a date and the number of people. Complete your booking on GetYourGuide.",
+      "privacy": "If you load the calendar, GetYourGuide receives your IP address and may set cookies. This choice applies just this once.",
+      "load": "Agree and load calendar",
+      "unavailable": "The calendar couldn’t load. Check available dates directly on GetYourGuide."
+    },
     "advance": "Book your tickets in advance",
     "advanceVisit": "Plan your visit in advance",
     "reserveFree": "Reserve a free place",
@@ -1117,6 +1125,7 @@
     "guide": "Prefer a walk?",
     "count": "{count, plural, one {# option} other {# options}}",
     "desc": {
+      "kagerplassen": "Sail from Leiden past windmills and low-lying farmland on the Kaag Lakes. This two-hour cruise runs on selected dates. Arrive at the pier opposite Haven 14 at least 15 minutes before departure.",
       "L041": "Board an electric boat at Blauwpoortsbrug for a 50-minute cruise past the botanical garden and the Old Observatory, built in 1860. Your skipper tells stories from Leiden’s history in Dutch and English.",
       "L010": "In 1590, the university was given land here for a herb garden. Today you can cross a bridge among the treetops in the tropical glasshouse.",
       "L024": "In the 1600s, Leiden’s woollen cloth had to pass inspection here before it could be sold. Today the city museum houses the young Rembrandt’s painting of a spectacle seller.",
@@ -1145,7 +1154,7 @@
     "q4": "Does CityWalkStories earn commission?",
     "a4": "CityWalkStories is an independent city guide. When we can earn commission, we say so next to the booking button.",
     "contact": "Question about the guide? Contact us",
-    "privacy": "Ticket links open another site. Ad links can include a fixed partner code and campaign name. We do not add your GPS location or account details. Providers may use cookies on their sites.",
+    "privacy": "Ticket links open the provider’s website. We ask for consent before loading the optional calendar. GetYourGuide then receives your IP address and may set cookies. Close the calendar to stop it. Links and the calendar may include a fixed partner code and campaign name. We do not send your GPS location or account details.",
     "independent": "CityWalkStories is an independent city guide. This page is run by us, independently of the provider.",
     "hortus": {
       "title": "What can you see at the Hortus?",
@@ -1161,6 +1170,9 @@
       "adult": "Adults",
       "gardenChild": "Children aged 4–18",
       "gardenLittle": "Children aged 0–3",
+      "lakeAdult": "Adults (14 and over)",
+      "lakeChild": "Children aged 0–13",
+      "lakeNote": "Indicative prices per person. Select a departure to see the current price.",
       "boatChild": "Children aged 0–12",
       "boatChildDirect": "Children aged 3–12",
       "boatLittle": "Children aged 0–2",

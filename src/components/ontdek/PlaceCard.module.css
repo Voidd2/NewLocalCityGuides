@@ -13,6 +13,11 @@
   padding-top: 112px;
 }
 
+/* The disclosure can wrap to several lines. Keep the photo dark from the first line of text. */
+.partner:global(.with-photo)::after {
+  background: linear-gradient(transparent, #071f1d26 36px, #071f1dd9 112px, #071f1d);
+}
+
 .museum :global(.place-caption) p {
   display: block;
   margin-top: 7px;

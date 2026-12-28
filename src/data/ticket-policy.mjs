@@ -2,6 +2,7 @@
 const products = new Map([
   ["t416619", ["getYourGuide", "L010"]],
   ["t856364", ["getYourGuide", "L041"]],
+  ["t390018", ["getYourGuide", "kagerplassen"]],
   ["b13768", ["tiqets", "L010"]],
   ["b263387", ["tiqets", "L027"]],
 ]);
@@ -87,11 +88,31 @@ export function resolveProduct(config, product, locale, placement) {
         url.searchParams.set("utm_medium", "travel_agent");
         url.searchParams.set("travel_agent", "1");
       }
-      const section = ["tickets", "planner", "route", "place", "story", "map", "sample", "home"].includes(placement)
+      const section = ["tickets", "planner", "route", "place", "story", "map", "sample", "home", "discover", "blog", "dashboard", "calendar"].includes(placement)
         ? placement
         : "tickets";
       url.searchParams.set("cmp", ["cws", section, product, locale].join("_"));
     }
   }
   return { href: url.href, sponsored: paid, provider: gyg ? "GetYourGuide" : "Tiqets" };
+}
+
+// Use the provider's single-activity frame. Never pass the current page URL or
+// load the partner's site-wide script in the guide's authenticated page.
+export function availabilityFrame(config, product, locale) {
+  const merchant = resolveProduct(config, product, locale, "calendar");
+  if (!merchant?.sponsored || merchant.provider !== "GetYourGuide") return null;
+  const campaign = new URL(merchant.href).searchParams;
+  const url = new URL("https://widget.getyourguide.com/default/availability.frame");
+  url.search = new URLSearchParams({
+    tour_id: product.slice(1),
+    locale_code: { nl: "nl-NL", en: "en-US", de: "de-DE" }[locale],
+    currency: "EUR",
+    widget: "availability",
+    variant: "vertical",
+    partner_id: campaign.get("partner_id"),
+    cmp: campaign.get("cmp"),
+    website: "https://citywalkstories.com",
+  }).toString();
+  return url.href;
 }

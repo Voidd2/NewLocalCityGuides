@@ -28,6 +28,7 @@ export const entrances: Record<string, Entrance> = {
   L031: at("Young Rembrandt Studio", "Langebrug 89", 52.157614, 4.489747),
   L032: at("Oude Sterrewacht via Hortus", "Rapenburg 73", 52.157021, 4.48562),
   L041: at("Bootjes en Broodjes", "Blauwpoortsbrug 1", 52.161855, 4.4853),
+  kagerplassen: at("Rederij van Hulst · Kagerplassen", "Haven 14", 52.1614713, 4.5010438),
   L044: at("Utopa Weeshuis", "Hooglandse Kerkgracht 17A", 52.158864, 4.494198),
   S012: at("CORPUS", "Willem Einthovenstraat 1, Oegstgeest", 52.170549, 4.453579),
   station: at("Leiden Centraal", "Stationsplein", 52.164701, 4.481591),

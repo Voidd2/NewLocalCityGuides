@@ -151,7 +151,8 @@ function NSPlanner({ id, landmark, origin, note }: { id: string; landmark: strin
 }
 
 function JourneyDialog({ id, close }: { id: string; close: () => void }) {
-  const t = copy[useLocale() as Locale];
+  const locale = useLocale() as Locale;
+  const t = copy[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const ticket = entrances[id];
   const [landmark, select] = useState("");
@@ -236,7 +237,9 @@ function JourneyDialog({ id, close }: { id: string; close: () => void }) {
     <dialog ref={dialog} onClose={(e) => { if (!e.currentTarget.open) close(); }}
       aria-label={t.label + " · " + ticket.name} className={styles.dialog}>
       <header className={styles.header}>
-        <div><strong>{ticket.name}</strong><small>{ticket.address}</small></div>
+        <div><strong>{ticket.name}</strong><small>{id === "kagerplassen"
+          ? { nl: "Steiger tegenover Haven 14", en: "Pier opposite Haven 14", de: "Anleger gegenüber Haven 14" }[locale]
+          : ticket.address}</small></div>
         <button type="button" aria-label={t.close} onClick={() => dialog.current?.close()}><X size={21} /></button>
       </header>
       <div className={styles.content}>

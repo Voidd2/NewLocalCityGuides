@@ -7,6 +7,8 @@ import type { TicketOffer } from "./affiliate-offers";
 const partnerRates = {
   t416619: { adult: 1400, gardenChild: 600, gardenLittle: 0 },
   t856364: { adult: 1350, boatChild: 850 },
+  // First available sailing on 13 March 2027, checked 28 December.
+  t390018: { lakeAdult: 2450, lakeChild: 1950 },
 } as const;
 
 const venueRates = {
@@ -18,7 +20,7 @@ const venueRates = {
 
 export function admissionFor({ id, product }: Pick<TicketOffer, "id" | "product">) {
   // Unknown reseller products must never inherit the venue's prices.
-  if (product) return product === "t416619" || product === "t856364" ? partnerRates[product] : null;
+  if (product) return Object.hasOwn(partnerRates, product) ? partnerRates[product as keyof typeof partnerRates] : null;
   if (id === "L010" || id === "L041" || id === "L024" || id === "L032") return venueRates[id];
   return null;
 }

@@ -5,7 +5,9 @@ import type { Locale } from "@/i18n/config";
 import { ticketFor, type Placement, type TicketOffer } from "@/data/affiliate-offers";
 import styles from "./Tickets.module.css";
 import { TicketRates } from "./TicketRates";
+import { Availability } from "./Availability";
 import { BookingLink } from "./BookingLink";
+import { PartnerTicket } from "./PartnerTicket";
 import { JourneyPlanner } from "./JourneyPlanner";
 
 export function useTitle(offer: TicketOffer) {
@@ -18,6 +20,7 @@ export function useTitle(offer: TicketOffer) {
 
 export function Book({ offer, placeHref }: { offer: TicketOffer; placeHref?: string }) {
   const t = useTranslations("tickets");
+  const title = useTitle(offer);
   const label =
     offer.kind === "water" || offer.kind === "duo"
       ? "check"
@@ -48,6 +51,7 @@ export function Book({ offer, placeHref }: { offer: TicketOffer; placeHref?: str
         )}
         <ArrowUpRight size={20} aria-hidden />
       </BookingLink>
+      {offer.sponsored && <Availability offer={offer} title={title} />}
       {offer.kind !== "duo" && (
         <div className={styles.secondaryActions}>
           <JourneyPlanner id={offer.place} secondary />
@@ -97,6 +101,7 @@ export function TicketLink({ id }: { id?: string }) {
   const t = useTranslations("tickets");
   const ticket = id ? ticketFor(id, locale, "map") : null;
   if (id && !ticket) return null;
+  if (ticket?.provider === "GetYourGuide") return <PartnerTicket offer={ticket} context="map" />;
   return (
     <Link href={ticket ? "/activiteiten#" + ticket.id : "/activiteiten"} className={ticket ? styles.inlineTicket : "walk-text-link"}>
       <Ticket size={17} aria-hidden />

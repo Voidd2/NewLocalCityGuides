@@ -84,6 +84,9 @@ describe("booking before arrival", () => {
     expect(html).toContain(labels.advance);
     expect(html).toContain(labels.boat);
     expect(html.split(labels.disclose)).toHaveLength(3);
+    expect(html.match(/data-calendar="/g)).toHaveLength(2);
+    expect(html).toContain(labels.calendar.dates);
+    expect(html).not.toMatch(/<iframe|widget\.getyourguide\.com|<script/);
     const links = html.match(/<a\b[^>]*data-product="[^"]+"[^>]*>/g) ?? [];
     expect(links).toHaveLength(2);
     for (const [id, product] of [["L010", "t416619"], ["L041", "t856364"]]) {

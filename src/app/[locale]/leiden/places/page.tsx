@@ -121,7 +121,7 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
                     </p>
                   </Link>
                   {placePreview(e.sourceId) === "ticket" && (
-                    <VisitButton href={publicEntityPath(e)} name={previewName(e.sourceId, e.name, locale)} locale={locale} />
+                    <VisitButton id={e.sourceId} placement="discover" href={publicEntityPath(e)} name={previewName(e.sourceId, e.name, locale)} locale={locale} />
                   )}
                 </li>
               ))}

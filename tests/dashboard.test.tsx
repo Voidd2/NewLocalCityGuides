@@ -50,6 +50,8 @@ describe("private walking dashboard", () => {
   it.each(locales)("points free members at the trial, with practical day tips in %s", (locale) => {
     const home = render(Dashboard, locale);
     const account = render(AccountPage, locale);
+    expect(home).toContain("cws_dashboard_t416619_" + locale);
+    expect(home).toContain("cws_dashboard_t856364_" + locale);
     for (const page of [home, account]) {
       expect(page.match(/href="\/trial"/g)).toHaveLength(1);
       const buy = { nl: "Gids kopen", en: "Buy the guide", de: "Stadtführer kaufen" }[locale];
@@ -152,6 +154,7 @@ describe("private walking dashboard", () => {
     state.hasPaid = true;
     const home = render(Dashboard, locale);
     expect(home).toContain('href="/plan?resume=1"');
+    expect(home).not.toContain("cws_dashboard_");
     expect(home).toContain("2 / 2 · ★ 1");
     expect(home).not.toContain("L023");
     state.activeWalk.step++;
