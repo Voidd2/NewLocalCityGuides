@@ -45,17 +45,18 @@ type Props = {
   priority?: string;
   placement?: Placement;
   calendar?: boolean;
+  suggestions?: boolean;
 };
 
 /** Recompute from the current stops. Booking is optional and never marks a stop as visited. */
-export function AdvanceTickets({ ids, visited, priority, placement = "planner", calendar = true }: Props) {
+export function AdvanceTickets({ ids, visited, priority, placement = "planner", calendar = true, suggestions = false }: Props) {
   const locale = useLocale() as Locale;
   const t = useTranslations("tickets");
   // Keep the selected stop visible above the fold, without changing the walking order.
   const ordered = priority && ids.includes(priority) ? [priority, ...ids.filter(id => id !== priority)] : ids;
   const offers = advanceOffers(ordered, locale, visited, placement);
   if (!offers.length) return null;
-  const heading = t(offers.every(offer => offer.kind === "tour") ? "advanceVisit" : "advance");
+  const heading = t(suggestions ? "dayExtras" : offers.every(offer => offer.kind === "tour") ? "advanceVisit" : "advance");
   const show = (offer: TicketOffer) => <AdvanceLink key={offer.place} offer={offer} calendar={calendar} />;
   return (
     <aside className={styles.advance} aria-label={heading} data-advance-tickets="">

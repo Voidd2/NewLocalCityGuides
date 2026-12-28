@@ -22,6 +22,7 @@ import { GuideOffer } from "../account/GuideOffer";
 import { DaySuggestions } from "./DaySuggestions";
 import { AccountShell } from "../account/AccountShell";
 import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
+import { advanceOffers } from "../../data/affiliate-offers";
 import { TrialSummary } from "../account/TrialSummary";
 import { accountCopy } from "../account/copy";
 import styles from "../account/Account.module.css";
@@ -63,14 +64,12 @@ function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk
   );
 }
 
-function MyWalk() {
-  const t = useTranslations();
-  const { user } = useAuth();
-  const walk = useActiveWalk(user?.id);
+function useDashboardWalk(owner?: string) {
+  const walk = useActiveWalk(owner);
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
-  const favourites = useFavourites();
 
   useEffect(() => {
+    if (!owner) return;
     const refresh = () => setSavedRoutes(getSavedRoutes());
     const frame = requestAnimationFrame(refresh);
     window.addEventListener(ROUTES_CHANGED_EVENT, refresh);
@@ -80,13 +79,18 @@ function MyWalk() {
       window.removeEventListener(ROUTES_CHANGED_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
-  }, []);
+  }, [owner]);
 
   const active = savedRoutes.find((route) => {
     const visited = getVisitedCount(route);
     return visited > 0 && visited < route.locationIds.length;
   });
+  return { walk, active, savedRoutes };
+}
 
+function MyWalk({ walk, active, savedRoutes }: ReturnType<typeof useDashboardWalk>) {
+  const t = useTranslations();
+  const favourites = useFavourites();
   return (
     <>
       <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
@@ -99,7 +103,6 @@ function MyWalk() {
         <Link href="/ontdek?category=saved"><Heart size={19} aria-hidden /> {t("walk.saved")} ({favourites.size})</Link>
       </nav>
       <FilmLibraryLink />
-      {!walk && !active && <AdvanceTickets placement="dashboard" ids={["L010", "L041"]} />}
     </>
   );
 }
@@ -133,14 +136,27 @@ function DayTips() {
 }
 
 export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
+  return <AccountShell dashboard><DayOverview recent={recent} /></AccountShell>;
+}
+
+function DayOverview({ recent }: { recent?: ReactNode }) {
   const t = useTranslations();
-  const { hasPaid } = useAuth();
+  const locale = useLocale() as Locale;
+  const { user, hasPaid } = useAuth();
+  const current = useDashboardWalk(hasPaid ? user?.id : undefined);
+  // Keep suggestions separate from the active itinerary and exclude its ticket
+  // aliases, the Observatory's garden entry and previously visited stops.
+  const covered = advanceOffers([
+    ...(current.walk?.ids ?? current.active?.locationIds ?? []),
+    ...current.savedRoutes.flatMap(route => route.arrivedLocationIds),
+  ], locale).map(offer => offer.place);
+  const extras = ["L010", "L041", "kagerplassen"].filter(id => !covered.includes(id)).slice(0, 2);
 
   return (
-    <AccountShell dashboard>
+    <>
       <div className={styles.grid}>
         <div>
-          {hasPaid ? <MyWalk /> : <>
+          {hasPaid ? <MyWalk {...current} /> : <>
             <GuideOffer />
             {isLocationVideoPublished("WELCOME") ? <div className={styles.trialRow}><TrialSummary compact /></div> : <WalkCover hasPaid={false} />}
           </>}
@@ -155,8 +171,8 @@ export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
         </>
       )}
       <DaySuggestions />
-      {!hasPaid && <AdvanceTickets placement="dashboard" ids={["L010", "L041"]} />}
+      <AdvanceTickets placement="dashboard" ids={extras} suggestions />
       <Link href="/ontdek" className="walk-text-link mt-6">{t("dashboard.discoverLeiden")} <ArrowRight size={18} aria-hidden /></Link>
-    </AccountShell>
+    </>
   );
 }

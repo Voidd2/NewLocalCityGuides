@@ -154,7 +154,8 @@ describe("private walking dashboard", () => {
     state.hasPaid = true;
     const home = render(Dashboard, locale);
     expect(home).toContain('href="/plan?resume=1"');
-    expect(home).not.toContain("cws_dashboard_");
+    expect(home).toContain("cws_dashboard_t416619_" + locale);
+    expect(home).toContain("cws_dashboard_t856364_" + locale);
     expect(home).toContain("2 / 2 · ★ 1");
     expect(home).not.toContain("L023");
     state.activeWalk.step++;
@@ -163,6 +164,18 @@ describe("private walking dashboard", () => {
     expect(returning).toContain({ nl: "Terug naar je startpunt", en: "Return to your starting point", de: "Zurück zum Startpunkt" }[locale]);
     state.activeWalk = null;
     expect(render(Dashboard, locale)).not.toContain("resume=1");
+  });
+
+  it("keeps optional day tips below the walk, skipping visited and already offered attractions", () => {
+    state.hasPaid = true;
+    state.activeWalk = { ids: ["L010", "L041"], step: 1, loop: false, key: "walk", family: false };
+    const active = render(Dashboard);
+    expect(active).not.toContain("cws_dashboard_t416619_nl");
+    expect(active.match(/cws_dashboard_t856364_nl/g)).toHaveLength(1);
+    expect(active.indexOf("cws_dashboard_t856364_nl")).toBeLessThan(active.indexOf(nl.tickets.dayExtras));
+    expect(active.indexOf("cws_dashboard_t390018_nl")).toBeGreaterThan(active.indexOf(nl.tickets.dayExtras));
+    state.activeWalk = { ...state.activeWalk, ids: ["L001", "L032"] };
+    expect(render(Dashboard).match(/cws_dashboard_t416619_nl/g)).toHaveLength(1);
   });
 
   it.each(["isLoading", "sessionError", "isLoggingOut", "logoutFailed"] as const)(
