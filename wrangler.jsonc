@@ -16,6 +16,13 @@
       "database_id": "1c87eda6-abb3-405e-9854-168a5b2fa029"
     }
   ],
+  "ratelimits": [
+    {
+      "name": "CWS_AUTH_RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ],
   "observability": {
     "enabled": true
   }

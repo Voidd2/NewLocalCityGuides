@@ -46,8 +46,11 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 
 ### Accounts en betalen
 
-- [ ] Testlogin vervangen door echte authenticatie.
-- [ ] Accounts, aankopen en route-toegang server-side opslaan.
+- [x] Testlogin vervangen door echte authenticatie met server-side sessies in Cloudflare D1.
+- [x] Accountendpoints beveiligd: limiet van 10 pogingen per minuut per IP, strikte invoercontrole, blokkade van cross-site verzoeken en geen databasefouten in antwoorden.
+- [ ] Productiedatabase `citywalkstories-auth` vergelijken met `migrations/0001_auth.sql` (gereconstrueerd uit de code); controleer vooral dat `users.email` uniek is.
+- [ ] E-mailverificatie en wachtwoordherstel toevoegen zodra een transactionele e-mailprovider is gekozen.
+- [ ] Aankopen server-side opslaan; accounts en de toegangsstatus `has_paid` staan al in D1, maar er is nog geen betaalkoppeling die deze status zet.
 - [ ] Mollie of Stripe kiezen en iDEAL, kaart en wallets integreren.
 - [ ] Productievoorwaarden, privacy en herstel van aankopen testen.
 

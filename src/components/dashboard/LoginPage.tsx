@@ -22,6 +22,14 @@ export function LoginPage() {
   useEffect(() => { if (isLoggedIn) router.replace("/dashboard"); }, [isLoggedIn, router]);
   if (isLoggedIn) return null;
 
+  function errorText(code?: string) {
+    if (code === "invalid_credentials") return t("errorMessage");
+    if (code === "email_exists") return t("emailExists");
+    if (code === "invalid_input") return mode === "register" ? t("registerInvalid") : t("errorMessage");
+    if (code === "rate_limited") return t("rateLimited");
+    return t("accountUnavailable");
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -31,7 +39,7 @@ export function LoginPage() {
     if (result.user) {
       router.push("/dashboard");
     } else {
-      setError(result.error === "email_exists" ? t("emailExists") : result.error === "invalid_input" ? t("registerInvalid") : t("errorMessage"));
+      setError(errorText(result.error));
     }
   }
 
@@ -59,7 +67,7 @@ export function LoginPage() {
           {mode === "register" && (
             <div className="mb-4">
               <label htmlFor="name" className="block text-sm font-medium text-navy-800 mb-1">{t("name")}</label>
-              <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} minLength={2} required className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
+              <input id="name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} minLength={2} maxLength={80} required className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
             </div>
           )}
 
@@ -85,13 +93,14 @@ export function LoginPage() {
             </label>
             <input
               id="password"
-              autoComplete="current-password"
+              autoComplete={mode === "register" ? "new-password" : "current-password"}
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-sm focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
               placeholder={t("passwordPlaceholder")}
               minLength={mode === "register" ? 10 : undefined}
+              maxLength={mode === "register" ? 128 : undefined}
               required
             />
           </div>

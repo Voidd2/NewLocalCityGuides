@@ -85,7 +85,11 @@ export async function findUserByEmail(email: string) {
 
 export async function verifyCredentials(email: string, password: string) {
   const user = await findUserByEmail(email);
-  if (!user) return null;
+  if (!user) {
+    // Spend the same hashing time so response times do not reveal which addresses have an account.
+    await passwordHash(password, randomToken(16));
+    return null;
+  }
   const expected = await passwordHash(password, user.password_salt);
   if (expected.length !== user.password_hash.length) return null;
   let mismatch = 0;
@@ -96,7 +100,11 @@ export async function verifyCredentials(email: string, password: string) {
 export async function createUser(input: { email: string; password: string; name: string }) {
   const email = input.email.trim().toLowerCase();
   const name = input.name.trim();
-  if (!/^\S+@\S+\.\S+$/.test(email) || name.length < 2 || input.password.length < 10) throw new Error("invalid_input");
+  if (
+    email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+    name.length < 2 || name.length > 80 ||
+    input.password.length < 10 || input.password.length > 128
+  ) throw new Error("invalid_input");
 
   const db = await database();
   const id = crypto.randomUUID();
@@ -115,8 +123,10 @@ export async function createUser(input: { email: string; password: string; name:
 export async function createSession(userId: string) {
   const token = randomToken();
   const db = await database();
+  const now = Date.now();
+  await db.prepare("DELETE FROM sessions WHERE user_id = ? AND expires_at <= ?").bind(userId, now).run();
   await db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
-    .bind(await sha256(token), userId, Date.now() + SESSION_LIFETIME_SECONDS * 1000, Date.now()).run();
+    .bind(await sha256(token), userId, now + SESSION_LIFETIME_SECONDS * 1000, now).run();
   return token;
 }
 

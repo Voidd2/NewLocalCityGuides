@@ -19,8 +19,8 @@ This reference marks the last prepared state before real authentication, payment
 
 ## Explicitly not production-ready
 
-- authentication and paid status are client-side demonstrations;
-- purchases and entitlements are not stored server-side;
+- accounts and paid status live in Cloudflare D1, but email verification and password recovery are missing;
+- purchases are not recorded and nothing sets the paid status yet;
 - payment checkout and transaction emails are not connected;
 - private Cloudflare Stream delivery is not connected;
 - final photos, videos and captions are incomplete;

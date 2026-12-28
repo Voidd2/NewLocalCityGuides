@@ -47,7 +47,7 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 - `content/affiliate-links.json` — validated intake file; only manually verified links may later be connected
 - `messages/nl.json`, `en.json`, `de.json` — interface translations
 
-The current client-side demo account and purchase state are not a production paywall. Authentication, entitlement checks, purchases, route progress and private media delivery must move server-side before accepting payment.
+Accounts, sessions and the paid status are checked server-side against Cloudflare D1 (`src/lib/auth-server.ts`). Purchases, route progress and private media delivery must still move server-side before accepting payment.
 
 ## Binding content decisions
 
