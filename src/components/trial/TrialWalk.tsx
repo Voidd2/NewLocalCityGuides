@@ -26,17 +26,18 @@ type TrialData = { owner: string; stops: TrialStop[]; unlockedId: string | null 
 const register = "/login?next=/trial";
 export function TrialWalk() {
   const locale = useFilmLocale();
-  const { user, isLoading, sessionError } = useAuth();
+  const { user, isLoading, isLoggingOut, logoutFailed, sessionError } = useAuth();
   const router = useRouter();
   const t = useTranslations("login");
   useEffect(() => {
-    if (!isLoading && !sessionError && !user) router.replace(register);
-  }, [router, user, isLoading, sessionError]);
+    if (!isLoading && !isLoggingOut && !logoutFailed && !sessionError && !user) router.replace(register);
+  }, [router, user, isLoading, isLoggingOut, logoutFailed, sessionError]);
+  if (isLoading || isLoggingOut) return <p role="status" className="walk-wrap py-4">{t("pleaseWait")}</p>;
   return (
     <div lang={locale} className="walk-wrap py-4 sm:py-8">
       {user && <div className="mx-auto mb-4 max-w-5xl"><DashboardBack /></div>}
-      <SessionNotice locale={locale} />
-      {!sessionError && (isLoading ? <p role="status">{t("pleaseWait")}</p> : !user
+      <SessionNotice locale={locale} retryLogout />
+      {!sessionError && !logoutFailed && (!user
         ? <Link className="walk-button" href={register}>{trialCopy[locale].title}</Link>
         : <Walk key={user.id} owner={user.id} locale={locale} />)}
     </div>

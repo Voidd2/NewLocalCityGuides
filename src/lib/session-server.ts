@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import {
-  authRetryAfter, createSession, createUser, getUserFromSession, sessionCookie, SESSION_COOKIE,
+  authRetryAfter, createSession, registerWithSession, getUserFromSession, sessionCookie, SESSION_COOKIE,
   readAccountLanguage, verifyCredentials, type AuthUser,
 } from "./auth-server";
 import { isLocale, type Locale } from "../i18n/config";
@@ -55,14 +55,17 @@ export async function authenticate(request: Request, mode: "login" | "register")
       response.headers.set("Retry-After", String(retryAfter));
       return response;
     }
-    const user = selected
-      ? await createUser(credentials, selected)
-      : await verifyCredentials(credentials.email, credentials.password);
-    if (!user) return privateJson({ error: "invalid_credentials" }, 401);
     const store = await cookies();
     const previous = store.get(SESSION_COOKIE)?.value;
+    if (selected) {
+      const { user, token } = await registerWithSession(credentials, selected, previous);
+      store.set(sessionCookie(token));
+      return privateJson({ user: await publicUser(user, selected) }, 201);
+    }
+    const user = await verifyCredentials(credentials.email, credentials.password);
+    if (!user) return privateJson({ error: "invalid_credentials" }, 401);
     store.set(sessionCookie(await createSession(user.id, previous)));
-    return privateJson({ user: await publicUser(user, selected) }, mode === "register" ? 201 : 200);
+    return privateJson({ user: await publicUser(user) });
   } catch (error) {
     if (error instanceof Error && error.message === "email_exists") return privateJson({ error: "email_exists" }, 409);
     return privateJson({ error: "service_unavailable" }, 503);

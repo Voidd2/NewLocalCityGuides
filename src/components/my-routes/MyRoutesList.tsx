@@ -4,7 +4,10 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { getSavedRoutes, deleteSavedRoute, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
+import {
+  getSavedPosition, getSavedRoutes, deleteSavedRoute, getVisitedCount, ROUTES_CHANGED_EVENT,
+  type SavedPosition, type SavedRoute,
+} from "@/lib/saved-routes";
 import { legacyRoutes, importLegacyRoutes, pendingSync, refreshSavedRoutes } from "@/lib/saved-routes";
 import { guideCopy } from "@/components/location/guide-copy";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
@@ -16,6 +19,7 @@ export function MyRoutesList() {
   const { getRoutePlaceById } = useGuideData();
   const { routes: standardRoutes } = usePremiumRoutes();
   const [routes, setRoutes] = useState<SavedRoute[]>([]);
+  const [position, setPosition] = useState<SavedPosition | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const t = useTranslations("myRoutes");
   const tCommon = useTranslations("common");
@@ -25,15 +29,20 @@ export function MyRoutesList() {
   useEffect(() => {
     const refresh = () => {
       setRoutes(getSavedRoutes());
+      setPosition(getSavedPosition());
       setIsLoading(false);
     };
     const frame = requestAnimationFrame(refresh);
     window.addEventListener(ROUTES_CHANGED_EVENT, refresh);
     window.addEventListener("focus", refresh);
+    window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener(ROUTES_CHANGED_EVENT, refresh);
       window.removeEventListener("focus", refresh);
+      window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
   }, []);
 
@@ -92,6 +101,8 @@ export function MyRoutesList() {
             const locs = route.locationIds.map((id) => getRoutePlaceById(id)).filter(Boolean);
             const progress = getVisitedCount(route);
             const total = route.locationIds.length;
+            const current = position?.routeId === route.id;
+            const resume = progress < total && (progress > 0 || current);
             const pct = total > 0 ? Math.round((progress / total) * 100) : 0;
 
             const matchedRoute = standardRoutes.find(
@@ -101,8 +112,8 @@ export function MyRoutesList() {
             return (
               <div key={route.id} className="bg-white rounded-2xl border border-gray-200 p-4 hover-lift shadow-sm">
                 <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <h3 className="break-words font-display text-2xl text-navy-800">{route.name}</h3>
+                  <div className="min-w-0">
+                    <h3 className="[overflow-wrap:anywhere] font-display text-2xl text-navy-800">{route.name}</h3>
                     <p className="text-xs text-gray-500 mt-0.5">
                       {total} {tCommon("stops")} &middot; {progress}/{total} {t("visited")}
                     </p>
@@ -140,7 +151,8 @@ export function MyRoutesList() {
                   )}
                 </div>
 
-                <AdvanceTickets ids={route.locationIds} visited={route.arrivedLocationIds} />
+                <AdvanceTickets placement="route" ids={route.locationIds} visited={route.arrivedLocationIds}
+                  priority={current ? position?.stopId ?? undefined : undefined} />
                 <div className="flex gap-2">
                   {matchedRoute && (
                     <Link
@@ -152,9 +164,9 @@ export function MyRoutesList() {
                   )}
                   <Link
                     href={`/my-routes/${route.id}`}
-                    className={`${matchedRoute ? "flex-1" : "w-full"} bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-full text-center text-sm transition-colors`}
+                    className={`${matchedRoute ? "flex-1" : "w-full"} inline-flex min-h-11 items-center justify-center bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-full text-center text-sm transition-colors`}
                   >
-                    {progress > 0 && progress < total ? t("continue") : progress === total && total > 0 ? t("viewRoute") : t("startRoute")}
+                    {resume ? t("continue") : progress === total && total > 0 ? t("viewRoute") : t("startRoute")}
                   </Link>
                 </div>
               </div>

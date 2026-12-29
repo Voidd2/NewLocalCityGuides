@@ -196,6 +196,11 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       },
       {
         heading: lt("Dag twee: museum, Singelpark en eigen keuzes", "Day two: museum, Singelpark and personal choices", "Tag zwei: Museum, Singelpark und eigene Auswahl"),
+        link: { href: "/routes/buiten-de-stad", label: lt(
+          "Liever op de fiets? Bekijk de ronde langs de singels",
+          "Prefer to cycle? Preview the route along the canals",
+          "Lieber mit dem Rad? Sieh dir die Runde an den Grachten an",
+        ) },
         paragraphs: {
           nl: ["Kies voor zondagochtend één museum. Bekijk kunst en stadsgeschiedenis in De Lakenhal of duik in de wetenschap bij Rijksmuseum Boerhaave.", "Bewaar het tweede dagdeel voor een wandeling door het Singelpark. Bij regen kun je de volgorde omdraaien en eerst een tentoonstelling bezoeken. Controleer de openingstijden voor zondag bij het museum zelf."],
           en: ["Choose one museum for Sunday morning. Try De Lakenhal for art and local history or Rijksmuseum Boerhaave for science.", "Leave the afternoon for a walk in Singelpark. If rain is forecast, switch the order and fit in an exhibition during the showers. Check Sunday opening hours with the museum."],

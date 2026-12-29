@@ -13,6 +13,7 @@
 /.next/
 /out/
 /public/maplibre/
+/public/cws-img/
 
 # production
 /build

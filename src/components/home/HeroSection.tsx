@@ -28,9 +28,8 @@ export function HeroSection() {
         src={view.src === "koornbrug" ? "/images/leiden/koornbrug.webp" : `/images/leiden/${view.src}.jpg`}
         alt={view.label + ", Leiden"}
         fill
-        sizes="100vw"
-        unoptimized
-        priority={index === 0}
+        sizes="(max-width: 600px) 600px, 100vw"
+        preload={index === 0}
         style={{ objectPosition: view.position }}
         className="hero-photo"
       />

@@ -118,7 +118,7 @@ export function PlaceTeaser({ id, locale }: { id: string; locale: Locale }) {
           </div>
         </section>
         {entity.image && (museumImages[id] ? <MuseumPhoto id={id} exterior={entity.image} name={name} /> : <div className="detail-photo">
-          <Image src={entity.image} alt={entity.name} fill priority sizes="(min-width:860px) 44vw, 95vw" className="object-cover" />
+          <Image src={entity.image} alt={entity.name} fill preload sizes="(min-width:860px) 44vw, 95vw" className="object-cover" />
           {archivalImages.has(entity.sourceId) && <span className="archive-label">{t("walk.archive")}</span>}
         </div>)}
       </div>

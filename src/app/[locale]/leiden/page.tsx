@@ -73,7 +73,7 @@ export default async function LeidenPage({ params }: Props) {
           width={1280}
           height={906}
           preload
-          unoptimized
+          sizes="(min-width: 1100px) 545px, (min-width: 768px) 48vw, 95vw"
           className="aspect-[16/9] w-full rounded-3xl object-cover md:aspect-[4/3]"
         />
       </header>

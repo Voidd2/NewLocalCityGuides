@@ -165,7 +165,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
             alt={location.name}
             src={location.image}
             fill
-            priority
+            preload
             sizes="(max-width: 768px) 100vw, 728px"
             className="object-cover"
           />

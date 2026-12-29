@@ -84,7 +84,19 @@ describe("session route compatibility", () => {
           },
         };
       },
-      batch(items: {run: () => Promise<unknown>}[]) { return Promise.all(items.map(item => item.run())); },
+      async batch(items: {run: () => Promise<unknown>}[]) {
+        // D1 executes a batch in order and rolls back all writes on failure.
+        db.exec("BEGIN");
+        try {
+          const results = [];
+          for (const item of items) results.push(await item.run());
+          db.exec("COMMIT");
+          return results;
+        } catch (error) {
+          db.exec("ROLLBACK");
+          throw error;
+        }
+      },
     };
   });
   afterEach(() => { db.close(); store.clear(); });
@@ -130,6 +142,24 @@ describe("session route compatibility", () => {
     expect((await (await login(post("login", credentials))).json()).user).toMatchObject({ id: owner, language: null });
     expect((await language(post("language", edit))).status).toBe(503);
     expect((await (await status()).json()).user).toMatchObject({ id: owner, language: null });
+  });
+
+  it("can retry registration after a session write fails without stranding a new account", async () => {
+    const first = { name: "Rosa", email: user.email, language: "de", password: crypto.randomUUID() };
+    expect((await register(post("register", first))).status).toBe(201);
+    const existing = (await (await status()).json()).user;
+    const second = { ...first, email: "next@example.test", language: "en" };
+    db.exec("CREATE TRIGGER pause_session BEFORE INSERT ON sessions BEGIN SELECT RAISE(ABORT, 'busy'); END");
+    const failed = await register(post("register", second));
+    expect(failed.status).toBe(503);
+    expect(await failed.json()).toEqual({ error: "service_unavailable" });
+    expect((await (await status()).json()).user).toEqual(existing);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM users").get()?.n).toBe(1);
+    expect(db.prepare("SELECT COUNT(*) AS n FROM account_language").get()?.n).toBe(1);
+    db.exec("DROP TRIGGER pause_session");
+    expect((await register(post("register", second))).status).toBe(201);
+    expect((await (await status()).json()).user).toMatchObject({ email: second.email, language: "en" });
+    expect(db.prepare("SELECT COUNT(*) AS n FROM sessions").get()?.n).toBe(1);
   });
 
   it("retires the previously documented demo identity, including earlier paid sessions", async () => {
@@ -601,6 +631,21 @@ describe("mobile session transitions", () => {
     expect(state).toMatchObject({ user: null, logoutFailed: false });
   });
 
+  it("keeps a failed sign-out tied to that account when another tab changes users", async () => {
+    const { state, api, network } = client();
+    const other = { ...user, id: "another", language: "de", hasPaid: false };
+    network.mockResolvedValueOnce(Response.json({ user }))
+      .mockRejectedValueOnce(new Error("offline"))
+      .mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ user: other }));
+    await api.refreshSession();
+    await api.logout();
+    await api.refreshSession();
+    expect(state).toMatchObject({ user, logoutFailed: true });
+    await api.refreshSession();
+    expect(state).toMatchObject({ user: other, savedLanguage: "de", logoutFailed: false });
+  });
+
   it("ignores focus refreshes and repeated submissions while a registration is pending", async () => {
     const { state, api, network } = client();
     const pending = Promise.withResolvers<Response>();
@@ -642,5 +687,33 @@ describe("mobile session transitions", () => {
       expect(broadcast).toHaveBeenCalledWith("refresh");
     } finally { disconnect(); }
     expect(close).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks the account when a phone returns from Maps without a focus event", async () => {
+    const { state, api, network } = client();
+    const page = Object.assign(new EventTarget(), { visibilityState: "hidden" });
+    vi.stubGlobal("window", new EventTarget());
+    vi.stubGlobal("document", page);
+    vi.stubGlobal("BroadcastChannel", undefined);
+    network.mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ user: null }))
+      .mockResolvedValueOnce(Response.json({ user: null }));
+    const disconnect = api.connect();
+    try {
+      await vi.waitFor(() => expect(state.user).toEqual(user));
+      page.dispatchEvent(new Event("visibilitychange"));
+      expect(network).toHaveBeenCalledTimes(1);
+      page.visibilityState = "visible";
+      page.dispatchEvent(new Event("visibilitychange"));
+      await vi.waitFor(() => expect(state.user).toBeNull());
+      expect(network).toHaveBeenCalledTimes(2);
+      page.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+      await vi.waitFor(() => expect(network).toHaveBeenCalledTimes(3));
+    } finally { disconnect(); }
+    page.dispatchEvent(new Event("visibilitychange"));
+    window.dispatchEvent(new Event("focus"));
+    await new Promise(resolve => setTimeout(resolve, 20));
+    expect(network).toHaveBeenCalledTimes(3);
   });
 });

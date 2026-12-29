@@ -34,8 +34,8 @@ import { nearbyCandidate, MAX_GUIDE_ACCURACY } from "@/lib/guide-navigation";
 import { FilmOffer } from "@/components/location/GuideFilm";
 import { guideCopy } from "@/components/location/guide-copy";
 import type { GeoPoint } from "@/lib/route-engine";
-import { saveRoute } from "@/lib/saved-routes";
-import { saveActiveWalk, useActiveWalk, type Walk } from "@/lib/active-walk";
+import { savePosition, saveRoute } from "@/lib/saved-routes";
+import { moveWalk, saveActiveWalk, useActiveWalk, type Walk } from "@/lib/active-walk";
 import { useAuth } from "@/lib/auth-context";
 import { GuideMap } from "@/components/routes/GuideMap";
 import { Directions, gpsCopy } from "@/components/map/Directions";
@@ -105,6 +105,9 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
   const walk = current?.ids.every(id => getRoutePlaceById(id)?.coords) ? current : null;
   const [score, setScore] = useState<number | null>(null);
   const walking = useSearchParams().get("resume") === "1";
+  useEffect(() => {
+    if (walking && walk) savePosition(null);
+  }, [walking, walk]);
   const [lost, setLost] = useState(false);
   const locale = useFilmLocale();
   const t = plannerCopy[locale];
@@ -566,12 +569,11 @@ function Walker({
     [places, now, active.id, closed],
   );
   const f = familyText[locale];
-  function go(to: number) {
+  function go(to: number, confirm = false) {
     setPin(null);
-    if (to >= count) {
-      gps.disableLocation();
-      onMove(null);
-    } else onMove({ ...walk, step: to });
+    const next = moveWalk(walk, to, confirm);
+    if (!next) gps.disableLocation();
+    onMove(next);
   }
   return (
     <div className={css.walk}>
@@ -594,7 +596,7 @@ function Walker({
       <div className={css.stage}>
         <div>
           {active.image && (
-            <Image className={css.scene} priority src={active.image} width={840} height={440} alt="" />
+            <Image className={css.scene} preload sizes="(max-width: 850px) 91vw, (max-width: 1240px) 40vw, 490px" src={active.image} width={840} height={440} alt="" />
           )}
           {nearby && (
             <div className={css.kicker} role="status">
@@ -613,7 +615,7 @@ function Walker({
             </>
           )}
           {closed && now && <p className={css.notice}>{f.closed}</p>}
-          <AdvanceTickets ids={ids.slice(step)} visited={ids.slice(0, step)} />
+          <AdvanceTickets placement="route" ids={ids.slice(step)} visited={walk.visited} />
           {!closed && <Directions place={active} locale={locale} />}
           {!returning && !closed && hasPaid && (
             <FilmOffer key={active.id} id={active.id} name={active.name} />
@@ -650,8 +652,8 @@ function Walker({
               className="walk-button"
               disabled={profile.isLoading}
               onClick={() => {
-                if (!returning && active.hasStory) profile.choose(active.id, "seen");
-                go(step + 1);
+                if (!returning && !closed && active.hasStory) profile.choose(active.id, "seen");
+                go(step + 1, !returning && !closed);
               }}
             >
               {closed

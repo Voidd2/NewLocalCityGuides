@@ -15,7 +15,7 @@ import { BottomNav } from "@/components/layout/BottomNav";
 import { AuthProvider } from "@/lib/auth-context";
 import { MemberNavigation, MemberPage } from "@/components/guide/MemberNavigation";
 import { Footer } from "@/components/layout/Footer";
-import { createPageMetadata, SITE_URL } from "@/lib/seo";
+import { blogFeedPath, createPageMetadata, SITE_URL } from "@/lib/seo";
 import { OfflineBanner } from "@/components/pwa/OfflineBanner";
 import { ServiceWorkerRegistrar } from "@/components/pwa/ServiceWorkerRegistrar";
 
@@ -70,7 +70,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale}>
       <head>
-        <link rel="alternate" type="application/rss+xml" title="CityWalkStories Blog" href="/feed.xml" />
+        <link rel="alternate" type="application/rss+xml" title="CityWalkStories Blog" href={blogFeedPath(locale)} />
       </head>
       <body className="flex min-h-screen flex-col bg-navy-900 pb-16 md:pb-0">
         <NextIntlClientProvider messages={messages}>

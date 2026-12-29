@@ -23,7 +23,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const locale = asLocale(value);
   const post = getBlogPost(slug);
   if (!post) return {};
-  return createDynamicMetadata({ locale, title: post.title[locale], description: post.description[locale], path: `/blog/${slug}`, image: post.image, index: true });
+  return createDynamicMetadata({
+    locale, title: post.title[locale], description: post.description[locale],
+    path: `/blog/${slug}`, image: post.image, index: true,
+    article: { publishedAt: post.publishedAt, updatedAt: post.updatedAt, section: post.category[locale] },
+  });
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ locale: string; slug: string }> }) {

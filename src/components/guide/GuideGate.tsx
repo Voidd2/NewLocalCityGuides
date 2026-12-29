@@ -30,7 +30,7 @@ export function GuideGate({ start, compact = false }: { start?: string; compact?
     <section className={compact ? styles.inline : "walk-wrap " + styles.gate} data-guide-gate="">
       {!compact && (
         <div className={styles.banner}>
-          <Image src="/images/leiden/koornbrug.webp" priority fill sizes="(max-width:760px) 90vw, 40vw" alt="" />
+          <Image src="/images/leiden/koornbrug.webp" preload fill sizes="(max-width:760px) 90vw, 40vw" alt="" />
         </div>
       )}
       <div className={styles.copy}>

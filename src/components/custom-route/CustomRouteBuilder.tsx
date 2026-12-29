@@ -124,9 +124,18 @@ function LocationCard({
         </p>
 
         <button
-          onClick={onToggleExpand}
+          type="button"
+          onClick={event => {
+            const button = event.currentTarget;
+            onToggleExpand();
+            requestAnimationFrame(() => button.scrollIntoView({ block: "nearest" }));
+          }}
+          onFocus={event => {
+            if (event.currentTarget.matches(":focus-visible")) event.currentTarget.scrollIntoView({ block: "nearest" });
+          }}
           aria-expanded={isExpanded}
-          className="flex items-center gap-1 text-xs font-medium text-orange-500 hover:text-orange-600 mt-1.5 transition-colors"
+          aria-label={(isExpanded ? tCustom("readLess") : tCustom("moreAboutSpot")) + " · " + loc.name}
+          className="flex min-h-11 w-full scroll-mt-24 [scroll-margin-block-end:calc(10rem+env(safe-area-inset-bottom))] md:scroll-mb-6 items-center gap-1 text-left text-sm font-semibold text-orange-700 hover:text-orange-800 transition-colors"
         >
           {isExpanded ? tCustom("readLess") : tCustom("moreAboutSpot")}
           <svg
@@ -191,6 +200,7 @@ function LocationCard({
 export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { initialStops?: string[]; initialName?: string }) {
   const { locations } = useGuideData();
   const tRoutes = useTranslations("routes");
+  const tCommon = useTranslations("common");
   const tickets = useTranslations("tickets");
   const tCustom = useTranslations("customRoute");
   const locale = useLocale() as "nl" | "en" | "de";
@@ -229,18 +239,17 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
 
   const orderedIds = orderedRoute.map(loc => loc.id);
   const bookingCount = advanceOffers(orderedIds, locale).length;
+  const name = routeName.trim() || `${tCustom("defaultRouteName")} (${orderedRoute.length} ${tCommon("stops")})`;
 
   const handleSave = () => {
     if (orderedRoute.length < 2) return;
-    const name = routeName.trim() || `${tCustom("defaultRouteName")} (${orderedRoute.length} stops)`;
-    saveRoute(name, orderedRoute.map((l) => l.id), { isLoop: false });
+    saveRoute(name, orderedIds, { isLoop: false });
     router.push("/my-routes");
   };
 
   const handleStartNow = () => {
     if (orderedRoute.length < 2) return;
-    const name = routeName.trim() || `${tCustom("defaultRouteName")} (${orderedRoute.length} stops)`;
-    const saved = saveRoute(name, orderedRoute.map((l) => l.id), { isLoop: false });
+    const saved = saveRoute(name, orderedIds, { isLoop: false });
     router.push(`/my-routes/${saved.id}`);
   };
 
@@ -250,6 +259,17 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-navy-800 mb-1">{tRoutes("customRoute")}</h1>
           <p className="text-sm text-gray-500">{tRoutes("customRouteDesc")}</p>
+          <button
+            type="button"
+            onClick={gps.enabled ? gps.disableLocation : gps.requestLocation}
+            className="mt-3 min-h-11 w-full rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700 transition-colors hover:bg-blue-100 md:w-auto"
+          >
+            {gps.enabled ? guideCopy[locale].stopGps : tCustom("useMyLocation")}
+          </button>
+          {gps.status === "requesting" && <p role="status" className="mt-2 text-sm">{tCustom("locating")}</p>}
+          {((gps.position && !origin) || gps.status === "denied" || gps.status === "error" || gps.status === "unavailable") && (
+            <p role="status" className="mt-2 text-sm text-amber-700">{tCustom("locationUnavailable")}</p>
+          )}
         </div>
 
         <div className="grid md:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_340px] gap-6">
@@ -318,23 +338,6 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                 }
               </p>
 
-              <button
-                type="button"
-                onClick={gps.status === "granted" ? gps.disableLocation : gps.requestLocation}
-                disabled={gps.status === "requesting"}
-                className="mb-4 w-full rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 disabled:opacity-60"
-              >
-                {gps.status === "requesting"
-                  ? tCustom("locating")
-                  : gps.status === "granted"
-                    ? guideCopy[locale].stopGps
-                    : tCustom("useMyLocation")}
-              </button>
-              {gps.position && !origin && <p className="mb-4 text-xs text-orange-700">{tCustom("locationUnavailable")}</p>}
-              {(gps.status === "denied" || gps.status === "error" || gps.status === "unavailable") && (
-                <p className="-mt-2 mb-4 text-xs text-amber-700">{tCustom("locationUnavailable")}</p>
-              )}
-
               {orderedRoute.length === 0 ? (
                 <div className="py-6 text-center">
                   <div className="w-16 h-16 rounded-full bg-orange-50 flex items-center justify-center mx-auto mb-3">
@@ -401,7 +404,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                     placeholder={tCustom("giveRouteName")}
                     value={routeName}
                     onChange={(e) => setRouteName(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm mb-3 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base md:text-sm mb-3 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
                   />
 
                   {orderedRoute.length >= 2 ? (
@@ -425,9 +428,9 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                         {tCustom("saveForLater")}
                       </button>
                       <ShareButton
-                        title={routeName.trim() || tCustom("defaultRouteName")}
+                        title={name}
                         text={tRoutes("customRouteDesc")}
-                        url={`/${locale}/routes/custom?stops=${orderedRoute.map((location) => location.id).join(",")}&name=${encodeURIComponent(routeName.trim() || tCustom("defaultRouteName"))}`}
+                        url={`/${locale}/routes/custom?stops=${orderedIds.join(",")}&name=${encodeURIComponent(name)}`}
                         className="w-full border-navy-800/30 text-navy-800 hover:bg-navy-800/5"
                       />
                     </div>

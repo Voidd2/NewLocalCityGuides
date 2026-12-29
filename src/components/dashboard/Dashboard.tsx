@@ -11,7 +11,10 @@ import { MemberLink as Link } from "../guide/MemberNavigation";
 import type { Locale } from "@/i18n/config";
 import { useAuth } from "@/lib/auth-context";
 import { resumeWalkHref, useActiveWalk, type Walk } from "../../lib/active-walk";
-import { getSavedRoutes, getVisitedCount, ROUTES_CHANGED_EVENT, type SavedRoute } from "@/lib/saved-routes";
+import {
+  getSavedPosition, getSavedRoutes, getVisitedCount, resumableRoute, ROUTES_CHANGED_EVENT,
+  type SavedPosition, type SavedRoute,
+} from "@/lib/saved-routes";
 import { RouteCards } from "@/components/routes/RouteCards";
 import { useFavourites } from "@/components/ontdek/PlaceCard";
 import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
@@ -67,35 +70,42 @@ function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk
 function useDashboardWalk(owner?: string) {
   const walk = useActiveWalk(owner);
   const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
+  const [position, setPosition] = useState<SavedPosition | null>(null);
 
   useEffect(() => {
     if (!owner) return;
-    const refresh = () => setSavedRoutes(getSavedRoutes());
+    const refresh = () => {
+      setSavedRoutes(getSavedRoutes());
+      setPosition(getSavedPosition());
+    };
     const frame = requestAnimationFrame(refresh);
     window.addEventListener(ROUTES_CHANGED_EVENT, refresh);
     window.addEventListener("storage", refresh);
+    window.addEventListener("pageshow", refresh);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener(ROUTES_CHANGED_EVENT, refresh);
       window.removeEventListener("storage", refresh);
+      window.removeEventListener("pageshow", refresh);
     };
   }, [owner]);
 
-  const active = savedRoutes.find((route) => {
+  const recent = position && resumableRoute(savedRoutes, position);
+  const active = recent ?? savedRoutes.find((route) => {
     const visited = getVisitedCount(route);
     return visited > 0 && visited < route.locationIds.length;
   });
-  return { walk, active, savedRoutes };
+  return { walk: recent ? null : walk, active, savedRoutes, priority: recent ? position?.stopId ?? undefined : undefined };
 }
 
-function MyWalk({ walk, active, savedRoutes }: ReturnType<typeof useDashboardWalk>) {
+function MyWalk({ walk, active, savedRoutes, priority }: ReturnType<typeof useDashboardWalk>) {
   const t = useTranslations();
   const favourites = useFavourites();
   return (
     <>
       <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
-      {walk ? <AdvanceTickets placement="dashboard" ids={walk.ids.slice(walk.step)} visited={walk.ids.slice(0, walk.step)} />
-        : active && <AdvanceTickets placement="dashboard" ids={active.locationIds} visited={active.arrivedLocationIds} />}
+      {walk ? <AdvanceTickets placement="dashboard" ids={walk.ids.slice(walk.step)} visited={walk.visited} />
+        : active && <AdvanceTickets placement="dashboard" ids={active.locationIds} visited={active.arrivedLocationIds} priority={priority} />}
       <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
         <Link href="/my-routes"><BookOpen size={19} aria-hidden /> {t("dashboard.myRoutes")} ({savedRoutes.length})</Link>
         <Link href="/routes/custom"><Plus size={19} aria-hidden /> {t("account.buildRoute")}</Link>

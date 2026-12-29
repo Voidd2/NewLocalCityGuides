@@ -250,7 +250,11 @@ export const blogPosts: BlogPost[] = [
         en: ["Charge your phone and bring headphones so you can follow the stories on a busy street. The films have English narration and subtitles in English, Dutch and German.", leidenTrial.offer.en],
         de: ["Lade dein Handy auf und nimm Kopfhörer mit, damit du die Geschichten auch in einer belebten Straße verstehst. Die Filme sind auf Englisch mit deutschen, englischen und niederländischen Untertiteln.", leidenTrial.offer.de],
       } },
-      { heading: lt("Een startpunt kiezen", "Finding a starting point", "Einen Startpunkt wählen"), paragraphs: {
+      { link: { href: "/routes/centrum-route", label: lt(
+        "Bekijk de wandeling door historisch Leiden",
+        "Preview the walk through historic Leiden",
+        "Spaziergang durch die Leidener Altstadt ansehen",
+      ) }, heading: lt("Een startpunt kiezen", "Finding a starting point", "Einen Startpunkt wählen"), paragraphs: {
         nl: ["De volledige wandeling vormt één ronde. Kom je vanaf de markt, dan is de Waag een handig startpunt. Heb je net de Hortus bezocht? Begin dan daar en volg de ronde vanaf de tuin."],
         en: ["The full walk is a single circuit. If you have been browsing the market, De Waag is a handy starting point. Just visited the Hortus? Pick up the walk at the garden instead."],
         de: ["Der vollständige Spaziergang ist ein Rundweg. Nach einem Marktbesuch bietet sich die Waag als Startpunkt an. Wenn du gerade im Hortus warst, kannst du direkt am Garten beginnen."],
@@ -284,7 +288,11 @@ export const blogPosts: BlogPost[] = [
       { label: lt("Locaties van Schaapsvishandel", "Schaapsvishandel locations", "Standorte von Schaapsvishandel"), url: "https://schaapsvishandel.nl/nl/bezoek-ons" },
     ],
     sections: [
-      { heading: lt("Wanneer is er markt in Leiden?", "When is the market in Leiden?", "Wann ist Markt in Leiden?"), paragraphs: {
+      { link: { href: "/routes/markt-en-ambacht", label: lt(
+        "Bekijk de wandeling langs de markt en de oude Waag",
+        "Preview the walk past the market and the old weigh house",
+        "Spaziergang am Markt und an der alten Stadtwaage ansehen",
+      ) }, heading: lt("Wanneer is er markt in Leiden?", "When is the market in Leiden?", "Wann ist Markt in Leiden?"), paragraphs: {
         nl: ["Op woensdag en zaterdag is er doorgaans markt van 08.00 tot 17.00 uur langs de Nieuwe Rijn en de omliggende kades. Woensdag vind je op de Aalmarkt ook een biologische markt. Kijk rond feestdagen en evenementen vooraf of de tijden of standplaatsen afwijken."],
         en: ["The market usually runs from 08:00 to 17:00 on Wednesdays and Saturdays along Nieuwe Rijn and the neighbouring quays. On Wednesdays there is also an organic market on Aalmarkt. Check for changes to hours and locations on holidays and during events."],
         de: ["Mittwochs und samstags ist an der Nieuwe Rijn und den umliegenden Kais normalerweise von 8 bis 17 Uhr Markt. Mittwochs gibt es am Aalmarkt auch einen Biomarkt. An Feiertagen und bei Veranstaltungen können sich Zeiten und Standorte ändern."],

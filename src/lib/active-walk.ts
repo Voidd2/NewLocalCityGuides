@@ -11,12 +11,26 @@ export type Walk = {
   key: string;
   family?: boolean;
   stars?: string[];
+  // The current step is a navigation choice, not proof of an arrival.
+  visited?: string[];
 };
 
 export const resumeWalkHref = "/plan?resume=1";
 const prefix = "cws:walk:leiden:v1:";
 const change = "cws:active-walk";
 const memory = new Map<string, string>();
+
+function validSubset(ids: string[], values: unknown) {
+  return values === undefined || (Array.isArray(values) && values.length <= ids.length &&
+    values.every(id => ids.includes(id)) && new Set(values).size === values.length);
+}
+
+export function moveWalk(walk: Walk, step: number, confirm = false): Walk | null {
+  if (step >= walk.ids.length + Number(walk.loop)) return null;
+  const place = walk.ids[walk.step];
+  if (!confirm || !place || walk.visited?.includes(place)) return { ...walk, step };
+  return { ...walk, step, visited: [...(walk.visited ?? []), place] };
+}
 
 export function parseActiveWalk(value: string): Walk | null {
   if (!value) return null;
@@ -30,8 +44,8 @@ export function parseActiveWalk(value: string): Walk | null {
       w.ids.every((id: unknown) => typeof id === "string" && /^[LS]\d{3}$/.test(id)) &&
       new Set(w.ids).size === w.ids.length &&
       (w.family === undefined || typeof w.family === "boolean") &&
-      (w.stars === undefined || (Array.isArray(w.stars) && w.stars.every((v: unknown) => w.ids.includes(v))
-        && new Set(w.stars).size === w.stars.length)) &&
+      validSubset(w.ids, w.stars) &&
+      validSubset(w.ids, w.visited) &&
       Number.isInteger(w.step) &&
       w.step >= 0 &&
       typeof w.loop === "boolean" &&

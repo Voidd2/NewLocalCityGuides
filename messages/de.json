@@ -500,7 +500,7 @@
     "locationTitle": "GPS-Standort",
     "locationText": "Wenn du zustimmst, nutzt dein Gerät deinen Standort, um eine nahe Station zu finden oder einen Spaziergang zu planen. Deine GPS-Koordinaten werden weder gespeichert noch an unseren Server gesendet. Dieser Tab merkt sich die ausgewählte Station bis zu sechs Stunden lang, damit du aus der Karten-App zurückkehren kannst. Erst „Ich bin da“ bestätigt die Auswahl.",
     "offlineTitle": "Offline-Speicherung",
-    "offlineText": "Ein Service Worker speichert zuvor geöffnete Seiten und lokale Bilder vorübergehend auf deinem Gerät. Du kannst diesen Cache in den Website-Einstellungen des Browsers entfernen.",
+    "offlineText": "Dein Browser kann das Wegenetz für die Routenberechnung vorübergehend speichern. Du kannst diese Daten in den Website-Einstellungen deines Browsers löschen.",
     "servicesTitle": "Externe Dienste",
     "servicesMap": "Die interaktive Karte lädt Kartenkacheln von OpenFreeMap. Der Anbieter erhält dabei technische Verbindungsdaten wie deine IP-Adresse.",
     "servicesGoogle": "Google Maps wird nur geöffnet, wenn du selbst auf einen Navigationslink drückst.",
@@ -526,7 +526,8 @@
     "updated": "Aktualisiert im Dezember 2026"
   },
   "offline": {
-    "message": "Du bist offline. Zuvor geöffnete Routen bleiben verfügbar; neue Inhalte werden nach der Wiederverbindung geladen."
+    "message": "Du bist offline. Lass diese Seite geöffnet, bis du wieder Empfang hast.",
+    "close": "Schließen"
   },
   "privacyConsent": {
     "title": "Deine Datenschutzauswahl",

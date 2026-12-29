@@ -123,7 +123,9 @@ export async function readAccountLanguage(owner: string): Promise<Locale | null>
   }
 }
 
-export async function createUser(input: { email: string; password: string; name: string }, language: Locale) {
+export async function registerWithSession(
+  input: { email: string; password: string; name: string }, language: Locale, previousToken?: string,
+) {
   const email = input.email.trim().toLowerCase();
   if (retiredDemo(email)) throw new Error("email_exists");
   const name = input.name.trim();
@@ -133,32 +135,40 @@ export async function createUser(input: { email: string; password: string; name:
   const id = crypto.randomUUID();
   const salt = randomToken(16);
   const hash = await passwordHash(input.password, salt);
+  const { token, statements } = await prepareSession(db, id, previousToken);
   try {
-    // Both rows are required on a new account. D1 rolls back the batch on failure.
+    // Keep the address free for a retry if opening the first session fails.
+    // D1 also preserves the previous browser session if any statement fails.
     await db.batch([
       db.prepare("INSERT INTO users (id, email, name, password_hash, password_salt, has_paid, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
         .bind(id, email, name, hash, salt, Date.now()),
       db.prepare("INSERT INTO account_language (user_id, language) VALUES (?, ?)").bind(id, language),
+      ...statements,
     ]);
   } catch (error) {
-    if (String(error).toLowerCase().includes("unique")) throw new Error("email_exists");
+    if (/unique constraint failed: users\.email/i.test(String(error))) throw new Error("email_exists");
     throw error;
   }
-  return { id, email, name, hasPaid: false } satisfies AuthUser;
+  return { user: { id, email, name, hasPaid: false } satisfies AuthUser, token };
 }
 
-export async function createSession(userId: string, previousToken?: string) {
+async function prepareSession(db: Awaited<ReturnType<typeof database>>, userId: string, previousToken?: string) {
   const token = randomToken();
-  const db = await database();
   const now = Date.now();
   const insert = db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
     .bind(await sha256(token), userId, now + SESSION_LIFETIME_SECONDS * 1000, now);
+  const statements = [insert];
   if (previousToken) {
-    // Replace only this browser's session in one D1 transaction.
-    await db.batch([insert, db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(previousToken))]);
-  } else {
-    await insert.run();
+    statements.push(db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(previousToken)));
   }
+  return { token, statements };
+}
+
+export async function createSession(userId: string, previousToken?: string) {
+  const db = await database();
+  const { token, statements } = await prepareSession(db, userId, previousToken);
+  if (statements.length === 1) await statements[0].run();
+  else await db.batch(statements);
   return token;
 }
 

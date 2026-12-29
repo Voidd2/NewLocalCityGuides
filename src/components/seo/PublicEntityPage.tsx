@@ -142,7 +142,7 @@ export function PublicEntityPage({ entity, locale }: { entity: PublicEntity; loc
               src={entity.image}
               alt={entity.name}
               fill
-              priority
+              preload
               sizes="(min-width: 860px) 44vw, 95vw"
               className="object-cover"
             />

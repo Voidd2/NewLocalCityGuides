@@ -2,11 +2,19 @@ import { describe, expect, it } from "vitest";
 import sitemap from "../src/app/sitemap";
 import { leidenHub, leidenTrial, thingsToDo } from "../src/data/city-pages";
 import { blogPosts, getBlogPost, getLanding, seoLandings } from "../src/data/seo-content";
+import { publicRoutePreviews } from "../src/data/public-route-seo";
 import { locales } from "../src/i18n/config";
 import { localizedUrl } from "../src/lib/seo";
 
 describe("Leiden editorial links", () => {
   const publicUrls = new Set(sitemap().map(({ url }) => url));
+
+  it("makes every route preview reachable from a related public article", () => {
+    const links = blogPosts.flatMap(post => post.sections.map(section =>
+      section.preview ? section.preview.link.href : section.link?.href,
+    ));
+    for (const { slug } of publicRoutePreviews) expect(links).toContain("/routes/" + slug);
+  });
 
   it("recommends specific, reciprocal next reads for every article", () => {
     for (const post of blogPosts) {

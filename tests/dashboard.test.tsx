@@ -178,6 +178,27 @@ describe("private walking dashboard", () => {
     expect(render(Dashboard).match(/cws_dashboard_t416619_nl/g)).toHaveLength(1);
   });
 
+  it.each(locales)("hides booked-stop suggestions for visited places after backtracking in %s", locale => {
+    state.hasPaid = true;
+    state.activeWalk = { ids: ["L010", "L029", "L041", "L001"], step: 0, loop: true, key: "walk", visited: ["L010", "L041"] };
+    const page = render(Dashboard, locale);
+    expect(page).not.toContain("cws_dashboard_t416619_" + locale);
+    expect(page).not.toContain("cws_dashboard_t856364_" + locale);
+    expect(page).toContain('data-product="L029"');
+    expect(page).toContain("cws_dashboard_t390018_" + locale);
+  });
+
+  it("keeps day suggestions below the day tips with no bookable stops remaining", () => {
+    state.hasPaid = true;
+    state.activeWalk = { ids: ["L010", "L001"], step: 1, loop: false, key: "walk", visited: ["L010"] };
+    const page = render(Dashboard);
+    expect(page).not.toContain("cws_dashboard_t416619_nl");
+    const extras = page.indexOf(nl.tickets.dayExtras);
+    expect(extras).toBeGreaterThan(0);
+    expect(page.indexOf("cws_dashboard_t856364_nl")).toBeGreaterThan(extras);
+    expect(page.indexOf("cws_dashboard_t390018_nl")).toBeGreaterThan(extras);
+  });
+
   it.each(["isLoading", "sessionError", "isLoggingOut", "logoutFailed"] as const)(
     "hides retained profile and route data during %s",
     (flag) => {

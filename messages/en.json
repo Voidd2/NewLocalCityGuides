@@ -500,7 +500,7 @@
     "locationTitle": "GPS location",
     "locationText": "If you choose to share your location, your device uses it to find a nearby stop or plan a walk. Your GPS coordinates are never saved or sent to our server. This tab remembers the stop you selected for up to six hours so you can return from your maps app. The choice only becomes final when you tap “Arrived”.",
     "offlineTitle": "Offline storage",
-    "offlineText": "A service worker temporarily stores previously opened pages and local images on your device. You can remove this cache in your browser's site settings.",
+    "offlineText": "Your browser may temporarily store the street network used to calculate walking routes. You can clear it in your browser’s site settings.",
     "servicesTitle": "External services",
     "servicesMap": "The interactive map loads map tiles from OpenFreeMap. The provider receives technical connection data such as your IP address.",
     "servicesGoogle": "Google Maps opens only when you press a navigation link yourself.",
@@ -526,7 +526,8 @@
     "updated": "Updated in December 2026"
   },
   "offline": {
-    "message": "You are offline. Routes opened earlier remain available; new content will load when your connection returns."
+    "message": "You’re offline. Keep this page open until you reconnect.",
+    "close": "Close"
   },
   "privacyConsent": {
     "title": "Your privacy choice",

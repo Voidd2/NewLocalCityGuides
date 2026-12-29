@@ -12,8 +12,8 @@ type Props = { id: string; name: string; href: string; locale: Locale; placement
 export function VisitActions(props: Props) {
   return (
     <div className={styles.visitActions}>
-      <JourneyPlanner id={props.id} secondary />
       <VisitButton {...props} />
+      <JourneyPlanner id={props.id} secondary />
     </div>
   );
 }

@@ -61,7 +61,7 @@ export function PublicRoutePreview({ route, locale }: { route: PublicRoutePrevie
           <Image
             src={route.image}
             fill
-            priority
+            preload
             sizes="(min-width: 860px) 43vw, 95vw"
             alt=""
             className="object-cover"

@@ -84,10 +84,8 @@ export function HowItWorks() {
         >
           <Image src="/images/how/leiden.webp" width={1254} height={1254} alt="" draggable={false} unoptimized />
           <span className={styles.screen}>
-            {screens.map((screen, i) => (
-              <Image key={screen} alt="" src={src(screen)} width={780} height={1688}
-                data-active={index === i} unoptimized draggable={false} />
-            ))}
+            <Image alt="" src={src(current)} width={780} height={1688}
+              data-active="true" unoptimized draggable={false} />
           </span>
           <span className={styles.expand}><Expand size={18} /></span>
         </button>

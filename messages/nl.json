@@ -500,7 +500,7 @@
     "locationTitle": "GPS-locatie",
     "locationText": "Alleen als je daarvoor kiest, gebruikt je toestel je positie om een halte in de buurt te vinden of een route te plannen. Je gps-coördinaten worden niet opgeslagen of naar onze server gestuurd. Als je een proefhalte kiest, onthoudt dit tabblad die keuze maximaal zes uur om terug te kunnen keren uit je kaartenapp. Pas bij ‘Ik ben er’ wordt de keuze definitief.",
     "offlineTitle": "Offline opslag",
-    "offlineText": "Een service worker bewaart eerder geopende pagina's en lokale afbeeldingen tijdelijk op je apparaat. Je browser kan deze cache via de site-instellingen verwijderen.",
+    "offlineText": "Je browser kan de stratenkaart voor de routeberekening tijdelijk opslaan. Je kunt deze gegevens wissen via de site-instellingen van je browser.",
     "servicesTitle": "Externe diensten",
     "servicesMap": "De interactieve kaart haalt kaarttegels bij OpenFreeMap op. De provider ontvangt daarbij technische verbindingsgegevens, zoals je IP-adres.",
     "servicesGoogle": "Google Maps wordt pas geopend wanneer je zelf op een navigatielink drukt.",
@@ -526,7 +526,8 @@
     "updated": "Bijgewerkt in december 2026"
   },
   "offline": {
-    "message": "Je bent offline. Eerder geopende routes blijven beschikbaar; nieuwe inhoud wordt geladen zodra je weer verbinding hebt."
+    "message": "Je bent offline. Houd deze pagina open tot je weer verbinding hebt.",
+    "close": "Sluiten"
   },
   "privacyConsent": {
     "title": "Jouw privacykeuze",

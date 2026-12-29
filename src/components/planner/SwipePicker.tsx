@@ -244,7 +244,7 @@ export function SwipePicker({ profile, locale }: { profile: WalkProfile; locale:
                 }}
               >
                 {place.image && (
-                  <Image fill sizes="420px" unoptimized draggable={false} src={place.image} alt="" />
+                  <Image fill sizes="(max-width: 460px) 90vw, 420px" draggable={false} src={place.image} alt="" />
                 )}
                 <div>
                   <h3>{place.name}</h3>

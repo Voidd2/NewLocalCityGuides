@@ -84,10 +84,11 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
   let languageRevision = 0;
 
   function apply(user: User | null) {
+    const sameAccount = !!user && user.id === activeUser?.id;
     if (user?.id !== languageChoice?.owner) languageChoice = null;
     // A temporary preference read failure must not undo the current account's
     // last confirmed choice. Never carry it over to another account.
-    savedLanguage = user?.language ?? (user && user.id === activeUser?.id ? savedLanguage : null);
+    savedLanguage = user?.language ?? (sameAccount ? savedLanguage : null);
     activeUser = user && { ...user, language: languageChoice?.language ?? savedLanguage };
     const owner = user ? (user.hasPaid ? "guide:" : "trial:") + user.id : null;
     const changed = (guideOwner !== undefined || writing) && guideOwner !== owner;
@@ -96,7 +97,7 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     // Login/logout use Route Handlers, so Next doesn't invalidate the current
     // Server Component payload for us. Refresh before the login redirect.
     if (changed) refreshGuide?.();
-    update({ user: activeUser, savedLanguage, isLoading: false, sessionError: false, ...(!user && { logoutFailed: false }) });
+    update({ user: activeUser, savedLanguage, isLoading: false, sessionError: false, ...(!sameAccount && { logoutFailed: false }) });
   }
 
   // Apply the choice immediately to all players. Queue writes so a slow request
@@ -197,9 +198,21 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
         };
       } catch { /* Some mobile privacy modes only support focus events. */ }
     }
-    const resume = (event: PageTransitionEvent) => { if (event.persisted) void refreshSession(); };
-    window.addEventListener("online", refreshSession);
-    window.addEventListener("focus", refreshSession);
+    // Mobile browsers can resume from Maps or a locked screen without firing focus.
+    // Coalesce the events when the browser signals a single return in several ways.
+    let wakeTimer: ReturnType<typeof setTimeout> | undefined;
+    const wake = () => {
+      if (writing || wakeTimer !== undefined) return;
+      wakeTimer = setTimeout(() => {
+        wakeTimer = undefined;
+        void refreshSession();
+      }, 0);
+    };
+    const resume = (event: PageTransitionEvent) => { if (event.persisted) wake(); };
+    const visible = () => { if (document.visibilityState === "visible") wake(); };
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", visible);
+    window.addEventListener("online", wake);
+    window.addEventListener("focus", wake);
     window.addEventListener("pageshow", resume);
     void refreshSession();
     return () => {
@@ -207,8 +220,10 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
       writing = queued = false;
       channel?.close();
       channel = null;
-      window.removeEventListener("online", refreshSession);
-      window.removeEventListener("focus", refreshSession);
+      clearTimeout(wakeTimer);
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", visible);
+      window.removeEventListener("online", wake);
+      window.removeEventListener("focus", wake);
       window.removeEventListener("pageshow", resume);
     };
   }
@@ -289,19 +304,22 @@ export const authFeedback = {
   },
 } as const;
 
-export function SessionNotice({ locale }: { locale: Locale }) {
-  const { sessionError, logoutFailed, refreshSession } = useAuth();
+export function SessionNotice({ locale, retryLogout = false }: { locale: Locale; retryLogout?: boolean }) {
+  const { sessionError, logoutFailed, refreshSession, logout } = useAuth();
   const [checking, setChecking] = useState(false);
   const copy = authFeedback[locale];
   if (!sessionError && !logoutFailed) return null;
   return (
     <div role="alert" className="mx-auto my-4 max-w-xl rounded-xl border border-orange-200 bg-orange-50 p-4 text-sm text-navy-900">
       {logoutFailed ? copy.logoutError : copy.sessionError}
-      {sessionError && !logoutFailed && (
+      {(logoutFailed ? retryLogout : sessionError) && (
         <button type="button" className="block min-h-11 font-semibold underline underline-offset-4 disabled:opacity-50"
           disabled={checking} onClick={async () => {
             setChecking(true);
-            try { await refreshSession(); } finally { setChecking(false); }
+            try {
+              if (logoutFailed) await logout();
+              else await refreshSession();
+            } finally { setChecking(false); }
           }}>
           {copy.retry}
         </button>

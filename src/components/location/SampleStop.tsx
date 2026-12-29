@@ -132,7 +132,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
               src={stop.image}
               alt={stop.name}
               fill
-              priority
+              preload
               sizes="(max-width:760px) 95vw,720px"
               className="object-cover"
             />

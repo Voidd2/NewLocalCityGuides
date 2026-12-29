@@ -12,7 +12,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, ArrowUpRight, Check, LocateFixed, MapPin, Play } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
-import { addRouteStar, getSavedRouteById, markArrived, ROUTES_CHANGED_EVENT, updateRouteOrder, type SavedRoute } from "@/lib/saved-routes";
+import {
+  addRouteStar, getSavedPosition, getSavedRouteById, markArrived, nextPendingStop,
+  ROUTES_CHANGED_EVENT, savePosition, updateRouteOrder, type SavedRoute,
+} from "@/lib/saved-routes";
+import { useAuth } from "@/lib/auth-context";
 import { useGuideData } from "@/components/guide/GuideData";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
 import { isLocationVideoPublished } from "@/data/video-status";
@@ -48,15 +52,23 @@ const unavailable = {
 };
 
 export function SavedRouteWalker() {
+  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  return user ? <Walker key={user.id + ":" + id} id={id} /> : null;
+}
+
+function Walker({ id }: { id: string }) {
   const { routePlaces } = useGuideData();
   const { routes } = usePremiumRoutes();
   const t = useTranslations("walker");
   const tCommon = useTranslations("common");
   const locale = useLocale() as Locale;
   const copy = guideCopy[locale];
-  const { id } = useParams<{ id: string }>();
   const [route, setRoute] = useState<SavedRoute | null | undefined>();
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(() => {
+    const saved = getSavedPosition();
+    return saved?.routeId === id ? saved.stopId : null;
+  });
   const [optimized, setOptimized] = useState(false);
   const profile=useWalkProfile();
   const source = route && routes.find((r) => r.id === route.sourceRouteId || r.title === route.name);
@@ -89,6 +101,10 @@ export function SavedRouteWalker() {
     const skipped = saved.filter((p) => isTastingStop(p.id) && !available.some((s) => s.id === p.id));
     return { places: skipped.length ? saved.filter((p) => !skipped.includes(p)) : saved, skipped };
   }, [saved, available]);
+  const inProgress = route?.locationIds.some(stop => !route.arrivedLocationIds.includes(stop));
+  useEffect(() => {
+    if (inProgress) savePosition({ routeId: id, stopId: selected });
+  }, [inProgress, id, selected]);
   if (route === undefined || (needsClock && !now)) return <p className="p-12 text-center">{tCommon("loading")}</p>;
   if (!route || !saved.length) return <section className="mx-auto max-w-lg space-y-4 p-12 text-center">
     <h1 className="font-display text-3xl">{t("routeNotFound")}</h1>
@@ -103,6 +119,19 @@ export function SavedRouteWalker() {
   const distance = gps.position && active?.coords ? Math.round(haversineMeters(gps.position, active.coords)) : null;
   const progress = saved.filter((place) => route.arrivedLocationIds.includes(place.id)).length;
   const pause = active && isTastingStop(active.id) ? tastingSchedule(active.id, locale) : null;
+  const next = active && nextPendingStop(places, route.arrivedLocationIds, active.id);
+
+  function chooseStop(stop: string) {
+    setSelected(stop);
+    requestAnimationFrame(() => {
+      const card = document.getElementById("active-stop");
+      const relevant = ticketFor(stop, locale, "route");
+      const ticket = relevant && card?.closest("section")?.querySelector(
+        `[data-advance-tickets] a[data-product="${relevant.id}"]`,
+      );
+      (ticket || card)?.scrollIntoView({ block: "nearest" });
+    });
+  }
 
   function reorder() {
     if (!gps.position || !route || !accurate) return;
@@ -121,7 +150,7 @@ export function SavedRouteWalker() {
       <ArrowLeft size={17} /> {t("backToMyRoutes")}
     </Link>
     <header>
-      <h1 className="font-display text-4xl">{route.name}</h1>
+      <h1 className="font-display text-4xl [overflow-wrap:anywhere]">{route.name}</h1>
       <p className="mt-2 text-sm">{progress}/{saved.length} {t("stopsVisited")}</p>
       <div role="progressbar" aria-label={t("stopsVisited")} aria-valuenow={progress} aria-valuemax={saved.length}
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-navy-900/10">
@@ -130,20 +159,20 @@ export function SavedRouteWalker() {
     </header>
 
     <AdvanceTickets placement="route" ids={pending.map(place => place.id)} visited={route.arrivedLocationIds} priority={active?.id} />
-    <div className="grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         {!pending.length && progress > 0 && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">
           <h2 className="font-display text-3xl">{progress === saved.length ? t("routeCompleted") : unavailable[locale].finished}</h2>
           {progress === saved.length && <p className="mt-2">{copy.finished}</p>}
           {loop && <div className="mt-4"><Directions place={places[0]} cycling={source?.type==="cycling"} locale={locale} label={{nl:"Terug naar",en:"Return to",de:"Zurück zu"}[locale]+" "+places[0].name} /></div>}
         </div>}
-        {active && <article id="active-stop" className="scroll-mt-24 space-y-4 rounded-[20px] border border-navy-900/10 bg-white p-5">
+        {active && <article id="active-stop" className="scroll-mt-24 scroll-mb-[calc(6rem+env(safe-area-inset-bottom))] space-y-4 rounded-[20px] border border-navy-900/10 bg-white p-5">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold uppercase tracking-wider text-orange-700" aria-live="polite">
                 {visited ? t("visited") : active.id === suggested?.id ? copy.proximity : selected === active.id ? copy.stop : t("nextStop")}
               </p>
-              <h2 className="mt-1 font-display text-3xl">{active.name}</h2>
+              <h2 className="mt-1 font-display text-3xl [overflow-wrap:anywhere]">{active.name}</h2>
               {distance !== null && distance > 10 && accurate && <p className="mt-1 text-sm text-navy-700">{t("distanceAway", { distance })}</p>}
             </div>
             {active.image && <Image alt="" width={168} height={168} src={active.image} className="size-20 rounded-xl object-cover" />}
@@ -164,7 +193,7 @@ export function SavedRouteWalker() {
               <Link className={action} href={`${active.detailHref}?back=/my-routes/${id}`}>
                 {copy.stop} <ArrowUpRight size={17} />
               </Link>
-              {pending.length > 0 && <button className={secondary} onClick={() => setSelected(null)}>{t("nextStop")} →</button>}
+              {next && <button className={secondary} onClick={() => chooseStop(next)}>{t("nextStop")} →</button>}
             </> : <>
               <button className={action} onClick={() => {
                 setSelected(active.id);
@@ -172,6 +201,9 @@ export function SavedRouteWalker() {
                 if(active.hasStory)profile.choose(active.id,"seen");
               }}><Check size={18} /> {t("iArrived")}</button>
               <Directions place={active} locale={locale} cycling={source?.type==="cycling"} />
+              {next && <button type="button" className="min-h-11 px-2 text-sm underline" onClick={() => chooseStop(next)}>
+                {{ nl: "Voor nu overslaan", en: "Skip for now", de: "Vorerst überspringen" }[locale]}
+              </button>}
             </>}
           </div>
         </article>}
@@ -197,7 +229,7 @@ export function SavedRouteWalker() {
           <p role="status" className="text-sm text-orange-700">{gps.status === "denied" ? t("gpsDenied") : t("gpsUnavailable")}</p>}
         {gps.position && !accurate && <p role="status" className="text-sm text-orange-700">{copy.inaccurate}</p>}
         {optimized && <p role="status" className="text-sm">{t("routeOptimized")}</p>}
-        <GuideMap cycling={source?.type === "cycling"} places={places} active={active?.id ?? null} loop={loop} position={gps.position} onSelect={setSelected} />
+        <GuideMap cycling={source?.type === "cycling"} places={places} active={active?.id ?? null} loop={loop} position={gps.position} onSelect={chooseStop} />
       </div>
       <div className="space-y-5">
         {places.length > 0 && <h2 className="font-display text-2xl">{t("liveRoute")}</h2>}
@@ -206,19 +238,11 @@ export function SavedRouteWalker() {
             const done = route.arrivedLocationIds.includes(place.id);
             return <li key={place.id}>
               <button className={`flex min-h-16 w-full items-center gap-3 rounded-2xl border p-3 text-left ${active?.id === place.id ? "border-navy-900 bg-warm-100" : "border-navy-900/10 bg-white"}`}
-                aria-pressed={active?.id === place.id} onClick={() => {
-                  setSelected(place.id);
-                  requestAnimationFrame(() => {
-                    const card = document.getElementById("active-stop");
-                    const tickets = card?.closest("section")?.querySelector("[data-advance-tickets]");
-                    const relevant = !done && ticketFor(place.id, locale, "planner");
-                    (relevant && tickets ? tickets : card)?.scrollIntoView({ block: "nearest" });
-                  });
-                }}>
+                aria-pressed={active?.id === place.id} onClick={() => chooseStop(place.id)}>
                 <span className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${done ? "bg-navy-900 text-white" : "bg-warm-100"}`}>
                   {done ? <Check aria-label={t("visited")} size={18} /> : index + 1}
                 </span>
-                <span className="flex-1 font-semibold">{place.name}</span>
+                <span className="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{place.name}</span>
                 {place.image ? <Image alt="" width={96} height={96} src={place.image} className="size-12 rounded-lg object-cover" />
                   : <MapPin size={20} className="mr-3" />}
               </button>

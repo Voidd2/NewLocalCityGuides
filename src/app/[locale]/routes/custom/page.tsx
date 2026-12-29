@@ -14,19 +14,23 @@ export default async function CustomRoutePage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ stops?: string; name?: string }>;
+  searchParams: Promise<{ stops?: string | string[]; name?: string | string[] }>;
 }) {
   const { locale } = await params;
   const query = await searchParams;
   setRequestLocale(locale);
   const knownIds = new Set(locations.map((location) => location.id));
-  const initialStops = [...new Set((typeof query.stops === "string" ? query.stops : "").split(",").filter((id) => knownIds.has(id)))].slice(0, 20);
-  const initialName = (typeof query.name === "string" ? query.name : "").trim().slice(0, 80);
+  // The catalogue bounds the route. Keep every distinct valid stop sent by the builder.
+  const initialStops = [...new Set((typeof query.stops === "string" ? query.stops : "")
+    .split(",").filter((id) => knownIds.has(id)))];
+  // Match the editor and guideProgress limit without splitting a final emoji.
+  const initialName = (typeof query.name === "string" ? query.name : "")
+    .trim().slice(0, 160).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
 
   return (
     <>
       <ProtectedGuide>
-        <CustomRouteBuilder initialStops={initialStops} initialName={initialName} />
+        <CustomRouteBuilder key={JSON.stringify([initialStops, initialName])} initialStops={initialStops} initialName={initialName} />
       </ProtectedGuide>
     </>
   );

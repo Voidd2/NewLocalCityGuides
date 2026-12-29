@@ -40,6 +40,52 @@ function notify() {
   window.dispatchEvent(new CustomEvent(ROUTES_CHANGED_EVENT));
 }
 
+// A local bookmark, independent of confirmed arrivals and server sync.
+// Opening a different route on this phone must not erase the previous walk.
+export type SavedPosition = { routeId: string; stopId: string | null };
+const positionPrefix = "cws:saved-position:v1:";
+
+export function getSavedPosition(): SavedPosition | null {
+  if (!account) return null;
+  try {
+    const saved = JSON.parse(read(positionPrefix + account.owner) || "null");
+    if (typeof saved?.routeId === "string" && (saved.stopId === null || typeof saved.stopId === "string")) {
+      return { routeId: saved.routeId, stopId: saved.stopId };
+    }
+  } catch { /* A damaged bookmark should not prevent a walk. */ }
+  return null;
+}
+
+export function savePosition(position: SavedPosition | null) {
+  if (!account) return;
+  const key = positionPrefix + account.owner;
+  const value = position ? JSON.stringify(position) : "";
+  if ((read(key) ?? "") === value) return;
+  try {
+    if (value) localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+    memory.delete(key);
+  } catch { memory.set(key, value); }
+  notify();
+}
+
+export function resumableRoute(routes: SavedRoute[], position: SavedPosition | null) {
+  return routes.find(route => route.id === position?.routeId && getVisitedCount(route) < route.locationIds.length);
+}
+
+// Skip for now without changing the route, its start point or the visit count.
+export function nextPendingStop(
+  places: readonly { id: string }[], arrived: readonly string[], current: string,
+) {
+  const index = places.findIndex(place => place.id === current);
+  if (index < 0) return places.find(place => !arrived.includes(place.id))?.id ?? null;
+  for (let offset = 1; offset < places.length; offset++) {
+    const id = places[(index + offset) % places.length].id;
+    if (!arrived.includes(id)) return id;
+  }
+  return null;
+}
+
 function store(next: RouteState) {
   if (!account) return;
   const key = STORAGE_KEY + ":" + account.owner;
@@ -142,6 +188,7 @@ export function saveRoute(
 }
 
 export function deleteSavedRoute(id: string): void {
+  if (getSavedPosition()?.routeId === id) savePosition(null);
   writeAll(readAll().filter((r) => r.id !== id), id);
 }
 

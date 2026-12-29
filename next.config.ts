@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import photoSizes from "./src/data/photo-sizes.json";
 
 if (process.env.NODE_ENV === "development") {
   // OpenNext reads this when the first server handler requests its bindings.
@@ -15,7 +16,9 @@ const nextConfig: NextConfig = {
     useOffline: true,
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    ...photoSizes,
+    loader: "custom",
+    loaderFile: "./src/lib/photo-loader.ts",
   },
   async headers() {
     return [
