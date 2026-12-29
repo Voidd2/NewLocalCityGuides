@@ -1,8 +1,14 @@
 # CityWalkStories
 
+[Open the live Leiden guide](https://citywalkstories.com/en/leiden) · [Nederlands](https://citywalkstories.com/nl/leiden) · [Deutsch](https://citywalkstories.com/de/leiden)
+
+Explore Leiden at your own pace. Read about Countess Ada at De Burcht, take a break by the canals or try an observation challenge with your children. A free account includes the welcome film and one stop of your choice.
+
+## About this branch
+
 Mobile-first city guide for Leiden with public SEO pages, curated routes, local businesses, MapLibre maps and a member experience for on-location stories, video and GPS guidance.
 
-The application is in the pre-integration phase. Public content, route planning, multilingual SEO and the media workflow are prepared. Real authentication, payments, Cloudflare Stream and final production media deliberately belong to the next phase.
+This branch documents an earlier, pre-integration version of the application. Public content, route planning, multilingual SEO and the media workflow are prepared. Real authentication, payments, Cloudflare Stream and final production media deliberately belong to the next phase.
 
 ## Start locally
 
