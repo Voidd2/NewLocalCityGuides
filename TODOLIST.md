@@ -51,6 +51,12 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 - [ ] Mollie of Stripe kiezen en iDEAL, kaart en wallets integreren.
 - [ ] Productievoorwaarden, privacy en herstel van aankopen testen.
 
+### Persoonlijke hulp
+
+- [x] Hulpformulier verstuurt aanvragen via `/api/help`; voorheen verscheen een bedankpagina terwijl de aanvraag nergens werd opgeslagen.
+- [ ] `HELP_WEBHOOK_URL` en `HELP_WEBHOOK_TOKEN` instellen vóór de verkoop start. Zonder deze waarden meldt het formulier eerlijk dat de aanvraag niet is verstuurd.
+- [ ] Hulpaanvragen (naam, e-mailadres en reisplannen) opnemen in het privacybeleid en bevestigen dat de beloofde reactietijd van 24 uur haalbaar is.
+
 ### Technische verbetering
 
 - [x] Bestaande `<img>`-elementen vervangen door geoptimaliseerde Next.js-afbeeldingen.
@@ -125,6 +131,9 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 
 ## Recent afgerond
 
+- [x] Duitse interface voorzien van correcte umlauts en ß, en resterende Nederlandse teksten op de hulppagina en in de routewandeling vertaald; een test bewaakt vertaalsleutels en Duitse spelling.
+- [x] Nieuwsbriefformulier toont een geslaagde inschrijving niet langer als fout, hydrationfout op de routeplanner verholpen en `/routes` volledig server-side leesbaar gemaakt.
+- [x] Lokale SEO-crawl controleert nu ook alle EN- en DE-pagina's uit de sitemap.
 - [x] Verouderde README en PROJECT-GUIDE vervangen door actuele onboarding, routes, databoundaries en verwijzingen naar de enige geldige takenlijst.
 - [x] Pre-media launchvoorbereiding afgerond voor privacy/voorwaarden, reviewmoderatie, toegankelijkheid, veilige videometadata en automatische controle op publieke premium-contentlekken.
 - [x] Vijf nieuwe NL/EN/DE SEO-artikelen en een veilige, machineleesbare openbare contentcatalogus toegevoegd voor zoekmachines en AI-retrieval, zonder premiumverhalen vrij te geven.

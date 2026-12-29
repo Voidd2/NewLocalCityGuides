@@ -10,6 +10,8 @@ Use this document when configuring local development, Vercel or a future Cloudfl
 | `GOOGLE_SITE_VERIFICATION` | public HTML token | at launch | Google Search Console verification token | production |
 | `REVIEW_WEBHOOK_URL` | secret | when reviews open | Private moderation destination for genuine review submissions | preview, production |
 | `REVIEW_WEBHOOK_TOKEN` | secret | when reviews open | Bearer token used to authenticate the moderation webhook | preview, production |
+| `HELP_WEBHOOK_URL` | secret | before selling the package | Private inbox for personal help requests; without it the form tells the visitor that nothing was sent | preview, production |
+| `HELP_WEBHOOK_TOKEN` | secret | with `HELP_WEBHOOK_URL` | Bearer token used to authenticate the help webhook | preview, production |
 | `RESEND_API_KEY` | secret | when newsletter opens | Resend API access | preview, production |
 | `RESEND_AUDIENCE_ID` | secret/config | optional fallback | Default newsletter audience | preview, production |
 | `RESEND_AUDIENCE_ID_NL` | secret/config | optional | Dutch newsletter audience | preview, production |

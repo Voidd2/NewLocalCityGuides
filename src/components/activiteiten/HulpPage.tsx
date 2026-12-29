@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
 
 export function HulpPage() {
   const { hasPaid, isLoading } = useAuth();
   const t = useTranslations("help");
+  const locale = useLocale();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -17,12 +18,14 @@ export function HulpPage() {
     volwassenen: "2",
     interesse: "",
     bericht: "",
+    website: "",
   });
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
+        <h1 className="sr-only">{t("title")}</h1>
         <div className="animate-pulse text-gray-400">{t("loading")}</div>
       </div>
     );
@@ -37,26 +40,44 @@ export function HulpPage() {
             <path d="M7 11V7a5 5 0 0110 0v4" />
           </svg>
         </div>
-        <h2 className="text-lg font-bold text-navy-800 mb-2">Persoonlijke hulp ontgrendelen</h2>
+        <h1 className="text-lg font-bold text-navy-800 mb-2">{t("lockedTitle")}</h1>
         <p className="text-sm text-gray-500 mb-4">
-          Koop het Leiden pakket voor toegang tot persoonlijke hulp bij het plannen van jouw perfecte dag.
+          {t("lockedDesc")}
         </p>
         <Link
           href="/pricing"
           className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-full text-sm transition-colors"
         >
-          Bekijk het Leiden pakket
+          {t("lockedCta")}
         </Link>
       </div>
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setStatus("sending");
+    const response = await fetch("/api/help", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: formData.name,
+        email: formData.email,
+        days: formData.dagen,
+        adults: formData.volwassenen,
+        children: formData.kinderen,
+        groupSize: formData.groepsgrootte,
+        interest: formData.interesse,
+        message: formData.bericht,
+        website: formData.website,
+        locale,
+      }),
+    }).catch(() => null);
+    setStatus(response?.ok ? "sent" : "error");
   };
 
-  if (submitted) {
+  if (status === "sent") {
     return (
       <div>
         <section className="bg-gradient-to-b from-navy-800 to-navy-900 text-white px-4 py-12 pb-16">
@@ -97,7 +118,7 @@ export function HulpPage() {
                 <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2v10z" />
               </svg>
             </div>
-            <p className="text-hand text-orange-300 text-xl mb-2">Jouw persoonlijke reisplanner</p>
+            <p className="text-hand text-orange-300 text-xl mb-2">{t("tagline")}</p>
             <h1 className="text-2xl md:text-3xl font-bold mb-3">{t("title")}</h1>
             <p className="text-white/70 text-sm leading-relaxed max-w-xl mx-auto">
               {t("subtitle")}
@@ -149,7 +170,7 @@ export function HulpPage() {
         <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200 rounded-2xl p-6 md:p-8">
           <h2 className="text-lg font-bold text-navy-800 mb-2">{t("howItWorks")}</h2>
           <p className="text-sm text-gray-600 mb-6 leading-relaxed">
-            Wij zijn je persoonlijke reisplanner. Je vertelt ons wat je leuk vindt, en wij doen de rest. Zo simpel is het.
+            {t("howItWorksDesc")}
           </p>
 
           <div className="space-y-5">
@@ -187,7 +208,7 @@ export function HulpPage() {
       <section className="max-w-3xl mx-auto px-4 mb-10">
         <h2 className="text-lg font-bold text-navy-800 mb-2">{t("whatCanWeHelp")}</h2>
         <p className="text-sm text-gray-500 mb-6 leading-relaxed">
-          Wij zijn lokale experts en helpen je met alles. Niet alleen Leiden, maar de hele regio en verder.
+          {t("whatCanWeHelpDesc")}
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -271,54 +292,58 @@ export function HulpPage() {
 
       <section className="max-w-3xl mx-auto px-4 mb-10">
         <div className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 shadow-sm">
-          <h2 className="text-lg font-bold text-navy-800 mb-1">Vertel ons over je plannen</h2>
+          <h2 className="text-lg font-bold text-navy-800 mb-1">{t("formTitle")}</h2>
           <p className="text-sm text-gray-500 mb-6">
-            Vul onderstaand formulier in en wij nemen binnen 24 uur contact op met een persoonlijk voorstel.
+            {t("formDesc")}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("name")} *</label>
+                <label htmlFor="help-name" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("name")} *</label>
                 <input
                   type="text"
                   required
+                  id="help-name"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Je naam"
+                  placeholder={t("namePlaceholder")}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("emailLabel")} *</label>
+                <label htmlFor="help-email" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("emailLabel")} *</label>
                 <input
                   type="email"
                   required
+                  id="help-email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="je@email.com"
+                  placeholder={t("emailPlaceholder")}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("whichDays")} *</label>
+              <label htmlFor="help-days" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("whichDays")} *</label>
               <input
                 type="text"
                 required
+                id="help-days"
                 value={formData.dagen}
                 onChange={(e) => setFormData({ ...formData, dagen: e.target.value })}
-                placeholder="Bijv. 15-17 oktober, of 'flexibel'"
+                placeholder={t("daysPlaceholder")}
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
               />
-              <p className="text-[11px] text-gray-400 mt-1">Je kunt meerdere dagen of een periode opgeven</p>
+              <p className="text-[11px] text-gray-400 mt-1">{t("daysHint")}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("adults")}</label>
+                <label htmlFor="help-adults" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("adults")}</label>
                 <select
+                  id="help-adults"
                   value={formData.volwassenen}
                   onChange={(e) => setFormData({ ...formData, volwassenen: e.target.value })}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
@@ -326,12 +351,13 @@ export function HulpPage() {
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => (
                     <option key={n} value={n}>{n}</option>
                   ))}
-                  <option value="10+">Meer dan 10</option>
+                  <option value="10+">{t("moreThanTen")}</option>
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("children")}</label>
+                <label htmlFor="help-children" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("children")}</label>
                 <select
+                  id="help-children"
                   value={formData.kinderen}
                   onChange={(e) => setFormData({ ...formData, kinderen: e.target.value })}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
@@ -342,57 +368,70 @@ export function HulpPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("groupSize")}</label>
+                <label htmlFor="help-group" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("groupSize")}</label>
                 <input
                   type="text"
+                  id="help-group"
                   value={formData.groepsgrootte}
                   onChange={(e) => setFormData({ ...formData, groepsgrootte: e.target.value })}
-                  placeholder="Aantal personen"
+                  placeholder={t("groupPlaceholder")}
                   className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("interests")}</label>
+              <label htmlFor="help-interest" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("interests")}</label>
               <select
+                id="help-interest"
                 value={formData.interesse}
                 onChange={(e) => setFormData({ ...formData, interesse: e.target.value })}
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors"
               >
-                <option value="">Kies een optie...</option>
-                <option value="leiden-ontdekken">Leiden ontdekken</option>
-                <option value="dagje-amsterdam">Dagje Amsterdam</option>
-                <option value="andere-stad">Een andere stad bezoeken</option>
-                <option value="rondvaart">Rondvaart of boottocht</option>
-                <option value="wandeltour">Stadswandeling met gids</option>
-                <option value="musea">Musea en cultuur</option>
-                <option value="gezin">Iets leuks met het gezin</option>
-                <option value="meerdaags">Meerdaagse trip plannen</option>
-                <option value="weet-niet">Ik weet het nog niet - verras me!</option>
+                <option value="">{t("interestPlaceholder")}</option>
+                <option value="leiden-ontdekken">{t("interestOptions.leiden-ontdekken")}</option>
+                <option value="dagje-amsterdam">{t("interestOptions.dagje-amsterdam")}</option>
+                <option value="andere-stad">{t("interestOptions.andere-stad")}</option>
+                <option value="rondvaart">{t("interestOptions.rondvaart")}</option>
+                <option value="wandeltour">{t("interestOptions.wandeltour")}</option>
+                <option value="musea">{t("interestOptions.musea")}</option>
+                <option value="gezin">{t("interestOptions.gezin")}</option>
+                <option value="meerdaags">{t("interestOptions.meerdaags")}</option>
+                <option value="weet-niet">{t("interestOptions.weet-niet")}</option>
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-navy-800 mb-1.5">{t("tellUsMore")}</label>
+              <label htmlFor="help-message" className="block text-xs font-semibold text-navy-800 mb-1.5">{t("tellUsMore")}</label>
               <textarea
+                id="help-message"
                 value={formData.bericht}
                 onChange={(e) => setFormData({ ...formData, bericht: e.target.value })}
                 rows={4}
-                placeholder="Zijn er speciale wensen? Budget? Iets wat je zeker wilt doen of juist niet? Alles helpt ons om het perfecte plan te maken."
+                placeholder={t("messagePlaceholder")}
                 className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-400 transition-colors resize-none"
               />
             </div>
 
+            <div className="hidden" aria-hidden="true">
+              <label htmlFor="help-website">Website</label>
+              <input id="help-website" tabIndex={-1} autoComplete="off" value={formData.website} onChange={(e) => setFormData({ ...formData, website: e.target.value })} />
+            </div>
+
+            {status === "error" && (
+              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{t("sendError")}</p>
+            )}
+
             <button
               type="submit"
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-lg shadow-orange-500/20"
+              disabled={status === "sending"}
+              className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-lg shadow-orange-500/20 disabled:opacity-60"
             >
-              {t("sendRequest")}
+              {status === "sending" ? t("sending") : t("sendRequest")}
             </button>
 
             <p className="text-[11px] text-gray-400 text-center">
-              We reageren binnen 24 uur met een persoonlijk voorstel. Geen spam, geen verplichtingen.
+              {t("formNote")}
             </p>
           </form>
         </div>
@@ -401,7 +440,7 @@ export function HulpPage() {
       <section className="bg-navy-800 text-white py-10 mb-16">
         <div className="max-w-3xl mx-auto px-4 text-center">
           <p className="text-hand text-orange-300 text-xl mb-2">{t("whyUs")}</p>
-          <h2 className="text-lg font-bold mb-6">Lokale kennis, persoonlijke service</h2>
+          <h2 className="text-lg font-bold mb-6">{t("whyTitle")}</h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left mb-8">
             <div className="bg-white/5 rounded-xl p-4 border border-white/10">
@@ -457,7 +496,7 @@ export function HulpPage() {
             <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
               <path fillRule="evenodd" d="M17 10a.75.75 0 01-.75.75H5.612l4.158 3.96a.75.75 0 11-1.04 1.08l-5.5-5.25a.75.75 0 010-1.08l5.5-5.25a.75.75 0 111.04 1.08L5.612 9.25H16.25A.75.75 0 0117 10z" clipRule="evenodd" />
             </svg>
-            Of bekijk de activiteiten en boek zelf
+            {t("bookYourself")}
           </Link>
         </div>
       </section>

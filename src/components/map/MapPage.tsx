@@ -220,7 +220,7 @@ export function MapPage() {
   };
 
   if (isLoading) {
-    return <MapSkeleton />;
+    return <><h1 className="sr-only">{t("pageHeading")}</h1><MapSkeleton /></>;
   }
 
   const teaserLocations = locations.slice(0, TEASER_COUNT).map((location) => ({
@@ -234,6 +234,7 @@ export function MapPage() {
 
   return (
     <div className="pb-20">
+      <h1 className="sr-only">{t("pageHeading")}</h1>
       {toast && (
         <div className={`fixed top-20 left-4 right-4 z-[2000] flex justify-center pointer-events-none`}>
           <div className={`pointer-events-auto px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2 max-w-sm ${

@@ -646,6 +646,7 @@
     "termsOfUse": "Terms of use"
   },
   "map": {
+    "pageHeading": "Interactive map of Leiden",
     "search": "Search...",
     "locations": "location(s)",
     "mapView": "Map",
@@ -732,6 +733,10 @@
     "pleaseWait": "Please wait..."
   },
   "walker": {
+    "videoPending": "This video is not available yet.",
+    "watchVideoHint": "See what it used to look like",
+    "readStoryHint": "Discover the history of this place",
+    "addSuggestion": "Add to your route",
     "loadingVideo": "Loading video...",
     "readMore": "Read more",
     "close": "Close",
@@ -787,6 +792,38 @@
     "askForHelp": "Ask for help"
   },
   "help": {
+    "lockedTitle": "Unlock personal help",
+    "lockedDesc": "Buy the Leiden package for personal help with planning your perfect day.",
+    "lockedCta": "View the Leiden package",
+    "tagline": "Your personal trip planner",
+    "howItWorksDesc": "We are your personal trip planner. You tell us what you enjoy, and we do the rest. It's that simple.",
+    "whatCanWeHelpDesc": "We are local experts and can help with everything. Not just Leiden, but the whole region and beyond.",
+    "formTitle": "Tell us about your plans",
+    "formDesc": "Fill in the form below and we'll contact you within 24 hours with a personal proposal.",
+    "namePlaceholder": "Your name",
+    "emailPlaceholder": "you@example.com",
+    "daysPlaceholder": "E.g. 15-17 October, or 'flexible'",
+    "daysHint": "You can enter several days or a period",
+    "moreThanTen": "More than 10",
+    "groupPlaceholder": "Number of people",
+    "interestPlaceholder": "Choose an option...",
+    "messagePlaceholder": "Any special wishes? A budget? Something you definitely do or don't want to do? Everything helps us make the perfect plan.",
+    "formNote": "We reply within 24 hours with a personal proposal. No spam, no obligations.",
+    "whyTitle": "Local knowledge, personal service",
+    "bookYourself": "Or browse the activities and book yourself",
+    "sending": "Sending...",
+    "sendError": "Your request was not sent. Your details are still in the form; please try again later.",
+    "interestOptions": {
+      "leiden-ontdekken": "Discover Leiden",
+      "dagje-amsterdam": "Day trip to Amsterdam",
+      "andere-stad": "Visit another city",
+      "rondvaart": "Canal cruise or boat trip",
+      "wandeltour": "City walk with a guide",
+      "musea": "Museums and culture",
+      "gezin": "Something fun with the family",
+      "meerdaags": "Plan a multi-day trip",
+      "weet-niet": "I don't know yet - surprise me!"
+    },
     "title": "Personal help",
     "subtitle": "We're happy to help you plan your visit to Leiden.",
     "name": "Name",

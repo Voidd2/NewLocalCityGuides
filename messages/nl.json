@@ -646,6 +646,7 @@
     "termsOfUse": "Gebruiksvoorwaarden"
   },
   "map": {
+    "pageHeading": "Interactieve kaart van Leiden",
     "search": "Zoek...",
     "locations": "locatie(s)",
     "mapView": "Kaart",
@@ -732,6 +733,10 @@
     "pleaseWait": "Even wachten..."
   },
   "walker": {
+    "videoPending": "Deze video is nog niet beschikbaar.",
+    "watchVideoHint": "Bekijk hoe het er vroeger uitzag",
+    "readStoryHint": "Ontdek de geschiedenis van deze plek",
+    "addSuggestion": "Voeg toe aan je route",
     "loadingVideo": "Video wordt geladen...",
     "readMore": "Lees meer",
     "close": "Sluiten",
@@ -787,6 +792,38 @@
     "askForHelp": "Vraag hulp aan"
   },
   "help": {
+    "lockedTitle": "Persoonlijke hulp ontgrendelen",
+    "lockedDesc": "Koop het Leiden-pakket voor toegang tot persoonlijke hulp bij het plannen van jouw perfecte dag.",
+    "lockedCta": "Bekijk het Leiden-pakket",
+    "tagline": "Jouw persoonlijke reisplanner",
+    "howItWorksDesc": "Wij zijn je persoonlijke reisplanner. Je vertelt ons wat je leuk vindt, en wij doen de rest. Zo simpel is het.",
+    "whatCanWeHelpDesc": "Wij zijn lokale experts en helpen je met alles. Niet alleen Leiden, maar de hele regio en verder.",
+    "formTitle": "Vertel ons over je plannen",
+    "formDesc": "Vul onderstaand formulier in en wij nemen binnen 24 uur contact op met een persoonlijk voorstel.",
+    "namePlaceholder": "Je naam",
+    "emailPlaceholder": "jij@voorbeeld.nl",
+    "daysPlaceholder": "Bijv. 15-17 oktober, of 'flexibel'",
+    "daysHint": "Je kunt meerdere dagen of een periode opgeven",
+    "moreThanTen": "Meer dan 10",
+    "groupPlaceholder": "Aantal personen",
+    "interestPlaceholder": "Kies een optie...",
+    "messagePlaceholder": "Zijn er speciale wensen? Budget? Iets wat je zeker wilt doen of juist niet? Alles helpt ons om het perfecte plan te maken.",
+    "formNote": "We reageren binnen 24 uur met een persoonlijk voorstel. Geen spam, geen verplichtingen.",
+    "whyTitle": "Lokale kennis, persoonlijke service",
+    "bookYourself": "Of bekijk de activiteiten en boek zelf",
+    "sending": "Versturen...",
+    "sendError": "Je aanvraag is niet verstuurd. Je gegevens staan nog in het formulier; probeer het later opnieuw.",
+    "interestOptions": {
+      "leiden-ontdekken": "Leiden ontdekken",
+      "dagje-amsterdam": "Dagje Amsterdam",
+      "andere-stad": "Een andere stad bezoeken",
+      "rondvaart": "Rondvaart of boottocht",
+      "wandeltour": "Stadswandeling met gids",
+      "musea": "Musea en cultuur",
+      "gezin": "Iets leuks met het gezin",
+      "meerdaags": "Meerdaagse trip plannen",
+      "weet-niet": "Ik weet het nog niet - verras me!"
+    },
     "title": "Persoonlijke hulp",
     "subtitle": "Wij helpen je graag met het plannen van je bezoek aan Leiden.",
     "name": "Naam",

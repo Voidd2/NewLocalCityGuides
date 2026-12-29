@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore, type ReactNode } from "react";
 
 interface User {
   email: string;
@@ -84,10 +84,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const subscribeNever = () => () => {};
+
 export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
+  // The session can load before a Suspense boundary hydrates. Until this component
+  // has hydrated, report the same loading state the server rendered.
+  const hydrated = useSyncExternalStore(subscribeNever, () => true, () => false);
   if (!ctx) {
     throw new Error("useAuth must be used within AuthProvider");
   }
-  return ctx;
+  return hydrated ? ctx : { ...ctx, user: null, isLoggedIn: false, hasPaid: false, isLoading: true };
 }

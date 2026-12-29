@@ -13,7 +13,9 @@ export function NewsletterSignup({ variant = "compact" }: { variant?: "compact" 
     event.preventDefault();
     setStatus("loading");
     setMessage("");
-    const data = new FormData(event.currentTarget);
+    // React clears currentTarget once the handler yields, so keep the form itself.
+    const form = event.currentTarget;
+    const data = new FormData(form);
 
     try {
       const response = await fetch("/api/newsletter", {
@@ -24,10 +26,10 @@ export function NewsletterSignup({ variant = "compact" }: { variant?: "compact" 
       if (!response.ok) throw new Error(t("error"));
       setStatus("success");
       setMessage(t("success"));
-      event.currentTarget.reset();
-    } catch (error) {
+      form.reset();
+    } catch {
       setStatus("error");
-      setMessage(error instanceof Error ? error.message : t("error"));
+      setMessage(t("error"));
     }
   }
 

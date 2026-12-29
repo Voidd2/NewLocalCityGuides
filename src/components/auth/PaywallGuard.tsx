@@ -25,9 +25,9 @@ export function PaywallGuard({ children }: { children: React.ReactNode }) {
             <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0110 0v4" />
           </svg>
-          <h2 className="text-lg font-bold text-navy-800 mb-2">
+          <h1 className="text-lg font-bold text-navy-800 mb-2">
             {!isLoggedIn ? t("loginTitle") : t("buyTitle")}
-          </h2>
+          </h1>
           <p className="text-sm text-gray-600 mb-6">
             {!isLoggedIn ? t("loginDesc") : t("buyDesc")}
           </p>

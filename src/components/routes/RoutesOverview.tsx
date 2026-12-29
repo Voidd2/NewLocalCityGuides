@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { RoutesSkeleton } from "@/components/ui/PageSkeletons";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import type { Locale } from "@/i18n/config";
 
@@ -12,10 +11,6 @@ export function RoutesOverview() {
   const t = useTranslations("routes");
   const locale = useLocale() as Locale;
   const { hasPaid, isLoading } = useAuth();
-
-  if (isLoading) {
-    return <RoutesSkeleton />;
-  }
 
   return (
     <div>
@@ -37,7 +32,7 @@ export function RoutesOverview() {
 
             {!hasPaid ? (
               <>
-                <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4 flex items-center justify-between">
+                <div className={`bg-white/10 backdrop-blur-sm rounded-xl p-4 flex items-center justify-between ${isLoading ? "invisible" : ""}`}>
                   <div>
                     <p className="text-sm">{t("packageFrom")}</p>
                     <p className="text-xs text-white/60 mt-0.5">{t("packageIncludesDesc")}</p>
