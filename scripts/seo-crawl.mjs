@@ -57,7 +57,8 @@ async function sitemapUrls() {
   return [...xml.matchAll(/<loc>([^<]+)<\/loc>/gi)]
     .map((match) => match[1].replaceAll("&amp;", "&"))
     .map((entry) => absolute(entry, base))
-    .filter((entry) => entry?.origin === base.origin);
+    // A local or preview build lists the production origin; crawl the same paths on this host.
+    .map((entry) => entry && new URL(entry.pathname, base));
 }
 
 async function inspect(url) {

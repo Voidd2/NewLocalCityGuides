@@ -131,6 +131,9 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ## Afgerond in het nieuwe ontwerp
 
+- [x] Next.js, OpenNext en Wrangler bijgewerkt vanwege beveiligingsmeldingen. Er resteert een matige melding over `terser` via OpenNext, die alleen het bouwproces raakt.
+- [x] Onbekende adressen tonen de foutpagina in de taal van de bezoeker, met navigatie.
+- [x] De dagelijkse opruimtaak verwijdert ook verlopen sessies.
 - [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, eerste halte en prijsweergave in drie talen.
 - [x] Alle historische haltes en lokale vermeldingen nagelopen, beeldregister toegevoegd.
 - [x] Aanmelding, routevoortgang, servertoegang, ledenverhalen en afspelen via privéopslag lokaal getest.

@@ -30,6 +30,7 @@ const story = "premium/stories/L001?locale=nl";
 const audio = "premium/media/L001/audio-en.mp3";
 const video = "premium/media/WELCOME/video.mp4";
 const media = [audio, video, "premium/media/L023/poster.webp", "premium/media/WELCOME/en.vtt"];
+const mediaKey = (path) => mediaObjectKey(...path.split("/").slice(-2));
 const routes = "premium/routes";
 const progress = "premium/progress";
 const paid = async (value) => {

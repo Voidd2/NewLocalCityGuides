@@ -33,6 +33,7 @@ const worker = {
       db.prepare("DELETE FROM contact_messages WHERE received_at <= ?").bind(now - 89 * 86_400_000),
       db.prepare("DELETE FROM auth_attempts WHERE expires_at <= ?").bind(now),
       db.prepare("DELETE FROM newsletter_rate WHERE expires_at <= ?").bind(now),
+      db.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now),
     ]);
     await purgeNewsletter(env.CWS_NEWSLETTER_DB ?? db, now);
   },
