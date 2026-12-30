@@ -1,6 +1,9 @@
 import type { Locale } from "../i18n/config";
 import type { RouteData } from "./routes";
-import { localSpots } from "./local-spots";
+import { marketCoords } from "./market-coords";
+import { regularMarketCancelled, tastingOpen, tastingStops } from "./tastings";
+import { haversineMeters, walkingPace, type GeoPoint } from "../lib/route-engine";
+import type { WalkingNetwork } from "../lib/walking-network";
 
 export interface LeidenTimeParts {
   weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
@@ -41,13 +44,37 @@ export function isLeidensOntzetDate(now: Date = new Date()): boolean {
 }
 
 export function isLeidenMarketOpen(now: Date = new Date()): boolean {
-  const { weekday, hour } = getLeidenTimeParts(now);
-  return (weekday === "Wed" || weekday === "Sat") && hour >= 8 && hour < 17;
+  const { weekday, month, day, hour } = getLeidenTimeParts(now);
+  return (weekday === "Wed" || weekday === "Sat") && hour >= 8 && hour < 17 &&
+    !regularMarketCancelled(month, day);
+}
+
+// For immediate departures only. A preview with a planned arrival uses tastingOpen at that time.
+export function availableTastings(now: Date, origin?: GeoPoint | null, graph?: WalkingNetwork | null, family = false) {
+  return tastingStops.filter((stop) => {
+    if (!tastingOpen(stop.id, now, stop.minutes)) return false;
+    if (!origin) return true;
+    // Keep the search rooted at the shop: successive GPS fixes can reuse the same distance tree.
+    const distance = graph?.distance(graph.snap(stop.coords), graph.snap(origin));
+    const direct = haversineMeters(origin, stop.coords);
+    const meters = distance !== undefined && Number.isFinite(distance) ? Math.max(distance, direct) : direct * 1.25;
+    // Round up because the scheduled refresh runs on whole-minute boundaries.
+    return tastingOpen(stop.id, now, stop.minutes + Math.ceil(meters / walkingPace(family)));
+  });
+}
+
+// A closed stop is temporarily skipped, never deleted from a saved route during GPS optimisation.
+export function reorderAvailableStops(saved: string[], ordered: string[]) {
+  const available = new Set(ordered);
+  let index = 0;
+  return saved.map((id) => available.has(id) ? ordered[index++] : id);
 }
 
 export function applyDateAwareRoute(route: RouteData, now: Date = new Date()): RouteData {
-  if (route.dateVariant !== "leidens-ontzet" || !isLeidensOntzetDate(now)) return route;
-  const locationIds = route.locationIds.map((id) => id === "L010" ? "L012" : id);
+  if (route.activeVariant || route.dateVariant !== "leidens-ontzet" || !isLeidensOntzetDate(now)) return route;
+  // The Van der Werf statue belongs next to the Steenschuur stop, not before Rapenburg.
+  const locationIds = route.locationIds.filter((id) => id !== "L010");
+  locationIds.splice(locationIds.indexOf("L009") + 1, 0, "L012");
   return {
     ...route,
     title: `${route.title} – 3 Oktober`,
@@ -66,12 +93,10 @@ export function getConditionalRouteStops(
   now: Date = new Date(),
 ): ConditionalRouteStop[] {
   if (!route?.conditionalStops?.includes("nieuwe-rijn-market") || !isLeidenMarketOpen(now)) return [];
-  const verifiedMarketPoint = localSpots.find((spot) => spot.id === "S031")?.coords;
-  if (!verifiedMarketPoint) return [];
   const copy = {
-    nl: { name: "Nieuwe Rijn-markt", description: "De markt is nu geopend. Loop langs de kramen aan de Nieuwe Rijn en ontdek hoe handel op en rond het water nog steeds deel is van de stad." },
-    en: { name: "Nieuwe Rijn market", description: "The market is open now. Walk past the stalls on Nieuwe Rijn and see how trade around the water remains part of the city." },
-    de: { name: "Markt an der Nieuwe Rijn", description: "Der Markt ist jetzt geöffnet. Entdecke die Stände an der Nieuwe Rijn und erlebe, wie der Handel am Wasser bis heute zur Stadt gehört." },
+    nl: { name: "Nieuwe Rijn-markt", description: "Op woensdag en zaterdag is hier doorgaans markt van 08.00 tot 17.00 uur. Op feestdagen kan dat anders zijn." },
+    en: { name: "Nieuwe Rijn market", description: "The market usually runs from 08:00 to 17:00 on Wednesdays and Saturdays. Holidays may affect the schedule." },
+    de: { name: "Markt an der Nieuwe Rijn", description: "Mittwochs und samstags ist hier meist von 8 bis 17 Uhr Markt. An Feiertagen sind Änderungen möglich." },
   }[locale];
-  return [{ id: "C052", name: copy.name, description: copy.description, coords: verifiedMarketPoint, category: "markt" }];
+  return [{ id: "C052", name: copy.name, description: copy.description, coords: marketCoords, category: "markt" }];
 }

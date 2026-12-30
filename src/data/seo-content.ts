@@ -1,9 +1,18 @@
+import { leidenTrial } from "./city-pages";
 import type { Locale } from "@/i18n/config";
 import { seoExpansionBlogPosts } from "./seo-blog-expansion";
 
 export type LocalizedText = Record<Locale, string>;
 
+interface EditorialLink {
+  href: string;
+  label: LocalizedText;
+}
+
 export interface ContentSection {
+  link?: EditorialLink;
+  // Keep the paid directions and their public alternative together when reordering sections.
+  preview?: { text: LocalizedText; link: EditorialLink };
   heading: LocalizedText;
   paragraphs: Record<Locale, string[]>;
   bullets?: Record<Locale, string[]>;
@@ -26,6 +35,7 @@ export interface SeoLanding {
 
 export interface BlogPost {
   slug: string;
+  related: [string, string];
   title: LocalizedText;
   description: LocalizedText;
   excerpt: LocalizedText;
@@ -34,6 +44,9 @@ export interface BlogPost {
   updatedAt: string;
   readingMinutes: number;
   image: string;
+  imageSize: [width: number, height: number];
+  imageAlt: LocalizedText;
+  thumbnail?: string;
   sections: ContentSection[];
   faq?: Array<{ question: LocalizedText; answer: LocalizedText }>;
   sources?: Array<{ label: LocalizedText; url: string }>;
@@ -44,106 +57,126 @@ const lt = (nl: string, en: string, de: string): LocalizedText => ({ nl, en, de 
 export const seoLandings: SeoLanding[] = [
   {
     slug: "city-guide-leiden",
-    title: lt("Stadsgids Leiden: ontdek de stad als een local", "Leiden city guide: explore the city like a local", "Leiden Reiseführer: die Stadt wie ein Local entdecken"),
+    title: lt("Stadsgids Leiden voor een dagje uit", "Leiden city guide for a day trip", "Reiseführer für einen Tag in Leiden"),
     description: lt(
-      "Complete stadsgids voor Leiden met bezienswaardigheden, wandelroutes, musea, marktdagen en lokale tips voor een dag of weekend in de stad.",
-      "A practical Leiden city guide with sights, walking routes, museums, market days and local tips for a day trip or weekend.",
-      "Praktischer Leiden-Reiseführer mit Sehenswürdigkeiten, Rundgängen, Museen, Markttagen und lokalen Tipps für einen Tag oder ein Wochenende.",
+      "Plan een dag in Leiden met de markt aan de Nieuwe Rijn, een korte wandeling en een middag in de Hortus of een museum. Ook met tips voor regen.",
+      "Plan a day in Leiden around the market on the Nieuwe Rijn, a short walk and an afternoon in the botanical garden or a museum. Includes rainy-day ideas.",
+      "Plane deinen Tagesausflug nach Leiden mit Markt am Nieuwe Rijn, kurzem Spaziergang und einem Nachmittag im Botanischen Garten oder im Museum.",
     ),
-    eyebrow: lt("Jouw complete stadsgids", "Your complete city guide", "Dein kompletter Reiseführer"),
+    eyebrow: lt("Van de markt naar het Rapenburg", "From the market to Rapenburg", "Vom Markt zum Rapenburg"),
     intro: lt(
-      "Leiden is compact genoeg om te voet te ontdekken, maar rijk genoeg voor meerdere dagen. Deze gids helpt je kiezen tussen historische plekken, musea, hofjes, grachten en de markt, met routes die je zelfstandig vanaf iedere plek kunt starten.",
-      "Leiden is compact enough to explore on foot, yet rich enough to fill several days. This guide helps you choose between historic places, museums, courtyards, canals and the market, with routes you can start independently from wherever you are.",
-      "Leiden ist kompakt genug, um es zu Fuß zu entdecken, und zugleich vielseitig genug für mehrere Tage. Dieser Reiseführer verbindet historische Orte, Museen, Höfe, Grachten und den Markt mit Routen, die du an jedem Punkt beginnen kannst.",
+      "Wat past er in één dag in Leiden? Begin aan de gracht, bekijk de stad vanaf de Burcht en houd de middag vrij voor één museum of de botanische tuin.",
+      "How much can you fit into one day in Leiden? Start by the canal, take in the view from De Burcht and save the afternoon for one museum or the botanical garden.",
+      "Was lässt sich an einem Tag in Leiden erleben? Beginne an der Gracht, genieße den Blick von der Burcht und lass den Nachmittag für ein Museum oder den Botanischen Garten frei.",
     ),
-    image: "/images/heroes/10001-leiden-canal-historic-buildings.jpg",
-    primaryCta: lt("Bekijk routes door Leiden", "Browse Leiden routes", "Routen durch Leiden ansehen"),
-    primaryHref: "/routes",
-    secondaryCta: lt("Open de interactieve kaart", "Open the interactive map", "Interaktive Karte öffnen"),
-    secondaryHref: "/map",
+    image: "/images/leiden/avond.jpg",
+    primaryCta: lt("Bekijk de bezienswaardigheden", "Explore the sights", "Sehenswürdigkeiten ansehen"),
+    primaryHref: "/leiden/places",
+    secondaryCta: lt("Bekijk de stadswandeling", "See the walking tour", "Zum Stadtrundgang"),
+    secondaryHref: "/leiden-tours",
     sections: [
       {
-        heading: lt("Wat mag je niet missen in Leiden?", "What should you not miss in Leiden?", "Was sollte man in Leiden nicht verpassen?"),
-        paragraphs: {
-          nl: ["Begin in het historische centrum bij de Burcht, de Vismarkt en de Pieterskerk. Vanaf daar liggen de universiteit, het Rapenburg, de Hortus en verschillende hofjes op korte loopafstand. De kracht van Leiden zit niet alleen in losse monumenten, maar vooral in de verhalen die straten, handel, wetenschap en bewoners met elkaar verbinden."],
-          en: ["Start in the historic centre at De Burcht, the fish market and Pieterskerk. From there, the university, Rapenburg, the botanical garden and several courtyards are a short walk away. Leiden is not just a collection of monuments: its streets connect stories of trade, science and the people who shaped the city."],
-          de: ["Beginne im historischen Zentrum bei der Burcht, dem Fischmarkt und der Pieterskerk. Universität, Rapenburg, Botanischer Garten und mehrere Höfe liegen von dort nur wenige Gehminuten entfernt. Leidens Reiz entsteht nicht nur durch einzelne Denkmäler, sondern durch die Verbindung von Handel, Wissenschaft und Stadtgeschichte."],
+        link: {
+          href: "/blog/leiden-market-days-schaapsvishandel",
+          label: lt("Marktdagen en lokale hapjes", "Market days and local food", "Markttage und Spezialitäten"),
         },
-        bullets: {
-          nl: ["De Burcht en het historische centrum", "Pieterskerk, Academiegebouw en Rapenburg", "Hortus Botanicus en Leidse musea", "Vismarkt en Nieuwe Rijn op marktdagen"],
-          en: ["De Burcht and the historic centre", "Pieterskerk, the Academy Building and Rapenburg", "Hortus Botanicus and Leiden's museums", "The fish market and Nieuwe Rijn on market days"],
-          de: ["Burcht und historisches Zentrum", "Pieterskerk, Akademiegebäude und Rapenburg", "Hortus Botanicus und Leidener Museen", "Fischmarkt und Nieuwe Rijn an Markttagen"],
-        },
-      },
-      {
-        heading: lt("Een dag of weekend plannen", "Planning a day or weekend", "Einen Tag oder ein Wochenende planen"),
+        heading: lt("Een ochtend aan de Nieuwe Rijn", "A morning on the Nieuwe Rijn", "Ein Vormittag am Nieuwe Rijn"),
         paragraphs: {
-          nl: ["Voor één dag werkt een combinatie van een stadswandeling, lunch rond de Nieuwe Rijn en één museum het best. Blijf je een weekend, verdeel dan het centrum en de singels over twee dagen. Zo houd je ruimte voor een hofje, een terras of een onverwachte stop.", "Kom je op woensdag of zaterdag, neem dan de markt mee in je planning. De route Markt & Ambacht leidt je langs de Vismarkt en de marktkraam van Schaapsvishandel. Op andere dagen verwijst de route naar de vaste viswinkel aan de Herenstraat."],
-          en: ["For a day trip, combine a city walk, lunch near Nieuwe Rijn and one museum. For a weekend, divide the historic centre and the outer canals over two days. This leaves time for a courtyard, café or an unplanned stop.", "If you visit on Wednesday or Saturday, include the market. The Market & Craft route passes the historic fish market and the Schaapsvishandel fish stall. On other days, the route directs you to the family shop on Herenstraat."],
-          de: ["Für einen Tagesausflug eignet sich eine Kombination aus Stadtrundgang, Mittagspause an der Nieuwe Rijn und einem Museum. An einem Wochenende kannst du Zentrum und Singelpark auf zwei Tage verteilen und hast Zeit für einen Hof oder eine spontane Pause.", "Mittwochs und samstags lohnt sich der Markt. Die Route Markt & Handwerk führt am historischen Fischmarkt und am Stand von Schaapsvishandel vorbei. An anderen Tagen verweist die Route auf das feste Fischgeschäft in der Herenstraat."],
+          nl: ["Op woensdag en zaterdag staan de marktkramen langs het water. Haal een warme stroopwafel en zoek de Koornbrug met zijn twee daken. Op een rustige dag zie je vanaf de kade de bogen van de brug het best."],
+          en: ["On Wednesdays and Saturdays, market stalls line the canal. Pick up a warm stroopwafel and look for the two roofs of the Koornbrug. On quieter days, the quay gives you a clear view of the arches underneath."],
+          de: ["Mittwochs und samstags stehen Marktstände am Wasser. Hol dir eine warme Stroopwafel und halte nach den beiden Dächern der Koornbrug Ausschau. An ruhigeren Tagen siehst du die Brückenbögen vom Ufer aus besonders gut."],
         },
       },
       {
-        heading: lt("Zelfstandig wandelen met GPS", "Walk independently with GPS", "Selbstständig mit GPS unterwegs"),
+        link: {
+          href: "/blog/leiden-rainy-day",
+          label: lt("Tips voor Leiden bij regen", "What to do in Leiden on a rainy day", "Ausflugsziele in Leiden bei Regen"),
+        },
+        heading: lt("Een tuin of een tempel aan het Rapenburg", "A garden or a temple on Rapenburg", "Garten oder Tempel am Rapenburg"),
         paragraphs: {
-          nl: ["Je hoeft niet op een vast tijdstip bij een gids te verzamelen. Kies een route, deel je locatie en start bij de dichtstbijzijnde stop. De route kan onderweg opnieuw worden geoptimaliseerd en eerder bezochte plekken blijven bewaard."],
-          en: ["There is no fixed meeting time or group to wait for. Choose a route, share your location and start at the nearest stop. The order can be optimised again while you walk, and completed stops remain saved."],
-          de: ["Du musst nicht zu einer festen Uhrzeit auf eine Gruppe warten. Wähle eine Route, teile deinen Standort und beginne am nächsten Halt. Die Reihenfolge kann unterwegs neu optimiert werden; besuchte Stationen bleiben gespeichert."],
+          nl: ["Aan dezelfde gracht vind je twee heel verschillende plekken. In de Hortus botanicus loop je van de kleine vakken met planten in de Clusiustuin naar de tropische kassen. Bij regen kun je in het Rijksmuseum van Oudheden in de centrale hal de Egyptische tempel van Taffeh bekijken."],
+          en: ["Two very different sights sit along this canal. At the Hortus botanicus, walk from the small planting beds of the Clusius Garden into tropical glasshouses. If it rains, step inside the National Museum of Antiquities to see the Egyptian Temple of Taffeh in the central hall."],
+          de: ["An derselben Gracht liegen zwei ganz unterschiedliche Ausflugsziele. Im Hortus botanicus führen die Wege von den kleinen Beeten des Clusiusgartens zu tropischen Gewächshäusern. Bei Regen kannst du im Rijksmuseum van Oudheden in der Eingangshalle den ägyptischen Tempel von Taffeh besichtigen."],
         },
       },
     ],
     faq: [
-      { question: lt("Hoeveel tijd heb je nodig voor Leiden?", "How much time do you need in Leiden?", "Wie viel Zeit braucht man für Leiden?"), answer: lt("In één dag kun je het historische centrum, een wandelroute en één museum combineren. Met een weekend heb je ook tijd voor de singels, meerdere musea en rustige lokale plekken.", "In one day you can combine the historic centre, a walking route and one museum. A weekend also gives you time for the outer canals, more museums and quieter local places.", "An einem Tag lassen sich Altstadt, Rundgang und ein Museum verbinden. An einem Wochenende bleibt zusätzlich Zeit für den Singelpark, weitere Museen und ruhigere Orte.") },
-      { question: lt("Is Leiden goed te voet te verkennen?", "Is Leiden easy to explore on foot?", "Kann man Leiden gut zu Fuß erkunden?"), answer: lt("Ja. De belangrijkste plekken in het centrum liggen dicht bij elkaar. Voor locaties verder buiten het centrum is een fiets handig.", "Yes. The main sights in the centre are close together. A bicycle is useful for places farther outside the centre.", "Ja. Die wichtigsten Ziele im Zentrum liegen nah beieinander. Für weiter entfernte Orte ist ein Fahrrad praktisch.") },
-      { question: lt("Wanneer is er markt in Leiden?", "When is the Leiden market?", "Wann findet der Markt in Leiden statt?"), answer: lt("De grote warenmarkt in het centrum vindt normaal plaats op woensdag en zaterdag. Controleer bij feestdagen altijd de actuele gemeentelijke informatie.", "The main city-centre market normally takes place on Wednesday and Saturday. Around public holidays, always check current municipal information.", "Der große Innenstadtmarkt findet normalerweise mittwochs und samstags statt. Rund um Feiertage solltest du die aktuellen städtischen Angaben prüfen.") },
+      {
+        question: lt("Wat kan ik in een halve dag doen?", "What can I do in half a day?", "Was kann ich in einem halben Tag unternehmen?"),
+        answer: lt(
+          "Combineer het uitzicht vanaf De Burcht met een lunch aan de Nieuwe Rijn. Bewaar een uitgebreid museumbezoek voor een volgende keer.",
+          "Pair the view from De Burcht with lunch on the Nieuwe Rijn. Save a longer museum visit for another day.",
+          "Verbinde den Ausblick von der Burcht mit einem Mittagessen am Nieuwe Rijn. Für ein großes Museum lohnt sich ein eigener Besuch.",
+        ),
+      },
+      {
+        question: lt("Moet ik vooraf reserveren?", "Do I need to book ahead?", "Muss ich vorher reservieren?"),
+        answer: lt(
+          "Voor de wandeling kies je zelf je vertrektijd. Controleer voor een bezoek aan een museum of de Hortus de openingstijden en beschikbare tijdsloten bij de locatie.",
+          "You can start the walk whenever you like. For museums and the botanical garden, check opening hours and available time slots with the venue.",
+          "Für den Spaziergang wählst du selbst die Startzeit. Erkundige dich beim jeweiligen Museum oder beim Hortus nach Öffnungszeiten und freien Zeitfenstern.",
+        ),
+      },
     ],
   },
   {
     slug: "leiden-tours",
-    title: lt("Leiden tours: kies een stadswandeling die bij je past", "Leiden tours: choose the right city walk", "Leiden Touren: den passenden Stadtrundgang wählen"),
-    description: lt("Vergelijk zelfgeleide Leiden tours langs geschiedenis, markten, ambacht en groene singels. Start wanneer je wilt met GPS en lokale verhalen.", "Compare self-guided Leiden tours focused on history, markets, crafts and green canals. Start whenever you like with GPS and local stories.", "Vergleiche selbstgeführte Leiden-Touren zu Geschichte, Märkten, Handwerk und grünen Grachten. Flexibel starten mit GPS und lokalen Geschichten."),
-    eyebrow: lt("Routes voor ieder tempo", "Routes for every pace", "Routen für jedes Tempo"),
-    intro: lt("Een tour door Leiden hoeft niet aan een groep of vertrektijd vast te zitten. Met een zelfgeleide route bepaal je zelf wanneer je start, waar je pauzeert en welke verhalen je uitgebreider bekijkt.", "A Leiden tour does not have to be tied to a group or departure time. With a self-guided route, you decide when to start, where to pause and which stories deserve more time.", "Eine Tour durch Leiden muss nicht an eine Gruppe oder Abfahrtszeit gebunden sein. Bei einer selbstgeführten Route entscheidest du über Start, Pausen und Tempo."),
+    title: lt("Wandelroute door Leiden langs 13 haltes", "Leiden walking route with 13 historic stops", "Stadtrundgang durch Leiden mit 13 Stationen"),
+    description: lt(
+      "Wandel door de Leidse binnenstad langs dertien haltes met verhalen en korte films. Begin waar het jou uitkomt en plan zelf een pauze of museumbezoek.",
+      "Walk through Leiden’s historic centre with a story at each of thirteen stops. Choose where to start, pause for lunch or visit a museum along the way.",
+      "Erkunde die Altstadt von Leiden mit Geschichten und kurzen Filmen an dreizehn Stationen. Wähle deinen Startpunkt und plane Pausen nach Lust und Laune.",
+    ),
+    eyebrow: lt("Te voet door de binnenstad", "Leiden on foot", "Stadtrundgang durch die Altstadt"),
+    intro: lt(
+      "Sta je bij de Waag of zit je nog in de trein? Probeer de wandeling op je telefoon. Met een gratis account zie je de introductiefilm en de film bij één halte. Je kiest zelf wanneer je begint.",
+      "Already at De Waag or still on the train? Try the walk on your phone. A free account gives you the introduction and a film at one stop. Start whenever you like.",
+      "Schon an der Waag oder noch im Zug? Probiere den Rundgang auf dem Handy aus. Mit einem kostenlosen Konto siehst du die Einführung und einen Film an einer Station. Du bestimmst, wann es losgeht.",
+    ),
     image: "/images/routes/10002-leiden-canal-pieterskerk.jpg",
-    primaryCta: lt("Vergelijk alle tours", "Compare all tours", "Alle Touren vergleichen"),
-    primaryHref: "/routes",
-    secondaryCta: lt("Maak je eigen route", "Build your own route", "Eigene Route erstellen"),
-    secondaryHref: "/routes/custom",
+    primaryCta: leidenTrial.start,
+    primaryHref: "/trial",
+    secondaryCta: leidenTrial.sample,
+    secondaryHref: "/sample",
     sections: [
       {
-        heading: lt("Welke Leiden tour past bij jou?", "Which Leiden tour suits you?", "Welche Leiden-Tour passt zu dir?"),
+        heading: lt("Wandel naar je proefhalte", "Walk to your trial stop", "Geh zu deiner Probestation"),
         paragraphs: {
-          nl: ["Kies Centrum Route voor de belangrijkste historische plekken en een compacte kennismaking. Markt & Ambacht past bij bezoekers die handel, lokale smaken en familiebedrijven willen combineren. Singels & Stad is langer en werkt goed op de fiets."],
-          en: ["Choose the City Centre Route for major historic places and a compact introduction. Market & Craft combines trade, local flavours and family businesses. Canals & City is longer and works well by bicycle."],
-          de: ["Die Zentrumsroute verbindet wichtige historische Orte in einer kompakten Einführung. Markt & Handwerk kombiniert Handelsgeschichte, lokale Geschmäcker und Familienbetriebe. Singel & Stadt ist länger und eignet sich gut fürs Fahrrad."],
+          nl: [leidenTrial.arrival.nl, "De films zijn Engels gesproken. Kies voor onderweg Nederlandse, Engelse of Duitse ondertitels."],
+          en: [leidenTrial.arrival.en, "The films are narrated in English. Choose English, Dutch or German subtitles for the walk."],
+          de: [leidenTrial.arrival.de, "Die Filme sind auf Englisch. Wähle unterwegs deutsche, englische oder niederländische Untertitel."],
         },
-        bullets: {
-          nl: ["Centrum Route: geschiedenis en hoofdlocaties", "Markt & Ambacht: marktdagen en lokale verhalen", "Singels & Stad: groen, wetenschap en fietsen", "Eigen route: zelf plekken en volgorde kiezen"],
-          en: ["City Centre Route: history and key sights", "Market & Craft: market days and local stories", "Canals & City: greenery, science and cycling", "Custom route: choose your own stops"],
-          de: ["Zentrumsroute: Geschichte und Hauptsehenswürdigkeiten", "Markt & Handwerk: Markttage und lokale Geschichten", "Singel & Stadt: Grün, Wissenschaft und Fahrrad", "Eigene Route: Stationen selbst wählen"],
-        },
-      },
-      {
-        heading: lt("Waarom een zelfgeleide tour?", "Why choose a self-guided tour?", "Warum eine selbstgeführte Tour?"),
-        paragraphs: {
-          nl: ["Een zelfgeleide tour combineert de vrijheid van zelf wandelen met de structuur van een uitgestippelde route. Je kunt stoppen voor koffie, langer in een museum blijven of de route later hervatten. GPS helpt je vanaf je actuele locatie verder."],
-          en: ["A self-guided tour combines the freedom of exploring alone with the structure of a planned route. Stop for coffee, spend longer in a museum or resume later. GPS helps you continue from your current position."],
-          de: ["Eine selbstgeführte Tour verbindet freie Zeiteinteilung mit einer klaren Route. Du kannst eine Kaffeepause einlegen, länger im Museum bleiben oder später fortsetzen. GPS hilft dir, am aktuellen Standort weiterzugehen."],
+        link: {
+          href: "/blog/self-guided-walking-tour-leiden",
+          label: lt("Praktische tips voor wandelen met je telefoon", "Tips for walking with your phone", "Tipps zum Rundgang mit dem Handy"),
         },
       },
       {
-        heading: lt("Tours op marktdagen", "Tours on market days", "Touren an Markttagen"),
+        link: {
+          href: "/blog/leiden-in-one-day",
+          label: lt("Zo plan je een dag in Leiden", "How to plan a day in Leiden", "So planst du einen Tag in Leiden"),
+        },
+        heading: lt("Je eigen startpunt op de ronde", "Choose where to join the circuit", "Dein Einstieg in die Runde"),
         paragraphs: {
-          nl: ["Op woensdag en zaterdag past de Markt & Ambacht-route zich automatisch aan. Je ontdekt dan een echte Leidse visboer, een kraam met versgebakken stroopwafels en verkopers van lokale kaas. Buiten marktdagen leidt de route naar de vaste viswinkel van Schaapsvishandel, een Leidse familiezaak sinds 1938."],
-          en: ["On Wednesday and Saturday, the Market & Craft route adapts automatically. You can discover a true Leiden fishmonger, a stall serving freshly made stroopwafels and vendors selling local cheese. On other days, the route points to Schaapsvishandel's permanent fish shop, a Leiden family business since 1938."],
-          de: ["Mittwochs und samstags passt sich die Route Markt & Handwerk automatisch an. Du entdeckst einen echten Leidener Fischhändler, einen Stand mit frisch gebackenen Stroopwafeln und Händler mit regionalem Käse. An anderen Tagen führt die Route zum festen Fischgeschäft von Schaapsvishandel, einem Leidener Familienbetrieb seit 1938."],
+          nl: ["Sta je al bij de Waag? In de volledige stadsgids kun je de wandeling daar beginnen. Kies een van de dertien haltes en neem onderweg de tijd voor een koffie of een museumbezoek."],
+          en: ["Already at De Waag? With the full city guide you can begin there. Pick any of the thirteen stops as your starting point and pause for coffee or a museum visit along the way."],
+          de: ["Du bist schon an der Waag? Mit dem vollständigen Stadtführer kannst du dort beginnen. Wähle eine der dreizehn Stationen als Startpunkt und nimm dir unterwegs Zeit für einen Kaffee oder ein Museum."],
         },
       },
     ],
     faq: [
-      { question: lt("Moet ik vooraf reserveren?", "Do I need to book in advance?", "Muss ich vorher reservieren?"), answer: lt("Voor de digitale routes is geen vast startmoment nodig. Voor musea en betaalde attracties kan vooraf boeken wel verstandig zijn.", "The digital routes have no fixed starting time. Booking ahead can still be useful for museums and paid attractions.", "Für die digitalen Routen gibt es keine feste Startzeit. Für Museen und kostenpflichtige Attraktionen kann eine Vorabbuchung sinnvoll sein.") },
-      { question: lt("Kan ik halverwege stoppen?", "Can I stop halfway?", "Kann ich unterwegs aufhören?"), answer: lt("Ja. Je voortgang wordt lokaal bewaard, zodat je de route later kunt hervatten.", "Yes. Your progress is saved locally so you can resume the route later.", "Ja. Dein Fortschritt wird lokal gespeichert, sodass du die Route später fortsetzen kannst.") },
-      { question: lt("Werkt de tour ook zonder gids?", "Does the tour work without a guide?", "Funktioniert die Tour ohne Guide?"), answer: lt("Ja. Kaart, routevolgorde en verhalen zijn gemaakt om zelfstandig te gebruiken.", "Yes. The map, route order and stories are designed for independent use.", "Ja. Karte, Reihenfolge und Geschichten sind für die selbstständige Nutzung ausgelegt.") },
+      {
+        question: lt("Kan ik de wandeling zonder gps doen?", "Can I walk without GPS?", "Kann ich ohne GPS losgehen?"),
+        answer: lt(
+          "Ja. Kies zelf één proefhalte en tik op ‘Ik ben er’ om de film te openen. Dat werkt ook thuis. Bij de volledige rondwandeling kies je je startpunt zelf.",
+          "Yes. Choose one trial stop and tap “Arrived” to play the film, even from home. On the full circuit you can also choose your starting point without sharing your location.",
+          "Ja. Wähle eine Station zum Ausprobieren und tippe auf „Ich bin da“, um den Film zu öffnen. Das geht auch zu Hause. Auf der ganzen Runde kannst du deinen Startpunkt selbst wählen.",
+        ),
+      },
+      {
+        question: lt("Zijn alle films gratis?", "Are all the films free?", "Sind alle Filme kostenlos?"),
+        answer: leidenTrial.offer,
+      },
     ],
   },
 ];
@@ -151,51 +184,143 @@ export const seoLandings: SeoLanding[] = [
 export const blogPosts: BlogPost[] = [
   {
     slug: "leiden-in-one-day",
+    related: ["self-guided-walking-tour-leiden", "best-museums-leiden"],
     title: lt("Leiden in één dag: route, markt en musea", "One day in Leiden: route, market and museums", "Ein Tag in Leiden: Route, Markt und Museen"),
-    description: lt("Plan één dag in Leiden met een logische wandelroute langs de Burcht, Vismarkt, Pieterskerk, Rapenburg en een museum.", "Plan one day in Leiden with a practical walking route past De Burcht, the fish market, Pieterskerk, Rapenburg and a museum.", "Plane einen Tag in Leiden mit einer praktischen Route über Burcht, Fischmarkt, Pieterskerk, Rapenburg und ein Museum."),
+    description: lt(
+      "Plan een dag in Leiden met uitzicht vanaf De Burcht, een lunch aan de Nieuwe Rijn en één museum. Ontdek waar je op marktdagen verse vis haalt.",
+      "Plan one day in Leiden with a view from De Burcht, lunch by the Nieuwe Rijn and an afternoon in a museum. Find the fish stall on market days.",
+      "Plane einen Tag in Leiden mit Ausblick von der Burcht, Mittagessen am Nieuwe Rijn und einem Museum. Finde den Fischstand an Markttagen.",
+    ),
     excerpt: lt("Een haalbaar dagschema voor wie veel wil zien zonder voortdurend op de klok te kijken.", "A realistic itinerary for seeing plenty without constantly checking the time.", "Ein realistischer Tagesplan für viele Eindrücke ohne Zeitdruck."),
     category: lt("Dagplanning", "Trip planning", "Tagesplanung"),
     publishedAt: "2026-09-24",
-    updatedAt: "2026-09-24",
-    readingMinutes: 7,
-    image: "/images/heroes/10008-leiden-canal-panorama.jpg",
+    updatedAt: "2026-12-21",
+    readingMinutes: 2,
+    image: "/images/leiden/haven.jpg",
+    imageSize: [2200, 1467],
+    imageAlt: lt("Boten en huizen aan het water in Leiden", "Boats and waterfront houses in Leiden", "Boote und Häuser am Wasser in Leiden"),
     sections: [
-      { heading: lt("Ochtend: begin met overzicht", "Morning: start with an overview", "Vormittag: mit Überblick beginnen"), paragraphs: { nl: ["Start bij de Burcht. Vanaf de heuvel zie je hoe compact het centrum is en liggen de Nieuwe Rijn en Hooglandse Kerk vlakbij. Loop daarna via de Koornbrug naar de Vismarkt. Op woensdag en zaterdag vult de markt de kades en bruggen; op andere dagen is de historische structuur van het plein beter zichtbaar.", "Volg vervolgens de route richting Pieterskerk. De omliggende straten, het Gravensteen en het Rapenburg laten in korte afstand verschillende lagen van de stad zien."], en: ["Start at De Burcht. From the hill you can see how compact the centre is, with Nieuwe Rijn and Hooglandse Kerk close by. Continue across Koornbrug to the fish market. On Wednesday and Saturday the market fills the quays and bridges; on other days the historic layout is easier to see.", "Continue towards Pieterskerk. The surrounding lanes, Gravensteen and Rapenburg reveal several layers of the city within a short distance."], de: ["Beginne an der Burcht. Vom Hügel erkennst du, wie kompakt das Zentrum ist; Nieuwe Rijn und Hooglandse Kerk liegen direkt daneben. Gehe über die Koornbrug zum Fischmarkt. Mittwochs und samstags füllt der Markt die Ufer und Brücken, an anderen Tagen ist die historische Platzstruktur besser sichtbar.", "Weiter geht es zur Pieterskerk. Die umliegenden Gassen, das Gravensteen und der Rapenburg zeigen auf kurzer Strecke verschiedene Epochen der Stadt."] } },
-      { heading: lt("Lunch: plan rond de markt", "Lunch: plan around the market", "Mittagspause rund um den Markt"), paragraphs: { nl: ["De Nieuwe Rijn is een logische plek voor een pauze. Op marktdagen kun je de route langs Schaapsvishandel laten lopen. De familiezaak verkoopt sinds 1938 vis en staat op woensdag en zaterdag op de Leidse markt. Buiten marktdagen kun je voor de vaste winkel naar de Herenstraat."], en: ["Nieuwe Rijn is a practical place for a break. On market days, route planning can include Schaapsvishandel. The family business has sold fish since 1938 and trades at Leiden market on Wednesday and Saturday. On other days, visit the permanent shop on Herenstraat."], de: ["Die Nieuwe Rijn eignet sich gut für eine Pause. An Markttagen kann die Route Schaapsvishandel einbeziehen. Der Familienbetrieb verkauft seit 1938 Fisch und steht mittwochs und samstags auf dem Leidener Markt. An anderen Tagen findest du das feste Geschäft in der Herenstraat."] } },
-      { heading: lt("Middag: kies één museum", "Afternoon: choose one museum", "Nachmittag: ein Museum auswählen"), paragraphs: { nl: ["Kies één museum dat echt bij je interesse past. Voor oudheid is er het Rijksmuseum van Oudheden, voor wetenschap Rijksmuseum Boerhaave en voor kunst en stadsgeschiedenis Museum De Lakenhal. Naturalis vraagt meer tijd en ligt buiten de meest compacte centrumlus.", "Sluit af bij de Hortus of wandel langs het Rapenburg terug richting station. Door niet meerdere grote musea op één dag te stapelen, blijft de dag ontspannen."], en: ["Choose one museum that genuinely matches your interests: the National Museum of Antiquities for archaeology, Rijksmuseum Boerhaave for science, or Museum De Lakenhal for art and city history. Naturalis takes more time and sits outside the tightest city-centre loop.", "Finish at the botanical garden or follow Rapenburg back towards the station. Limiting the day to one major museum keeps the itinerary relaxed."], de: ["Wähle ein Museum passend zu deinen Interessen: das Rijksmuseum van Oudheden für Archäologie, Rijksmuseum Boerhaave für Wissenschaft oder Museum De Lakenhal für Kunst und Stadtgeschichte. Naturalis benötigt mehr Zeit und liegt außerhalb der kompaktesten Zentrumsrunde.", "Beende den Tag im Botanischen Garten oder gehe am Rapenburg zurück zum Bahnhof. Mit nur einem großen Museum bleibt der Tagesplan entspannt."] }, bullets: { nl: ["Reken op 2 tot 3 uur wandelen, exclusief museum", "Controleer openingstijden op de officiële website", "Gebruik de interactieve kaart om vanaf je actuele locatie te starten"], en: ["Allow 2 to 3 hours of walking, excluding the museum", "Check opening hours on the official website", "Use the interactive map to start from your current location"], de: ["Plane 2 bis 3 Stunden Gehzeit ohne Museum ein", "Öffnungszeiten auf der offiziellen Website prüfen", "Mit der interaktiven Karte am aktuellen Standort starten"] } },
+      {
+        preview: {
+          text: lt(
+            "Begin met het uitzicht vanaf de ringmuur. Welke kerktoren herken je straks vanaf de straat? In 1203 zocht gravin Ada hier bescherming toen haar oom Willem de macht opeiste. Lees het fragment op je telefoon voor je de trap op gaat.",
+            "Start with the view from the circular wall. Which church tower will you recognise from the street later? In 1203 Countess Ada took refuge here when her uncle William challenged her rule. Read the excerpt on your phone before climbing the steps.",
+            "Beginne mit dem Blick von der Ringmauer. Welchen Kirchturm erkennst du später von der Straße aus wieder? 1203 suchte Gräfin Ada hier Schutz, als ihr Onkel Wilhelm die Macht beanspruchte. Lies die Leseprobe auf dem Handy, bevor du die Treppe hinaufgehst.",
+          ),
+          link: { href: "/sample", label: leidenTrial.sample },
+        },
+        heading: lt("Begin de ochtend op de Burcht", "A morning at De Burcht", "Vormittag an der Burcht"), paragraphs: { nl: ["Start bij de Burcht. Vanaf de heuvel zie je hoe compact het centrum is en liggen de Nieuwe Rijn en Hooglandse Kerk vlakbij. Loop daarna via de Koornbrug naar de Vismarkt. Op woensdag en zaterdag vult de markt de kades en bruggen. Op andere dagen is de historische structuur van het plein beter zichtbaar.", "Volg vervolgens de route richting Pieterskerk. De omliggende straten, het Gravensteen en het Rapenburg laten in korte afstand verschillende lagen van de stad zien."], en: ["Start at De Burcht. From the hill you can see how compact the centre is, with Nieuwe Rijn and Hooglandse Kerk close by. Continue across Koornbrug to the fish market. On Wednesday and Saturday the market fills the quays and bridges. On other days the historic layout is easier to see.", "Continue towards Pieterskerk. The surrounding lanes, Gravensteen and Rapenburg reveal several layers of the city within a short distance."], de: ["Beginne an der Burcht. Vom Hügel erkennst du, wie kompakt das Zentrum ist. Nieuwe Rijn und Hooglandse Kerk liegen direkt daneben. Gehe über die Koornbrug zum Fischmarkt. Mittwochs und samstags füllt der Markt die Ufer und Brücken, an anderen Tagen ist die historische Platzstruktur besser sichtbar.", "Weiter geht es zur Pieterskerk. Die umliegenden Gassen, das Gravensteen und der Rapenburg zeigen auf kurzer Strecke verschiedene Epochen der Stadt."] } },
+      {
+        link: {
+          href: "/leiden/schaapsvishandel",
+          label: lt("Bekijk de viskraam en openingstijden", "Find the fish stall and opening times", "Fischstand und Öffnungszeiten ansehen"),
+        },
+        heading: lt("Lunch aan de gracht", "Lunch by the canal", "Mittagspause am Wasser"), paragraphs: {
+        nl: ["Loop voor een lunch aan het water naar de Nieuwe Rijn. Op woensdag vind je de viskar van Schaapsvishandel bij Dille & Kamille aan de Botermarkt. Op zaterdag staat de kar bij De Waag aan de Aalmarkt."],
+        en: ["Head to Nieuwe Rijn for lunch by the canal. On Wednesdays the Schaapsvishandel fish stall is by Dille & Kamille on Botermarkt. On Saturdays it is beside De Waag on Aalmarkt."],
+        de: ["Für eine Mittagspause am Wasser gehst du zur Nieuwe Rijn. Mittwochs steht der Fischwagen von Schaapsvishandel bei Dille & Kamille am Botermarkt, samstags bei De Waag am Aalmarkt."],
+      } },
+      {
+        heading: lt("Een middag in het museum", "An afternoon at the museum", "Ein Nachmittag im Museum"),
+        paragraphs: {
+          nl: ["Kies één museum voor de middag. Sta voor de Egyptische tempel in het Rijksmuseum van Oudheden, zoek de vroege schilderijen van Rembrandt in Museum De Lakenhal of stap het Anatomisch Theater van Rijksmuseum Boerhaave binnen.", "Wil je T. rex Trix zien? Kies bij Naturalis in het museumoverzicht voor ‘Bus of lopen’. Je kunt de route bekijken vanaf de plek waar je nu bent."],
+          en: ["Pick one museum for the afternoon. See the Egyptian temple in the National Museum of Antiquities, find early paintings by Rembrandt at Museum De Lakenhal or step into the Anatomical Theatre at Rijksmuseum Boerhaave.", "Want to see Trix the T. rex? Choose ‘Bus or walk’ under Naturalis in our museum guide to find a route from where you are."],
+          de: ["Wähle ein Museum für den Nachmittag. Besuche den ägyptischen Tempel im Rijksmuseum van Oudheden, suche frühe Werke von Rembrandt im Museum De Lakenhal oder betritt das Anatomische Theater im Rijksmuseum Boerhaave.", "Du möchtest Trix, den T. rex, sehen? Wähle in der Museumsübersicht bei Naturalis „Bus oder zu Fuß“ für den Weg von deinem Standort aus."],
+        },
+        link: { href: "/blog/best-museums-leiden", label: lt("Vergelijk musea en plan je route", "Compare museums and find your route", "Museen vergleichen und Route planen") },
+        bullets: { nl: ["Reken op 2 tot 3 uur wandelen, exclusief museum", "Controleer openingstijden op de officiële website", "Kies voor de lunch een plek aan de Nieuwe Rijn"], en: ["Allow 2 to 3 hours of walking, excluding the museum", "Check opening hours on the official website", "Pick a lunch spot on the Nieuwe Rijn"], de: ["Plane 2 bis 3 Stunden Gehzeit ohne Museum ein", "Öffnungszeiten auf der offiziellen Website prüfen", "Plane eine Mittagspause am Nieuwe Rijn ein"] } },
     ],
   },
   {
     slug: "self-guided-walking-tour-leiden",
-    title: lt("Zelfgeleide stadswandeling Leiden: zo kies je een route", "Self-guided walking tour of Leiden: how to choose", "Selbstgeführter Stadtrundgang Leiden: die richtige Route"),
-    description: lt("Alles over zelfgeleide stadswandelingen in Leiden: routekeuze, GPS, startpunten, pauzes en praktische voorbereiding.", "Everything you need for a self-guided Leiden walking tour: route choice, GPS, starting points, breaks and practical preparation.", "Alles für einen selbstgeführten Stadtrundgang durch Leiden: Route, GPS, Startpunkte, Pausen und Vorbereitung."),
-    excerpt: lt("De vrijheid van zelfstandig wandelen, met de structuur en verhalen van een gids.", "The freedom to walk independently, with the structure and stories of a guide.", "Frei unterwegs mit der Struktur und den Geschichten eines Reiseführers."),
-    category: lt("Wandelroutes", "Walking routes", "Stadtrundgänge"),
+    related: ["leiden-in-one-day", "leiden-with-children"],
+    title: lt("Zelf wandelen in Leiden met je telefoon", "How to walk through Leiden with your phone", "Mit dem Handy zu Fuß durch Leiden"),
+    description: lt("Zo bereid je een stadswandeling in Leiden met je telefoon voor. Kies een startpunt, gebruik gps als je wilt en plan een pauze aan de gracht.", "Plan a self-guided walk in Leiden on your phone. Learn how to pick a starting point, use GPS if you want to and take a break by the canal.", "So klappt dein Stadtrundgang durch Leiden mit dem Handy. Wähle einen Startpunkt, nutze bei Bedarf GPS und plane eine Pause an der Gracht."),
+    excerpt: lt("Kies waar je begint en lees wat je nodig hebt om de stad op je eigen tempo te ontdekken.", "Choose where to begin and find out what to bring for a walk at your own pace.", "Wähle deinen Startpunkt und erfahre, was du für deinen Spaziergang brauchst."),
+    category: lt("Wandeltips", "Walking tips", "Tipps zum Rundgang"),
     publishedAt: "2026-09-24",
-    updatedAt: "2026-09-24",
-    readingMinutes: 6,
-    image: "/images/routes/10003-leiden-narrow-street-centre.jpg",
+    updatedAt: "2026-12-21",
+    readingMinutes: 2,
+    image: "/images/leiden/straat.jpg",
+    imageSize: [1400, 1051],
+    imageAlt: lt("Fietsers in een smalle straat in Leiden", "Cyclists on a narrow street in Leiden", "Radfahrer in einer schmalen Straße in Leiden"),
     sections: [
-      { heading: lt("Wat is een zelfgeleide stadswandeling?", "What is a self-guided walking tour?", "Was ist ein selbstgeführter Stadtrundgang?"), paragraphs: { nl: ["Bij een zelfgeleide stadswandeling volg je een digitale route zonder gids of vaste vertrektijd. Je telefoon toont de kaart, de volgorde van stops en achtergrondverhalen. Daardoor kun je een kerk binnengaan, op een terras blijven zitten of een museum toevoegen zonder dat een groep op je wacht."], en: ["A self-guided walking tour follows a digital route without a guide or fixed departure time. Your phone provides the map, stop order and background stories. You can enter a church, stay at a café or add a museum without keeping a group waiting."], de: ["Bei einem selbstgeführten Stadtrundgang folgst du einer digitalen Route ohne Guide oder feste Startzeit. Das Smartphone zeigt Karte, Stationen und Hintergrundgeschichten. So kannst du eine Kirche besuchen, länger im Café sitzen oder ein Museum ergänzen, ohne dass eine Gruppe wartet."] } },
-      { heading: lt("De juiste route kiezen", "Choosing the right route", "Die passende Route wählen"), paragraphs: { nl: ["Voor een eerste bezoek is een centrumroute logisch: korte afstanden en veel herkenbare plekken. Wie lokale handel en eten belangrijk vindt, kiest een route rond Vismarkt, Koornbrug en Nieuwe Rijn. Voor groen en een grotere afstand past een route langs de singels beter."], en: ["For a first visit, a city-centre route makes sense: short distances and many recognisable sights. Travellers interested in local trade and food can choose a route around the fish market, Koornbrug and Nieuwe Rijn. For greenery and a longer distance, follow the outer canals."], de: ["Für den ersten Besuch eignet sich eine Zentrumsroute mit kurzen Wegen und bekannten Orten. Wer sich für lokalen Handel und Essen interessiert, wählt eine Route rund um Fischmarkt, Koornbrug und Nieuwe Rijn. Für mehr Grün und Strecke bietet sich der Singelpark an."] }, bullets: { nl: ["Korte kennismaking: Centrum Route", "Markt en lokale handel: Markt & Ambacht", "Langere fietsronde: Singels & Stad", "Volledig persoonlijk: eigen routebouwer"], en: ["Short introduction: City Centre Route", "Market and local trade: Market & Craft", "Longer cycle: Canals & City", "Fully personal: custom route builder"], de: ["Kurze Einführung: Zentrumsroute", "Markt und lokaler Handel: Markt & Handwerk", "Längere Fahrradrunde: Singel & Stadt", "Ganz persönlich: eigener Routenplaner"] } },
-      { heading: lt("GPS gebruiken zonder je dag te laten bepalen", "Use GPS without letting it control your day", "GPS nutzen, ohne den Tag bestimmen zu lassen"), paragraphs: { nl: ["GPS is vooral nuttig voor het dichtstbijzijnde startpunt en om na een pauze verder te gaan. De app kan onbezochte stops opnieuw ordenen vanaf je actuele locatie. Je locatie wordt pas gevraagd wanneer jij daarvoor kiest en hoeft niet permanent te worden gevolgd."], en: ["GPS is most useful for choosing the nearest starting point and continuing after a break. The app can reorder unvisited stops from your current position. Location access is requested only when you choose it and does not need continuous tracking."], de: ["GPS hilft vor allem beim nächsten Startpunkt und beim Fortsetzen nach einer Pause. Die App kann unbesuchte Stationen ab deinem aktuellen Standort neu sortieren. Der Standort wird erst nach deiner Zustimmung abgefragt und muss nicht dauerhaft verfolgt werden."] } },
+      { link: { href: "/trial", label: leidenTrial.start }, heading: lt("Voor je vertrekt", "Before you leave", "Vor dem Aufbruch"), paragraphs: {
+        nl: ["Laad je telefoon op en neem oortjes mee om de historische verhalen op straat te kunnen volgen. De films hebben een Engelse vertelstem. Je kunt ondertitels kiezen in het Nederlands, Engels of Duits.", leidenTrial.offer.nl],
+        en: ["Charge your phone and bring headphones so you can follow the stories on a busy street. The films have English narration and subtitles in English, Dutch and German.", leidenTrial.offer.en],
+        de: ["Lade dein Handy auf und nimm Kopfhörer mit, damit du die Geschichten auch in einer belebten Straße verstehst. Die Filme sind auf Englisch mit deutschen, englischen und niederländischen Untertiteln.", leidenTrial.offer.de],
+      } },
+      { link: { href: "/routes/centrum-route", label: lt(
+        "Bekijk de wandeling door historisch Leiden",
+        "Preview the walk through historic Leiden",
+        "Spaziergang durch die Leidener Altstadt ansehen",
+      ) }, heading: lt("Een startpunt kiezen", "Finding a starting point", "Einen Startpunkt wählen"), paragraphs: {
+        nl: ["De volledige wandeling vormt één ronde. Kom je vanaf de markt, dan is de Waag een handig startpunt. Heb je net de Hortus bezocht? Begin dan daar en volg de ronde vanaf de tuin."],
+        en: ["The full walk is a single circuit. If you have been browsing the market, De Waag is a handy starting point. Just visited the Hortus? Pick up the walk at the garden instead."],
+        de: ["Der vollständige Spaziergang ist ein Rundweg. Nach einem Marktbesuch bietet sich die Waag als Startpunkt an. Wenn du gerade im Hortus warst, kannst du direkt am Garten beginnen."],
+      } },
+      { heading: lt("Gps en een pauze onderweg", "Using GPS and taking breaks", "GPS und Pausen unterwegs"), paragraphs: {
+        nl: ["Kies zelf een halte of deel je locatie om een startpunt in de buurt te vinden. Wijst de gps naar de verkeerde kant van de gracht? Kijk eerst welke brug je nodig hebt en controleer de gevel op de foto.", "Zoek voor een film een rustige plek naast de looproute. Aan de Nieuwe Rijn kan het op woensdag en zaterdag extra druk zijn door de markt."],
+        en: ["Select a stop yourself or share your location to find a nearby starting point. If GPS puts you on the wrong side of a canal, check where the nearest crossing is and compare the building with its photo.", "Step out of the flow of people before starting a film. The market can make the Nieuwe Rijn busy on Wednesdays and Saturdays."],
+        de: ["Wähle eine Station selbst oder teile deinen Standort, um einen nahen Startpunkt zu finden. Zeigt das GPS die falsche Seite der Gracht an? Schau nach der nächsten Brücke und vergleiche die Fassade mit dem Foto.", "Such dir zum Anschauen eines Films einen ruhigen Platz abseits der Passanten. Am Nieuwe Rijn ist wegen des Markts mittwochs und samstags besonders viel los."],
+      } },
     ],
   },
   {
     slug: "leiden-market-days-schaapsvishandel",
+    related: ["weekend-in-leiden", "free-things-to-do-leiden"],
     title: lt("Marktdagen in Leiden: woensdag, zaterdag en Schaapsvishandel", "Leiden market days: Wednesday, Saturday and Schaapsvishandel", "Markttage in Leiden: Mittwoch, Samstag und Schaapsvishandel"),
-    description: lt("Praktische gids voor de Leidse markt op woensdag en zaterdag, met route langs Vismarkt, Nieuwe Rijn en Schaapsvishandel.", "A practical guide to Leiden's Wednesday and Saturday market, with a route past the fish market, Nieuwe Rijn and Schaapsvishandel.", "Praktischer Guide zum Leidener Markt am Mittwoch und Samstag mit Route über Fischmarkt, Nieuwe Rijn und Schaapsvishandel."),
+    description: lt(
+      "Wanneer is er markt in Leiden? Vind de tijden van de woensdagmarkt en zaterdagmarkt en de plek van de viskraam van Schaapsvishandel op beide dagen.",
+      "When is Leiden market open? Find Wednesday and Saturday market hours and the location of the Schaapsvishandel fish stall on each day.",
+      "Wann ist Markt in Leiden? Hier findest du die Zeiten am Mittwoch und Samstag und den jeweiligen Standort des Fischstands von Schaapsvishandel.",
+    ),
     excerpt: lt("Plan de markt op het juiste moment en vind Schaapsvishandel ook buiten marktdagen.", "Time your market visit and find Schaapsvishandel even outside market days.", "Den Markt passend planen und Schaapsvishandel auch außerhalb der Markttage finden."),
     category: lt("Markt & lokaal", "Market & local", "Markt & lokal"),
     publishedAt: "2026-09-24",
-    updatedAt: "2026-09-24",
-    readingMinutes: 5,
+    updatedAt: "2026-12-21",
+    readingMinutes: 2,
     image: "/images/locations/10021-vismarkt-leiden.jpg",
+    imageSize: [2200, 1716],
+    imageAlt: lt("Historische foto van de Vismarkt in Leiden", "Historic photograph of the Vismarkt in Leiden", "Historische Aufnahme des Vismarkts in Leiden"),
+    sources: [
+      { label: lt("De Leidse markt", "Leiden market", "Leidener Markt"), url: "https://www.visitleiden.nl/nl/doen/winkelen/de-leidse-markt" },
+      { label: lt("Locaties van Schaapsvishandel", "Schaapsvishandel locations", "Standorte von Schaapsvishandel"), url: "https://schaapsvishandel.nl/nl/bezoek-ons" },
+    ],
     sections: [
-      { heading: lt("Wanneer is er markt in Leiden?", "When is the market in Leiden?", "Wann ist Markt in Leiden?"), paragraphs: { nl: ["De bekende warenmarkt in het centrum wordt normaal op woensdag en zaterdag gehouden langs de Nieuwe Rijn, Botermarkt en omliggende kades. Zaterdag is doorgaans de uitgebreidste marktdag. Openingstijden en opstellingen kunnen rond feestdagen of evenementen wijzigen; controleer daarom kort voor vertrek de actuele gemeentelijke informatie."], en: ["The main city-centre market normally takes place on Wednesday and Saturday along Nieuwe Rijn, Botermarkt and the surrounding quays. Saturday is generally the larger market day. Hours and layouts can change around public holidays or events, so check current municipal information before travelling."], de: ["Der bekannte Innenstadtmarkt findet normalerweise mittwochs und samstags entlang der Nieuwe Rijn, Botermarkt und der umliegenden Ufer statt. Der Samstag ist in der Regel der größere Markttag. Zeiten und Aufstellung können sich an Feiertagen oder bei Veranstaltungen ändern; prüfe deshalb kurz vor dem Besuch die aktuellen Angaben der Stadt."] } },
-      { heading: lt("Schaapsvishandel: familiebedrijf sinds 1938", "Schaapsvishandel: a family business since 1938", "Schaapsvishandel: Familienbetrieb seit 1938"), paragraphs: { nl: ["Schaapsvishandel is een Leidse familiezaak die sinds 1938 met vis werkt. Op woensdag en zaterdag vind je de viskar op de markt. Bezoek je Leiden op een andere dag, dan verwijst de route naar de vaste viswinkel aan de Herenstraat 48. Zo hoef je je bezoek niet uitsluitend rond de markt te plannen."], en: ["Schaapsvishandel is a Leiden family business that has worked with fish since 1938. Its fish stall is at the market on Wednesday and Saturday. If you visit on another day, the route points to the permanent shop at Herenstraat 48, so your visit does not depend entirely on market hours."], de: ["Schaapsvishandel ist ein Leidener Familienbetrieb, der seit 1938 mit Fisch arbeitet. Mittwochs und samstags findest du den Verkaufswagen auf dem Markt. An anderen Tagen verweist die Route auf das feste Geschäft in der Herenstraat 48, sodass dein Besuch nicht vollständig von den Marktzeiten abhängt."] } },
-      { heading: lt("Waar vind je Schaapsvishandel en waarom ga je erheen?", "Where can you find Schaapsvishandel and why visit?", "Wo findest du Schaapsvishandel und warum lohnt sich ein Besuch?"), paragraphs: { nl: ["Op woensdag staat de viskar van familie Schaap aan de Nieuwe Rijn. Op zaterdag vind je de familie op de Vismarkt, tegenover De Waag. Er staan meerdere visboeren op de markt: gebruik daarom de exacte kaartlink en herkenningsfoto op de Schaapsvishandel-pagina om de juiste kar te vinden. Buiten deze marktdagen kun je terecht bij de vaste winkel aan Herenstraat 48 in Leiden.", "Dit is de stop voor kibbeling, haring en visbroodjes die je direct kunt eten. Andere viskramen zijn vooral gericht op verse vis voor thuis. Een bezoek past goed in een wandeling door de Leidse handelsgeschiedenis en laat zien hoe een familiebedrijf sinds 1938 bij de stad en haar markt hoort."], en: ["On Wednesday, the Schaap family's fish cart is on Nieuwe Rijn. On Saturday, you will find the family on the Vismarkt, opposite De Waag. Several fishmongers trade at the market, so use the exact map link and reference photo on the Schaapsvishandel page to find the correct cart. Outside these market days, visit the permanent shop at Herenstraat 48.", "This is the stop for kibbeling, herring and fish sandwiches to eat straight away. Other fish stalls mainly focus on fresh fish to take home. A visit fits naturally into a walk through Leiden's trading history and shows how a family business active since 1938 belongs to the city and its market."], de: ["Mittwochs steht der Fischwagen der Familie Schaap an der Nieuwe Rijn. Samstags findest du die Familie auf dem Vismarkt gegenüber De Waag. Da mehrere Fischhändler auf dem Markt stehen, helfen dir der genaue Kartenlink und das Erkennungsfoto auf der Schaapsvishandel-Seite, den richtigen Wagen zu finden. Außerhalb der Markttage kannst du das feste Geschäft in der Herenstraat 48 besuchen.", "Dies ist der Stand für Kibbeling, Hering und Fischbrötchen zum direkten Verzehr. Andere Fischstände verkaufen vor allem frischen Fisch für zu Hause. Der Besuch passt zu einem Rundgang durch Leidens Handelsgeschichte und zeigt, wie ein Familienbetrieb seit 1938 zur Stadt und ihrem Markt gehört."] }, bullets: { nl: ["Woensdag: viskar familie Schaap aan de Nieuwe Rijn", "Zaterdag: Vismarkt, tegenover De Waag", "Andere dagen: viswinkel aan Herenstraat 48"], en: ["Wednesday: Schaap family fish cart on Nieuwe Rijn", "Saturday: Vismarkt, opposite De Waag", "Other days: fish shop at Herenstraat 48"], de: ["Mittwoch: Fischwagen der Familie Schaap an der Nieuwe Rijn", "Samstag: Vismarkt, gegenüber De Waag", "Andere Tage: Fischgeschäft in der Herenstraat 48"] } },
-      { heading: lt("Een korte marktlooproute", "A short market walking route", "Eine kurze Markt-Wanderroute"), paragraphs: { nl: ["Start bij de Burcht voor uitzicht over het centrum en daal af richting Nieuwe Rijn. Loop langs de Koornbrug en Vismarkt en volg op marktdagen de kramen langs het water. Combineer dit met de Blauwe Steen en Pieterskerk voor een compacte wandeling door handel en stadsgeschiedenis."], en: ["Start at De Burcht for a view over the centre, then descend towards Nieuwe Rijn. Walk past Koornbrug and the historic fish market and, on market days, follow the stalls along the water. Add the Blue Stone and Pieterskerk for a compact walk through trade and city history."], de: ["Beginne an der Burcht mit Blick über das Zentrum und gehe hinunter zur Nieuwe Rijn. Die Route führt an Koornbrug und Fischmarkt vorbei und folgt an Markttagen den Ständen am Wasser. Mit Blauwe Steen und Pieterskerk entsteht ein kompakter Rundgang zu Handel und Stadtgeschichte."] }, bullets: { nl: ["Marktroute wordt automatisch aangepast aan de dag", "Woensdag en zaterdag: marktkraam", "Andere dagen: viswinkel aan Herenstraat 48"], en: ["The market route adapts automatically to the day", "Wednesday and Saturday: market stall", "Other days: shop at Herenstraat 48"], de: ["Die Marktroute passt sich automatisch dem Wochentag an", "Mittwoch und Samstag: Marktstand", "Andere Tage: Geschäft in der Herenstraat 48"] } },
+      { link: { href: "/routes/markt-en-ambacht", label: lt(
+        "Bekijk de wandeling langs de markt en de oude Waag",
+        "Preview the walk past the market and the old weigh house",
+        "Spaziergang am Markt und an der alten Stadtwaage ansehen",
+      ) }, heading: lt("Wanneer is er markt in Leiden?", "When is the market in Leiden?", "Wann ist Markt in Leiden?"), paragraphs: {
+        nl: ["Op woensdag en zaterdag is er doorgaans markt van 08.00 tot 17.00 uur langs de Nieuwe Rijn en de omliggende kades. Woensdag vind je op de Aalmarkt ook een biologische markt. Kijk rond feestdagen en evenementen vooraf of de tijden of standplaatsen afwijken."],
+        en: ["The market usually runs from 08:00 to 17:00 on Wednesdays and Saturdays along Nieuwe Rijn and the neighbouring quays. On Wednesdays there is also an organic market on Aalmarkt. Check for changes to hours and locations on holidays and during events."],
+        de: ["Mittwochs und samstags ist an der Nieuwe Rijn und den umliegenden Kais normalerweise von 8 bis 17 Uhr Markt. Mittwochs gibt es am Aalmarkt auch einen Biomarkt. An Feiertagen und bei Veranstaltungen können sich Zeiten und Standorte ändern."],
+      } },
+      { heading: lt("Vis uit een Leidse familiezaak", "A family fish shop in Leiden", "Fisch aus einem Leidener Familienbetrieb"), paragraphs: {
+        nl: ["Schaapsvishandel is een Leids familiebedrijf dat sinds 1938 vis verkoopt. Bij de viskar kun je een broodje haring of een portie kibbeling halen. Zoek op woensdag naar Dille & Kamille aan de Botermarkt. Op zaterdag is het waaggebouw aan de Aalmarkt je herkenningspunt."],
+        en: ["Schaapsvishandel is a family business that has sold fish in Leiden since 1938. Stop for a herring roll or kibbeling, bite-sized pieces of battered fish. On Wednesdays, look for Dille & Kamille on Botermarkt. On Saturdays your landmark is the old weigh house on Aalmarkt."],
+        de: ["Der Familienbetrieb Schaapsvishandel verkauft seit 1938 Fisch in Leiden. Am Stand gibt es Heringsbrötchen und Kibbeling, kleine Fischstücke im Backteig. Achte mittwochs auf Dille & Kamille am Botermarkt. Samstags dient die alte Stadtwaage am Aalmarkt als Orientierungspunkt."],
+      } },
+      { heading: lt("Waar vind je Schaapsvishandel?", "Where is Schaapsvishandel?", "Wo findest du Schaapsvishandel?"), paragraphs: {
+        nl: ["Zowel op woensdag als op zaterdag is de kraam normaal open van 08.30 tot 17.00 uur. De winkel aan de Herenstraat is op marktdagen ook open. Op woensdag kun je daar na de markt nog tot 18.00 uur terecht."],
+        en: ["The stall normally opens from 08:30 to 17:00 on both Wednesdays and Saturdays. The Herenstraat shop also trades on market days. On Wednesdays the shop stays open for an extra hour after the market closes."],
+        de: ["Mittwochs und samstags ist der Stand gewöhnlich von 8.30 bis 17 Uhr geöffnet. Das Geschäft in der Herenstraat ist auch an Markttagen geöffnet. Mittwochs kannst du nach dem Markt noch bis 18 Uhr dort einkaufen."],
+      }, bullets: {
+        nl: ["Woensdag bij Dille & Kamille, Botermarkt 10", "Zaterdag bij De Waag, Aalmarkt 21", "Winkel aan Herenstraat 48, dinsdag t/m zaterdag"],
+        en: ["Wednesday by Dille & Kamille, Botermarkt 10", "Saturday by De Waag, Aalmarkt 21", "Shop at Herenstraat 48, Tuesday to Saturday"],
+        de: ["Mittwoch bei Dille & Kamille, Botermarkt 10", "Samstag bei De Waag, Aalmarkt 21", "Geschäft in der Herenstraat 48, Dienstag bis Samstag"],
+      } },
+      {
+        preview: {
+          text: lt(
+            "Wil je voor de lunch nog iets van de stad zien? Kijk bij de Koornbrug vanaf de kade hoeveel daken je telt. Vraag kinderen wat handelaren hier droog wilden houden. De naam van de brug geeft het antwoord weg.",
+            "Have time to explore before lunch? Count the roofs of the Koornbrug from the quay. Ask the kids what traders needed to keep dry here. The Dutch name gives it away – koorn means grain.",
+            "Noch Zeit vor dem Mittagessen? Zählt vom Ufer aus die Dächer der Koornbrug. Was wollten die Händler hier trocken halten? Der Name der Brücke verrät es, denn „koorn“ bedeutet Getreide.",
+          ),
+          link: { href: "/leiden", label: lt("Wandelen door het centrum van Leiden", "Walk through historic Leiden", "Spaziergang durch die Altstadt von Leiden") },
+        },
+        heading: lt("Te voet rond de markt", "On foot around the market", "Rund um den Markt zu Fuß"), paragraphs: { nl: ["Start bij de Burcht voor uitzicht over het centrum en daal af richting Nieuwe Rijn. Loop langs de Koornbrug en Vismarkt en volg op marktdagen de kramen langs het water. Combineer dit met de Blauwe Steen en Pieterskerk voor een compacte wandeling door handel en stadsgeschiedenis."], en: ["Start at De Burcht for a view over the centre, then descend towards Nieuwe Rijn. Walk past Koornbrug and the historic fish market and, on market days, follow the stalls along the water. Add the Blue Stone and Pieterskerk for a compact walk through trade and city history."], de: ["Beginne an der Burcht mit Blick über das Zentrum und gehe hinunter zur Nieuwe Rijn. Die Route führt an Koornbrug und Fischmarkt vorbei und folgt an Markttagen den Ständen am Wasser. Mit Blauwe Steen und Pieterskerk entsteht ein kompakter Rundgang zu Handel und Stadtgeschichte."] } },
     ],
   },
   ...seoExpansionBlogPosts,

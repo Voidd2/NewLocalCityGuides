@@ -1,3 +1,4 @@
+import { leidenTrial } from "@/data/city-pages";
 import { SITE_URL } from "@/lib/seo";
 import { blogPosts } from "@/data/seo-content";
 
@@ -9,12 +10,13 @@ export function GET() {
     .join("\n");
   const body = `# CityWalkStories
 
-> Multilingual self-guided city guide for Leiden, the Netherlands. Public pages provide practical travel planning and concise local context. Full stories, audio, video, GPS guidance and saved progress require access to the Leiden package.
+> Multilingual self-guided city guide for Leiden, the Netherlands. Public pages provide practical travel planning and concise local context. An excerpt about De Burcht is available without signing in. ${leidenTrial.offer.en} Visitors can choose their stop or use location to find the nearest one. They may also watch from home. The full guide is not on sale yet.
 
 ## Primary public pages
-- ${SITE_URL}/en/leiden — Leiden visitor hub
+- ${SITE_URL}/en/sample — public reading sample about De Burcht and an observation quiz
+- ${SITE_URL}/en/leiden — self-guided Leiden walk and ideas for families
 - ${SITE_URL}/en/city-guide-leiden — practical Leiden city guide
-- ${SITE_URL}/en/leiden-tours — self-guided Leiden tours
+- ${SITE_URL}/en/leiden-tours — self-guided walking route, free trial details and full guide
 - ${SITE_URL}/en/leiden/things-to-do — things to do in Leiden
 - ${SITE_URL}/en/leiden/schaapsvishandel — Schaapsvishandel family business and market-day information
 - ${SITE_URL}/en/blog — travel articles

@@ -1,35 +1,46 @@
-import { NextResponse } from "next/server";
+import { after } from "next/server";
+import { allowRequest, dailyLimit, newsletterInput, newsletterRequest, purgeNewsletter, requestSubscription, type NewsletterRequest } from "@/lib/newsletter";
+import { mailerLiteConfig, mailerLiteSignupsEnabled, newsletterBody, newsletterContext, signupsEnabled, unavailable } from "@/lib/newsletter-server";
+import { syncMember } from "@/lib/newsletter-provider";
+import { privateJson } from "@/lib/private-response";
+import { requireSession } from "@/lib/session-server";
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+async function subscriptionInput(form: NewsletterRequest) {
+  if (form.source !== "account") return form;
+  const user = await requireSession();
+  if (user instanceof Response) return user;
+  // The account may have changed in another tab since the visitor checked the box.
+  const { owner, ...consent } = form;
+  if (owner !== user.id) return privateJson({ error: "account_changed" }, 403);
+  const input = newsletterInput.safeParse({ ...consent, email: user.email });
+  return input.success ? input.data : privateJson({ error: "invalid_input" }, 400);
+}
 
 export async function POST(request: Request) {
-  const body = await request.json().catch(() => null) as { email?: unknown; consent?: unknown; locale?: unknown } | null;
-  const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
-  const locale = body?.locale === "en" || body?.locale === "de" ? body.locale : "nl";
-
-  if (!emailPattern.test(email) || body?.consent !== true) {
-    return NextResponse.json({ message: "Vul een geldig e-mailadres in en geef toestemming." }, { status: 400 });
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const audienceId = process.env[`RESEND_AUDIENCE_ID_${locale.toUpperCase()}`] ?? process.env.RESEND_AUDIENCE_ID;
-  if (!apiKey || !audienceId) {
-    return NextResponse.json({ message: "De nieuwsbriefinschrijving wordt binnenkort geactiveerd." }, { status: 503 });
-  }
-
-  const response = await fetch(`https://api.resend.com/audiences/${audienceId}/contacts`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, unsubscribed: false }),
-    cache: "no-store",
-    signal: AbortSignal.timeout(5_000),
-  }).catch(() => null);
-
-  if (!response?.ok) {
-    const errorId = crypto.randomUUID();
-    console.error("newsletter_upstream_failed", { errorId, status: response?.status ?? "network", cfRay: request.headers.get("cf-ray") });
-    return NextResponse.json({ message: "Inschrijven lukt nu niet. Probeer het later opnieuw.", errorId }, { status: 502, headers: { "Cache-Control": "no-store" } });
-  }
-
-  return NextResponse.json({ ok: true });
+  const body = await newsletterBody(request);
+  if (body instanceof Response) return body;
+  const parsed = newsletterRequest.safeParse(body);
+  if (!parsed.success) return privateJson({ error: "invalid_input" }, 400);
+  const form = parsed.data;
+  if (form.source !== "account" && form.website) return privateJson({ ok: true }, 202);
+  try {
+    if (!signupsEnabled(request)) return unavailable();
+    const { db, secret, local } = await newsletterContext(request);
+    const client = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!await allowRequest(db, secret, "signup:" + client)) return privateJson({ error: "rate_limit" }, 429);
+    const input = await subscriptionInput(form);
+    if (input instanceof Response) return input;
+    if (local && !input.email.endsWith(".invalid")) return privateJson({ error: "local_only" }, 400);
+    if (!local && input.email.endsWith(".invalid")) return privateJson({ error: "invalid_input" }, 400);
+    const external = mailerLiteSignupsEnabled();
+    const config = external ? mailerLiteConfig() : undefined;
+    if (external && !config) return unavailable();
+    await purgeNewsletter(db);
+    const { member, full } = await requestSubscription(db, secret, input, external ? "mailerlite" : "local",
+      Date.now(), dailyLimit(process.env.CWS_NEWSLETTER_DAILY_LIMIT));
+    if (full) return privateJson({ error: "rate_limit" }, 429);
+    // Keep responses uniform for new, duplicate and previously suppressed addresses.
+    if (member && config) after(async () => { await syncMember(db, member, config); });
+    return privateJson({ ok: true }, 202);
+  } catch { return unavailable(); }
 }

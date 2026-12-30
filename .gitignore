@@ -6,11 +6,14 @@
 
 # testing
 /coverage
+/output/
+/tmp/pdfs/
 
 # next.js
 /.next/
 /out/
 /public/maplibre/
+/public/cws-img/
 
 # production
 /build
@@ -29,6 +32,9 @@ yarn-error.log*
 # env files
 .env*.local
 .env
+.dev.vars*
+/.wrangler/
+/private-media/
 
 # vercel
 .vercel

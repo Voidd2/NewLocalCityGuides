@@ -1,47 +1,24 @@
-# SEO/paywall-implementatie: status voor lancering
+# Toegang tot CityWalkStories
 
-Bron: `docs/YourLocalCityGuide-SEO-Paywall-Implementation-Brief.pdf`.
+## Wat bezoekers zien
 
-De brief is volledig uitgelezen en visueel gecontroleerd. De implementatie volgt het belangrijkste uitgangspunt uit het document: zoekmachines en bezoekers krijgen een nuttige, zelfstandig leesbare preview, terwijl de betaalde ervaring niet in openbare HTML, JSON-LD of de eerste openbare paginabundel terechtkomt.
+- Bij [De Burcht](http://localhost:3123/nl/sample) kan iedereen het eerste verhaal lezen en de kijkvraag proberen. Oude links naar een andere proefhalte openen het beginscherm van De Burcht.
+- Na inloggen opent een gratis account de [proefwandeling](http://localhost:3123/nl/trial) met de introductiefilm. De eerste bevestiging via **Ik ben er** voegt één gekozen film toe. De proefpagina heeft `noindex`. Voor een publieke verwijzing blijven de stadspagina en het leesvoorbeeld bij De Burcht geschikt.
+- Bij een gidsroute zien bezoekers een foto, korte introductie, duur en afstand. De stopvolgorde, vertrekgegevens en navigatie zitten achter de toegangstoets.
+- De openbare plekindex, kaartjes op de blog en het bestand `llms-full.txt` publiceren geen complete plaatsengids. De sitemap bevat onder meer De Burcht en pagina’s met losse ticketaanbiedingen. De detailpagina’s van de Vismarkt en de Koornbrug blijven afgeschermd. Schaapsvishandel heeft een openbare pagina voor de winkel en markt.
+- De proefprijs staat op de prijspagina. De verkoop staat uit. Er is geen incasso of automatische abonnementsverlenging.
 
-## Nu geïmplementeerd
+## Controle per verzoek
 
-- De drie bestaande routes hebben een openbare, indexeerbare routepreview in Nederlands, Engels en Duits.
-- Iedere preview bevat een eigen titel, meta-omschrijving, introductie, globale afstand en duur, drie geselecteerde highlights en interne links.
-- De preview gebruikt `TouristTrip`- en breadcrumb-structured data met uitsluitend informatie die ook zichtbaar op de pagina staat.
-- Canonical-URL's en taalalternatieven worden door de bestaande metadata-helper opgebouwd.
-- Alle routepreviews staan in de meertalige sitemap.
-- De routes-overzichtspagina gebruikt alleen de expliciet openbare dataset uit `src/data/public-route-seo.ts`.
-- De volledige route wordt pas client-side geladen nadat de huidige toegangscontrole een actief pakket bevestigt.
-- Niet-betalende bezoekers zien een duidelijke koop- of inlogactie en geen onleesbare geblurde routekaarten.
-- Alle vaste musea, historische plekken, markten en lokale favorieten hebben een openbare entitypagina met een menselijke URL onder `/leiden/{type}/{slug}`.
-- De entitypagina's bevatten een korte gratis introductie, praktische context, een member-CTA, gerelateerde plekken en een relevante route, maar geen volledige premiumverhalen of media-URL's.
-- De openbare plekindex `/leiden/places` vormt het crawlbare beginpunt en iedere entitypagina heeft NL/EN/DE metadata, canonical/hreflang, sitemapvermelding en veilige structured data zonder reviewscore.
-- Schaapsvishandel behoudt de eigen uitgebreide openbare pagina op `/leiden/schaapsvishandel`; de winkel- en marktvarianten verwijzen naar die ene canonieke bestemming.
+De server leest de sessie uit de cookie en kijkt de geldigheidsduur en het bestaande recht `users.has_paid = 1` na in D1. De servercomponenten gebruiken `hasGuideAccess()` uit [guide-access.ts](../src/lib/guide-access.ts). De privé-API’s gebruiken dezelfde controle in [session-server.ts](../src/lib/session-server.ts). Registreren, inloggen of inschrijven op de nieuwsbrief verleent geen recht op de gids.
 
-## Wat bewust premium blijft
+Voor media controleren zowel de [Cloudflare Worker](../src/lib/media-worker.ts) als de [Next-route](../src/app/api/premium/media/%5Bid%5D/%5Bname%5D/route.ts) de sessie en [filmtoegang](../src/lib/trial-access.ts). De uitzonderingen voor een gratis account zijn `WELCOME` en de gekozen code in `trial_unlocks`. Dezelfde regel geldt voor de film, het audiobestand, de poster en de ondertitels.
 
-- volledige historische verhalen en transcripties;
-- video-, audio- en andere premium media-URL's;
-- de volledige geordende lijst met routestops;
-- GPS-uitvoering, voortgang, opgeslagen routes en accountgegevens;
-- interne onderzoeksnotities of ongepubliceerde content.
+De component [ProtectedGuide](../src/components/guide/ProtectedGuide.tsx) levert de gegevens voor de wandeling na de controle. De eigen locatie van de wandelaar en de routeberekening blijven op het apparaat. Bij een verlopen of ingetrokken sessie verbergt de app ook de open gids bij de volgende sessiecontrole. De serviceworker bewaart geen besloten pagina’s of API-antwoorden.
 
-`robots.txt` is hierbij alleen een zoekmachine-instructie en nooit de beveiligingslaag. Beschermde data mag niet in de openbare pagina of openbare route-dataset worden opgenomen.
+## Controleren na wijzigingen
 
-Let op: de huidige demo-authenticatie en aankoopstatus zijn nog client-side. De scheiding voorkomt onbedoelde publicatie in HTML, metadata, structured data en de eerste paginabundel, maar is nog geen beveiligde productiepaywall. Voor lancering moeten account, aankoopcontrole en levering van premium routegegevens server-side worden uitgevoerd; dit staat ook als openstaande launchtaak in `TODOLIST.md`.
-
-## Nieuwe routes toevoegen
-
-1. Voeg de operationele route met stops toe aan de bestaande premium routedataset.
-2. Schrijf los daarvan een compacte, feitelijk gecontroleerde preview in `src/data/public-route-seo.ts` voor NL, EN en DE.
-3. Gebruik maximaal enkele representatieve highlights. Kopieer of knip geen stukken uit betaalde verhalen.
-4. Controleer dat de slug in beide datasets gelijk is; de betaalgrens koppelt ze pas na de toegangscontrole.
-5. Controleer metadata, structured data, interne links en de sitemap via de build.
-
-## Vervolg vóór lancering
-
-- Voeg alleen geverifieerde openingstijden, prijzen en ticketlinks toe; tijdgevoelige gegevens moeten een bron- en controledatum krijgen.
-- Voeg nooit verzonnen beoordelingen, `Review`- of `aggregateRating`-schema toe.
-- Voer vlak voor productie een crawl uit op canonicals, hreflang, sitemap, statuscodes, indexeerbaarheid en mogelijke premium-contentlekken.
-- Rond server-side authenticatie, aankoopcontrole en premium-datalevering af; de huidige demo-auth blijft nadrukkelijk geen productiebeveiliging.
+1. Voer `npm run check` uit. De productiebuild scant ook de gegenereerde browserbestanden, statische pagina’s en tekstfeeds op betaalde inhoud met `npm run guide:check`.
+2. Controleer de eerste halte en de URL’s voor de planner, kaart, individuele locaties, vaste routes, eigen routes en opgeslagen routes in alle drie de talen. Gebruik zowel een gast als een gratis account en een [lokaal testaccount met gidsrechten](backend-guide.md). Controleer bij een actieve filmbibliotheek dat een gast moet inloggen, een gratis account de welkomstfilm en na bevestiging één gekozen film ziet en een account met gidsrechten alle vrijgegeven films kan afspelen.
+3. Test als ingelogde gebruiker het intrekken van de toegang, uitloggen in een ander tabblad en teruggaan in de browser.
+4. Houd bronbestanden en eerder gemaakte exports buiten publieke distributie. De controle op de website kan eerder gedeelde kopieën niet intrekken.

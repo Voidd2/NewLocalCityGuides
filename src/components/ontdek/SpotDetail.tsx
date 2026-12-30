@@ -4,10 +4,14 @@ import { useState, useEffect } from "react";
 import { useLocale } from "next-intl";
 import dynamic from "next/dynamic";
 import { Link } from "@/i18n/navigation";
-import { SPOT_CATEGORIES, type LocalSpot } from "@/data/local-spots";
+import type { LocalSpot } from "@/data/local-spots";
 import { RoutePickerModal } from "@/components/routes/RoutePickerModal";
 import { RichDescription } from "@/components/ui/RichDescription";
-import { approvedTicketUrl } from "@/data/affiliate-offers";
+import { TicketPanel } from "@/components/activiteiten/Tickets";
+import { WeeklyHours } from "./WeeklyHours";
+import { TastingHours } from "@/components/planner/TastingHours";
+import { isTastingStop } from "@/data/tastings";
+import { useAuth } from "@/lib/auth-context";
 
 const MapLibreMap = dynamic(
   () => import("@/components/map/MapLibreMap").then((m) => m.MapLibreMap),
@@ -35,12 +39,11 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
   );
 }
 
-export function SpotDetail({ spot }: { spot: LocalSpot }) {
+export function SpotDetail({ spot, catLabel, eventDateLabel }: { spot: LocalSpot; catLabel: string; eventDateLabel?: string }) {
   const locale = useLocale() as "nl" | "en" | "de";
-  const ticketUrl = approvedTicketUrl(spot.ticketUrl);
+  const { hasPaid } = useAuth();
+  const canAddToRoute = hasPaid && Boolean(spot.coords);
   const desc = spot.description[locale] || spot.description.nl;
-  const catLabel =
-    SPOT_CATEGORIES.find((c) => c.key === spot.category)?.label[locale] || spot.category;
 
   const [showRouteModal, setShowRouteModal] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -60,7 +63,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
     nl: {
       address: "Adres",
       price: "Prijs",
-      duration: "Bezoekduur",
+      duration: "Geschatte bezoekduur",
       phone: "Telefoon",
       hours: "Openingstijden",
       kidFriendly: "Kindvriendelijk",
@@ -70,18 +73,17 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
       website: "Bezoek website",
       addToRoute: "Toevoegen aan route",
       backToAll: "Alle plekken",
-      eventDates: "Evenement data",
+      eventDates: "Evenementdata",
       from: "Van",
       to: "Tot",
       addToRouteTitle: "Voeg toe aan route:",
       myRoutes: "Mijn routes",
       newRoute: "Nieuwe route maken",
-      buyTickets: "Koop tickets",
     },
     en: {
       address: "Address",
       price: "Price",
-      duration: "Visit duration",
+      duration: "Suggested visit time",
       phone: "Phone",
       hours: "Opening hours",
       kidFriendly: "Kid-friendly",
@@ -97,28 +99,26 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
       addToRouteTitle: "Add to route:",
       myRoutes: "My routes",
       newRoute: "Create new route",
-      buyTickets: "Buy tickets",
     },
     de: {
       address: "Adresse",
       price: "Preis",
-      duration: "Besuchsdauer",
+      duration: "Geschätzte Besuchsdauer",
       phone: "Telefon",
-      hours: "Offnungszeiten",
+      hours: "Öffnungszeiten",
       kidFriendly: "Kinderfreundlich",
       yes: "Ja",
       no: "Nein",
       partly: "Teilweise",
       website: "Website besuchen",
-      addToRoute: "Zur Route hinzufugen",
+      addToRoute: "Zur Route hinzufügen",
       backToAll: "Alle Orte",
       eventDates: "Veranstaltungsdaten",
       from: "Von",
       to: "Bis",
-      addToRouteTitle: "Zur Route hinzufugen:",
+      addToRouteTitle: "Zur Route hinzufügen:",
       myRoutes: "Meine Routen",
       newRoute: "Neue Route erstellen",
-      buyTickets: "Tickets kaufen",
     },
   };
   const l = labels[locale];
@@ -176,19 +176,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
               ))}
             </div>
 
-            {ticketUrl && (
-              <a
-                href={ticketUrl}
-                target="_blank"
-                rel="sponsored noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white text-sm font-semibold py-3.5 rounded-xl transition-colors mb-3 shadow-md shadow-green-600/20"
-              >
-                <svg viewBox="0 0 20 20" fill="currentColor" className="w-5 h-5">
-                  <path fillRule="evenodd" d="M13 3v1.27a.75.75 0 001.5 0V3h2.75A.75.75 0 0118 3.75v3.5a.75.75 0 01-.75.75 1.5 1.5 0 000 3c.414 0 .75.336.75.75v3.5a.75.75 0 01-.75.75H3.75a.75.75 0 01-.75-.75v-3.5c0-.414.336-.75.75-.75a1.5 1.5 0 000-3 .75.75 0 01-.75-.75v-3.5A.75.75 0 013.75 3H6.5v1.27a.75.75 0 001.5 0V3h5zm-6.5 5a.75.75 0 00-1.5 0v.5a.75.75 0 001.5 0V8zm-1.5 3a.75.75 0 011.5 0v.5a.75.75 0 01-1.5 0V11zm1.5 3a.75.75 0 00-1.5 0v.5a.75.75 0 001.5 0V14z" clipRule="evenodd" />
-                </svg>
-                {l.buyTickets}
-              </a>
-            )}
+            <TicketPanel id={spot.id} placement="place" />
 
             <div className="flex gap-2 mb-5">
               {spot.website && (
@@ -204,7 +192,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   {l.website}
                 </a>
               )}
-              <button
+              {canAddToRoute && <button
                 onClick={() => setShowRouteModal(true)}
                 className="flex-1 flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-3 rounded-xl transition-colors"
               >
@@ -212,7 +200,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />
                 </svg>
                 {l.addToRoute}
-              </button>
+              </button>}
             </div>
           </div>
 
@@ -263,7 +251,12 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   : l.no
               }
             />
-            {spot.eventDates && (
+            {isTastingStop(spot.id) ? (
+              <TastingHours id={spot.id} locale={locale} />
+            ) : (
+              <WeeklyHours hours={spot.hours} />
+            )}
+            {eventDateLabel && (
               <InfoRow
                 icon={
                   <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
@@ -271,7 +264,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
                   </svg>
                 }
                 label={l.eventDates}
-                value={`${spot.eventDates.start} - ${spot.eventDates.end}`}
+                value={eventDateLabel}
               />
             )}
           </div>
@@ -286,7 +279,7 @@ export function SpotDetail({ spot }: { spot: LocalSpot }) {
 
       <div className="h-24" />
 
-      {showRouteModal && (
+      {canAddToRoute && showRouteModal && (
         <RoutePickerModal
           placeId={spot.id}
           placeName={spot.name}

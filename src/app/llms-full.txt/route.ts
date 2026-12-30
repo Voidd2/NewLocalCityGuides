@@ -1,5 +1,6 @@
 import { blogPosts } from "@/data/seo-content";
-import { publicEntities, publicEntityPath } from "@/data/public-entities";
+import { sampleWalk, sampleLink } from "@/lib/sample-walk";
+import { leidenTrial } from "@/data/city-pages";
 import { SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -12,10 +13,10 @@ function articles() {
 }
 
 function places() {
-  return publicEntities.map((entity) => {
-    const path = publicEntityPath(entity);
+  return sampleWalk.map((stop, index) => {
+    const path = sampleLink(index);
     const urls = ["nl", "en", "de"].map((locale) => `${SITE_URL}/${locale}${path}`).join(" | ");
-    return `### ${entity.name}\nCanonical language variants: ${urls}\nCategory: ${entity.section}\n${entity.address ? `Address: ${entity.address}\n` : ""}NL: ${entity.intro.nl}\nEN: ${entity.intro.en}\nDE: ${entity.intro.de}`;
+    return `### ${stop.label}\n${urls}`;
   }).join("\n\n");
 }
 
@@ -25,12 +26,12 @@ export function GET() {
 This file contains only the public, free summaries that may be indexed, retrieved and quoted with a link to the matching canonical page. It deliberately excludes paid stories, full route instructions, video and audio URLs, accounts, purchases and saved progress.
 
 ## Editorial identity
-CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. It combines practical trip planning, public place introductions and paid on-location stories, video, audio and GPS route guidance. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
+CityWalkStories is a multilingual self-guided city guide for Leiden in Dutch, English and German. An excerpt about De Burcht is available without signing in. ${leidenTrial.offer.en} Visitors can choose their stop or use location to find the nearest one. They may also watch from home. The full guide is not on sale yet. Time-sensitive details such as prices, opening hours, events and ticket availability must be checked with the official venue before publication or travel.
 
 ## Public articles
 ${articles()}
 
-## Public places
+## Public reading sample
 ${places()}
 
 ## Attribution

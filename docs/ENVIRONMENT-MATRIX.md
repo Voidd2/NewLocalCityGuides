@@ -1,20 +1,27 @@
 # Environment and integration matrix
 
-Use this document when configuring local development, Vercel or a future Cloudflare-backed production environment. Values marked **secret** belong in encrypted hosting settings and must never be committed.
+See [backend setup](backend-guide.md) and `wrangler.jsonc` for current bindings. Keep all secrets in encrypted hosting settings.
 
 ## Active now
 
 | Variable | Visibility | Required | Purpose | Environments |
 |---|---|---:|---|---|
+| `CWS_AUTH_DB` | D1 binding | yes | accounts and sessions | local and production |
+| `CWS_PROGRESS_SYNC` | server | optional | set to `enabled` after installing guide-progress.sql and walk-preferences.sql | enabled automatically in local development |
+| `CWS_MEDIA` | private R2 binding | with media | member recordings and subtitles | local and production |
 | `NEXT_PUBLIC_SITE_URL` | public | production | Canonical origin without trailing slash; drives metadata, canonicals and sitemap URLs | preview, production |
 | `GOOGLE_SITE_VERIFICATION` | public HTML token | at launch | Google Search Console verification token | production |
 | `REVIEW_WEBHOOK_URL` | secret | when reviews open | Private moderation destination for genuine review submissions | preview, production |
 | `REVIEW_WEBHOOK_TOKEN` | secret | when reviews open | Bearer token used to authenticate the moderation webhook | preview, production |
-| `RESEND_API_KEY` | secret | when newsletter opens | Resend API access | preview, production |
-| `RESEND_AUDIENCE_ID` | secret/config | optional fallback | Default newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_NL` | secret/config | optional | Dutch newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_EN` | secret/config | optional | English newsletter audience | preview, production |
-| `RESEND_AUDIENCE_ID_DE` | secret/config | optional | German newsletter audience | preview, production |
+| `CWS_NEWSLETTER_ENABLED` | server config | when newsletter opens | Set to `1` for direct signup after setup | production |
+| `CWS_NEWSLETTER_ORIGIN` | server config | when newsletter opens | Exact HTTPS origin, without trailing slash | production |
+| `CWS_NEWSLETTER_SECRET` | secret | newsletter | Stable random key, at least 32 characters, also required for opt-outs | production |
+| `CWS_NEWSLETTER_MAINTENANCE_SECRET` | secret | optional | Separate random key of at least 32 characters for the HTTP cleanup endpoint and provider retries | production |
+| `CWS_NEWSLETTER_DB` | D1 binding | optional | Dedicated store, otherwise separate tables on `CWS_AUTH_DB` | production |
+| `CWS_NEWSLETTER_DAILY_LIMIT` | server config | optional | Positive integer for accepted new addresses per UTC day. Empty means unlimited | local, production |
+| `CWS_NEWSLETTER_SYNC` | server config | optional | Empty for D1 only. Set to `mailerlite-single` only after [provider checks](NEWSLETTER.md) | production |
+| `MAILERLITE_API_KEY`, `MAILERLITE_WEBHOOK_SECRET` | secrets | MailerLite only | Dedicated account API access and signed opt-outs | production |
+| `MAILERLITE_GROUP_ID_NL`, `MAILERLITE_GROUP_ID_EN`, `MAILERLITE_GROUP_ID_DE` | server config | MailerLite only | One fresh group per language for the CityWalkStories newsletter | production |
 
 `LEGAL_BUSINESS_NAME`, `LEGAL_BUSINESS_ADDRESS`, `LEGAL_REGISTRATION_NUMBER` and `PRIVACY_CONTACT_EMAIL` are reserved in `.env.example` for the launch/legal integration. The current pages still contain explicit launch placeholders, so setting these variables alone does not complete the legal launch gate.
 
@@ -24,9 +31,6 @@ Choose providers before creating these values. Do not add inactive secrets merel
 
 | Capability | Suggested server-only variables | Required implementation before use |
 |---|---|---|
-| Database | `DATABASE_URL` | schema, migrations, backup and access policy |
-| Authentication | `AUTH_SECRET`, provider-specific client ID/secret | secure sessions, email verification, account recovery and rate limits |
-| Cloudflare Stream | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_STREAM_API_TOKEN`, signing-key variables | entitlement endpoint and short-lived signed playback tokens |
 | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, public publishable key if needed | product mapping, webhook verification, refunds and iDEAL/card checkout |
 | Mollie | `MOLLIE_API_KEY`, webhook verification configuration | same payment and entitlement flow; use instead of Stripe unless both are deliberately supported |
 | Transactional email | provider API key and verified sender variables | purchase, welcome and access-recovery templates |
@@ -48,7 +52,7 @@ Choose providers before creating these values. Do not add inactive secrets merel
 3. Configure database and authentication.
 4. Configure one payment provider and verified webhooks.
 5. Connect entitlements to private route and media delivery.
-6. Add Cloudflare Stream signing and upload final media.
+6. Upload private media to R2 and verify access, seeking and caption tracks.
 7. Configure transactional email, reviews and newsletter.
 8. Add analytics only after its privacy and consent requirements are understood.
 9. Run the complete release gate in `docs/PRE-MEDIA-QA.md` and `docs/SEO-LAUNCH-CHECKLIST.md`.

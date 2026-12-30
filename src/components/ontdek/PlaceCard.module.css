@@ -1,0 +1,53 @@
+/* Keep the exhibit visible above the caption even on a narrow phone. */
+.museum:global(.place-card) {
+  min-height: 320px;
+  min-width: 0;
+  aspect-ratio: auto;
+}
+
+.museum:global(.with-photo)::after {
+  background: linear-gradient(transparent, #071f1d26 27%, #071f1de8 64%, #071f1d);
+}
+
+.museum :global(.place-link) {
+  padding-top: 112px;
+}
+
+/* The disclosure can wrap to several lines. Keep the photo dark from the first line of text. */
+.partner:global(.with-photo)::after {
+  background: linear-gradient(transparent, #071f1d26 36px, #071f1dd9 112px, #071f1d);
+}
+
+.museum :global(.place-caption) p {
+  display: block;
+  margin-top: 7px;
+  line-height: 1.4;
+  color: #fff;
+  text-wrap: pretty;
+}
+.bookable:global(.place-card) {
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: auto;
+  padding-bottom: clamp(18px, 1.6vw, 26px);
+}
+.bookable :global(.place-link) {
+  position: static;
+  flex: 1;
+  height: auto;
+  padding-bottom: 0;
+}
+.visit {
+  align-self: flex-start;
+  margin-inline: clamp(18px, 1.6vw, 26px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 9px 14px;
+  min-height: 44px;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  font: 700 15px/1.35 var(--font-sans);
+}

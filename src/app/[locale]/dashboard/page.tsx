@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { Suspense } from "react";
+import { DashboardEntry } from "@/components/dashboard/DashboardEntry";
 import { createPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -15,5 +16,5 @@ export default async function DashboardPage({
   const { locale } = await params;
   setRequestLocale(locale);
 
-  return <Dashboard />;
+  return <Suspense><DashboardEntry /></Suspense>;
 }

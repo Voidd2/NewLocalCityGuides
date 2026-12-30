@@ -65,25 +65,9 @@ Publish the complete NL, EN and DE versions together. Revisit the articles every
 
 ## Newsletter activation
 
-The form posts to `src/app/api/newsletter/route.ts`, which adds a contact to a Resend audience. Configure these server-side environment variables in Vercel:
+Follow the [newsletter setup guide](NEWSLETTER.md) and [environment matrix](ENVIRONMENT-MATRIX.md). The form records explicit single opt-in in Cloudflare D1. No verification email is sent. The optional new-cities checkbox is independent of the Leiden newsletter. Existing opt-outs remain blocked.
 
-```text
-RESEND_API_KEY=re_...
-RESEND_AUDIENCE_ID=...
-# Optional language-specific audiences:
-RESEND_AUDIENCE_ID_NL=...
-RESEND_AUDIENCE_ID_EN=...
-RESEND_AUDIENCE_ID_DE=...
-```
-
-Until both variables are present, the endpoint returns a service-unavailable response and does not pretend that an email address was saved. The form requires explicit consent and the privacy page describes the processing.
-
-Before sending the first campaign:
-
-1. Configure a verified sending domain in Resend.
-2. Add an unsubscribe link to every email.
-3. Send a test to NL, EN and DE inboxes.
-4. Do not mix newsletter consent with account or purchase consent.
+Use the local `.invalid` test flow before enabling production signup. Check sender identity, provider settings, language groups and working unsubscribe links before the first campaign. Keep marketing consent separate from accounts and purchases.
 
 ## Reviews
 

@@ -18,11 +18,14 @@ export default async function LeidenToursPage({ params }: { params: Promise<{ lo
   const locale = asLocale(value);
   setRequestLocale(locale);
   const structuredData = [
-    { "@context": "https://schema.org", "@type": "ItemList", name: page.title[locale], url: localizedUrl(locale, "/leiden-tours"), itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Centrum Route", url: localizedUrl(locale, "/routes/centrum-route") },
-      { "@type": "ListItem", position: 2, name: "Markt & Ambacht", url: localizedUrl(locale, "/routes/markt-en-ambacht") },
-      { "@type": "ListItem", position: 3, name: "Singels & Stad", url: localizedUrl(locale, "/routes/buiten-de-stad") },
-    ], image: `${SITE_URL}${page.image}` },
+    {
+      "@context": "https://schema.org",
+      "@type": "TouristTrip",
+      name: page.title[locale],
+      description: page.intro[locale],
+      url: localizedUrl(locale, "/leiden-tours"),
+      image: `${SITE_URL}${page.image}`,
+    },
     { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: page.faq.map((item) => ({ "@type": "Question", name: item.question[locale], acceptedAnswer: { "@type": "Answer", text: item.answer[locale] } })) },
   ];
   return <><JsonLd data={structuredData} /><SeoLandingPage page={page} locale={locale} /></>;

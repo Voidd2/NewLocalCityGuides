@@ -8,6 +8,11 @@ export interface RoutableItem {
   coords: GeoPoint | null;
 }
 
+// Metres per minute, shared by the initial plan and checks after a pause.
+export function walkingPace(family = false) {
+  return family ? 55 : 70;
+}
+
 export function haversineMeters(a: GeoPoint, b: GeoPoint): number {
   const earthRadius = 6_371_000;
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -52,15 +57,16 @@ function routeLength(items: RoutableItem[], origin?: GeoPoint): number {
 }
 
 function twoOpt<T extends RoutableItem>(route: T[], origin?: GeoPoint): T[] {
-  if (route.length < 4) return route;
+  if (route.length < 3) return route;
   let best = [...route];
   let bestLength = routeLength(best, origin);
   let improved = true;
 
   while (improved) {
     improved = false;
-    for (let start = 0; start < best.length - 2; start += 1) {
-      for (let end = start + 2; end < best.length; end += 1) {
+    // Keep the chosen start (or nearest GPS stop) while the street graph loads.
+    for (let start = 1; start < best.length - 1; start += 1) {
+      for (let end = start + 1; end < best.length; end += 1) {
         const candidate = [
           ...best.slice(0, start),
           ...best.slice(start, end + 1).reverse(),

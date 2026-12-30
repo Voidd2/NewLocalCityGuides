@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## CityWalkStories
+
+Lees [de productvisie](docs/PRODUCTVISIE.md) bij werk aan de gids. De lokale privénotities van Lucas staan, indien aanwezig, in `output/PROJECTGEHEUGEN-LUCAS.md`. Houd die en het privéregister in `output/videoplan` buiten Git en de website. Houd videobronnen privé voor Lucas, met maker of uitgever, bronlink, tijdcodes en bekende voorwaarden. Geen credits in beeld, gesproken tekst, ondertitels of publicatietekst. Lucas beslist over openbare vermeldingen.

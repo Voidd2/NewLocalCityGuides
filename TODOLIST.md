@@ -1,17 +1,24 @@
-# YourLocalCityGuide — openstaande taken
+# CityWalkStories — openstaande taken
 
 Lees voor werkzaamheden eerst `PROJECT-GUIDE.md`. Dit bestand bevat alleen nog openstaand werk en een korte samenvatting van wat al af is.
 
+## Voor de eerste verkoop
+
+- [ ] Scherm de broncode, mediabestanden en definitieve verhalen af. In de openbare Git-geschiedenis staan nog eerdere versies.
+- [ ] Test de drie routes in Leiden met een telefoon. Let op gedeelde ingangen, trappen, fietsbeperkingen en wegwerkzaamheden. Zie [routecontrole](docs/research/leiden-stops.md) en [lokale vermeldingen](docs/LEIDEN-VENUES.md).
+- [ ] Controleer voor opname de volledige vertelteksten en stem de Engelse opname van De Burcht af op het transcript.
+- [ ] Controleer de productieconfiguratie voor D1, optionele synchronisatie, de privébucket, herstel van accounts, bescherming tegen overbelasting en de betaalprovider. Zie [beheer](docs/backend-guide.md).
+
 ## 1. Foto's van de gebruiker
 
-Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever bij voorkeur liggende JPG- of WebP-bestanden van minimaal 1200 px breed en maximaal ongeveer 500 KB.
+Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place-photography.ts`. Lever bij voorkeur liggende JPG- of WebP-bestanden van minimaal 1200 px breed en maximaal ongeveer 500 KB.
 
 ### Eerst nodig
 
-- [ ] `public/images/spots/schaapsvis-winkel.jpg` — herkenbare winkelgevel aan Herenstraat 48, inclusief naam en ingang.
-- [ ] `public/images/spots/schaapsvis-woensdagmarkt.jpg` — exacte viskar van familie Schaap aan de Nieuwe Rijn, inclusief bedrijfsnaam en verkoopluik.
-- [ ] `public/images/spots/schaapsvis-zaterdagmarkt.jpg` — exacte viskar van familie Schaap tegenover De Waag, inclusief bedrijfsnaam, verkoopluik en De Waag als herkenningspunt.
-- Voeg alle drie later toe aan de Schaapsvishandel-pagina. Gebruik geen AI-, stock- of foto van een andere viskraam: de beelden dienen als herkenningshulp tussen meerdere visboeren op de markt.
+- [ ] Bevestig hergebruik van de bestaande winkelfoto uit het Schaapsvishandel-project. S030 gebruikt `public/images/spots/schaapsvis-winkel.webp`.
+- [ ] `public/images/spots/schaapsvis-woensdagmarkt.jpg` — exacte viskar van familie Schaap op de Botermarkt bij Dille & Kamille, inclusief bedrijfsnaam en verkoopluik.
+- [ ] `public/images/spots/schaapsvis-zaterdagmarkt.jpg` — exacte viskar van familie Schaap op de Aalmarkt bij De Waag, inclusief bedrijfsnaam, verkoopluik en De Waag als herkenningspunt.
+- Voeg de twee beelden van de marktkramen later toe aan de Schaapsvishandel-pagina. Gebruik geen AI-, stock- of foto van een andere viskraam: de beelden dienen als herkenningshulp tussen meerdere visboeren op de markt.
 
 ### Historische locaties
 
@@ -25,29 +32,28 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 
 - Museum De Lakenhal, RMO, Boerhaave, Wereldmuseum, SieboldHuis en Naturalis.
 - Pilgrim Museum, Young Rembrandt Studio, Molenmuseum De Valk, CORPUS en Oude Sterrewacht.
-- Homepagebeelden, routecovers, app-screenshots en toekomstige stadsbeelden.
+- Nieuwe beelden voor andere steden en definitieve app-screenshots.
 
 ## 2. Openstaande code en integraties
 
 ### Affiliate-links
 
-- [ ] Controleer en voeg geldige GetYourGuide-affiliate-links toe voor betaalde musea en attracties.
-- [ ] Laat iedere activiteit handmatig controleren voordat de link wordt gepubliceerd.
-- Partner-ID: `W9KB6MF`.
-- [x] Gecontroleerd importbestand, documentatie en automatische validator voorbereid; algemene stadlinks worden niet als exacte activiteiten geaccepteerd.
+- [x] Twee GetYourGuide-activiteiten, twee Tiqets-combinaties en directe reserveringen gekoppeld aan de juiste plekken. Zie [tickets en commissie](docs/AFFILIATE-LINKS.md).
+- [x] GetYourGuide-linkgenerator gecontroleerd en de twee lokale producten voorzien van de gegenereerde trackingvelden.
+- [ ] Controleer voor livegang het domein en de uitbetalingsinstellingen bij GetYourGuide. Vraag voor commissie op de twee combinaties een eigen Tiqets-partnerlink aan.
+- [ ] Controleer per aanbieder de bedrijfsgegevens, linkvorm en campagne in het partnerportaal voor publicatie. Loop beschikbaarheid en voorwaarden opnieuw na bij publicatie.
 
 ### Video
 
-- [ ] Cloudflare Stream koppelen zodra accountgegevens en video-ID's beschikbaar zijn.
-- [ ] Homepage-videokaarten een echte previewvideo laten openen zodra een videobestand of Stream-ID beschikbaar is.
-- [x] Video pas afspelen na de actie "Ik ben er"; geen autoplay.
-- [ ] Echte marketing-preview op de homepage plaatsen zodra videomateriaal beschikbaar is.
-- [x] Provider-onafhankelijk videomanifest uitgebreid met poster, duur, NL/EN/DE-ondertitels en private-deliverystatus; publicatiewerkwijze vastgelegd in `docs/VIDEO-PUBLISHING-WORKFLOW.md`.
+- [ ] Controleer voor iedere nieuwe film de toegang, ondertitels in NL/EN/DE en poster volgens [de handleiding](docs/backend-guide.md).
+- [ ] Controleer beeld, ondertitels en afspelen op een echt toestel bij beperkt bereik.
+- [ ] Test op straat of bezoekers [de eerste halte](http://localhost:3123/nl/sample) zonder account kunnen lezen en na inloggen met een gratis account de welkomstfilm en De Burcht kunnen vinden. Controleer dat de Koornbrug en de andere films gidsrechten vereisen.
+- [ ] Test met duo’s of het aanbod en de totale prijs duidelijk zijn. Zie [de vergelijking met andere wandelingen](docs/CONCURRENTEN-LEIDEN.md).
 
 ### Accounts en betalen
 
-- [ ] Testlogin vervangen door echte authenticatie.
-- [ ] Accounts, aankopen en route-toegang server-side opslaan.
+- [x] Inloggen, registreren en toegang via D1. De server controleert iedere aanvraag voor de volledige gids.
+- [ ] Voeg transacties, webhooks, restituties en herstel van toegang toe.
 - [ ] Mollie of Stripe kiezen en iDEAL, kaart en wallets integreren.
 - [ ] Productievoorwaarden, privacy en herstel van aankopen testen.
 
@@ -64,10 +70,10 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 
 - [x] Crawlbare links naar de NL-, EN- en DE-versies van Schaapsvishandel.nl toegevoegd op relevante bedrijfs-, blog- en locatiepagina's.
 - [ ] Verwijder bij de lancering van Schaapsvishandel.nl de huidige `X-Robots-Tag: noindex, nofollow` van alle openbare taalpagina's.
-- [ ] Voeg na vaststelling van het definitieve YourLocalCityGuide-domein inhoudelijke teruglinks toe vanaf Schaapsvishandel.nl volgens `docs/SEO-CONTENT-AND-NEWSLETTER.md`.
+- [ ] Voeg na vaststelling van het definitieve CityWalkStories-domein inhoudelijke teruglinks toe vanaf Schaapsvishandel.nl volgens `docs/SEO-CONTENT-AND-NEWSLETTER.md`.
 - [x] Teruglinkcode in Schaapsvishandel klaargezet; deze verschijnt pas wanneer `CITYGUIDE_URL` het definitieve domein bevat.
 - [x] Herbruikbare volledige SEO-crawler toegevoegd en een nulmeting van beide huidige productiesites opgeslagen in `reports/seo/`.
-- [x] Google-verificatie via omgevingsvariabele voorbereid voor YourLocalCityGuide; Schaapsvishandel bevat al een verificatietoken.
+- [x] Google-verificatie via omgevingsvariabele voorbereid voor CityWalkStories; Schaapsvishandel bevat al een verificatietoken.
 - [ ] Search Console afronden: de property `schaapsvishandel.nl` bestaat al, maar het ingelogde account heeft geen toegang; gebruik het eigenaaraccount of vraag toegang. Voeg daarna het definitieve cityguide-domein toe, verifieer DNS en dien beide sitemaps in.
 - [ ] Na de definitieve domeinkoppeling canonicals, redirects en indexeerbaarheid opnieuw controleren volgens `docs/SEO-LAUNCH-CHECKLIST.md`.
 
@@ -95,7 +101,7 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 ### Reviews
 
 - [ ] Echte beoordelingen verzamelen en pas daarna score- of Review-schema publiceren.
-- De huidige interface blijft duidelijk als voorbeeldweergave gemarkeerd.
+- Geen fictieve sterren of aantallen tonen.
 - [x] Meertalig reviewformulier met privé-e-mail, expliciete publicatietoestemming en moderatiestatus toegevoegd; activeer de echte inbox met `REVIEW_WEBHOOK_URL`.
 - [x] Moderatie-, privacy- en bewaarbeleid voor echte reviews voorbereid; reviewinzendingen krijgen een uniek ID, timeout en controledatum na 90 dagen.
 
@@ -121,9 +127,15 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 - [ ] Meer steden: Delft, Utrecht, Amsterdam en Den Haag.
 - [ ] Fiets- en buitengebiedroutes voor onder andere Matilo en Meelfabriek.
 - [ ] Nieuwsbriefproductie activeren met echte Resend-omgevingsvariabelen.
-- [ ] Handmatige mobiele, toegankelijkheids- en linkcontrole door de gebruiker; voorlopig geen extra automatische QA-uitbreiding.
+- [ ] Herhaal de mobiele controles op iPhone en Android op straat.
 
-## Recent afgerond
+## Afgerond in het nieuwe ontwerp
+
+- [x] Mobiele navigatie, kaart, zoeken, favorieten, routekeuze, eerste halte en prijsweergave in drie talen.
+- [x] Alle historische haltes en lokale vermeldingen nagelopen, beeldregister toegevoegd.
+- [x] Aanmelding, routevoortgang, servertoegang, ledenverhalen en afspelen via privéopslag lokaal getest.
+
+## Eerdere projectgeschiedenis
 
 - [x] Verouderde README en PROJECT-GUIDE vervangen door actuele onboarding, routes, databoundaries en verwijzingen naar de enige geldige takenlijst.
 - [x] Pre-media launchvoorbereiding afgerond voor privacy/voorwaarden, reviewmoderatie, toegankelijkheid, veilige videometadata en automatische controle op publieke premium-contentlekken.
@@ -131,14 +143,14 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 - [x] Search Console-verificatie, cross-site backlinkconfiguratie, echte-reviewinzendingen en een reproduceerbare SEO-launchchecklist voorbereid zonder de vergrendelde Schaapsvishandel-site voortijdig openbaar te zetten.
 - [x] Centraal media-manifest toegevoegd voor beeldrechten, historische briefings en video-statussen; geheime Stream-ID's blijven bewust server-side.
 - [x] Alle bestaande interfaceafbeeldingen gemigreerd naar `next/image`, Google Fonts via `next/font` geladen en Next.js `middleware` vervangen door `proxy`.
-- [x] Openbare SEO-pagina's toegevoegd voor alle vaste musea, historische plekken, markten en lokale favorieten, met menselijke URL's, gratis introducties, NL/EN/DE metadata, canonical/hreflang, sitemap, veilige structured data en interne links.
+- [x] Openbare bezoekerspagina’s voor De Burcht en geselecteerde ticketaanbiedingen, met meertalige metadata, canonical, hreflang, sitemap en interne links.
 - [x] Een meertalige plekindex op `/leiden/places` toegevoegd, plus member-CTA's voor volledig verhaal en geplande video's zonder premiumtekst publiek te laden.
 - [x] Openbare routepreviews aangevuld met een globale kaartindruk zonder de betaalde stopvolgorde prijs te geven; de dubbele eigen-routekaart op `/routes` is verwijderd.
 - [x] Opnamebriefs voor De Burcht, Koornbrug, Pieterskerk, Buskruitramp en Hortus toegevoegd in `content/video-briefs/`.
 - [x] Dashboard opnieuw ingedeeld volgens de mobiele wireframe: actieve routes, standaardroutes, eigen route, ontdekken en kaart vormen nu een duidelijke volgorde.
 - [x] Kaartcategorie "Tourplekken" verduidelijkt naar "Verhalen & video's" en teruggebracht tot herkenbare bezoekerstypen zoals musea, vis, markt en eten.
 - [x] SEO/paywall-implementatiebrief toegevoegd en verwerkt in een veilige eerste fase met indexeerbare routepreviews en een afgescheiden premium route-ervaring.
-- [x] Routekaarten zijn openbaar leesbaar in plaats van geblurd; alleen volledige verhalen, exacte route-uitvoering, media, GPS en voortgang blijven betaald.
+- [x] Routekaarten tonen een korte openbare samenvatting. De route, navigatie en overige verhalen en films vereisen gidsrechten. Alleen het verhaal bij De Burcht is zonder account te proberen. Een gratis account geeft toegang tot de introductiefilm en de film bij De Burcht.
 - [x] Homepage logisch heringedeeld: uitleg, appmogelijkheden, routes, prijs/voordelen en achtergrondinformatie volgen nu één duidelijke bezoekersreis; de dubbele videopreview is verwijderd.
 - [x] Homepage herbouwd voor conversie en bestaande about-content samengevoegd.
 - [x] Homepage-appuitleg uitgebreid met videoverhalen, lokale winkels en eetplekken, museumtickets en GPS-voordelen.
@@ -147,7 +159,7 @@ Definitieve eigen foto's blijven de belangrijkste contentafhankelijkheid. Lever 
 - [x] MapLibre-worker voor Next.js/Turbopack gerepareerd en een zichtbare kaartfallback toegevoegd.
 - [x] Locatieverhalen ingekort tot circa 2–3 minuten, met enkele duidelijke tussenkoppen en zonder uitklapbare tekstblokken.
 - [x] Vroeger/nu-beeldslider en concrete `{ IMAGE: ... }`-briefings toegevoegd.
-- [x] Routevoortgang synchroniseert direct en GPS markeert een routestop automatisch binnen 75 meter als bezocht.
+- [x] Bij maximaal 35 meter gps-onzekerheid kan de gids binnen 45 meter een halte voorstellen. De bezoeker bevestigt zelf.
 - [x] Eén werkende routekiezer toegevoegd voor historische locaties, musea en lokale plekken, inclusief standaard- en eigen routes.
 - [x] Kaartfilters voor tourplekken, musea, viswinkels, markten en andere categorieën toegevoegd, met herkenbare kaarticonen.
 - [x] Discover-teksten renderen Markdown-achtige tussenkoppen en nadruk zonder zichtbare `**`-tekens.

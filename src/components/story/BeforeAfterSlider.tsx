@@ -2,69 +2,89 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import { ChevronsLeftRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { StoryMediaSide } from "@/data/story-media";
-
-function ImagePanel({ media }: { media: StoryMediaSide }) {
-  if (media.src) {
-    return (
-      <div className="relative h-full w-full">
-        <Image src={media.src} alt={media.alt} fill sizes="(max-width: 768px) 100vw, 768px" className="object-cover" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-gray-100 p-5 text-center">
-      <p className="max-w-md text-xs font-medium leading-relaxed text-gray-500">{media.placeholder}</p>
-    </div>
-  );
-}
+import styles from "./BeforeAfterSlider.module.css";
 
 export function BeforeAfterSlider({
   current,
   historical,
   locale,
-  historicalIsAiAllowed,
+  isAiImpression = false,
 }: {
   current: StoryMediaSide;
   historical: StoryMediaSide;
   locale: "nl" | "en" | "de";
-  historicalIsAiAllowed: boolean;
+  isAiImpression?: boolean;
 }) {
+  const t = useTranslations("compare");
   const [position, setPosition] = useState(50);
-  const labels = locale === "de"
-    ? { then: "Früher", now: "Heute", control: "Vergleichen Sie früher und heute", ai: "Historische KI-Impression" }
-    : locale === "en"
-      ? { then: "Then", now: "Now", control: "Compare then and now", ai: "Historical AI impression" }
-      : { then: "Vroeger", now: "Nu", control: "Vergelijk vroeger en nu", ai: "Historische AI-impressie" };
-
+  if (!current.src || !historical.src) return null;
+  const bridge =
+    historical.src === "/images/leiden/koornbrug-archief.webp" && current.src === "/images/leiden/koornbrug.webp";
+  const old = t(bridge ? "around" : "past");
+  const recent = bridge ? "2024" : t("present");
   return (
-    <figure className="my-7">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 shadow-sm">
-        <div className="absolute inset-0"><ImagePanel media={current} /></div>
-        <div className="absolute inset-y-0 left-0 overflow-hidden border-r-2 border-white" style={{ width: `${position}%` }}>
-          <div className="h-full" style={{ width: `${10000 / position}%` }}>
-            <ImagePanel media={historical} />
+    <figure lang={locale} className={styles.figure}>
+      <div className={styles.frame} data-bridge={bridge}>
+        <div className={styles.modern}>
+          <Image
+            src={current.src}
+            alt={bridge ? t("modernAlt") : current.alt}
+            fill
+            sizes={bridge ? "(max-width: 700px) 185vw, 1440px" : "(max-width: 700px) 94vw, 740px"}
+          />
+        </div>
+        <div className={styles.overlay} style={{ clipPath: "inset(0 " + (100 - position) + "% 0 0)" }}>
+          <div className={styles.period}>
+            <Image
+              src={historical.src}
+              alt={bridge ? t("oldAlt") : historical.alt}
+              fill
+              sizes="(max-width: 700px) 94vw, 740px"
+            />
           </div>
         </div>
-
-        <span className="absolute left-3 top-3 rounded-full bg-navy-900/85 px-3 py-1 text-xs font-bold text-white">{labels.then}</span>
-        <span className="absolute right-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-navy-800">{labels.now}</span>
-        <span className="pointer-events-none absolute top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-orange-500 shadow" style={{ left: `${position}%` }} aria-hidden="true" />
-
         <input
           type="range"
-          min="5"
-          max="95"
+          min="0"
+          max="100"
           value={position}
-          onChange={(event) => setPosition(Number(event.target.value))}
-          aria-label={labels.control}
-          className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0"
+          onChange={(event) => setPosition(Number(event.currentTarget.value))}
+          aria-label={t("label")}
+          aria-valuetext={t("amount", { percent: position, year: old })}
         />
+        <div
+          aria-hidden="true"
+          className={styles.line}
+          style={{ left: position + "%", visibility: position === 0 || position === 100 ? "hidden" : "visible" }}
+        >
+          <span>
+            <ChevronsLeftRight size={23} />
+          </span>
+        </div>
+        <button
+          type="button"
+          className={styles.left}
+          aria-pressed={position === 100}
+          onClick={() => setPosition(position === 100 ? 50 : 100)}
+        >
+          {old}
+        </button>
+        <button
+          type="button"
+          className={styles.right}
+          aria-pressed={position === 0}
+          onClick={() => setPosition(position === 0 ? 50 : 0)}
+        >
+          {recent}
+        </button>
       </div>
-      {historicalIsAiAllowed && historical.src && (
-        <figcaption className="mt-2 text-center text-[11px] text-gray-500">{labels.ai}</figcaption>
-      )}
+      <figcaption>
+        {t("hint")}
+        {isAiImpression && " · " + t("ai")}
+      </figcaption>
     </figure>
   );
 }

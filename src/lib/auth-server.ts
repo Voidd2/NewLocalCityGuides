@@ -1,8 +1,10 @@
 import "server-only";
 
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { isLocale, type Locale } from "../i18n/config";
 
-export const SESSION_COOKIE = "cws_session";
+import { SESSION_COOKIE, bytesToBase64Url, sha256, lookupSession, retiredDemo } from "./session-lookup";
+export { SESSION_COOKIE };
 const SESSION_LIFETIME_SECONDS = 60 * 60 * 24 * 30;
 
 export type AuthUser = {
@@ -21,21 +23,10 @@ type UserRow = {
   password_salt: string;
 };
 
-function bytesToBase64Url(bytes: Uint8Array) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
 function base64UrlToBytes(value: string) {
   const base64 = value.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(value.length / 4) * 4, "=");
   const binary = atob(base64);
   return Uint8Array.from(binary, (character) => character.charCodeAt(0));
-}
-
-async function sha256(value: string) {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return bytesToBase64Url(new Uint8Array(digest));
 }
 
 async function passwordHash(password: string, salt: string) {
@@ -55,10 +46,37 @@ function randomToken(byteLength = 32) {
   return bytesToBase64Url(bytes);
 }
 
-async function database() {
+export async function database() {
   const { env } = await getCloudflareContext({ async: true });
   if (!env.CWS_AUTH_DB) throw new Error("auth_database_unavailable");
   return env.CWS_AUTH_DB;
+}
+
+// Reserve an attempt before doing any password work. Use the same counters for
+// both URL prefixes. A full network bucket cannot create new email buckets.
+export async function authRetryAfter(
+  request: Request, mode: "login" | "register", email: string, now = Date.now(),
+) {
+  const db = await database();
+  const interval = 5 * 60_000;
+  const expires = now - (now % interval) + interval;
+  const seconds = Math.ceil((expires - now) / 1000);
+  const network = request.headers.get("cf-connecting-ip") || "local";
+  const reserve = async (label: string, limit: number) => {
+    const bucket = await sha256(`${expires}:${mode}:${label}`);
+    return db.prepare(`INSERT INTO auth_attempts (bucket, attempts, expires_at) VALUES (?, 1, ?)
+      ON CONFLICT(bucket) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?`)
+      .bind(bucket, expires, limit);
+  };
+  const networkLimit = await reserve(`network:${network}`, mode === "login" ? 60 : 20);
+  const [result] = await db.batch([
+    networkLimit,
+    db.prepare(`DELETE FROM auth_attempts WHERE bucket IN
+      (SELECT bucket FROM auth_attempts WHERE expires_at <= ? LIMIT 100)`).bind(now),
+  ]);
+  if (!result.meta.changes) return seconds;
+  const accountLimit = await reserve(`email:${email}`, mode === "login" ? 10 : 5);
+  return (await accountLimit.run()).meta.changes ? 0 : seconds;
 }
 
 function toUser(row: Pick<UserRow, "id" | "email" | "name" | "has_paid">): AuthUser {
@@ -84,6 +102,7 @@ export async function findUserByEmail(email: string) {
 }
 
 export async function verifyCredentials(email: string, password: string) {
+  if (retiredDemo(email)) return null;
   const user = await findUserByEmail(email);
   if (!user) return null;
   const expected = await passwordHash(password, user.password_salt);
@@ -93,8 +112,22 @@ export async function verifyCredentials(email: string, password: string) {
   return mismatch === 0 ? toUser(user) : null;
 }
 
-export async function createUser(input: { email: string; password: string; name: string }) {
+export async function readAccountLanguage(owner: string): Promise<Locale | null> {
+  // Preferences must never block existing logins, including during rollout.
+  try {
+    const row = await (await database()).prepare("SELECT language FROM account_language WHERE user_id = ?")
+      .bind(owner).first<{ language: string }>();
+    return isLocale(row?.language) ? row.language : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function registerWithSession(
+  input: { email: string; password: string; name: string }, language: Locale, previousToken?: string,
+) {
   const email = input.email.trim().toLowerCase();
+  if (retiredDemo(email)) throw new Error("email_exists");
   const name = input.name.trim();
   if (!/^\S+@\S+\.\S+$/.test(email) || name.length < 2 || input.password.length < 10) throw new Error("invalid_input");
 
@@ -102,29 +135,45 @@ export async function createUser(input: { email: string; password: string; name:
   const id = crypto.randomUUID();
   const salt = randomToken(16);
   const hash = await passwordHash(input.password, salt);
+  const { token, statements } = await prepareSession(db, id, previousToken);
   try {
-    await db.prepare("INSERT INTO users (id, email, name, password_hash, password_salt, has_paid, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
-      .bind(id, email, name, hash, salt, Date.now()).run();
+    // Keep the address free for a retry if opening the first session fails.
+    // D1 also preserves the previous browser session if any statement fails.
+    await db.batch([
+      db.prepare("INSERT INTO users (id, email, name, password_hash, password_salt, has_paid, created_at) VALUES (?, ?, ?, ?, ?, 0, ?)")
+        .bind(id, email, name, hash, salt, Date.now()),
+      db.prepare("INSERT INTO account_language (user_id, language) VALUES (?, ?)").bind(id, language),
+      ...statements,
+    ]);
   } catch (error) {
-    if (String(error).toLowerCase().includes("unique")) throw new Error("email_exists");
+    if (/unique constraint failed: users\.email/i.test(String(error))) throw new Error("email_exists");
     throw error;
   }
-  return { id, email, name, hasPaid: false } satisfies AuthUser;
+  return { user: { id, email, name, hasPaid: false } satisfies AuthUser, token };
 }
 
-export async function createSession(userId: string) {
+async function prepareSession(db: Awaited<ReturnType<typeof database>>, userId: string, previousToken?: string) {
   const token = randomToken();
+  const now = Date.now();
+  const insert = db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
+    .bind(await sha256(token), userId, now + SESSION_LIFETIME_SECONDS * 1000, now);
+  const statements = [insert];
+  if (previousToken) {
+    statements.push(db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256(previousToken)));
+  }
+  return { token, statements };
+}
+
+export async function createSession(userId: string, previousToken?: string) {
   const db = await database();
-  await db.prepare("INSERT INTO sessions (token_hash, user_id, expires_at, created_at) VALUES (?, ?, ?, ?)")
-    .bind(await sha256(token), userId, Date.now() + SESSION_LIFETIME_SECONDS * 1000, Date.now()).run();
+  const { token, statements } = await prepareSession(db, userId, previousToken);
+  if (statements.length === 1) await statements[0].run();
+  else await db.batch(statements);
   return token;
 }
 
 export async function getUserFromSession(token: string | undefined) {
-  if (!token) return null;
-  const db = await database();
-  const row = await db.prepare("SELECT users.id, users.email, users.name, users.has_paid FROM sessions JOIN users ON users.id = sessions.user_id WHERE sessions.token_hash = ? AND sessions.expires_at > ?")
-    .bind(await sha256(token), Date.now()).first<Pick<UserRow, "id" | "email" | "name" | "has_paid">>();
+  const row = await lookupSession(token, database);
   return row ? toUser(row) : null;
 }
 

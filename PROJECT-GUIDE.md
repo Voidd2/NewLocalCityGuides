@@ -4,35 +4,38 @@ Current operational reference for contributors and AI agents. `TODOLIST.md` is t
 
 ## Product
 
-CityWalkStories is a mobile-first city discovery platform for Leiden. Visitors combine curated routes, GPS guidance, maps, stories, video, practical information and selected local businesses.
+CityWalkStories helps visitors plan a self-guided day out in Leiden on their phone. Lead with the experience of choosing where to start, exploring the city through stories, playing observation games with children and stopping for breaks. Apply the same positioning to search results and partner listings. See [the product decisions](docs/PRODUCTVISIE.md).
 
 Core promise: **Stand where history happened. See the story come alive.**
 
 Production: `https://citywalkstories.com`
 
-Current phase: public product and pre-media preparation complete; real authentication, payments, Cloudflare Stream, final photographs and final launch configuration are next.
+Local redesign based on `cloudflare-deploy`. The current branch contains D1 authentication, guide access checks, optional progress sync and R2 media handlers. Payments remain disabled.
 
 ## Technology
 
-- Next.js 16.3.5 App Router and React 19
+- Next.js 16.3.8 App Router and React 19
 - TypeScript and Tailwind CSS 4
 - `next-intl` with `nl`, `en` and `de`
 - MapLibre with OpenFreeMap tiles
 - Vitest, ESLint and GitHub Actions
-- branch: `main`
+- See [the operator guide](docs/backend-guide.md) for the local configuration and production handover.
 
 Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/` before changing framework conventions.
 
 ## Product routes
 
 - `/[locale]` — homepage
+- `/[locale]/sample` — first stop at De Burcht, including its story and optional question, with no account required. Use `?view=story` for the reading view.
+- `/[locale]/films` — a free account can watch the welcome film and De Burcht. All other films and their audio guides require paid guide access.
+- `/[locale]/photos` — website photography register
 - `/[locale]/dashboard` — personal starting point
 - `/[locale]/routes` and `/[locale]/routes/[slug]` — route discovery and details
 - `/[locale]/locations/[slug]` — member location experience
+- `/[locale]/plan` and `/[locale]/map` — walk planner and full map for visitors with guide access
 - `/[locale]/my-routes` — saved and custom routes
-- `/[locale]/map` — full map
 - `/[locale]/ontdek` — discovery index
-- `/[locale]/leiden/places` and `/[locale]/leiden/[entityType]/[slug]` — public SEO place pages
+- `/[locale]/leiden/places` and `/[locale]/leiden/[entityType]/[slug]` — public previews for De Burcht and selected ticket offers. Other location details require guide access.
 - `/[locale]/blog` — public multilingual articles
 - `/[locale]/pricing`, `/privacy` and `/terms` — conversion and legal preparation
 
@@ -44,10 +47,11 @@ Read the relevant bundled Next.js documentation in `node_modules/next/dist/docs/
 - `src/data/stories.ts` — full premium stories and voice-over material
 - `src/data/public-entities.ts`, `seo-content.ts`, `public-route-seo.ts` — deliberately limited public content
 - `src/data/media-manifest.ts` — public editorial status only; no Stream IDs or signed URLs
-- `content/affiliate-links.json` — validated intake file; only manually verified links may later be connected
+- `content/affiliate-links.json` — localized product URLs and separate website approval per provider. See [ticket setup](docs/AFFILIATE-LINKS.md).
+- `content/ticket-offices.json` — direct tickets and tour reservations by venue and language.
 - `messages/nl.json`, `en.json`, `de.json` — interface translations
 
-The current client-side demo account and purchase state are not a production paywall. Authentication, entitlement checks, purchases, route progress and private media delivery must move server-side before accepting payment.
+Session and guide access checks run on the server. Only a verified purchase process should set paid access in production. The development environment uses an isolated D1 database and local R2. The public Git history includes older drafts and recordings.
 
 ## Binding content decisions
 

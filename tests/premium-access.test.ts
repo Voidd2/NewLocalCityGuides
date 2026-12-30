@@ -31,11 +31,11 @@ describe("premium access boundary", () => {
     ]) expect(readFileSync(path, "utf8")).not.toContain('from "@/data/routes"');
   });
 
-  it("uses the approved €16.99 guide price from one configuration", () => {
-    expect(LEIDEN_GUIDE.basePriceCents).toBe(1699);
+  it("uses the approved €6.99 guide price from one configuration", () => {
+    expect(LEIDEN_GUIDE.basePriceCents).toBe(699);
     expect(LEIDEN_GUIDE.extraDevicePriceCents).toBe(100);
-    expect(formatGuidePrice("nl")).toContain("16,99");
-    expect(formatGuidePrice("en")).toContain("16.99");
+    expect(formatGuidePrice("nl")).toContain("6,99");
+    expect(formatGuidePrice("en")).toContain("6.99");
   });
 
   it("keeps public route summaries aligned with authored routes without exposing stop order", () => {

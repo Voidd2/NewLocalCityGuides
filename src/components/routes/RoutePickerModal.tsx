@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { createPortal } from "react-dom";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { advanceOffers } from "@/data/affiliate-offers";
+import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 import { usePremiumRoutes } from "@/lib/use-premium-routes";
 import { applyDateAwareRoute } from "@/data/route-conditions";
 import { addLocationToRoute, getSavedRoutes, saveRoute, type SavedRoute } from "@/lib/saved-routes";
@@ -23,6 +25,8 @@ export function RoutePickerModal({
 }) {
   const { routes } = usePremiumRoutes();
   const locale = useLocale() as Locale;
+  const tickets = useTranslations("tickets");
+  const [confirmation, setConfirmation] = useState<{ message: string; visited: string[] } | null>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const [savedRoutes] = useState<SavedRoute[]>(() => getSavedRoutes());
@@ -67,10 +71,19 @@ export function RoutePickerModal({
     };
   }, [onClose]);
 
+  const confirm = (route: SavedRoute, message: string) => {
+    if (advanceOffers([placeId], locale, route.arrivedLocationIds).length) {
+      setConfirmation({ message, visited: route.arrivedLocationIds });
+      closeButtonRef.current?.focus();
+    } else {
+      onResult?.(message);
+      onClose();
+    }
+  };
+
   const finish = (route: SavedRoute) => {
     const result = addLocationToRoute(route.id, placeId);
-    onResult?.(`${placeName} ${result === "duplicate" ? copy.duplicate : copy.added} ${route.name}`);
-    onClose();
+    confirm(route, `${placeName} ${result === "duplicate" ? copy.duplicate : copy.added} ${route.name}`);
   };
 
   const addToStandard = (routeId: string) => {
@@ -93,8 +106,7 @@ export function RoutePickerModal({
       locale === "de" ? `Route mit ${placeName}` : locale === "en" ? `Route with ${placeName}` : `Route met ${placeName}`,
       [placeId],
     );
-    onResult?.(`${copy.create}: ${route.name}`);
-    onClose();
+    confirm(route, tickets("created"));
   };
 
   const customRoutes = savedRoutes.filter((saved) => !saved.sourceRouteId);
@@ -105,12 +117,21 @@ export function RoutePickerModal({
       <div ref={modalRef} className="relative z-10 flex max-h-[82vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         <div className="flex items-center justify-between bg-navy-800 px-5 py-4">
           <div className="min-w-0">
-            <p id="route-picker-title" className="text-xs font-medium text-white/70">{copy.title}</p>
+            <p id="route-picker-title" className="text-xs font-medium text-white/70">{confirmation ? copy.mine : copy.title}</p>
             <p className="truncate font-bold text-orange-400">{placeName}</p>
           </div>
           <button ref={closeButtonRef} onClick={onClose} className="ml-3 h-11 w-11 shrink-0 rounded-full bg-white/10 text-xl text-white" aria-label={copy.close}>×</button>
         </div>
 
+        {confirmation ? (
+          <div className="overflow-y-auto p-4">
+            <p role="status" className="break-words font-semibold text-navy-900">{confirmation.message}</p>
+            <AdvanceTickets ids={[placeId]} visited={confirmation.visited} calendar={false} />
+            <button type="button" className="min-h-11 w-full rounded-xl border border-navy-800/20 font-bold text-navy-900" onClick={onClose}>
+              {tickets("keepPlanning")}
+            </button>
+          </div>
+        ) : <>
         <div className="overflow-y-auto p-4">
           <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">{copy.standard}</p>
           <div className="space-y-1">
@@ -159,6 +180,7 @@ export function RoutePickerModal({
             + {copy.create}
           </button>
         </div>
+        </>}
       </div>
     </div>,
     document.body,

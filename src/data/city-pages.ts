@@ -3,15 +3,74 @@ import type { Locale } from "@/i18n/config";
 type Localized = Record<Locale, string>;
 const t = (nl: string, en: string, de: string): Localized => ({ nl, en, de });
 
+export const leidenTrial = {
+  start: t("Probeer de wandeling gratis", "Start your free trial", "Rundgang kostenlos testen"),
+  sample: t("Lees een fragment over De Burcht", "Read an excerpt about De Burcht", "Eine Leseprobe zur Burcht"),
+  offer: t(
+    "Met een gratis account bekijk je de introductiefilm en de film bij één halte naar keuze. De volledige route en de overige films horen bij de betaalde gids.",
+    "A free account gives you the introduction and a film at one stop of your choice. The full route and the remaining films are part of the paid guide.",
+    "Mit einem kostenlosen Konto siehst du den Einführungsfilm und einen Film an einer Station deiner Wahl. Die ganze Route und die übrigen Filme gehören zum kostenpflichtigen Stadtführer.",
+  ),
+  arrival: t(
+    "Deel je locatie om de dichtstbijzijnde halte te vinden of kies zelf een plek. Wandel erheen en tik op ‘Ik ben er’. Daarmee leg je je proefhalte vast en start je de film. Dat kan ook thuis.",
+    "Share your location to find the nearest stop or choose one yourself. Walk there and tap “Arrived” to confirm your one free stop and play the film. You can also do this from home.",
+    "Gib deinen Standort frei, um die nächste Station zu finden, oder wähle selbst eine aus. Geh dorthin und tippe auf „Ich bin da“. Damit legst du deine Probestation fest und startest den Film. Das geht auch von zu Hause.",
+  ),
+};
+
 export const leidenHub = {
-  title: t("Leiden ontdekken: routes, bezienswaardigheden en lokale verhalen", "Discover Leiden: routes, sights and local stories", "Leiden entdecken: Routen, Sehenswürdigkeiten und lokale Geschichten"),
-  description: t("Plan een dag of weekend in Leiden met zelfgeleide routes, bezienswaardigheden, marktdagen en lokale tips.", "Plan a day or weekend in Leiden with self-guided routes, sights, market days and local tips.", "Plane einen Tag oder ein Wochenende in Leiden mit selbstgeführten Routen, Sehenswürdigkeiten, Markttagen und lokalen Tipps."),
-  intro: t("Gebruik deze pagina als startpunt voor je bezoek. Bekijk eerst wat je wilt zien, kies daarna een route en open onderweg alleen de verhalen waar je tijd voor hebt.", "Use this page as the starting point for your visit. Decide what you want to see, choose a route and open only the stories you have time for along the way.", "Nutze diese Seite als Ausgangspunkt für deinen Besuch. Wähle zuerst deine Ziele, dann eine Route und öffne unterwegs nur die Geschichten, für die du Zeit hast."),
-  cards: [
-    { title: t("Stadsgids Leiden", "Leiden city guide", "Leiden-Reiseführer"), text: t("Praktische planning voor één dag of een weekend, met musea, grachten, hofjes en marktdagen.", "Practical planning for a day or weekend, including museums, canals, courtyards and market days.", "Praktische Planung für einen Tag oder ein Wochenende mit Museen, Grachten, Höfen und Markttagen."), href: "/city-guide-leiden" },
-    { title: t("Tours en wandelroutes", "Tours and walking routes", "Touren und Rundgänge"), text: t("Vergelijk de centrumroute, Markt & Ambacht en een langere route langs de singels.", "Compare the city-centre route, Market & Craft and a longer route along the outer canals.", "Vergleiche die Zentrumsroute, Markt & Handwerk und eine längere Route entlang der Singel."), href: "/leiden-tours" },
-    { title: t("Wat te doen in Leiden", "Things to do in Leiden", "Aktivitäten in Leiden"), text: t("Een compacte selectie voor historie, musea, wandelen en lokale plekken.", "A compact selection covering history, museums, walking and local places.", "Eine kompakte Auswahl zu Geschichte, Museen, Spaziergängen und lokalen Orten."), href: "/leiden/things-to-do" },
-    { title: t("Een echte lokale visboer", "A true local fishmonger", "Ein echter lokaler Fischhändler"), text: t("Ontdek Schaapsvishandel, een Leidse familiezaak sinds 1938: op de markt op woensdag en zaterdag, anders aan de Herenstraat.", "Discover Schaapsvishandel, a Leiden family business since 1938: at the market on Wednesday and Saturday, otherwise on Herenstraat.", "Entdecke Schaapsvishandel, einen Leidener Familienbetrieb seit 1938: mittwochs und samstags auf dem Markt, sonst in der Herenstraat."), href: "/leiden/schaapsvishandel" },
+  title: t("Stadswandeling Leiden op je eigen tempo", "Self-guided walking tour of Leiden", "Leiden auf eigene Faust zu Fuß entdecken"),
+  heading: t("Stadswandeling door Leiden", "Self-guided walking tour of Leiden", "Stadtrundgang durch Leiden"),
+  eyebrow: t("Op eigen tempo · Historisch centrum", "At your pace · Historic centre", "Im eigenen Tempo · Altstadt"),
+  description: t(
+    "Plan je eigen dagje Leiden met een stadswandeling op je telefoon. Volg verhalen langs de grachten, los met kinderen kijkvragen op en pauzeer wanneer je wilt.",
+    "Plan your day in Leiden with a self-guided walk on your phone. Discover stories by the canals, solve clues with the kids and stop for a break whenever you like.",
+    "Plane deinen Tag in Leiden mit einem Stadtrundgang auf dem Handy. Entdecke Geschichten an den Grachten, löse mit Kindern Rätsel und mach nach Lust und Laune Pause.",
+  ),
+  intro: t(
+    "Waarom staat er een vesting op een heuvel midden in Leiden? Laat de kinderen eerst raden. Ontdek samen wat er met gravin Ada gebeurde en wandel langs de grachten op je eigen tempo. Tijd voor een ijsje? Je gaat verder wanneer jullie er zin in hebben.",
+    "Why is there a fortress on a hill in the middle of Leiden? Let the kids guess first. Discover what happened to Countess Ada, then follow the canals at your own pace. Stop for ice cream and pick up the story when you’re ready.",
+    "Warum steht mitten in Leiden eine Burg auf einem Hügel? Lass die Kinder zuerst raten. Entdeckt zusammen, was Gräfin Ada widerfuhr, und schlendert an den Grachten entlang. Lust auf ein Eis? Ihr entscheidet, wann es weitergeht.",
+  ),
+  trialHint: t(
+    "Gratis account · Introductiefilm en één halte",
+    "Free account · Introduction and one stop",
+    "Kostenloses Konto · Einführung und eine Station",
+  ),
+  imageAlt: t(
+    "De verlichte Koornbrug over de Nieuwe Rijn in Leiden bij schemering",
+    "The covered Koornbrug lit up at dusk over the Nieuwe Rijn in Leiden",
+    "Die beleuchtete Koornbrug über dem Nieuwe Rijn in Leiden bei Dämmerung",
+  ),
+  accessTitle: t("Zo werkt de wandeling", "How the walk works", "So funktioniert der Rundgang"),
+  burcht: t(
+    "In 1203 zocht gravin Ada haar toevlucht in De Burcht toen haar oom Willem de macht opeiste. Vanaf de ringmuur kijk je nu uit over de daken van Leiden.",
+    "In 1203 Countess Ada sought refuge in De Burcht when her uncle William challenged her rule. Today the circular wall gives you a view over the rooftops of Leiden.",
+    "Als ihr Onkel Wilhelm die Macht beanspruchte, suchte Gräfin Ada 1203 Schutz in der Burcht. Von der Ringmauer blickst du heute über die Dächer von Leiden.",
+  ),
+  filmTitle: t("Bekijk de introductie", "Watch the introduction", "Einführung ansehen"),
+  film: t(
+    "Maak een gratis account aan of log in. De korte introductiefilm laat je kennismaken met Leiden. Je hoort een Engelse vertelstem en kunt Nederlandse, Engelse of Duitse ondertitels kiezen.",
+    "Create a free account or sign in. Get to know Leiden in a short introduction with English narration and a choice of English, Dutch or German subtitles.",
+    "Erstelle ein kostenloses Konto oder melde dich an. Lerne Leiden in einem kurzen Film kennen. Du hörst eine englische Erzählstimme und kannst deutsche, englische oder niederländische Untertitel wählen.",
+  ),
+  stopTitle: t("Kies één proefhalte", "Pick one stop to try", "Eine Station ausprobieren"),
+  guideTitle: t("Volledige gids", "Full guide", "Kompletter Stadtführer"),
+  guide: t(
+    "De betaalde gids bevat de volledige route langs dertien haltes en alle films. Combineer de wandeling met een rondvaart of stap onderweg een museum binnen.",
+    "The paid guide includes the full route with thirteen stops and all the films. Leave time for a canal cruise or step inside a museum along the way.",
+    "Der kostenpflichtige Stadtführer enthält die ganze Route mit dreizehn Stationen und alle Filme. Plane unterwegs eine Grachtenfahrt oder einen Museumsbesuch ein.",
+  ),
+  moreTitle: t("Verder op pad in Leiden", "More to explore in Leiden", "Noch mehr von Leiden entdecken"),
+  links: [
+    { href: "/city-guide-leiden", title: t("Een dag in Leiden plannen", "Plan a day in Leiden", "Einen Tag in Leiden planen") },
+    { href: "/blog/leiden-with-children", title: t("Leiden met kinderen", "Leiden with children", "Leiden mit Kindern") },
+    { href: "/leiden/things-to-do", title: t("Wat te doen in Leiden", "Things to do in Leiden", "Sehenswertes in Leiden") },
+    { href: "/blog/leiden-rainy-day", title: t("Tips voor een regenachtige dag", "Leiden on a rainy day", "Leiden bei Regen") },
+    { href: "/leiden-tours", title: t("Wandelen door het centrum", "Walks in the city centre", "Spaziergänge im Zentrum") },
+    { href: "/blog/best-museums-leiden", title: t("Welk museum past bij jou?", "Which museum should you visit?", "Welches Museum passt zu dir?") },
+    { href: "/blog/weekend-in-leiden", title: t("Een weekend in Leiden", "A weekend in Leiden", "Ein Wochenende in Leiden") },
+    { href: "/leiden/schaapsvishandel", title: t("Haring proeven bij Schaapsvishandel", "Try Dutch herring at Schaapsvishandel", "Hering bei Schaapsvishandel probieren") },
   ],
 };
 
@@ -20,30 +79,50 @@ export const thingsToDo = {
   description: t("Ontdek wat je kunt doen in Leiden: historische plekken, musea, markten, wandelroutes en lokale stops voor één dag of weekend.", "Discover things to do in Leiden: historic places, museums, markets, walks and local stops for a day or weekend.", "Entdecke Aktivitäten in Leiden: historische Orte, Museen, Märkte, Rundgänge und lokale Stopps für einen Tag oder ein Wochenende."),
   intro: t("Leiden is compact: veel bekende plekken liggen op loopafstand van elkaar. Combineer een wandeling door het historische centrum met één museum, de markt of een rustige stop langs de singels.", "Leiden is compact: many well-known places are within walking distance. Combine a historic-centre walk with one museum, the market or a quiet stop along the outer canals.", "Leiden ist kompakt: Viele bekannte Orte liegen nah beieinander. Verbinde einen Altstadtspaziergang mit einem Museum, dem Markt oder einer ruhigen Pause an der Singel."),
   ideas: [
-    { title: t("Loop door het historische centrum", "Walk through the historic centre", "Durch die Altstadt spazieren"), text: t("Verbind De Burcht, de Vismarkt, Pieterskerk en het Rapenburg in een compacte wandeling.", "Link De Burcht, the fish market, Pieterskerk and Rapenburg in one compact walk.", "Verbinde Burcht, Fischmarkt, Pieterskerk und Rapenburg zu einem kompakten Rundgang."), href: "/routes" },
-    { title: t("Kies één museum", "Choose one museum", "Ein Museum auswählen"), text: t("Plan voldoende tijd voor een museum en houd de rest van de dag flexibel met de interactieve kaart.", "Allow enough time for one museum and keep the rest of your day flexible with the interactive map.", "Plane genug Zeit für ein Museum ein und bleibe mit der interaktiven Karte flexibel."), href: "/map" },
-    { title: t("Bezoek de markt", "Visit the market", "Den Markt besuchen"), text: t("De centrum­markt vindt normaal plaats op woensdag en zaterdag. Rond feestdagen kunnen tijden veranderen.", "The city-centre market normally takes place on Wednesday and Saturday. Times may change around public holidays.", "Der Innenstadtmarkt findet normalerweise mittwochs und samstags statt. Rund um Feiertage können sich Zeiten ändern."), href: "/blog/leiden-market-days-schaapsvishandel" },
-    { title: t("Ontdek lokale verhalen", "Discover local stories", "Lokale Geschichten entdecken"), text: t("Lees gratis de introducties en ontgrendel de volledige verhalen, audio en routebeleving met het Leiden-pakket.", "Read the introductions for free, then unlock the full stories, audio and route experience with the Leiden package.", "Lies die Einführungen kostenlos und schalte vollständige Geschichten, Audio und Routenerlebnis mit dem Leiden-Paket frei."), href: "/pricing" },
+    {
+      title: t("Verken de binnenstad te voet", "Explore the old town on foot", "Die Altstadt zu Fuß entdecken"),
+      text: t("Bekijk de introductiefilm met een gratis account en probeer één halte. Je telefoon kan de dichtstbijzijnde plek voorstellen. Je kunt ook zelf kiezen.", "Watch the introduction with a free account and try one stop. Your phone can suggest the nearest spot or you can pick one yourself.", "Mit einem kostenlosen Konto kannst du den Einführungsfilm ansehen und eine Station testen. Lass dir die nächste Station vorschlagen oder wähle selbst."),
+      href: "/leiden-tours",
+      label: t("Bekijk de wandelroute met 13 haltes", "Explore the 13-stop walk", "Rundgang mit 13 Stationen ansehen"),
+    },
+    {
+      title: t("Zoek de torens vanaf De Burcht", "Spot the towers from De Burcht", "Türme von der Burcht aus suchen"),
+      text: leidenHub.burcht,
+      href: "/sample",
+      label: leidenTrial.sample,
+    },
+    {
+      title: t("Kies één museum", "Choose one museum", "Ein Museum auswählen"),
+      text: t("Liever een tempel uit Egypte of de geschiedenis van de Leidse lakenhandel? Vergelijk het Rijksmuseum van Oudheden, De Lakenhal en andere musea.", "An Egyptian temple or the story of Leiden’s cloth trade? Compare the National Museum of Antiquities, De Lakenhal and other museums.", "Ein ägyptischer Tempel oder die Geschichte des Leidener Tuchhandels? Vergleiche das Rijksmuseum van Oudheden, De Lakenhal und weitere Museen."),
+      href: "/blog/best-museums-leiden",
+      label: t("Vergelijk de Leidse musea", "Compare Leiden’s museums", "Museen in Leiden vergleichen"),
+    },
+    {
+      title: t("Proef iets op de markt", "Try a market snack", "Auf dem Markt probieren"),
+      text: t("Op woensdag en zaterdag vind je langs de Nieuwe Rijn kramen met onder meer vis en poffertjes. Rond feestdagen kan de markt verschuiven.", "On Wednesdays and Saturdays, try fresh fish or poffertjes, little Dutch pancakes, along the Nieuwe Rijn. Market days can change around public holidays.", "Mittwochs und samstags findest du am Nieuwe Rijn unter anderem Fisch und Poffertjes, kleine niederländische Pfannkuchen. An Feiertagen können sich die Markttage ändern."),
+      href: "/blog/leiden-market-days-schaapsvishandel",
+      label: t("Bekijk marktdagen en standplaatsen", "Find market days and stalls", "Markttage und Standorte ansehen"),
+    },
+    {
+      title: t("Maak er een speurtocht van", "Turn the walk into a treasure hunt", "Eine kleine Schatzsuche machen"),
+      text: t("Wie ziet als eerste een brug met een dak? Laat kinderen om de beurt een detail aanwijzen dat de anderen moeten vinden.", "Who can spot a bridge with a roof first? Let the kids take turns choosing a detail for everyone else to find.", "Wer entdeckt zuerst eine Brücke mit Dach? Lasst die Kinder abwechselnd ein Detail aussuchen, das die anderen finden sollen."),
+      href: "/blog/leiden-with-children",
+      label: t("Meer tips voor Leiden met kinderen", "More ideas for Leiden with kids", "Weitere Tipps für Leiden mit Kindern"),
+    },
   ],
 };
 
 export const schaapsvisPage = {
-  title: t("Schaapsvishandel Leiden: viswinkel en marktkraam", "Schaapsvishandel Leiden: fish shop and market stall", "Schaapsvishandel Leiden: Fischgeschäft und Marktstand"),
-  description: t("Bezoek Schaapsvishandel, een Leidse familiezaak sinds 1938. Vind de viskar op woensdag en zaterdag of de winkel aan Herenstraat 48.", "Visit Schaapsvishandel, a Leiden family business since 1938. Find the fish cart on Wednesday and Saturday or the shop at Herenstraat 48.", "Besuche Schaapsvishandel, einen Leidener Familienbetrieb seit 1938. Mittwochs und samstags am Markt oder in der Herenstraat 48."),
-  intro: t("Schaapsvishandel is een Leidse familiezaak die sinds 1938 met vis werkt. De zaak heeft een vaste winkel aan de Herenstraat en staat op de twee bekende marktdagen met de viskar in het centrum.", "Schaapsvishandel is a Leiden family business that has worked with fish since 1938. It has a permanent shop on Herenstraat and a fish cart in the city centre on the two main market days.", "Schaapsvishandel ist ein Leidener Familienbetrieb, der seit 1938 mit Fisch arbeitet. Neben dem festen Geschäft in der Herenstraat steht der Fischwagen an den beiden großen Markttagen im Zentrum."),
-  shop: t("Buiten de marktdagen verwijst de route naar de vaste winkel aan Herenstraat 48. Daar vind je onder meer verse en gebakken vis, kibbeling, haring en visbroodjes. Controleer voor vertrek altijd de actuele openingstijden.", "Outside market days, the route points to the permanent shop at Herenstraat 48. The selection includes fresh and fried fish, kibbeling, herring and fish sandwiches. Always check current opening hours before travelling.", "Außerhalb der Markttage führt die Route zum festen Geschäft in der Herenstraat 48. Dort gibt es unter anderem frischen und gebratenen Fisch, Kibbeling, Hering und Fischbrötchen. Prüfe vor dem Besuch die aktuellen Öffnungszeiten."),
-  wednesday: t("Op woensdag staat de viskar van familie Schaap aan de Nieuwe Rijn. Er staan meerdere visboeren op de markt. Zoek daarom niet zomaar de eerste viskraam, maar gebruik de kaartlink en herkenningsfoto om de juiste kar te vinden. Deze stop is bedoeld voor kibbeling, haring en visbroodjes die je direct kunt eten; andere kramen richten zich vooral op verse vis voor thuis.", "On Wednesday, the Schaap family's fish cart is on Nieuwe Rijn. Several fishmongers trade at the market, so do not simply choose the first fish stall you see. Use the map link and reference photo to find the correct cart. This stop serves kibbeling, herring and fish sandwiches to eat straight away; other stalls mainly focus on fresh fish to take home.", "Mittwochs steht der Fischwagen der Familie Schaap an der Nieuwe Rijn. Auf dem Markt gibt es mehrere Fischhändler. Wähle deshalb nicht einfach den ersten Stand, sondern nutze den Kartenlink und das Erkennungsfoto, um den richtigen Wagen zu finden. Hier bekommst du Kibbeling, Hering und Fischbrötchen zum direkten Verzehr; andere Stände verkaufen vor allem frischen Fisch für zu Hause."),
-  saturday: t("Op zaterdag staat de viskar van familie Schaap op de Vismarkt, tegenover De Waag. Omdat hier meerdere visboeren staan, gebruik je de kaartlink en herkenningsfoto om de juiste kar te vinden. Dit is de stop voor kibbeling, haring en visbroodjes om meteen op te eten; andere kramen zijn vooral gericht op verse vis voor thuis.", "On Saturday, the Schaap family's fish cart is on the Vismarkt, opposite De Waag. Because several fishmongers trade here, use the map link and reference photo to find the correct cart. This is the stop for kibbeling, herring and fish sandwiches to eat straight away; other stalls mainly sell fresh fish to take home.", "Samstags steht der Fischwagen der Familie Schaap auf dem Vismarkt gegenüber De Waag. Da hier mehrere Fischhändler stehen, helfen dir der Kartenlink und das Erkennungsfoto, den richtigen Wagen zu finden. Dieser Stand bietet Kibbeling, Hering und Fischbrötchen zum direkten Verzehr; andere Stände verkaufen vor allem frischen Fisch für zu Hause."),
-  mapCta: t("Open deze plek in Google Maps", "Open this location in Google Maps", "Diesen Ort in Google Maps öffnen"),
-  photoPending: t("Herkenningsfoto volgt", "Reference photo coming soon", "Erkennungsfoto folgt"),
-  imageBriefs: {
-    shop: t("{ IMAGE: echte actuele foto van de winkelgevel van Schaapsvishandel aan Herenstraat 48, met naam en ingang duidelijk herkenbaar; geen AI-beeld }", "{ IMAGE: real current photo of the Schaapsvishandel shopfront at Herenstraat 48, clearly showing the name and entrance; no AI image }", "{ IMAGE: echtes aktuelles Foto der Fassade von Schaapsvishandel in der Herenstraat 48, Name und Eingang klar erkennbar; kein KI-Bild }"),
-    wednesday: t("{ IMAGE: echte actuele herkenningsfoto van de viskar van familie Schaap op de woensdagmarkt aan de Nieuwe Rijn, met bedrijfsnaam en verkoopluik duidelijk in beeld; geen andere viskraam en geen AI-beeld }", "{ IMAGE: real current reference photo of the Schaap family's fish cart at the Wednesday market on Nieuwe Rijn, clearly showing the business name and serving window; no other fish stall and no AI image }", "{ IMAGE: echtes aktuelles Erkennungsfoto des Fischwagens der Familie Schaap auf dem Mittwochsmarkt an der Nieuwe Rijn, Firmenname und Verkaufsfenster klar sichtbar; kein anderer Fischstand und kein KI-Bild }"),
-    saturday: t("{ IMAGE: echte actuele herkenningsfoto van de viskar van familie Schaap op de zaterdagmarkt tegenover De Waag, met bedrijfsnaam, verkoopluik en De Waag herkenbaar; geen andere viskraam en geen AI-beeld }", "{ IMAGE: real current reference photo of the Schaap family's fish cart at the Saturday market opposite De Waag, clearly showing the business name, serving window and De Waag; no other fish stall and no AI image }", "{ IMAGE: echtes aktuelles Erkennungsfoto des Fischwagens der Familie Schaap auf dem Samstagsmarkt gegenüber De Waag, Firmenname, Verkaufsfenster und De Waag klar erkennbar; kein anderer Fischstand und kein KI-Bild }"),
-  },
-  mapUrls: {
-    shop: "https://www.google.com/maps/search/?api=1&query=52.1590%2C4.4893",
-    wednesday: "https://www.google.com/maps/search/?api=1&query=52.1591%2C4.4912",
-    saturday: "https://www.google.com/maps/search/?api=1&query=52.1593%2C4.4905",
-  },
+  title: t("Schaap’s Vishandel en de markt in Leiden", "Schaap’s fish shop and Leiden market stall", "Schaaps Fischladen und Marktstand in Leiden"),
+  description: t("Vind de viswinkel aan de Herenstraat en de marktkar op woensdag bij de Botermarkt en zaterdag bij De Waag. Met openingstijden en wandelroute.", "Find the fish shop on Herenstraat and the market stall on Botermarkt on Wednesdays and by De Waag on Saturdays. Includes hours and walking directions.", "Finde den Fischladen an der Herenstraat und den Marktstand mittwochs am Botermarkt, samstags bei De Waag. Mit Öffnungszeiten und Fußweg."),
+  intro: t("Een broodje haring of een portie kibbeling bij de gracht? Gerrit Schaap opende de zaak in 1938. Cor Haasnoot nam haar in 1957 over en behield de naam Schaap. Op marktdagen wisselt de kar van plek.", "Fancy a herring roll or some kibbeling, Dutch battered fish, by the canal? Gerrit Schaap opened the shop in 1938. Cor Haasnoot took over in 1957 and kept the Schaap name. The stall moves between two quays.", "Lust auf ein Heringsbrötchen oder Kibbeling, kleine Stücke Fisch im Backteig, an der Gracht? Gerrit Schaap eröffnete den Laden 1938. Cor Haasnoot übernahm ihn 1957 und behielt den Namen Schaap. Der Stand wechselt je nach Markttag den Platz."),
+  shop: t("De viswinkel", "Fish shop", "Fischgeschäft"),
+  wednesday: t("Woensdagmarkt", "Wednesday market", "Mittwochsmarkt"),
+  saturday: t("Zaterdagmarkt", "Saturday market", "Samstagsmarkt"),
+  shopHours: t("Di–vr 09.00–18.00 · za 09.00–17.00", "Tue–Fri 09:00–18:00 · Sat 09:00–17:00", "Di–Fr 09:00–18:00 · Sa 09:00–17:00"),
+  marketHours: t("08.30–17.00 uur", "08:30–17:00", "08:30–17:00 Uhr"),
+  footnote: t("De route naar een marktkraam brengt je naar het herkenningspunt ernaast. Controleer bij feestdagen en evenementen of de tijden of standplaatsen afwijken.", "Walking directions take you to the landmark beside each market stall. Check for changes to hours and locations on holidays and during events.", "Die Wegbeschreibung führt zum Orientierungspunkt direkt neben dem Marktstand. An Feiertagen und bei Veranstaltungen können sich Zeiten und Standorte ändern."),
+  mapCta: t("Looproute", "Walking directions", "Fußweg"),
+  official: t("Bekijk actuele openingstijden", "Check current opening hours", "Aktuelle Öffnungszeiten prüfen"),
+  marketGuide: t("Marktdagen en proeftips in Leiden", "Market days and local food in Leiden", "Markttage und Spezialitäten in Leiden"),
 };
