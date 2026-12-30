@@ -14,7 +14,7 @@ Local redesign based on `cloudflare-deploy`. The current branch contains D1 auth
 
 ## Technology
 
-- Next.js 16.3.8 App Router and React 19
+- Next.js 16.5.3 App Router and React 19
 - TypeScript and Tailwind CSS 4
 - `next-intl` with `nl`, `en` and `de`
 - MapLibre with OpenFreeMap tiles
