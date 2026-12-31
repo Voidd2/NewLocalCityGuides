@@ -23,6 +23,7 @@ type SessionState = {
   isLoggingOut: boolean;
   sessionError: boolean;
   logoutFailed: boolean;
+  accountDeleted: boolean;
 };
 
 interface AuthContextValue extends SessionState {
@@ -32,12 +33,15 @@ interface AuthContextValue extends SessionState {
   register: (name: string, email: string, password: string, language: Locale) => Promise<AuthResult>;
   saveLanguage: (language: Locale) => Promise<boolean>;
   logout: () => Promise<AuthResult>;
+  changePassword: (password: string, newPassword: string) => Promise<AuthResult>;
+  deleteAccount: (password: string) => Promise<AuthResult>;
   refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 const initialSession: SessionState = {
   user: null, savedLanguage: null, isLoading: true, isLoggingOut: false, sessionError: false, logoutFailed: false,
+  accountDeleted: false,
 };
 
 function isUser(value: unknown): value is User {
@@ -69,6 +73,19 @@ async function requestSession(path: string, payload?: Record<string, string>) {
   }
 }
 
+// Every account-specific key on this device ends in the account ID. Without this,
+// a deleted account would leave its walks and favourites behind on the phone.
+function forgetAccount(owner: string) {
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.endsWith(":" + owner)) localStorage.removeItem(key);
+    }
+    for (const key of Object.keys(sessionStorage)) {
+      if (sessionStorage.getItem(key)?.includes(owner)) sessionStorage.removeItem(key);
+    }
+  } catch { /* Storage is optional. */ }
+}
+
 // A refresh can only replace an account if no newer request has started.
 // Mutations own the session until their response arrives, even after a focus change.
 export function createSessionClient(update: (patch: Partial<SessionState>) => void, refreshGuide?: () => void) {
@@ -97,7 +114,7 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     // Login/logout use Route Handlers, so Next doesn't invalidate the current
     // Server Component payload for us. Refresh before the login redirect.
     if (changed) refreshGuide?.();
-    update({ user: activeUser, savedLanguage, isLoading: false, sessionError: false, ...(!sameAccount && { logoutFailed: false }) });
+    update({ user: activeUser, savedLanguage, isLoading: false, sessionError: false, ...(!sameAccount && { logoutFailed: false }), ...(user && { accountDeleted: false }) });
   }
 
   // Apply the choice immediately to all players. Queue writes so a slow request
@@ -145,7 +162,8 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     }
   }
 
-  async function mutate(path: string, payload: Record<string, string>, signingOut = false): Promise<AuthResult> {
+  async function mutate(path: string, payload: Record<string, string>, ending?: "logout" | "delete"): Promise<AuthResult> {
+    const signingOut = ending === "logout";
     if (writing) return { error: "busy" };
     writing = true;
     const current = ++version;
@@ -161,8 +179,8 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
         };
       }
       let user: User | null = null;
-      if (signingOut) {
-        if (data.ok !== true) throw new Error("unconfirmed_logout");
+      if (ending) {
+        if (data.ok !== true) throw new Error("unconfirmed_" + ending);
       } else {
         if (!isUser(data.user)) throw new Error("invalid_user");
         user = data.user;
@@ -170,7 +188,9 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
       if (signingOut) {
         try { sessionStorage.removeItem("cws:last-ticket"); } catch { /* Storage is optional. */ }
       }
+      if (ending === "delete") update({ accountDeleted: true });
       apply(user);
+      if (ending === "delete") forgetAccount(payload.owner);
       try { channel?.postMessage("refresh"); } catch { /* Refresh on tab focus instead. */ }
       return user ? { user } : {};
     } catch {
@@ -235,7 +255,11 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     register: (name: string, email: string, password: string, language: Locale) =>
       mutate("/api/session/register", { name, email, password, language }),
     saveLanguage,
-    logout: () => mutate("/api/session/logout", {}, true),
+    logout: () => mutate("/api/session/logout", {}, "logout"),
+    changePassword: (owner: string, password: string, newPassword: string) =>
+      mutate("/api/session/password", { owner, password, newPassword }),
+    deleteAccount: (owner: string, password: string) =>
+      mutate("/api/session/delete", { owner, password }, "delete"),
   };
 }
 
@@ -252,6 +276,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     <AuthContext.Provider value={{
       ...session, isLoggedIn: !!session.user, hasPaid: !session.sessionError && session.user?.hasPaid === true,
       login: client.login, register: client.register, logout: client.logout, refreshSession: client.refreshSession,
+      changePassword: (password, newPassword) => client.changePassword(session.user?.id ?? "", password, newPassword),
+      deleteAccount: password => client.deleteAccount(session.user?.id ?? "", password),
       saveLanguage: language => client.saveLanguage(session.user?.id, language),
     }}>
       {children}

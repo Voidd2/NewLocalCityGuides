@@ -494,7 +494,7 @@
     "controllerText": "Haascom beheert CityWalkStories en is verantwoordelijk voor de verwerking van je persoonsgegevens.",
     "storedContact": "Bij een contactverzoek bewaren we je e-mailadres, taal, bericht en tijdstip in Cloudflare D1 om je vraag te beantwoorden. We verwijderen het bericht binnen 90 dagen. De contactgegevens gaan niet naar de nieuwsbrief. Je kunt ook één bericht over de verkoopstart aanvragen. Dan bewaren we je accountnummer, e-mailadres, taal en het tijdstip van je verzoek. Je kunt dit verzoek bij de gids intrekken. We verwijderen het binnen 90 dagen.",
     "storedTitle": "Je account en dit apparaat",
-    "storedAccount": "Voor een account bewaren we je naam, e-mailadres, taalkeuze en een beveiligde controlewaarde van je wachtwoord in Cloudflare D1. Je kunt je taal voor de gids en ondertitels wijzigen in het taalmenu of de videospeler. Een sessiecookie houdt je tot 30 dagen ingelogd, tenzij je eerder uitlogt. Als je op ‘Ik ben er’ tikt, bewaren we de gekozen proefhalte en het tijdstip bij je account. Zo kun je de film opnieuw bekijken. Dit is geen bewijs dat je er bent geweest.",
+    "storedAccount": "Voor een account bewaren we je naam, e-mailadres, taalkeuze en een beveiligde controlewaarde van je wachtwoord in Cloudflare D1. Je kunt je taal voor de gids en ondertitels wijzigen in het taalmenu of de videospeler. Een sessiecookie houdt je tot 30 dagen ingelogd, tenzij je eerder uitlogt. Als je op ‘Ik ben er’ tikt, bewaren we de gekozen proefhalte en het tijdstip bij je account. Zo kun je de film opnieuw bekijken. Dit is geen bewijs dat je er bent geweest. Onder ‘Mijn account’ kun je je wachtwoord wijzigen of je account met deze gegevens zelf verwijderen.",
     "storedRoutes": "Je route, sterren, bezochte plekken en swipekeuzes blijven op je apparaat. Als synchronisatie aanstaat, bewaren we je opgeslagen routes met sterren, bezoeken en voorkeuren ook bij je account. Je gps-coördinaten worden hierbij niet opgeslagen.",
     "storedConsent": "Je taalvoorkeur en favoriete plekken blijven in deze browser. De gids houdt favorieten per account apart. Favorieten uit de oudere, gedeelde lijst kun je zelf overnemen.",
     "locationTitle": "GPS-locatie",
@@ -1195,5 +1195,33 @@
     "freeTitle": "Je eerste halte in Leiden",
     "routesTitle": "Routes in de stadsgids",
     "trial": "Start gratis proefwandeling"
+  },
+  "accountSettings": {
+    "passwordTitle": "Wachtwoord wijzigen",
+    "passwordText": "Na het wijzigen log je op al je andere apparaten opnieuw in.",
+    "currentPassword": "Huidig wachtwoord",
+    "newPassword": "Nieuw wachtwoord",
+    "passwordButton": "Wachtwoord opslaan",
+    "passwordChanged": "Je wachtwoord is gewijzigd. Je andere apparaten zijn uitgelogd.",
+    "deleteTitle": "Account verwijderen",
+    "deleteText": "We verwijderen je account met je proefhalte, opgeslagen routes, voorkeuren en een eventueel verzoek om bericht bij de verkoopstart. Dit kun je niet ongedaan maken.",
+    "deletePaid": "Je verliest ook je toegang tot de volledige gids.",
+    "deleteNewsletter": "De nieuwsbrief staat los van je account. Daarvoor kun je je apart afmelden.",
+    "confirmPassword": "Bevestig met je wachtwoord",
+    "deleteButton": "Account definitief verwijderen",
+    "deletedTitle": "Je account is verwijderd",
+    "deletedText": "Je accountgegevens en de routes en favorieten op dit apparaat zijn gewist.",
+    "home": "Naar de homepage",
+    "busy": "Even geduld…",
+    "errors": {
+      "invalid_credentials": "Dit wachtwoord klopt niet.",
+      "invalid_password": "Gebruik voor je nieuwe wachtwoord minimaal 10 tekens.",
+      "too_many_attempts": "Te veel pogingen. Probeer het over enkele minuten opnieuw.",
+      "request_failed": "Geen bevestiging ontvangen. Controleer je verbinding en probeer het opnieuw.",
+      "account_changed": "Je bent intussen met een ander account ingelogd. Er is niets gewijzigd.",
+      "login_required": "Je bent uitgelogd. Log opnieuw in en probeer het nog eens.",
+      "unavailable": "Dit lukt nu niet. Probeer het over een paar minuten opnieuw."
+    },
+    "passwordHint": "Gebruik minimaal 10 tekens."
   }
 }

@@ -49,6 +49,17 @@ Na de limiet volgt HTTP 429 met `Retry-After` in seconden. Statuscontrole en uit
 
 Test lokaal met `npm.cmd exec -- vitest run tests/session.test.ts tests/login-trial.test.tsx tests/dashboard.test.tsx tests/trial-nearest.test.ts tests/film-library-links.test.tsx`. Controleer daarna op een telefoon of de wachtwoordknop en automatische invulling werken. Onderbreek de verbinding tijdens het afmelden, herstel de verbinding en probeer het nog eens. Controleer ook een tweede browsertabblad. Neem geen cookies, wachtwoorden of formulierinhoud op in testverslagen.
 
+## Wachtwoord wijzigen en account verwijderen
+
+Onder **Mijn account** kan de bezoeker zelf het wachtwoord wijzigen of het account verwijderen. Beide verzoeken vragen het huidige wachtwoord en het account van de sessie (`owner`). Ze tellen mee in de limiet voor inloggen.
+
+| Verzoek | Gedrag |
+| --- | --- |
+| `POST /api/session/password` | Slaat het nieuwe wachtwoord op, beëindigt alle sessies van het account en geeft dit apparaat een nieuwe sessie. |
+| `POST /api/session/delete` | Verwijdert het account, alle sessies, de proefhalte, taal, voortgang, voorkeuren en het verzoek om bericht bij de verkoopstart in één transactie. De browser wist daarna de gegevens van dat account op het apparaat. |
+
+Een verkeerd wachtwoord geeft HTTP 403 en verandert niets. Een gidsaankoop vervalt bij verwijdering. De nieuwsbrief en gewone contactberichten staan los van het account en houden hun eigen bewaartermijn. Voeg een nieuwe tabel met accountgegevens ook toe aan `accountTables` in [auth-server.ts](../src/lib/auth-server.ts). Stem de verwijdering af op de wettelijke bewaarplicht voor transacties zodra betalingen worden gekoppeld. Een vergeten wachtwoord herstellen kan nog niet, omdat de site geen e-mail verstuurt.
+
 ## Proefwandeling en keuze per account
 
 Op [de proefwandeling](http://localhost:3123/nl/trial) begint een nieuwe gebruiker met de welkomstfilm. Bij een volgend bezoek opent de eerder gekozen film en kan de bezoeker de welkomstfilm opnieuw afspelen. Als de browser afspelen met geluid weigert, probeert de speler het zonder geluid en toont hij een knop voor geluid of afspelen.

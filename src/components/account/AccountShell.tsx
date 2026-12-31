@@ -12,14 +12,14 @@ export function AccountShell({ dashboard = false, children }: { dashboard?: bool
   const router = useRouter();
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const { user, isLoading, logout, sessionError, isLoggingOut, logoutFailed } = useAuth();
+  const { user, isLoading, logout, sessionError, isLoggingOut, logoutFailed, accountDeleted } = useAuth();
   const leaving = useRef(false);
 
   useEffect(() => {
-    if (!isLoading && !user && !sessionError && !isLoggingOut && !logoutFailed) {
+    if (!isLoading && !user && !sessionError && !isLoggingOut && !logoutFailed && !accountDeleted) {
       router.replace(leaving.current ? "/" : "/login");
     }
-  }, [isLoading, user, sessionError, isLoggingOut, logoutFailed, router]);
+  }, [isLoading, user, sessionError, isLoggingOut, logoutFailed, accountDeleted, router]);
 
   async function handleLogout() {
     if (leaving.current || isLoggingOut) return;
@@ -44,6 +44,9 @@ export function AccountShell({ dashboard = false, children }: { dashboard?: bool
       </div>
     );
   }
+  if (!user && accountDeleted) {
+    return <DeletedNotice />;
+  }
   if (!user) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;
 
   return (
@@ -59,5 +62,22 @@ export function AccountShell({ dashboard = false, children }: { dashboard?: bool
       <h1>{dashboard ? t("dashboard.welcome", { name: user.name.trim().split(/\s+/)[0] }) : t("account.title")}</h1>
       {children}
     </section>
+  );
+}
+
+function DeletedNotice() {
+  const t = useTranslations("accountSettings");
+  const title = useRef<HTMLHeadingElement>(null);
+  // The form sits far down a page that has just become much shorter.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    title.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <div className="walk-wrap py-12 text-center">
+      <h1 ref={title} tabIndex={-1} className="font-display text-3xl outline-none">{t("deletedTitle")}</h1>
+      <p role="status" className="mx-auto my-4 max-w-md">{t("deletedText")}</p>
+      <Link href="/" className="walk-button">{t("home")}</Link>
+    </div>
   );
 }

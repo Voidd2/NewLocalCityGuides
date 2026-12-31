@@ -14,6 +14,7 @@ import { AccountShell } from "./AccountShell";
 import { TrialSummary } from "./TrialSummary";
 import { GuideOffer } from "./GuideOffer";
 import { DaySuggestions } from "../dashboard/DaySuggestions";
+import { AccountSettings } from "./AccountSettings";
 import { accountCopy } from "./copy";
 import styles from "./Account.module.css";
 
@@ -64,6 +65,7 @@ export function AccountPage() {
           </li>
         ))}
       </ul>
+      <AccountSettings />
       <DaySuggestions compact />
     </AccountShell>
   );

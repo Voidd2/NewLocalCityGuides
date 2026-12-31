@@ -53,6 +53,9 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 ### Accounts en betalen
 
 - [x] Inloggen, registreren en toegang via D1. De server controleert iedere aanvraag voor de volledige gids.
+- [x] Bezoekers kunnen zelf hun wachtwoord wijzigen en hun account verwijderen. Zie [beheer](docs/backend-guide.md).
+- [ ] Voeg herstel van een vergeten wachtwoord toe zodra de site e-mail kan versturen.
+- [ ] Bepaal bij het koppelen van betalingen welke transactiegegevens na verwijdering van een account bewaard moeten blijven.
 - [ ] Voeg transacties, webhooks, restituties en herstel van toegang toe.
 - [ ] Mollie of Stripe kiezen en iDEAL, kaart en wallets integreren.
 - [ ] Productievoorwaarden, privacy en herstel van aankopen testen.

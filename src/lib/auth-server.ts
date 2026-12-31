@@ -172,6 +172,38 @@ export async function createSession(userId: string, previousToken?: string) {
   return token;
 }
 
+// Also signs out every other device. The caller must verify the current password first.
+export async function replacePassword(userId: string, password: string) {
+  const db = await database();
+  const salt = randomToken(16);
+  const hash = await passwordHash(password, salt);
+  const { token, statements } = await prepareSession(db, userId);
+  await db.batch([
+    db.prepare("UPDATE users SET password_hash = ?, password_salt = ? WHERE id = ?").bind(hash, salt, userId),
+    db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(userId),
+    ...statements,
+  ]);
+  return token;
+}
+
+// Name each table instead of relying on ON DELETE CASCADE in older databases.
+// Optional features may not have created their table in every environment yet.
+const accountTables = ["sessions", "trial_unlocks", "account_language", "guide_progress", "walk_preferences"];
+
+export async function deleteAccount(userId: string) {
+  const db = await database();
+  const found = await db.prepare("SELECT group_concat(name) AS names FROM sqlite_master WHERE type = ?")
+    .bind("table").first<{ names: string }>();
+  const existing = new Set(found?.names?.split(","));
+  await db.batch([
+    ...(existing.has("contact_messages")
+      ? [db.prepare("DELETE FROM contact_messages WHERE id = ?").bind(`guide-interest:${userId}`)] : []),
+    ...accountTables.filter(table => existing.has(table))
+      .map(table => db.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(userId)),
+    db.prepare("DELETE FROM users WHERE id = ?").bind(userId),
+  ]);
+}
+
 export async function getUserFromSession(token: string | undefined) {
   const row = await lookupSession(token, database);
   return row ? toUser(row) : null;

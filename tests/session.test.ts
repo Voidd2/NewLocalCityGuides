@@ -12,6 +12,8 @@ import { serveFilm } from "../src/lib/media-worker";
 import { POST as login } from "../src/app/api/session/login/route";
 import { POST as register } from "../src/app/api/session/register/route";
 import { POST as language } from "../src/app/api/session/language/route";
+import { POST as password } from "../src/app/api/session/password/route";
+import { POST as remove } from "../src/app/api/session/delete/route";
 import { POST as logout } from "../src/app/api/session/logout/route";
 import { GET as status } from "../src/app/api/session/status/route";
 import { POST as legacyLogin } from "../src/app/api/auth/login/route";
@@ -472,6 +474,96 @@ describe("session route compatibility", () => {
     } finally { vi.restoreAllMocks(); }
   });
 
+  describe("account management", () => {
+    const old = "old-password-1";
+    const fresh = "new-password-2";
+    async function member(email = user.email) {
+      store.clear();
+      const response = await register(post("register", { name: "Rosa", email, password: old, language: "nl" }));
+      return (await response.json()).user.id as string;
+    }
+    const count = (table: string) => db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()?.n;
+
+    it("replaces the password, keeps this device signed in and ends all other sessions", async () => {
+      const owner = await member();
+      const elsewhere = store.get("cws_session")!;
+      store.clear();
+      await login(post("login", { email: user.email, password: old }));
+      const before = store.get("cws_session")!.value;
+      const response = await password(post("password", { owner, password: old, newPassword: fresh }));
+      expect(response.status).toBe(200);
+      expect((await response.json()).user).toMatchObject({ id: owner, language: "nl" });
+      expect(store.get("cws_session")!.value).not.toBe(before);
+      expect((await (await status()).json()).user.id).toBe(owner);
+      store.set("cws_session", elsewhere);
+      expect((await (await status()).json()).user).toBeNull();
+      expect((await login(post("login", { email: user.email, password: old }))).status).toBe(401);
+      expect((await login(post("login", { email: user.email, password: fresh }))).status).toBe(200);
+    });
+
+    it("changes nothing without a live session, its owner and the current password", async () => {
+      const owner = await member();
+      const good = { owner, password: old, newPassword: fresh };
+      for (const [path, call] of [["password", password], ["delete", remove]] as const) {
+        expect((await call(post(path, good, "https://other.invalid"))).status).toBe(403);
+        expect((await call(post(path, { ...good, owner: "other" }))).status).toBe(403);
+        expect((await call(post(path, null))).status).toBe(403);
+        expect((await call(post(path, { ...good, password: "" }))).status).toBe(400);
+        const wrong = await call(post(path, { ...good, password: "wrong" }));
+        expect(wrong.status).toBe(403);
+        expect(await wrong.json()).toEqual({ error: "invalid_credentials" });
+      }
+      expect((await password(post("password", { ...good, newPassword: "short" }))).status).toBe(400);
+      expect((await (await status()).json()).user.id).toBe(owner);
+      store.clear();
+      expect((await remove(post("delete", good))).status).toBe(401);
+      expect(count("users")).toBe(1);
+      expect((await login(post("login", { email: user.email, password: old }))).status).toBe(200);
+    });
+
+    it("shares the sign-in limit so an open session cannot be used to guess passwords", async () => {
+      const owner = await member();
+      const results = [];
+      for (let i = 0; i < 11; i++) results.push((await remove(post("delete", { owner, password: "wrong" }))).status);
+      expect(results).toEqual([...Array(10).fill(403), 429]);
+      expect((await remove(post("delete", { owner, password: old }))).status).toBe(429);
+      expect(count("users")).toBe(1);
+    });
+
+    it.each([true, false])("erases one account without relying on cascades (optional tables: %s)", async (optional) => {
+      db.exec("PRAGMA foreign_keys = OFF");
+      if (optional) for (const file of ["guide-progress", "walk-preferences", "contact"]) {
+        db.exec(readFileSync(`scripts/${file}.sql`, "utf8"));
+      }
+      const others = await member("other@example.test");
+      const owner = await member();
+      for (const id of [others, owner]) {
+        db.prepare("INSERT INTO trial_unlocks VALUES (?, 'L001', 1)").run(id);
+        if (!optional) continue;
+        db.prepare("INSERT INTO guide_progress VALUES (?, 1, '[]', 1)").run(id);
+        db.prepare("INSERT INTO walk_preferences VALUES (?, 'L001', 'liked')").run(id);
+        db.prepare("INSERT INTO contact_messages VALUES (?, 'a@example.test', 'nl', 'Bericht', 1)").run("guide-interest:" + id);
+      }
+      const response = await remove(post("delete", { owner, password: old }));
+      expect(response.status).toBe(200);
+      expect(store.get("cws_session")).toMatchObject({ value: "", maxAge: 0 });
+      for (const table of ["users", "sessions", "trial_unlocks", "account_language",
+        ...(optional ? ["guide_progress", "walk_preferences", "contact_messages"] : [])]) {
+        expect(count(table), table).toBe(1);
+      }
+      expect(db.prepare("SELECT id FROM users").get()?.id).toBe(others);
+      expect((await login(post("login", { email: user.email, password: old }))).status).toBe(401);
+      expect(await member()).not.toBe(owner);
+    });
+
+    it("keeps the account and session if deletion fails halfway", async () => {
+      const owner = await member();
+      db.exec("CREATE TRIGGER stop BEFORE DELETE ON users BEGIN SELECT RAISE(ABORT, 'stop'); END");
+      expect((await remove(post("delete", { owner, password: old }))).status).toBe(503);
+      expect((await (await status()).json()).user.id).toBe(owner);
+    });
+  });
+
   it("bounds new registration counters even for different email addresses", async () => {
     for (let i = 0; i < 20; i++) {
       expect(await authRetryAfter(post("register", {}), "register", i + "@example.test", 590_001)).toBe(0);
@@ -629,6 +721,30 @@ describe("mobile session transitions", () => {
     expect(setRouteAccount).toHaveBeenCalledTimes(1);
     await api.logout();
     expect(state).toMatchObject({ user: null, logoutFailed: false });
+  });
+
+  it("forgets only a deleted account on this device, and only once confirmed", async () => {
+    const { state, api, network } = client();
+    const saved = { ["ylcg_saved_routes:" + user.id]: "x", ["cws:favourites:v2:" + user.id]: "L001", "cws:favourites:v2:other": "L002" };
+    const disk: Record<string, unknown> = Object.defineProperty({ ...saved }, "removeItem", { value: (key: string) => { delete disk[key]; } });
+    vi.stubGlobal("localStorage", disk);
+    vi.stubGlobal("sessionStorage", {});
+    network.mockResolvedValueOnce(Response.json({ user }))
+      .mockResolvedValueOnce(Response.json({ error: "invalid_credentials" }, { status: 403 }))
+      .mockResolvedValueOnce(Response.json({ ok: true }))
+      .mockResolvedValueOnce(Response.json({ user: null }))
+      .mockResolvedValueOnce(Response.json({ user }));
+    await api.refreshSession();
+    expect((await api.deleteAccount(user.id, "wrong")).error).toBe("invalid_credentials");
+    expect(state).toMatchObject({ user, logoutFailed: false });
+    expect(disk).toEqual(saved);
+    expect(await api.deleteAccount(user.id, "right")).toEqual({});
+    expect(state).toMatchObject({ user: null, accountDeleted: true });
+    expect(disk).toEqual({ "cws:favourites:v2:other": "L002" });
+    await api.refreshSession();
+    expect(state.accountDeleted).toBe(true);
+    await api.login(user.email, "password");
+    expect(state).toMatchObject({ user, accountDeleted: false });
   });
 
   it("keeps a failed sign-out tied to that account when another tab changes users", async () => {

@@ -494,7 +494,7 @@
     "controllerText": "Haascom betreibt CityWalkStories und ist für die Verarbeitung deiner personenbezogenen Daten verantwortlich.",
     "storedContact": "Wir speichern deine E-Mail-Adresse, Sprache, Nachricht und den Eingangszeitpunkt in Cloudflare D1, um dir zu antworten. Wir löschen die Nachricht innerhalb von 90 Tagen. Dadurch wirst du nicht zum Newsletter angemeldet. Du kannst eine einmalige E-Mail zum Verkaufsstart anfordern. Dafür speichern wir deine Kontokennung, E-Mail-Adresse, Sprache und den Zeitpunkt der Anfrage. Du kannst sie beim Stadtführer zurückziehen. Wir löschen sie innerhalb von 90 Tagen.",
     "storedTitle": "Dein Konto und Gerät",
-    "storedAccount": "Für dein Konto speichern wir deinen Namen, deine E-Mail-Adresse, deine Sprachwahl und einen gesalzenen Passwort-Hash in Cloudflare D1. Die Sprache für Stadtführer und Untertitel kannst du im Sprachmenü oder im Videoplayer ändern. Ein Sitzungscookie hält dich bis zu 30 Tage oder bis zum Abmelden angemeldet. Wenn du auf „Ich bin da“ tippst, speichern wir die ausgewählte Probestation und den Zeitpunkt in deinem Konto. So kannst du den Film erneut ansehen. Das bestätigt keinen Besuch vor Ort.",
+    "storedAccount": "Für dein Konto speichern wir deinen Namen, deine E-Mail-Adresse, deine Sprachwahl und einen gesalzenen Passwort-Hash in Cloudflare D1. Die Sprache für Stadtführer und Untertitel kannst du im Sprachmenü oder im Videoplayer ändern. Ein Sitzungscookie hält dich bis zu 30 Tage oder bis zum Abmelden angemeldet. Wenn du auf „Ich bin da“ tippst, speichern wir die ausgewählte Probestation und den Zeitpunkt in deinem Konto. So kannst du den Film erneut ansehen. Das bestätigt keinen Besuch vor Ort. Unter „Mein Konto“ kannst du dein Passwort ändern oder dein Konto mit diesen Daten selbst löschen.",
     "storedRoutes": "Deine Route, Sterne, Besuche und Wischentscheidungen bleiben auf deinem Gerät. Bei aktivierter Synchronisierung speichern wir gesicherte Routen mit Sternen, Besuche und Vorlieben auch in deinem Konto. GPS-Koordinaten werden dabei nicht gespeichert.",
     "storedConsent": "Sprache und Lieblingsorte bleiben in diesem Browser. Der Stadtführer speichert Favoriten getrennt nach Konto. Die alte gemeinsame Liste kannst du selbst übernehmen.",
     "locationTitle": "GPS-Standort",
@@ -1195,5 +1195,33 @@
     "freeTitle": "Deine erste Station in Leiden",
     "routesTitle": "Routen im Stadtführer",
     "trial": "Kostenlos ausprobieren"
+  },
+  "accountSettings": {
+    "passwordTitle": "Passwort ändern",
+    "passwordText": "Danach musst du dich auf allen anderen Geräten neu anmelden.",
+    "currentPassword": "Aktuelles Passwort",
+    "newPassword": "Neues Passwort",
+    "passwordButton": "Passwort speichern",
+    "passwordChanged": "Dein Passwort wurde geändert. Deine anderen Geräte wurden abgemeldet.",
+    "deleteTitle": "Konto löschen",
+    "deleteText": "Wir löschen dein Konto mit deiner Probestation, gespeicherten Routen, Vorlieben und einer eventuellen Anfrage zum Verkaufsstart. Das lässt sich nicht rückgängig machen.",
+    "deletePaid": "Du verlierst auch den Zugang zum vollständigen Stadtführer.",
+    "deleteNewsletter": "Der Newsletter ist unabhängig von deinem Konto. Du kannst ihn separat abbestellen.",
+    "confirmPassword": "Mit deinem Passwort bestätigen",
+    "deleteButton": "Konto endgültig löschen",
+    "deletedTitle": "Dein Konto wurde gelöscht",
+    "deletedText": "Deine Kontodaten sowie die Routen und Favoriten auf diesem Gerät wurden gelöscht.",
+    "home": "Zur Startseite",
+    "busy": "Bitte warten…",
+    "errors": {
+      "invalid_credentials": "Dieses Passwort ist nicht richtig.",
+      "invalid_password": "Verwende für dein neues Passwort mindestens 10 Zeichen.",
+      "too_many_attempts": "Zu viele Versuche. Bitte versuche es in einigen Minuten erneut.",
+      "request_failed": "Keine Bestätigung erhalten. Überprüfe deine Verbindung und versuche es erneut.",
+      "account_changed": "Du bist inzwischen mit einem anderen Konto angemeldet. Es wurde nichts geändert.",
+      "login_required": "Du wurdest abgemeldet. Melde dich an und versuche es erneut.",
+      "unavailable": "Das ist gerade nicht möglich. Bitte versuche es in einigen Minuten erneut."
+    },
+    "passwordHint": "Verwende mindestens 10 Zeichen."
   }
 }
