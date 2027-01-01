@@ -11,7 +11,7 @@ export function Footer() {
   if (isLoggedIn) return (
     <footer className="walk-footer" lang={locale}>
       <div className="walk-wrap">
-        <nav className="footer-meta">
+        <nav className="footer-meta" aria-label={t("footer.navigation")}>
           <Link locale={locale} href="/dashboard">{t("nav.dashboard")}</Link>
           <Link locale={locale} href="/photos">{t("walk.photos")}</Link>
           <Link locale={locale} href="/contact">{t("footer.contact")}</Link>
@@ -31,7 +31,7 @@ export function Footer() {
             </Link>
             <p>{t("walk.subtitle")}</p>
           </div>
-          <nav>
+          <nav aria-label={t("footer.discover")}>
             <Link href="/routes">{t("nav.routes")}</Link>
             <Link href="/ontdek">{t("nav.ontdek")}</Link>
             <Link href="/activiteiten">{t("tickets.nav")}</Link>
@@ -39,7 +39,7 @@ export function Footer() {
             <Link href="/map">{t("nav.map")}</Link>
             <Link href="/leiden/places">{t("entityPage.allPlaces")}</Link>
           </nav>
-          <nav>
+          <nav aria-label={t("footer.cityGuide")}>
             <Link href="/leiden">
               {locale === "nl" ? "Stadswandeling Leiden" : locale === "de" ? "Rundgang durch Leiden" : "Leiden walking tour"}
             </Link>

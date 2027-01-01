@@ -47,7 +47,7 @@ export default async function BlogPage({ params }: { params: Promise<{ locale: s
                   <Image src={post.thumbnail ?? post.image} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 </div>
                 <div className="p-6">
-                  <div className="flex items-center justify-between gap-3 text-xs font-semibold text-orange-600"><span>{post.category[locale]}</span><span className="text-gray-400">{post.readingMinutes} {t.min}</span></div>
+                  <div className="flex items-center justify-between gap-3 text-xs font-semibold text-orange-600"><span>{post.category[locale]}</span><span className="text-gray-500">{post.readingMinutes} {t.min}</span></div>
                   <h2 className="mt-3 text-xl font-extrabold leading-snug text-navy-800">{post.title[locale]}</h2>
                   <p className="mt-3 text-sm leading-6 text-slate-600">{post.excerpt[locale]}</p>
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-orange-600">{t.read}<span aria-hidden="true">→</span></span>

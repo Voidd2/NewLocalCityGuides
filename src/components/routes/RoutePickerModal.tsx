@@ -133,7 +133,7 @@ export function RoutePickerModal({
           </div>
         ) : <>
         <div className="overflow-y-auto p-4">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-400">{copy.standard}</p>
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">{copy.standard}</p>
           <div className="space-y-1">
             {routes.map((base) => {
               const active = applyDateAwareRoute(base);
@@ -146,9 +146,9 @@ export function RoutePickerModal({
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold text-navy-800">{active.title}</p>
-                    <p className="text-xs text-gray-400">{active.locationIds.length} {copy.stops}</p>
+                    <p className="text-xs text-gray-500">{active.locationIds.length} {copy.stops}</p>
                   </div>
-                  <span className={`text-xs font-bold ${already ? "text-green-600" : "text-orange-500"}`}>{already ? "✓" : "+"}</span>
+                  <span className={`text-xs font-bold ${already ? "text-green-600" : "text-orange-600"}`}>{already ? "✓" : "+"}</span>
                 </button>
               );
             })}
@@ -156,16 +156,16 @@ export function RoutePickerModal({
 
           {customRoutes.length > 0 && (
             <>
-              <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-wider text-gray-400">{copy.mine}</p>
+              <p className="mb-2 mt-5 text-[11px] font-bold uppercase tracking-wider text-gray-500">{copy.mine}</p>
               <div className="space-y-1">
                 {customRoutes.map((route) => (
                   <button key={route.id} onClick={() => finish(route)} className="flex w-full items-center gap-3 rounded-xl p-3 text-left hover:bg-orange-50">
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-lg">⌖</div>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-bold text-navy-800">{route.name}</p>
-                      <p className="text-xs text-gray-400">{route.locationIds.length} {copy.stops}</p>
+                      <p className="text-xs text-gray-500">{route.locationIds.length} {copy.stops}</p>
                     </div>
-                    <span className={`text-xs font-bold ${route.locationIds.includes(placeId) ? "text-green-600" : "text-orange-500"}`}>
+                    <span className={`text-xs font-bold ${route.locationIds.includes(placeId) ? "text-green-600" : "text-orange-600"}`}>
                       {route.locationIds.includes(placeId) ? "✓" : "+"}
                     </span>
                   </button>

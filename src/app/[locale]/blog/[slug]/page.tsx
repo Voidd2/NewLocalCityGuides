@@ -80,7 +80,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
             <section key={section.heading[locale]} className={index ? "mt-12" : "mt-10"}>
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
               <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">{section.paragraphs[locale].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
-              {section.bullets && <ul className="mt-6 space-y-3 rounded-2xl bg-orange-50 p-5">{section.bullets[locale].map((item) => <li key={item} className="flex gap-3 text-sm font-semibold text-navy-800"><span className="text-orange-500">✓</span>{item}</li>)}</ul>}
+              {section.bullets && <ul className="mt-6 space-y-3 rounded-2xl bg-orange-50 p-5">{section.bullets[locale].map((item) => <li key={item} className="flex gap-3 text-sm font-semibold text-navy-800"><span className="text-orange-600">✓</span>{item}</li>)}</ul>}
               {section.link && <Link href={section.link.href} className="walk-text-link whitespace-normal! mt-3">{section.link.label[locale]} →</Link>}
             </section>
           ))}
@@ -89,7 +89,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
               <h2 className="text-2xl font-extrabold text-navy-800">Schaapsvishandel Leiden</h2>
               <p className="mt-3 leading-7 text-slate-600">{locale === "nl" ? "Bekijk de winkel- en marktlocaties bij elkaar, inclusief de juiste plek voor woensdag, zaterdag en de overige dagen." : locale === "de" ? "Sieh dir Geschäft und Marktstandorte zusammen an – mit dem passenden Ort für Mittwoch, Samstag und die übrigen Tage." : "See the shop and market locations together, including the right place for Wednesday, Saturday and all other days."}</p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <Link href="/leiden/schaapsvishandel" className="inline-flex justify-center rounded-full bg-orange-500 px-5 py-3 text-sm font-bold text-white hover:bg-orange-600">{locale === "nl" ? "Bekijk locaties en bezoekinformatie" : locale === "de" ? "Standorte und Besuchsinformationen" : "View locations and visitor information"}</Link>
+                <Link href="/leiden/schaapsvishandel" className="inline-flex justify-center rounded-full bg-orange-600 px-5 py-3 text-sm font-bold text-white hover:bg-orange-700">{locale === "nl" ? "Bekijk locaties en bezoekinformatie" : locale === "de" ? "Standorte und Besuchsinformationen" : "View locations and visitor information"}</Link>
                 <a href={getSchaapsvishandelUrl(locale)} target="_blank" rel="noopener" className="inline-flex items-center justify-center gap-2 rounded-full border border-navy-800 px-5 py-3 text-sm font-bold text-navy-800 hover:bg-white">
                   {locale === "nl" ? "Officiële website Schaapsvishandel" : locale === "de" ? "Offizielle Website von Schaapsvishandel" : "Official Schaapsvishandel website"}
                   <span aria-hidden="true">↗</span>
@@ -129,7 +129,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
             <Link href="/city-guide-leiden" className="rounded-full bg-navy-800 px-5 py-3 text-center text-sm font-bold text-white hover:bg-navy-900">
               {{ nl: "Plan een dag in Leiden", en: "Plan a day in Leiden", de: "Einen Tag in Leiden planen" }[locale]}
             </Link>
-            <Link href="/leiden-tours" className="rounded-full bg-orange-500 px-5 py-3 text-center text-sm font-bold text-white hover:bg-orange-600">
+            <Link href="/leiden-tours" className="rounded-full bg-orange-600 px-5 py-3 text-center text-sm font-bold text-white hover:bg-orange-700">
               {{ nl: "Wandelroute door Leiden", en: "Leiden walking route", de: "Rundgang durch Leiden" }[locale]}
             </Link>
           </div>

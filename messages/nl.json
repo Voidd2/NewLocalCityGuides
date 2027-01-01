@@ -4,6 +4,7 @@
     "description": "Ontdek de verborgen verhalen van Leiden. Wandel op je eigen tempo langs historische plekken en lokale favorieten."
   },
   "nav": {
+    "quick": "Snelmenu",
     "home": "Home",
     "map": "Kaart",
     "routes": "Routes",
@@ -474,6 +475,7 @@
     "checkoutUnavailable": "De gidsprijs is € 6,99. Online afrekenen en het gebruik van extra apparaten zijn nog niet geactiveerd; dit overzicht is geen bestelling."
   },
   "footer": {
+    "navigation": "Voettekst",
     "mission": "Onze missie",
     "contact": "Contact",
     "collaborate": "Samenwerken",

@@ -160,14 +160,14 @@ function LoginForm({ destination }: { destination: string }) {
             <div className="mb-4">
               <label htmlFor="language" className="mb-1 block text-sm font-medium text-navy-800">{signup.language}</label>
               <select id="language" name="language" required defaultValue="" disabled={isSubmitting}
-                className="mb-4 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-navy-900 focus:border-orange-500 focus:ring-1 focus:ring-orange-500">
+                className="mb-4 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base text-navy-900 focus:border-orange-600 focus:ring-1 focus:ring-orange-500">
                 <option value="" disabled>{signup.choose}</option>
                 {locales.map(lang => <option key={lang} value={lang} lang={lang}>
                   {{ nl: "Nederlands", en: "English", de: "Deutsch" }[lang]}
                 </option>)}
               </select>
               <label htmlFor="name" className="block text-sm font-medium text-navy-800 mb-1">{t("name")}</label>
-              <input id="name" name="name" autoComplete="name" readOnly={isSubmitting} minLength={2} maxLength={100} required className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none" />
+              <input id="name" name="name" autoComplete="name" readOnly={isSubmitting} minLength={2} maxLength={100} required className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-600 focus:ring-1 focus:ring-orange-500 outline-none" />
             </div>
           )}
 
@@ -186,7 +186,7 @@ function LoginForm({ destination }: { destination: string }) {
               spellCheck={false}
               maxLength={254}
               readOnly={isSubmitting}
-              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+              className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-600 focus:ring-1 focus:ring-orange-500 outline-none"
               placeholder={t("emailPlaceholder")}
               required
             />
@@ -207,7 +207,7 @@ function LoginForm({ destination }: { destination: string }) {
                 spellCheck={false}
                 type={visible ? "text" : "password"}
                 readOnly={isSubmitting}
-                className="w-full pl-4 pr-14 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none"
+                className="w-full pl-4 pr-14 py-2.5 rounded-lg border border-gray-300 text-base focus:border-orange-600 focus:ring-1 focus:ring-orange-500 outline-none"
                 placeholder={t("passwordPlaceholder")}
                 minLength={mode === "register" ? 10 : undefined}
                 maxLength={1024}

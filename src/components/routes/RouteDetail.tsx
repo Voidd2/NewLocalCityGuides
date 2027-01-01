@@ -80,7 +80,7 @@ export function RouteDetail({ route: base, reviewsEnabled }: { route: RouteData;
       </div>
       <ol className="space-y-3">
         {places.map((place, index) => <li id={"place-" + place.id} key={place.id}
-          className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${selected === place.id ? "border-orange-500" : "border-navy-900/10"}`}>
+          className={`flex items-center gap-3 rounded-2xl border bg-white p-3 ${selected === place.id ? "border-orange-600" : "border-navy-900/10"}`}>
           <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full bg-warm-100 text-sm font-bold hover:bg-orange-100"
             aria-label={t("routeOnMap") + " · " + place.name} onClick={() => setSelected(place.id)}>{index + 1}</button>
           <Link className="min-w-0 flex-1" href={place.detailHref}>

@@ -66,8 +66,9 @@ export type PlaceProps = {
   distance?: string;
   intro?: string;
   local?: boolean;
+  headingLevel?: 2 | 3;
 };
-export function PlaceCard({ id, name, href, image, label, distance, intro, local }: PlaceProps) {
+export function PlaceCard({ id, name, href, image, label, distance, intro, local, headingLevel = 3 }: PlaceProps) {
   const Symbol = local ? Store : Landmark;
   const t = useTranslations("walk");
   const locale = useLocale() as Locale;
@@ -96,7 +97,7 @@ export function PlaceCard({ id, name, href, image, label, distance, intro, local
           <small>
             {archivalImages.has(id) ? [t("archive"), distance].filter(Boolean).join(" · ") : (distance ?? label)}
           </small>
-          <h3>{name}</h3>
+          <h3 aria-level={headingLevel}>{name}</h3>
           {summary && <p>{summary}</p>}
         </div>
       </Link>

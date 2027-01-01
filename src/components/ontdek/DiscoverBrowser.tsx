@@ -272,6 +272,7 @@ export function DiscoverBrowser({ map, items }: { map: boolean; items: Discovery
                 <PlaceCard
                   key={place.id}
                   {...place}
+                  headingLevel={2}
                   label={categoryLabel(place.section)}
                   distance={distance(place.distance)}
                   local={place.section === "local"}

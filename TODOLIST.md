@@ -134,6 +134,8 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 ## Afgerond in het nieuwe ontwerp
 
+- [x] Contrast van knoppen, accenttekst en hulpteksten verhoogd tot minimaal WCAG AA. Navigatiegebieden en kaarttitels hebben een duidelijke naam en volgorde voor schermlezers.
+- [x] Ontbrekende umlauten en ß hersteld in de Duitse interface. Een test bewaakt dit, het contrast en gelijke vertaalsleutels in NL, EN en DE.
 - [x] Next.js, OpenNext en Wrangler bijgewerkt vanwege beveiligingsmeldingen. Er resteert een matige melding over `terser` via OpenNext, die alleen het bouwproces raakt.
 - [x] Onbekende adressen tonen de foutpagina in de taal van de bezoeker, met navigatie.
 - [x] De dagelijkse opruimtaak verwijdert ook verlopen sessies.

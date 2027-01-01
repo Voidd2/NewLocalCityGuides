@@ -154,7 +154,7 @@ function Walker({ id }: { id: string }) {
       <p className="mt-2 text-sm">{progress}/{saved.length} {t("stopsVisited")}</p>
       <div role="progressbar" aria-label={t("stopsVisited")} aria-valuenow={progress} aria-valuemax={saved.length}
         className="mt-3 h-1.5 overflow-hidden rounded-full bg-navy-900/10">
-        <div className="h-full rounded-full bg-orange-500" style={{ width: progress / saved.length * 100 + "%" }} />
+        <div className="h-full rounded-full bg-orange-600" style={{ width: progress / saved.length * 100 + "%" }} />
       </div>
     </header>
 

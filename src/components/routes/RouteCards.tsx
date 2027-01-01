@@ -8,7 +8,8 @@ import { Link } from "@/i18n/navigation";
 import { publicRoutePreviews } from "@/data/public-route-seo";
 import type { Locale } from "@/i18n/config";
 
-export function RouteCards() {
+// Set the level on pages where the cards follow the page title directly.
+export function RouteCards({ headingLevel = 3 }: { headingLevel?: 2 | 3 }) {
   const locale = useLocale() as Locale;
   const t = useTranslations();
   const { hasPaid } = useAuth();
@@ -32,7 +33,7 @@ export function RouteCards() {
               </span>
             </div>
             <div className="tour-copy">
-              <h3>
+              <h3 aria-level={headingLevel}>
                 {t("walk." + title)} <ArrowUpRight size={22} />
               </h3>
               <p>{route.copy[locale].subtitle}</p>

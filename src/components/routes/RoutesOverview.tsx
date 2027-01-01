@@ -33,7 +33,7 @@ export function RoutesOverview() {
           <ArrowRight size={21} />
         </Link>
       </div>
-      <RouteCards />
+      <RouteCards headingLevel={2} />
       <div className="guide-band">
         <div>
           <h2>{t("walk.custom")}</h2>

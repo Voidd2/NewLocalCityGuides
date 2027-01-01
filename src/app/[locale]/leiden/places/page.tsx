@@ -128,7 +128,7 @@ export default async function LeidenPlacesPage({ params }: { params: Promise<{ l
             </ul>
           </section>
         ))}
-        <nav className="mt-8 flex flex-wrap gap-5">
+        <nav aria-label={t("tickets.title")} className="mt-8 flex flex-wrap gap-5">
           <Link href="/activiteiten" className="walk-text-link whitespace-normal!">{t("tickets.title")} →</Link>
           <Link href="/activiteiten/hulp" className="walk-text-link whitespace-normal!">{t("tickets.help")} →</Link>
         </nav>

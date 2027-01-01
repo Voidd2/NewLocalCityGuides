@@ -13,7 +13,7 @@ export default async function NotFound() {
       description={t("notFoundDescription")}
       actions={
         <>
-          <Link href="/" className="rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-600">
+          <Link href="/" className="rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700">
             {t("backHome")}
           </Link>
           <Link href="/routes" className="rounded-full border border-navy-800 px-6 py-3 text-sm font-semibold text-navy-800 transition-colors hover:bg-navy-800 hover:text-white">

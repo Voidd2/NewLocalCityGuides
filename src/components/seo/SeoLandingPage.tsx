@@ -16,7 +16,7 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
             <h1 className="text-4xl font-extrabold leading-tight [overflow-wrap:anywhere] md:text-6xl">{page.title[locale]}</h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-white/80 md:text-lg">{page.intro[locale]}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href={page.primaryHref} className="rounded-full bg-orange-500 px-6 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition-colors hover:bg-orange-600">
+              <Link href={page.primaryHref} className="rounded-full bg-orange-600 px-6 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition-colors hover:bg-orange-700">
                 {page.primaryCta[locale]}
               </Link>
               <Link href={page.secondaryHref} className="rounded-full border border-white/30 bg-white/10 px-6 py-3.5 text-center text-sm font-bold text-white backdrop-blur transition-colors hover:bg-white/20">
@@ -39,7 +39,7 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                 {section.bullets[locale].map((item) => (
                   <li key={item} className="flex gap-3 rounded-2xl bg-orange-50 p-4 text-sm font-semibold text-navy-800">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-500 text-xs text-white">✓</span>
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-600 text-xs text-white">✓</span>
                     {item}
                   </li>
                 ))}

@@ -21,7 +21,7 @@ export default function Error({ error, retry }: { error: Error & { digest?: stri
       detail={error.digest ? `Foutcode: ${error.digest}` : undefined}
       actions={
         <>
-          <button onClick={retry} className="rounded-full bg-orange-500 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-600">
+          <button onClick={retry} className="rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700">
             {t("tryAgain")}
           </button>
           <Link href="/" className="rounded-full border border-navy-800 px-6 py-3 text-sm font-semibold text-navy-800 transition-colors hover:bg-navy-800 hover:text-white">

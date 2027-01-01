@@ -45,7 +45,7 @@ function LocationCard({
       id={"choice-" + loc.id}
       className={`rounded-2xl border-2 transition-all overflow-hidden hover-lift ${
         isSelected
-          ? "border-orange-500 bg-orange-50/50 shadow-md shadow-orange-500/10"
+          ? "border-orange-600 bg-orange-50/50 shadow-md shadow-orange-500/10"
           : "border-gray-100 bg-white shadow-sm"
       }`}
     >
@@ -73,12 +73,12 @@ function LocationCard({
 
         <div className="absolute top-3 left-3 flex items-center gap-1.5">
           {isMustSee && (
-            <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-orange-500 text-white uppercase tracking-wide shadow-lg">
+            <span className="text-[10px] font-bold px-2 py-1 rounded-full bg-orange-600 text-white uppercase tracking-wide shadow-lg">
               {{ nl: "Aanrader", en: "Our pick", de: "Unser Tipp" }[locale]}
             </span>
           )}
           {isSelected && order !== null && (
-            <span className="w-7 h-7 rounded-full bg-orange-500 text-white text-xs font-bold flex items-center justify-center shadow-lg ring-2 ring-white/50">
+            <span className="w-7 h-7 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center shadow-lg ring-2 ring-white/50">
               {order}
             </span>
           )}
@@ -94,8 +94,8 @@ function LocationCard({
             }}
             className={`size-11 rounded-full flex items-center justify-center transition-all shadow-lg ${
               isSelected
-                ? "bg-orange-500 text-white scale-110"
-                : "bg-white/90 backdrop-blur-sm text-gray-600 hover:bg-white hover:text-orange-500 hover:scale-110"
+                ? "bg-orange-600 text-white scale-110"
+                : "bg-white/90 backdrop-blur-sm text-gray-600 hover:bg-white hover:text-orange-600 hover:scale-110"
             }`}
           >
             {isSelected ? (
@@ -151,7 +151,7 @@ function LocationCard({
           <div className="mt-3 pt-3 border-t border-gray-100">
             <div className="flex items-center gap-2 mb-3 flex-wrap">
               {isLocationVideoPublished(loc.id) && <div className="flex items-center gap-1 bg-gray-100 rounded-lg px-2.5 py-1.5">
-                <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-orange-500">
+                <svg viewBox="0 0 24 24" fill="currentColor" className="w-3.5 h-3.5 text-orange-600">
                   <polygon points="5 3 19 12 5 21 5 3" />
                 </svg>
                 <span className="text-[11px] font-medium text-gray-600">{tCustom("video")}</span>
@@ -170,8 +170,8 @@ function LocationCard({
               }}
               className={`w-full py-3 rounded-xl text-sm font-semibold transition-all ${
                 isSelected
-                  ? "bg-white border-2 border-orange-500 text-orange-500 hover:bg-orange-50"
-                  : "bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/20"
+                  ? "bg-white border-2 border-orange-600 text-orange-600 hover:bg-orange-50"
+                  : "bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-500/20"
               }`}
             >
               {isSelected ? (
@@ -277,7 +277,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold text-navy-800">
                 {tCustom("allLocations")}
-                <span className="text-sm font-normal text-gray-400 ml-2">
+                <span className="text-sm font-normal text-gray-500 ml-2">
                   {selected.length > 0 && tCustom("nChosen", { count: selected.length })}
                 </span>
               </h2>
@@ -312,7 +312,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                 {orderedRoute.length >= 2 ? (
                   <button
                     onClick={handleStartNow}
-                    className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold px-3 py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
+                    className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold px-3 py-3.5 rounded-full text-center transition-all text-sm shadow-xl shadow-orange-500/30 flex items-center justify-center gap-2"
                   >
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                       <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
@@ -331,7 +331,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
           <div className="min-w-0 md:sticky md:top-24 md:max-h-[calc(100dvh-7rem)] md:overflow-y-auto self-start">
             <div className="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm">
               <h3 className="font-bold text-navy-800 text-lg mb-1">{tCustom("yourRoute")}</h3>
-              <p className="text-xs text-gray-400 mb-4">
+              <p className="text-xs text-gray-500 mb-4">
                 {orderedRoute.length === 0
                   ? tCustom("chooseLocations")
                   : `${orderedRoute.length} ${tCustom("stopsSmartOrder")}`
@@ -346,8 +346,8 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                       <circle cx="12" cy="9" r="2.5" />
                     </svg>
                   </div>
-                  <p className="text-sm text-gray-400 mb-1">{tCustom("noLocationsChosen")}</p>
-                  <p className="text-xs text-gray-300">{tCustom("chooseMinTwo")}</p>
+                  <p className="text-sm text-gray-500 mb-1">{tCustom("noLocationsChosen")}</p>
+                  <p className="text-xs text-gray-500">{tCustom("chooseMinTwo")}</p>
                 </div>
               ) : (
                 <>
@@ -355,7 +355,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                     {orderedRoute.map((loc, i) => (
                       <li key={loc.id} className="flex items-center gap-2.5 group">
                         <div className="flex flex-col items-center">
-                          <span className="w-6 h-6 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-6 h-6 rounded-full bg-orange-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0">
                             {i + 1}
                           </span>
                           {i < orderedRoute.length - 1 && (
@@ -390,7 +390,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                     <AdvanceTickets ids={orderedIds} priority={selected.at(-1)} />
                   </div>}
 
-                  <div className="flex items-center gap-2 text-[11px] text-gray-400 mb-4 bg-gray-50 rounded-lg p-2.5">
+                  <div className="flex items-center gap-2 text-[11px] text-gray-500 mb-4 bg-gray-50 rounded-lg p-2.5">
                     <svg viewBox="0 0 20 20" fill="currentColor" className="w-3.5 h-3.5 text-blue-400 shrink-0">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clipRule="evenodd" />
                     </svg>
@@ -404,14 +404,14 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                     placeholder={tCustom("giveRouteName")}
                     value={routeName}
                     onChange={(e) => setRouteName(e.target.value)}
-                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base md:text-sm mb-3 focus:outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
+                    className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-base md:text-sm mb-3 focus:outline-none focus:border-orange-600 focus:ring-1 focus:ring-orange-500"
                   />
 
                   {orderedRoute.length >= 2 ? (
                     <div className="space-y-2">
                       <button
                         onClick={handleStartNow}
-                        className="w-full bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-full text-center transition-all text-sm shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 flex items-center justify-center gap-2"
+                        className="w-full bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 rounded-full text-center transition-all text-sm shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 flex items-center justify-center gap-2"
                       >
                         <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                           <path fillRule="evenodd" d="M9.69 18.933l.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 00.281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 103 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 002.273 1.765 11.842 11.842 0 00.976.544l.062.029.018.008.006.003zM10 11.25a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clipRule="evenodd" />
@@ -420,7 +420,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                       </button>
                       <button
                         onClick={handleSave}
-                        className="w-full border-2 border-orange-500 text-orange-500 hover:bg-orange-50 font-semibold py-3 rounded-full text-center transition-colors text-sm flex items-center justify-center gap-2"
+                        className="w-full border-2 border-orange-600 text-orange-600 hover:bg-orange-50 font-semibold py-3 rounded-full text-center transition-colors text-sm flex items-center justify-center gap-2"
                       >
                         <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                           <path d="M9.293 2.293a1 1 0 011.414 0l7 7A1 1 0 0117 11h-1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-3a1 1 0 00-1-1H9a1 1 0 00-1 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-6H3a1 1 0 01-.707-1.707l7-7z" />
@@ -435,7 +435,7 @@ export function CustomRouteBuilder({ initialStops = [], initialName = "" }: { in
                       />
                     </div>
                   ) : (
-                    <p className="text-xs text-orange-500 text-center font-medium py-2">
+                    <p className="text-xs text-orange-600 text-center font-medium py-2">
                       {tCustom("chooseMoreLocations", { count: 2 - orderedRoute.length })}
                     </p>
                   )}

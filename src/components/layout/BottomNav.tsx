@@ -18,7 +18,7 @@ export function BottomNav() {
     [isLoggedIn ? "/account" : "/login", UserRound, isLoggedIn ? "account" : "login"],
   ] as const;
   return (
-    <nav lang={locale} className="walk-bottom md:hidden" data-member={isLoggedIn || undefined}>
+    <nav lang={locale} aria-label={t("nav.quick")} className="walk-bottom md:hidden" data-member={isLoggedIn || undefined}>
       {links.map(([href, Icon, key]) => (
         <MemberLink
           href={href}

@@ -36,11 +36,11 @@ export async function TrialExplore({ locale }: { locale: Locale }) {
     <section className="walk-wrap pt-4 pb-14 text-navy-900">
       <DashboardBack />
       <h1 className="mt-5 mb-4 font-display text-4xl font-semibold tracking-tight sm:text-5xl">{text.title}</h1>
-      <nav className="grid grid-cols-2 gap-2 text-center text-sm font-bold [overflow-wrap:anywhere] sm:flex">
+      <div className="grid grid-cols-2 gap-2 text-center text-sm font-bold [overflow-wrap:anywhere] sm:flex">
         <MemberLink className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-navy-800 px-2 py-2 sm:px-4 text-white" href="/trial">{text.trial}</MemberLink>
         <MemberLink className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy-900/20 px-2 py-2 sm:px-4" href="/plan"><LockKeyhole size={15} aria-hidden />{text.full}</MemberLink>
-      </nav>
-      <nav className="mt-3 grid grid-cols-2 gap-x-3 text-[15px] font-semibold sm:flex sm:gap-x-6">
+      </div>
+      <nav aria-label={text.title} className="mt-3 grid grid-cols-2 gap-x-3 text-[15px] font-semibold sm:flex sm:gap-x-6">
         {[
           { href: "/activiteiten", title: tickets, Icon: Ship },
           { href: "/blog/leiden-with-children", title: children, Icon: Smile },

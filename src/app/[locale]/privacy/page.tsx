@@ -90,7 +90,7 @@ export default async function PrivacyPage({
             <Link href="/contact" className="underline underline-offset-4">{t("form")}</Link>.
           </p>
 
-          <p className="text-xs text-gray-400 mt-8">{t("updated")}</p>
+          <p className="text-xs text-gray-500 mt-8">{t("updated")}</p>
         </div>
       </div>
     </>

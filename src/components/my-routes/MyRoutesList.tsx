@@ -55,7 +55,7 @@ export function MyRoutesList() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-[40vh]">
-        <div className="animate-pulse text-gray-400">{tCommon("loading")}</div>
+        <div className="animate-pulse text-gray-500">{tCommon("loading")}</div>
       </div>
     );
   }
@@ -90,7 +90,7 @@ export function MyRoutesList() {
           <p className="text-sm text-gray-500 mb-4">{t("noRoutesDesc")}</p>
           <Link
             href="/routes/custom"
-            className="inline-block bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-2.5 rounded-full text-sm transition-colors"
+            className="inline-block bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-2.5 rounded-full text-sm transition-colors"
           >
             {t("buildRoute")}
           </Link>
@@ -145,7 +145,7 @@ export function MyRoutesList() {
                     </div>
                   ))}
                   {locs.length > 6 && (
-                    <div className="w-10 h-10 rounded-lg bg-gray-100 shrink-0 flex items-center justify-center text-xs text-gray-400 font-medium">
+                    <div className="w-10 h-10 rounded-lg bg-gray-100 shrink-0 flex items-center justify-center text-xs text-gray-500 font-medium">
                       +{locs.length - 6}
                     </div>
                   )}
@@ -157,14 +157,14 @@ export function MyRoutesList() {
                   {matchedRoute && (
                     <Link
                       href={`/routes/${matchedRoute.slug}`}
-                      className="flex-1 border-2 border-orange-500 text-orange-500 hover:bg-orange-50 font-semibold py-2.5 rounded-full text-center text-sm transition-colors"
+                      className="flex-1 border-2 border-orange-600 text-orange-600 hover:bg-orange-50 font-semibold py-2.5 rounded-full text-center text-sm transition-colors"
                     >
                       {t("routeInfo")}
                     </Link>
                   )}
                   <Link
                     href={`/my-routes/${route.id}`}
-                    className={`${matchedRoute ? "flex-1" : "w-full"} inline-flex min-h-11 items-center justify-center bg-orange-500 hover:bg-orange-600 text-white font-semibold py-2.5 rounded-full text-center text-sm transition-colors`}
+                    className={`${matchedRoute ? "flex-1" : "w-full"} inline-flex min-h-11 items-center justify-center bg-orange-600 hover:bg-orange-700 text-white font-semibold py-2.5 rounded-full text-center text-sm transition-colors`}
                   >
                     {resume ? t("continue") : progress === total && total > 0 ? t("viewRoute") : t("startRoute")}
                   </Link>

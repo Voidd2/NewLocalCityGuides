@@ -42,7 +42,7 @@ export default async function ThingsToDoPage({ params }: { params: Promise<{ loc
         <div className="mt-10 space-y-5">
           {ideas.map((idea, index) => (
             <section key={idea.href} className="rounded-3xl border border-warm-200 p-6 md:p-8">
-              <p className="text-xs font-extrabold text-orange-500">0{index + 1}</p>
+              <p className="text-xs font-extrabold text-orange-600">0{index + 1}</p>
               <h2 className="mt-2 text-2xl font-extrabold text-navy-800">{idea.title[locale]}</h2>
               <p className="mt-3 leading-7 text-slate-600">{idea.text[locale]}</p>
               <Link href={idea.href} className="walk-text-link whitespace-normal! mt-3">{idea.label[locale]} →</Link>

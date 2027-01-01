@@ -19,7 +19,7 @@ const MapLibreMap = dynamic(
     ssr: false,
     loading: () => (
       <div className="w-full h-full rounded-xl bg-gray-100 flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-orange-600 border-t-transparent rounded-full animate-spin" />
       </div>
     ),
   }
@@ -32,7 +32,7 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[11px] text-gray-400 uppercase tracking-wider font-medium">{label}</p>
+        <p className="text-[11px] text-gray-500 uppercase tracking-wider font-medium">{label}</p>
         <p className="text-sm text-navy-800 font-medium mt-0.5">{value}</p>
       </div>
     </div>
@@ -194,7 +194,7 @@ export function SpotDetail({ spot, catLabel, eventDateLabel }: { spot: LocalSpot
               )}
               {canAddToRoute && <button
                 onClick={() => setShowRouteModal(true)}
-                className="flex-1 flex items-center justify-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold py-3 rounded-xl transition-colors"
+                className="flex-1 flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold py-3 rounded-xl transition-colors"
               >
                 <svg viewBox="0 0 20 20" fill="currentColor" className="w-4 h-4">
                   <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z" />

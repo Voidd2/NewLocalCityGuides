@@ -4,6 +4,7 @@
     "description": "Discover the hidden stories of Leiden. Walk at your own pace past historic places and local favorites."
   },
   "nav": {
+    "quick": "Quick menu",
     "home": "Home",
     "map": "Map",
     "routes": "Routes",
@@ -474,6 +475,7 @@
     "checkoutUnavailable": "The guide price is €6.99. Online checkout and extra-device access are not yet active; this overview is not an order."
   },
   "footer": {
+    "navigation": "Footer",
     "mission": "Our mission",
     "contact": "Contact",
     "collaborate": "Collaborate",
