@@ -6,8 +6,7 @@ import { readAccountLanguage } from "@/lib/auth-server";
 import { HeroSection } from "@/components/home/HeroSection";
 import { HomeContent } from "@/components/home/HomeContent";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { filmCopy } from "@/components/location/film-copy";
-import { isLocationVideoPublished } from "@/data/video-status";
+import { homeFaq } from "@/components/home/home-faq";
 import { asLocale, localizedUrl, SITE_URL } from "@/lib/seo";
 
 export default async function HomePage({
@@ -54,10 +53,10 @@ export default async function HomePage({
     {
       "@context": "https://schema.org",
       "@type": "FAQPage",
-      mainEntity: [1, 2, 3, 4].map((number) => ({
+      mainEntity: homeFaq(lang, t).map(({ question, answer }) => ({
         "@type": "Question",
-        name: t(`faq${number}Q`),
-        acceptedAnswer: { "@type": "Answer", text: number === 2 && isLocationVideoPublished("WELCOME") ? filmCopy[lang].note : t(`faq${number}A`) },
+        name: question,
+        acceptedAnswer: { "@type": "Answer", text: answer },
       })),
     },
   ];

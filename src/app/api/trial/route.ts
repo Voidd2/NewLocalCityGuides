@@ -3,6 +3,7 @@ import { database } from "@/lib/auth-server";
 import { privateJson, readPrivateJson } from "@/lib/private-response";
 import { readTrialId, unlockTrial } from "../../../lib/trial-access";
 import { resolveMedia } from "../../../lib/media-delivery";
+import { guideAvailable } from "../../../lib/beta";
 import { locations } from "@/data/locations";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET() {
   if (member instanceof Response) return member;
   if (!stops.length || !resolveMedia("WELCOME", "video.mp4")) return privateJson({ error: "unavailable" }, 503);
   try {
-    const unlockedId = member.hasPaid ? null : await readTrialId(await database(), member.id);
+    const unlockedId = guideAvailable(member.hasPaid) ? null : await readTrialId(await database(), member.id);
     return privateJson({ owner: member.id, unlockedId, stops });
   } catch {
     return privateJson({ error: "unavailable" }, 503);
@@ -34,7 +35,8 @@ export async function POST(request: Request) {
   if (!("id" in body) || !stops.some(stop => stop.id === body.id) || typeof body.id !== "string")
     return privateJson({ error: "invalid_stop" }, 400);
   try {
-    const unlockedId = member.hasPaid ? body.id : await unlockTrial(await database(), member.id, body.id);
+    // A temporary guide pass must never consume or replace the account's trial.
+    const unlockedId = guideAvailable(member.hasPaid) ? body.id : await unlockTrial(await database(), member.id, body.id);
     return privateJson({ unlockedId }, unlockedId === body.id ? 200 : 409);
   } catch {
     return privateJson({ error: "unavailable" }, 503);

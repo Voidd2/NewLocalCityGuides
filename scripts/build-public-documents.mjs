@@ -55,6 +55,14 @@ try {
     } catch { /* Wait for the loopback listener. */ }
     await pause(250);
   }
+  // The R2 streaming Worker is bundled separately by Wrangler. Use the actual
+  // Next build's public launch mode even if the build shell has since changed.
+  const status = await fetch(base + "/api/premium/status", { redirect: "error", signal: AbortSignal.timeout(10000) });
+  const beta = status.headers.get("X-CWS-Beta");
+  if (!status.ok || (beta !== "0" && beta !== "1") || (await status.json()).hasPaid !== false) {
+    throw new Error("Cannot verify the anonymous guide status for the streaming Worker");
+  }
+  await writeFile(".next/cws-beta.json", JSON.stringify({ enabled: beta === "1" }));
   for (const url of pages) {
     const path = url.pathname;
     if (url.search || url.hash || !/^\/(nl|en|de)(\/[a-z0-9-]+)*$/.test(path) || path in manifest) {

@@ -8,13 +8,13 @@ import { useAuth } from "@/lib/auth-context";
 export function BottomNav() {
   const { t, locale } = useNavigationCopy();
   const path = usePathname();
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasGuide } = useAuth();
   if (path === "/") return null;
   const links = [
     [isLoggedIn ? "/dashboard" : "/", House, isLoggedIn ? "dashboard" : "home"],
     ["/ontdek", Compass, "ontdek"],
     ["/routes", Route, "routes"],
-    ["/map", hasPaid ? Map : LockKeyhole, "map"],
+    ["/map", hasGuide ? Map : LockKeyhole, "map"],
     [isLoggedIn ? "/account" : "/login", UserRound, isLoggedIn ? "account" : "login"],
   ] as const;
   return (

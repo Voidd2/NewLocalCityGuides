@@ -18,6 +18,7 @@ export type PublicRoutePreviewData = {
   distance: string;
   duration: Record<Locale, string>;
   familyFriendly: boolean;
+  visitorTip: { href: string; label: Record<Locale, string> };
   tags: Record<Locale, string[]>;
   copy: Record<Locale, PublicRouteCopy>;
 };
@@ -32,6 +33,14 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     distance: "2,5 km",
     duration: { nl: "90–120 min", en: "90–120 min", de: "90–120 min" },
     familyFriendly: true,
+    visitorTip: {
+      href: "/leiden/attractions/de-burcht",
+      label: {
+        nl: "Bekijk de leesproef bij De Burcht",
+        en: "Read a story preview at De Burcht",
+        de: "Leseprobe zur Burcht ansehen",
+      },
+    },
     tags: {
       nl: ["Historisch centrum", "Rembrandt", "Lokale markt"],
       en: ["Historic centre", "Rembrandt", "Local market"],
@@ -39,9 +48,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     },
     copy: {
       nl: {
-        title: "Historisch Leiden te voet",
+        title: "Wandeling door historisch Leiden",
         subtitle: "Van een middeleeuwse burcht tot de straat van Rembrandt",
-        metaDescription: "Verken historisch Leiden in negen verhalen. Wandel circa 2,5 km langs De Burcht, de Pieterskerk, de grachten en de geboorteplek van Rembrandt.",
+        metaDescription: "Wandel 2,5 km door het oude centrum van Leiden. Reken op 90 tot 120 minuten voor De Burcht, de grachten en de buurt waar Rembrandt opgroeide.",
         intro: "Hoe ziet Leiden eruit vanaf een middeleeuwse vesting? En wat zie je als je tussen de klinkers van de Breestraat kijkt? Op deze wandeling wisselen vergezichten en kleine sporen van het verleden elkaar af.",
         whyChoose: "Reken op anderhalf tot twee uur voor negen verhalen, met de terugweg naar het beginpunt. De Burcht heeft trappen. Je kunt ook beneden blijven. Neem bij bewoonde hofjes de tijd om vanaf de straat te kijken.",
         highlights: [
@@ -51,9 +60,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       en: {
-        title: "Historic Leiden on foot",
+        title: "Leiden old town walking tour",
         subtitle: "A medieval fortress and the street where Rembrandt grew up",
-        metaDescription: "Explore historic Leiden in nine stories. Walk roughly 2.5 km past De Burcht, the Pieterskerk, canals and Rembrandt’s birthplace.",
+        metaDescription: "Explore Leiden’s old town on a 2.5 km walk. Allow 90 to 120 minutes for the hilltop fortress, canals and the neighbourhood where Rembrandt grew up.",
         intro: "What does Leiden look like from a medieval fortress? And what can you spot between the paving stones of Breestraat? On this walk, broad views alternate with tiny clues to the past.",
         whyChoose: "Allow an hour and a half to two hours for nine stories and the walk back to the start. De Burcht has steps. You can also stay at street level. View residential courtyards from the street.",
         highlights: [
@@ -63,9 +72,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       de: {
-        title: "Historisches Leiden zu Fuß",
+        title: "Rundgang durch die Altstadt von Leiden",
         subtitle: "Von einer mittelalterlichen Burg zur Straße, in der Rembrandt aufwuchs",
-        metaDescription: "Erkunde Leiden in neun Geschichten. Rund 2,5 km führen an der Burcht, der Pieterskerk, Grachten und Rembrandts Geburtsort vorbei.",
+        metaDescription: "Entdecke die Burcht, die Grachten und Rembrandts Viertel in Leiden. Plane für den 2,5 km langen Rundgang 90 bis 120 Minuten ein.",
         intro: "Wie sieht Leiden von einer mittelalterlichen Festung aus? Und was verbirgt sich zwischen den Pflastersteinen der Breestraat? Auf diesem Spaziergang wechseln sich weite Ausblicke und kleine Spuren der Vergangenheit ab.",
         whyChoose: "Plane für neun Geschichten und den Rückweg zum Ausgangspunkt anderthalb bis zwei Stunden ein. Zur Burcht führen Treppen. Du kannst auch unten bleiben. Betrachte bewohnte Hofjes von der Straße aus.",
         highlights: [
@@ -85,6 +94,14 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     distance: "5,1 km",
     duration: { nl: "75–105 min", en: "75–105 min", de: "75–105 min" },
     familyFriendly: false,
+    visitorTip: {
+      href: "/leiden/museums/hortus-botanicus",
+      label: {
+        nl: "Plan een bezoek aan de Hortus in Leiden",
+        en: "Plan a visit to Leiden’s botanical garden",
+        de: "Besuch im Botanischen Garten Leiden planen",
+      },
+    },
     tags: {
       nl: ["Fietsroute", "Groen", "Wetenschap"],
       en: ["Cycling route", "Green spaces", "Science"],
@@ -92,9 +109,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     },
     copy: {
       nl: {
-        title: "Singels & Stad op de fiets",
+        title: "Fietsroute langs de singels van Leiden",
         subtitle: "Molens, stadspoorten en de tuinen van de universiteit",
-        metaDescription: "Ontdek Leiden op de fiets met acht verhalen en een ronde van circa 5,1 km langs molens, oude stadspoorten, het Rapenburg en het Plantsoen.",
+        metaDescription: "Fiets 5,1 km langs de singels van Leiden en vergelijk de twee stadspoorten. Trek 75 tot 105 minuten uit voor de ronde met acht haltes.",
         intro: "Volg de oude stadsrand en ontdek wat de molenaar, de poortwachter en de plantkundige aan het water hadden. Vergelijk onderweg de Morspoort met de Zijlpoort, twee totaal verschillende ontwerpen van dezelfde architect.",
         whyChoose: "De afstand is inclusief de terugweg. Stap af bij voetgangerszones en zet je fiets stil om de verhalen te openen. De Hortus en het Academiegebouw delen een ingang aan het Rapenburg. Op 3 oktober vervangt Leidens Ontzet de Hortus en kan de stad druk of deels afgesloten zijn.",
         highlights: [
@@ -104,9 +121,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       en: {
-        title: "Canals & City by bike",
+        title: "Leiden canal ring cycling route",
         subtitle: "Windmills, city gates and the university gardens",
-        metaDescription: "Discover Leiden by bike with eight stories on a roughly 5.1 km circuit past windmills, historic gates, Rapenburg and the Plantsoen park.",
+        metaDescription: "Cycle along Leiden’s canal ring and compare two historic city gates. Allow 75 to 105 minutes for this 5.1 km loop with eight stops.",
         intro: "Trace the old city limits to see how millers, gatekeepers and botanists used the water. Compare Morspoort and Zijlpoort, two strikingly different gates by the same architect.",
         whyChoose: "The distance includes the return to your starting point. Dismount in pedestrian areas and stop before opening stories. The Hortus and Academy Building share an approach on Rapenburg. On 3 October, the Relief of Leiden replaces the Hortus. Expect crowds and possible closures.",
         highlights: [
@@ -116,9 +133,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       de: {
-        title: "Stadt und Grachten mit dem Rad",
+        title: "Radtour an den Grachten von Leiden",
         subtitle: "Windmühlen, Stadttore und der Universitätsgarten",
-        metaDescription: "Erkunde Leiden per Rad. Acht Geschichten auf einer rund 5,1 km langen Runde führen zu Windmühlen, Stadttoren, dem Rapenburg und dem Park Plantsoen.",
+        metaDescription: "Radle an den Grachten von Leiden entlang und vergleiche zwei alte Stadttore. Plane für die 5,1 km lange Runde mit acht Stationen 75 bis 105 Minuten ein.",
         intro: "Folge der alten Stadtgrenze und entdecke, wie Müller, Torwächter und Botaniker das Wasser nutzten. Vergleiche Morspoort und Zijlpoort, zwei sehr unterschiedliche Tore desselben Architekten.",
         whyChoose: "Die Strecke umfasst den Rückweg. Steige in Fußgängerzonen ab und halte zum Lesen an. Hortus und Akademiegebäude liegen am selben Zugang am Rapenburg. Am 3. Oktober ersetzt die Befreiung Leidens den Hortus. Dann kann es voll sein und Sperrungen geben.",
         highlights: [
@@ -138,6 +155,14 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     distance: "3,6 km",
     duration: { nl: "90–120 min", en: "90–120 min", de: "90–120 min" },
     familyFriendly: true,
+    visitorTip: {
+      href: "/blog/leiden-market-days-schaapsvishandel",
+      label: {
+        nl: "Bekijk de marktdagen en tijden in Leiden",
+        en: "Check Leiden market days and opening hours",
+        de: "Markttage und Öffnungszeiten in Leiden",
+      },
+    },
     tags: {
       nl: ["Markt", "Ambacht", "Lokaal eten"],
       en: ["Market", "Craft", "Local food"],
@@ -145,9 +170,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
     },
     copy: {
       nl: {
-        title: "Markt & Ambacht",
+        title: "Marktwandeling in Leiden langs de grachten",
         subtitle: "Van graan op de brug tot laken in de keurhal",
-        metaDescription: "Loop circa 3,6 km door Leiden langs handel en ambacht. Ontdek waar kooplieden hun graan droog hielden, textiel lieten keuren en hun waar wogen.",
+        metaDescription: "Wandel 3,6 km door Leiden en ontdek waar kooplieden hun graan droog hielden. Op woensdag en zaterdag kun je de wandeling combineren met de markt.",
         intro: "Volg de weg van grondstof naar eindproduct. Onder de kap van de Koornbrug werd graan verkocht. In een klein huis aan de Middelstegracht hoor je wat de textielnijverheid betekende voor een arbeidersgezin.",
         whyChoose: "De wandeling telt acht verhalen en de afstand is inclusief de terugweg. Op woensdag en zaterdag is er doorgaans markt. Een bezoek aan Schaapsvishandel is een extra uitstapje. Controleer de openingstijden voor je naar de winkel loopt.",
         highlights: [
@@ -157,9 +182,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       en: {
-        title: "Market & Craft",
+        title: "Leiden market walk and local crafts",
         subtitle: "From grain on the bridge to wool in the cloth hall",
-        metaDescription: "Walk roughly 3.6 km through Leiden’s trading past. Discover how merchants kept grain dry, had cloth inspected and weighed their goods.",
+        metaDescription: "Discover how merchants kept grain dry on a canal bridge in Leiden. Combine this 3.6 km walk with a market visit on Wednesday or Saturday.",
         intro: "Trace the journey from raw material to finished goods. Grain changed hands beneath the roof of the Koornbrug. A small house on Middelstegracht shows what the textile industry meant for a working family.",
         whyChoose: "This walk includes eight stories and the return to your starting point. Market days are usually Wednesday and Saturday. A visit to Schaapsvishandel is an optional detour. Check opening hours before walking to the shop.",
         highlights: [
@@ -169,9 +194,9 @@ export const publicRoutePreviews: PublicRoutePreviewData[] = [
         ],
       },
       de: {
-        title: "Markt & Handwerk",
+        title: "Marktspaziergang durch Leiden",
         subtitle: "Vom Korn auf der Brücke zum Tuch in der Prüfhalle",
-        metaDescription: "Erkunde auf rund 3,6 km den Leidener Handel. Entdecke, wo Kaufleute ihr Getreide trocken hielten, Stoffe prüfen und Waren wiegen ließen.",
+        metaDescription: "Entdecke auf 3,6 km, wo Händler in Leiden ihr Getreide trocken hielten. Mittwochs und samstags lässt sich der Spaziergang mit dem Marktbesuch verbinden.",
         intro: "Folge dem Weg vom Rohstoff zur fertigen Ware. Unter dem Dach der Koornbrug wechselte Getreide den Besitzer. Ein kleines Haus an der Middelstegracht zeigt, was die Textilarbeit für eine Arbeiterfamilie bedeutete.",
         whyChoose: "Der Rundgang umfasst acht Geschichten und den Rückweg. Mittwochs und samstags ist normalerweise Markt. Ein Besuch bei Schaapsvishandel ist ein zusätzlicher Abstecher. Prüfe vorher die Öffnungszeiten.",
         highlights: [

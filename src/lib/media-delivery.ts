@@ -4,6 +4,7 @@ import { publishedVideos } from "../data/published-videos";
 import { isLocationVideoPublished } from "../data/video-status";
 import { privateHeaders, privateJson } from "./private-response";
 import { mediaObjectKey } from "./media-keys.mjs";
+import { betaEnabled } from "./beta";
 
 type Media = { key: string; mime: string };
 type ByteRange = { offset: number; length: number };
@@ -15,12 +16,12 @@ type MediaBucket = {
 };
 
 // Only published, explicitly supported assets have a key. Never map arbitrary URL paths into R2.
-export function resolveMedia(id: string, name: string): Media | null {
+export function resolveMedia(id: string, name: string, beta = betaEnabled): Media | null {
   // The intro is a release in its own right, not a stop on the map.
   if (!isLocationVideoPublished(id)) return null;
   if (!Object.hasOwn(filmLengths, id)) return null;
   if (historicalPhotoOnly.includes(id) && publishedVideos[id]?.aiImpression) return null;
-  const key = mediaObjectKey(id, name);
+  const key = mediaObjectKey(id, name, beta);
   if (name === "video.mp4") return { key, mime: "video/mp4" };
   if (name === "audio-en.mp3") return { key, mime: "audio/mpeg" };
   if (name === "poster.webp") return { key, mime: "image/webp" };

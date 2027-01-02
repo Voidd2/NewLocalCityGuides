@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Locale } from "@/i18n/config";
+import { betaEnabled } from "./beta";
 import { formatGuidePrice } from "./product";
 
 export const SITE_URL = (
@@ -27,12 +28,12 @@ type PageKey =
 
 const pageCopy: Record<Locale, Record<PageKey, { title: string; description: string }>> = {
   nl: {
-    home: { title: "Stadswandeling Leiden met je telefoon", description: "Plan zelf een dagje uit in Leiden. Wandel langs de grachten met verhalen en korte films op je telefoon. Speur met de kinderen naar details en pauzeer waar je wilt." },
+    home: { title: "Leiden ontdekken met je telefoon als gids", description: "Plan je eigen dagje Leiden met een wandeling langs de grachten, korte films en speurvragen voor kinderen. Kies zelf waar je begint en wanneer je pauzeert." },
     routes: { title: "Wandelroutes en fietsroutes in Leiden", description: "Vergelijk afstand en duur van routes in Leiden. Met een gratis account probeer je de stadswandeling met de introductiefilm en één halte." },
     map: { title: "Interactieve kaart van Leiden", description: "Vind historische locaties, musea, markten en lokale plekken op de interactieve kaart van Leiden." },
     discover: { title: "Musea en lokale plekken in Leiden", description: "Ontdek musea, winkels, markten, restaurants en verborgen parels in Leiden." },
     activities: { title: "Tickets in Leiden voor musea en rondvaarten", description: "Vergelijk tickets voor de Hortus, Leidse musea en rondvaarten. Bekijk prijzen voor volwassenen en kinderen en kies wat bij je dag in Leiden past." },
-    help: { title: "Tickets voor musea en rondvaarten in Leiden", description: "Lees hoe je tickets ontvangt, welke leeftijdsgrenzen voor kinderen gelden en bij wie je een boeking kunt wijzigen of annuleren." },
+    help: { title: "Hulp bij tickets en boekingen in Leiden", description: "Lees hoe je tickets ontvangt, welke leeftijdsgrenzen voor kinderen gelden en bij wie je een boeking kunt wijzigen of annuleren." },
     pricing: { title: "Wat kost de stadsgids voor Leiden?", description: `De introductieprijs is ${formatGuidePrice("nl")} per persoon. Bekijk wat er in de gids zit en probeer de welkomstfilm en één halte met een gratis account.` },
     login: { title: "Inloggen", description: "Log in op CityWalkStories om je routes en stadspakket te openen." },
     account: { title: "Mijn account", description: "Beheer je CityWalkStories-account en toegang." },
@@ -43,8 +44,8 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Gebruiksvoorwaarden", description: "Lees de gebruiksvoorwaarden van CityWalkStories." },
   },
   en: {
-    home: { title: "Leiden city guide on your phone", description: "Plan a day out in Leiden at your pace. Explore the historic centre with short films and stories on your phone, spot clues with the kids and take a break by the water." },
-    routes: { title: "Walking and cycling routes in Leiden", description: "Compare distances and times for walking and cycling in Leiden. Try the city walk with a free account for the introduction and one stop." },
+    home: { title: "Leiden city guide on your phone", description: "Plan a day in Leiden at your pace. Explore the canals with short films on your phone, spot clues with the kids and stop for a break by the water." },
+    routes: { title: "Walking and cycling routes in Leiden", description: "Compare two walks and a bike ride in Leiden. Check the distance, estimated time and highlights of each route before you set off." },
     map: { title: "Interactive map of Leiden", description: "Find historic locations, museums, markets and local places on the interactive Leiden map." },
     discover: { title: "Museums and local places in Leiden", description: "Discover museums, shops, markets, restaurants and hidden gems in Leiden." },
     activities: { title: "Leiden museum tickets and canal cruises", description: "Compare tickets for the botanical garden, museums and canal cruises in Leiden. Check adult and child prices and plan a stop along your walk." },
@@ -59,8 +60,8 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     terms: { title: "Terms of use", description: "Read the CityWalkStories terms of use." },
   },
   de: {
-    home: { title: "Stadtrundgang durch Leiden auf eigene Faust", description: "Plane deinen Ausflug nach Leiden. Entdecke mit kurzen Filmen und Geschichten auf dem Handy die Altstadt, löse mit den Kindern Rätsel und mach Pause, wann du willst." },
-    routes: { title: "Spaziergänge und Fahrradrouten in Leiden", description: "Vergleiche Länge und Dauer der Routen in Leiden. Mit einem kostenlosen Konto kannst du den Einführungsfilm und eine Station des Rundgangs ausprobieren." },
+    home: { title: "Leiden entdecken mit dem Stadtführer fürs Handy", description: "Plane deinen Ausflug nach Leiden. Entdecke die Altstadt mit kurzen Filmen auf dem Handy, löse mit den Kindern Rätsel und mach Pause, wann du willst." },
+    routes: { title: "Zwei Spaziergänge und eine Radtour in Leiden", description: "Lieber zu Fuß durch die Altstadt oder mit dem Rad an den Grachten entlang? Vergleiche Streckenlänge, Dauer und Sehenswürdigkeiten in Leiden." },
     map: { title: "Interaktive Karte von Leiden", description: "Finde historische Orte, Museen, Märkte und lokale Plätze auf der interaktiven Leiden-Karte." },
     discover: { title: "Museen und lokale Orte in Leiden", description: "Entdecke Museen, Geschäfte, Märkte, Restaurants und versteckte Schätze in Leiden." },
     activities: { title: "Leiden-Tickets für Museen und Grachtenfahrten", description: "Vergleiche Tickets für den Hortus, Museen und Grachtenfahrten in Leiden. Finde Preise für Erwachsene und Kinder und plane deinen Besuch." },
@@ -73,6 +74,24 @@ const pageCopy: Record<Locale, Record<PageKey, { title: string; description: str
     customRoute: { title: "Eigene Leiden-Route erstellen", description: "Wähle Orte und erstelle eine persönliche Route durch Leiden." },
     privacy: { title: "Datenschutzerklärung", description: "Erfahre, wie CityWalkStories personenbezogene Daten verarbeitet." },
     terms: { title: "Nutzungsbedingungen", description: "Lies die Nutzungsbedingungen von CityWalkStories." },
+  },
+};
+
+const betaDescriptions: Record<Locale, Partial<Record<PageKey, string>>> = {
+  nl: {
+    home: "Ontdek Leiden met korte films, een wandeling langs de grachten en speurvragen voor kinderen. Tijdens de bèta is de hele gids gratis met een account.",
+    routes: "Vergelijk wandelroutes en fietsroutes in Leiden op afstand en duur. Met een gratis account volg je tijdens de bèta de hele stadswandeling met 13 haltes.",
+    pricing: "Met een gratis account krijg je tijdens de bèta de volledige stadsgids van Leiden en alle 20 films. Tickets voor musea en rondvaarten koop je apart.",
+  },
+  en: {
+    home: "Explore Leiden’s canals at your own pace with short films and clues for kids. A free account gives you the full city guide during the beta.",
+    routes: "Compare two walks and a bike ride in Leiden by distance, time and sights. A free account gives you the full guide during the beta.",
+    pricing: "During the beta, a free account gives you the complete Leiden city guide and all 20 films. Museum tickets and canal cruises are sold separately.",
+  },
+  de: {
+    home: "Entdecke Leidens Grachten mit kurzen Filmen und Rätseln für Kinder. Mit einem kostenlosen Konto nutzt du während der Beta den ganzen Stadtführer.",
+    routes: "Vergleiche zwei Spaziergänge und eine Radtour in Leiden nach Länge und Dauer. Mit einem kostenlosen Konto nutzt du in der Beta den ganzen Stadtführer.",
+    pricing: "Mit einem kostenlosen Konto bekommst du in der Beta den ganzen Stadtführer für Leiden und alle 20 Filme. Museums- und Bootstickets kaufst du separat.",
   },
 };
 
@@ -104,7 +123,9 @@ export function createPageMetadata(
   options: { index?: boolean; image?: string } = {},
 ): Metadata {
   const locale = asLocale(localeValue);
-  return createDynamicMetadata({ locale, ...pageCopy[locale][key], path, image: options.image, index: options.index !== false });
+  const page = pageCopy[locale][key];
+  const description = betaEnabled ? betaDescriptions[locale][key] ?? page.description : page.description;
+  return createDynamicMetadata({ locale, title: page.title, description, path, image: options.image, index: options.index !== false });
 }
 
 export function createDynamicMetadata({

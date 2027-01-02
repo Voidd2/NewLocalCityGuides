@@ -1,8 +1,6 @@
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { TicketShelf } from "@/components/activiteiten/TicketShelf";
 import { useLocale, useTranslations } from "next-intl";
-import { filmCopy } from "@/components/location/film-copy";
-import { isLocationVideoPublished } from "@/data/video-status";
 import { asLocale } from "@/lib/seo";
 import { ArrowUpRight, Plus } from "lucide-react";
 import { HowItWorks } from "./HowItWorks";
@@ -10,12 +8,13 @@ import { Link } from "@/i18n/navigation";
 import { publicEntities, publicEntityPath } from "@/data/public-entities";
 import { PlaceCard } from "@/components/ontdek/PlaceCard";
 import { WalkPreview } from "../routes/WalkPreview";
+import { homeFaq } from "./home-faq";
 import { featuredPlaces, placePreview } from "@/lib/place-previews";
 
 export function HomeContent() {
   const t = useTranslations();
   const locale = asLocale(useLocale());
-  const films = filmCopy[locale];
+  const faq = homeFaq(locale, useTranslations("home"));
   const featured = featuredPlaces.map((id) => publicEntities.find((e) => e.sourceId === id)!);
   return (
     <div className="walk-wrap landing">
@@ -44,15 +43,13 @@ export function HomeContent() {
       <section className="walk-faq">
         <h2>{t("home.faqTitle")}</h2>
         <div>
-          {[1, 2, 3, 4].map((n) => (
-            <details key={n}>
+          {faq.map(({ question, answer, action }) => (
+            <details key={question}>
               <summary>
-                {t(`home.faq${n}Q`)}
+                {question}
                 <Plus size={20} />
               </summary>
-              {n === 2 && isLocationVideoPublished("WELCOME") ? (
-                <p>{films.note} <Link href="/trial" className="font-semibold underline">{t("guideGate.trial")}</Link></p>
-              ) : <p>{t(`home.faq${n}A`)}</p>}
+              <p>{answer}{action && <> <Link href={action.href} className="font-semibold underline">{t(action.label)}</Link></>}</p>
             </details>
           ))}
         </div>

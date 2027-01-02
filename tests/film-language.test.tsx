@@ -6,9 +6,9 @@ import { FilmLibraryLink } from "../src/components/location/FilmLibraryLink";
 import { GuideFilm, FilmOffer } from "../src/components/location/GuideFilm";
 import type { Locale } from "../src/i18n/config";
 
-const state = vi.hoisted(() => ({ language: null as Locale | null, hasPaid: true }));
+const state = vi.hoisted(() => ({ language: null as Locale | null, hasGuide: true }));
 vi.mock("@/lib/auth-context", () => ({
-  useAuth: () => ({ isLoggedIn: true, hasPaid: state.hasPaid, user: { id: "reader", ...state } }),
+  useAuth: () => ({ isLoggedIn: true, hasGuide: state.hasGuide, user: { id: "reader", ...state } }),
 }));
 vi.mock("@/i18n/navigation", () => ({ Link: "a" }));
 vi.mock("@/i18n/config", () => import("../src/i18n/config"));
@@ -28,7 +28,7 @@ const films = [
 ];
 function render(children: React.ReactNode, language: Locale | null, paid = true) {
   state.language = language;
-  state.hasPaid = paid;
+  state.hasGuide = paid;
   return renderToStaticMarkup(<NextIntlClientProvider locale="nl" messages={{}} timeZone="Europe/Amsterdam">
     {children}
   </NextIntlClientProvider>);
@@ -71,6 +71,15 @@ describe("film and guide language", () => {
     expect(render(film, "nl")).toContain("Louis Boisot");
   });
 
+  it("only requests audio playback on explicit start, with controls as a fallback", () => {
+    const listen = (autoStart: boolean) => render(<GuideFilm {...films[1]} audioOnly autoStart={autoStart} />, "en");
+    expect(listen(false)).not.toMatch(/autoPlay/i);
+    expect(listen(true)).toMatch(/<audio[^>]*autoPlay/i);
+    expect(listen(true)).toContain("controls");
+    expect(listen(true)).toContain("/api/premium/media/L001/audio-en.mp3");
+    expect(listen(true)).not.toContain("<video");
+  });
+
   it("uses the page language for existing accounts until a language is picked", () => {
     const player = <GuideFilm id="L023" name="De Waag" />;
     expect(render(player, null)).toContain("summary-L023-nl");
@@ -78,9 +87,11 @@ describe("film and guide language", () => {
     expect(render(player, null)).not.toContain("summary-L023-en");
   });
 
-  it("keeps English narration while translating the written summary in audio mode", () => {
-    const audio = render(<GuideFilm id="L001" name="De Burcht" audioOnly />, "de");
+  it.each(["nl", "de", "en"] as const)("keeps English narration and transcript alongside the %s summary", (locale) => {
+    const audio = render(<GuideFilm id="L001" name="De Burcht" audioOnly />, locale);
     expect(audio).toContain("L001/audio-en.mp3");
-    expect(audio).toContain("summary-L001-de");
+    expect(audio).toContain("L001/en.vtt");
+    expect(audio).not.toMatch(/L001\/(nl\.vtt|de\.vtt|video\.mp4)/);
+    expect(audio).toContain(`summary-L001-${locale}`);
   });
 });

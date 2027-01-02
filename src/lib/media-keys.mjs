@@ -7,7 +7,9 @@ const revisedNarration = new Set(["WELCOME", "L009", "L015"]);
 const revisedPicture = new Set(["L001", "L019", "L024", "L031", "L036"]);
 
 /** Call only after validating the asset name and film ID. */
-export function mediaObjectKey(id, name) {
+export function mediaObjectKey(id, name, beta = false) {
+  // Only the watermarked picture changes. The other five assets stay on their original revisions.
+  if (beta === true && name === "video.mp4") return `leiden-v5-${id}-video.mp4`;
   const updated = (revisedNarration.has(id) && name !== "poster.webp")
     || (revisedPicture.has(id) && name === "video.mp4")
     || (id === "L022" && name === "de.vtt");

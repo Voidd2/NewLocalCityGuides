@@ -63,7 +63,7 @@ export default async function LeidenPage({ params }: Props) {
             <Link href="/trial" className="walk-button">
               {leidenTrial.start[locale]} <ArrowRight size={18} aria-hidden />
             </Link>
-            <Link href="/sample" className="walk-text-link whitespace-normal!">{leidenTrial.sample[locale]}</Link>
+            <Link href={leidenTrial.sampleHref} className="walk-text-link whitespace-normal!">{leidenTrial.sample[locale]}</Link>
           </div>
           <p className="mt-2 text-sm text-navy-700">{leidenHub.trialHint[locale]}</p>
         </div>

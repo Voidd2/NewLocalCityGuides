@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { TicketShelf } from "@/components/activiteiten/TicketShelf";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowUpRight, Bike, Clock, Footprints, MapPin, Route } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Bike, Clock, Footprints, MapPin, Route } from "lucide-react";
 import { MemberLink as Link, MemberTrail } from "../guide/MemberNavigation";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { BeforeDeparture } from "./BeforeDeparture";
@@ -56,6 +56,9 @@ export function PublicRoutePreview({ route, locale }: { route: PublicRoutePrevie
           </div>
           <p className="story-intro">{copy.intro}</p>
           <p>{copy.whyChoose}</p>
+          <Link href={route.visitorTip.href} className="walk-text-link">
+            {route.visitorTip.label[locale]} <ArrowRight size={17} aria-hidden />
+          </Link>
         </div>
         <div className="detail-photo">
           <Image

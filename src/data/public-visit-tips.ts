@@ -38,9 +38,9 @@ export const publicVisitTips: Record<string, Record<Locale, string>> = {
     de: "Diese kurze Filmprojektion an der Langebrug 89 passt gut zwischen zwei längere Museumsbesuche. Sie zeigt den jungen Rembrandt und seinen ersten Lehrer, den Leidener Maler Jacob van Swanenburgh.",
   },
   L032: {
-    nl: "Kies vooraf tussen de tentoonstelling en een bezoek aan de koepel. Planten & Planeten is inbegrepen bij je Hortuskaartje. Voor de telescoop boek je een aparte rondleiding. Gebruik de tuiningang aan het Rapenburg 73.",
-    en: "Decide whether you want the exhibition or a visit to the dome. Your garden ticket includes the Plants & Planets exhibition. Book a separate tour for the telescope and enter the gardens at Rapenburg 73.",
-    de: "Für die Ausstellung Planten & Planeten genügt deine Eintrittskarte für den Hortus. Möchtest du das Teleskop in der Kuppel sehen, buche zusätzlich eine Führung. Der Garteneingang liegt am Rapenburg 73.",
+    nl: "Ga naar binnen bij de Hortus aan het Rapenburg 73. Met je tuinkaartje kun je de tentoonstelling Planten & Planeten bezoeken. Wil je ook de telescoop zien? Reserveer de rondleiding vooraf en meld je tien minuten voor de start bij het bezoekerscentrum van de tentoonstelling. De rondleiding duurt ongeveer een uur.",
+    en: "Enter the botanical garden at Rapenburg 73. Your garden ticket includes the Plants & Planets exhibition. To see the telescope, book the tour in advance and meet at the exhibition visitor centre ten minutes before the start. Allow about an hour for the tour.",
+    de: "Geh am Rapenburg 73 in den Botanischen Garten. Der Eintritt zur Ausstellung Planten & Planeten ist im Gartenticket enthalten. Für das Teleskop buchst du die Führung vorab. Sei zehn Minuten vor Beginn am Besucherzentrum der Ausstellung. Die Führung dauert etwa eine Stunde.",
   },
   L001: {
     nl: "Het smeedijzeren hek aan de voet van de heuvel markeert de toegang tot De Burcht. Voor een foto over de daken van Leiden kun je na de klim doorlopen naar de weergang boven op de muur.",

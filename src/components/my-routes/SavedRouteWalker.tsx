@@ -1,4 +1,5 @@
 "use client";
+import { BetaFeedback } from "../feedback/BetaFeedback";
 
 import { Challenge } from "@/components/planner/Family";
 import {useWalkProfile} from "@/lib/use-walk-profile";
@@ -159,6 +160,7 @@ function Walker({ id }: { id: string }) {
     </header>
 
     <AdvanceTickets placement="route" ids={pending.map(place => place.id)} visited={route.arrivedLocationIds} priority={active?.id} />
+    {!pending.length && progress > 0 && <BetaFeedback context="walk" />}
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="space-y-4 lg:sticky lg:top-24 lg:self-start">
         {!pending.length && progress > 0 && <div className="rounded-2xl bg-navy-900 p-5 text-white" role="status">

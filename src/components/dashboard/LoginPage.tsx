@@ -12,6 +12,7 @@ import { loginDestination } from "@/lib/login-destination";
 import { newsletterCopy } from "@/lib/newsletter-copy";
 import { registerNewsletter } from "./registration-newsletter";
 import { isLocationVideoPublished } from "@/data/video-status";
+import { betaEnabled } from "../../lib/beta";
 
 const signupCopy = {
   nl: {
@@ -58,10 +59,10 @@ export function LoginPage() {
 function LoginByDestination() {
   const params = useSearchParams();
   const destination = loginDestination(params.get("next"));
-  return <LoginForm key={destination} destination={destination} />;
+  return <LoginForm key={destination} destination={destination} feedback={betaEnabled && params.get("feedback") === "1"} />;
 }
 
-function LoginForm({ destination }: { destination: string }) {
+function LoginForm({ destination, feedback }: { destination: string; feedback: boolean }) {
   const { login, register, isLoggedIn, isLoading, user } = useAuth();
   const t = useTranslations("login");
   const locale = useLocale() as Locale;
@@ -76,7 +77,7 @@ function LoginForm({ destination }: { destination: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [newsletterUnconfirmed, setNewsletterUnconfirmed] = useState(false);
   const [newTrial, setNewTrial] = useState(false);
-  const landing = newTrial ? "/dashboard?welcome=1" : "/dashboard";
+  const landing = newTrial ? "/dashboard?welcome=1" : feedback ? "/dashboard#feedback" : "/dashboard";
   const landingLanguage = user?.language ?? locale;
 
   useEffect(() => {
@@ -118,7 +119,7 @@ function LoginForm({ destination }: { destination: string }) {
       const result = mode === "login" ? await login(email, password) : await register(name, email, password, language);
       if (result.user) {
         setNewTrial(mode === "register" && isLocationVideoPublished("WELCOME"));
-        const status = await registerNewsletter(mode, result.user.id, form.has("consent"), locale);
+        const status = await registerNewsletter(mode, result.user.id, form.has("consent"), result.user.language ?? locale);
         setNewsletterUnconfirmed(status === "unconfirmed");
       } else setError(result.error === "email_exists" ? t("emailExists")
         : result.error === "invalid_language" ? signup.choose
@@ -133,23 +134,23 @@ function LoginForm({ destination }: { destination: string }) {
   }
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-6 md:grid-cols-2 md:items-center md:px-5 md:py-12">
+    <div className="mx-auto grid max-w-6xl gap-10 px-4 py-4 md:grid-cols-2 md:items-center md:px-5 md:py-12">
       <aside className="relative hidden min-h-[610px] overflow-hidden rounded-[2rem] bg-navy-900 md:block">
-        <Image src="/images/locations/10022-koornbrug-leiden.jpg" alt="Koornbrug, Leiden" fill sizes="50vw" className="object-cover" />
+        <Image src="/images/locations/10022-koornbrug-leiden.jpg" alt="Koornbrug, Leiden" loading="eager" fill sizes="(min-width:768px) 50vw, 1px" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/20 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 p-9 text-white"><p className="text-xs uppercase tracking-widest text-orange-300">CityWalkStories · Leiden</p><h2 className="mt-3 text-4xl font-bold leading-tight">{t("brandIntro")}</h2><p className="mt-5 text-sm text-white/70">Koornbrug · Leiden</p></div>
       </aside>
       <div className="mx-auto w-full max-w-md">
         <div className="mb-2 text-center">
-          <h1 className="font-display text-3xl text-navy-800 sm:text-4xl">{mode === "login" ? t("title") : trial ? signup.title : t("registerTitle")}</h1>
-          <p className="mt-2 text-sm leading-relaxed text-gray-600">{trial ? signup.intro : mode === "login" ? t("subtitle") : t("registerSubtitle")}</p>
+          <h1 className="font-display text-3xl text-navy-800 sm:text-4xl">{mode === "login" ? t("title") : trial && !betaEnabled ? signup.title : t("registerTitle")}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-gray-600">{trial && !betaEnabled ? signup.intro : mode === "login" ? t("subtitle") : t("registerSubtitle")}</p>
           <button type="button" disabled={isSubmitting} onClick={() => { setMode(mode === "login" ? "register" : "login"); setVisible(false); setError(""); }} className="min-h-11 w-full text-sm font-semibold text-navy-800 underline underline-offset-4 disabled:opacity-60">
             {mode === "login" ? t("createAccount") : t("backToLogin")}
           </button>
         </div>
 
         <SessionNotice locale={locale} />
-        <form method="post" onSubmit={handleSubmit} aria-busy={isSubmitting} className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 mb-4">
+        <form method="post" onSubmit={handleSubmit} aria-busy={isSubmitting} className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 mb-4 max-sm:[&_.mb-4]:mb-2">
           {error && (
             <div role="alert" className="bg-red-50 border border-red-200 text-red-700 text-sm rounded-lg p-3 mb-4">
               {error}

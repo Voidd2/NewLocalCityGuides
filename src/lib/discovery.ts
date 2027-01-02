@@ -12,6 +12,18 @@ export type DiscoveryItem = Pick<PublicEntity, "name" | "coords" | "image" | "ad
   category: string;
 };
 
+// A restaurant and a historical stop can occupy the same building.
+export function walkingStarts(locale: Locale, now: Date) {
+  return discoverPlaces(locale, now)
+    .filter(p => p.coords)
+    .map(({ id, name, category, kind }) => ({
+      id,
+      name: kind === "spot" && category === "restaurant" && !/\brestaurant\b/i.test(name)
+        ? name + " · Restaurant" : name,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+}
+
 export function discoverPlaces(locale: Locale, now: Date): DiscoveryItem[] {
   const visible = getVisibleSpots(now);
   const byId = new Map(visible.map((s) => [s.id, s]));

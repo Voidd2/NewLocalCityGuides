@@ -2,8 +2,8 @@ import type { Locale } from "../i18n/config";
 import { ticketOrder } from "../data/affiliate-offers";
 import { sampleWalk } from "./sample-walk";
 
-// Only De Burcht has a public reading sample. Other public
-// destination pages show the booking offer without the guide's text or location.
+// De Burcht has the public quiz. Selected ticket pages can also show a short,
+// independently written hook. The guide editions are never used as previews.
 const highlights = new Set<string>(sampleWalk.map((s) => s.id));
 const tickets = new Set(ticketOrder.filter((id) => !id.startsWith("b")));
 export const visitLabel = { nl: "Bezoek en tickets", en: "Visit and tickets", de: "Besuch und Tickets" };

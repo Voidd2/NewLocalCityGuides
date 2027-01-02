@@ -51,7 +51,7 @@ function FilterNavigation({ sync }: { sync: (value: ReturnType<typeof filtersFro
 export function DiscoverBrowser({ map, items }: { map: boolean; items: DiscoveryItem[] }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const { hasPaid } = useAuth();
+  const { hasGuide } = useAuth();
   const saved = useFavourites();
   const gps = useGeolocation();
   const [filters, setFilters] = useState<{ query: string; category: string; selected: string | null }>({
@@ -227,14 +227,14 @@ export function DiscoverBrowser({ map, items }: { map: boolean; items: Discovery
                     </div>
                   </>
                 )}
-                {hasPaid && current.coords && (
+                {hasGuide && current.coords && (
                   <button className="walk-text-link" onClick={() => setPicker(true)}>
                     <Plus size={17} />
                     {t("map.addToRoute")}
                   </button>
                 )}
                 {notice && <p role="status">{notice}</p>}
-                {hasPaid && current.coords && picker && (
+                {hasGuide && current.coords && picker && (
                   <RoutePickerModal
                     placeId={current.id}
                     placeName={current.name}

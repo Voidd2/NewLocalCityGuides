@@ -50,12 +50,12 @@
   line-height: 1.55;
   color: var(--muted);
 }
-.note a { text-decoration: underline; text-underline-offset: 3px; }
+.note a { display: inline-flex; min-height: 44px; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
   .gate { margin-block: 20px 46px; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .banner { aspect-ratio: 2.25; max-height: 220px; border-radius: 18px; }
   .copy p { margin-block: 13px 18px; }
   .actions { display: grid; text-align: center; gap: 4px; }
-  .actions a { justify-content: center; min-height: 46px; }
+  .actions a { justify-content: center; min-height: 46px; white-space: normal; overflow-wrap: anywhere; }
   .note { margin-top: 14px; }
 }

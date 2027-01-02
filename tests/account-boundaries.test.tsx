@@ -7,7 +7,7 @@ import en from "../messages/en.json";
 
 const state = vi.hoisted(() => ({ isLoggingOut: false, logoutFailed: false, sessionError: false }));
 vi.mock("@/lib/auth-context", () => ({
-  useAuth: () => ({ ...state, hasPaid: true, isLoggedIn: true, user: { id: "reader" } }),
+  useAuth: () => ({ ...state, hasGuide: true, isLoggedIn: true, user: { id: "reader" } }),
   SessionNotice: ({ retryLogout }: { retryLogout?: boolean }) => state.logoutFailed || state.sessionError
     ? <p role="alert">{retryLogout ? "Retry sign-out" : "Check account"}</p> : null,
 }));

@@ -9,7 +9,9 @@ export const trialCopy = {
     saved: "Jouw proefhalte", replay: "Bekijk de welkomstfilm", back: "Terug naar je halte",
     plan: "Plan de rest van je dag", tips: "Leiden met kinderen", food: "Op de markt", full: "Bekijk de volledige gids",
     switch: "Deze halte is al op een ander scherm gekozen.", video: "Bekijk de film", dash: "Mijn dashboard",
-    more: "Ga zelf op pad met de volledige gids. Kies je startpunt en pauzeer wanneer je wilt.",
+    more: "Met de volledige gids kies je bij welke van de 13 haltes je begint. Pauzeer wanneer je wilt.",
+    price: (amount: string) => `De introductieprijs is ${amount} per persoon. De verkoop is nog niet gestart.`,
+    startWalk: "Plan je wandeling",
     far: "Je bent buiten het centrum van Leiden. Kies zelf een halte om thuis te kijken.",
   },
   en: {
@@ -22,7 +24,9 @@ export const trialCopy = {
     saved: "Your trial stop", replay: "Watch the welcome film", back: "Back to your stop",
     plan: "Plan the rest of your day", tips: "Leiden with kids", food: "Visit the market", full: "Explore the full guide",
     switch: "This stop was already chosen on another screen.", video: "Watch the film", dash: "My dashboard",
-    more: "Explore at your own pace with the full guide. Pick your starting point and pause whenever you like.",
+    more: "With the full guide you can start at any of the 13 stops and pause whenever you like.",
+    price: (amount: string) => `The introductory price is ${amount} per person. Sales haven’t started yet.`,
+    startWalk: "Plan your walk",
     far: "You’re outside central Leiden. Choose a stop to watch from home.",
   },
   de: {
@@ -35,7 +39,9 @@ export const trialCopy = {
     saved: "Deine Probestation", replay: "Willkommensfilm ansehen", back: "Zurück zu deiner Station",
     plan: "Plane den Rest des Tages", tips: "Leiden mit Kindern", food: "Auf dem Markt", full: "Zum vollständigen Stadtführer",
     switch: "Diese Station wurde bereits auf einem anderen Gerät gewählt.", video: "Film ansehen", dash: "Mein Dashboard",
-    more: "Entdecke Leiden mit dem Stadtführer in deinem Tempo. Wähle deinen Startpunkt und mach Pause, wann du willst.",
+    more: "Mit dem Stadtführer kannst du an jeder der 13 Stationen starten und jederzeit eine Pause machen.",
+    price: (amount: string) => `Der Einführungspreis beträgt ${amount} pro Person. Der Verkauf hat noch nicht begonnen.`,
+    startWalk: "Rundgang planen",
     far: "Du bist außerhalb des Zentrums von Leiden. Wähle eine Station für zu Hause.",
   },
 };

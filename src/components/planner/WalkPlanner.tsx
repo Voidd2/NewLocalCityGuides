@@ -1,4 +1,5 @@
 "use client";
+import { BetaFeedback } from "../feedback/BetaFeedback";
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -135,6 +136,7 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
             {t.newWalk}
             <ArrowRight size={18} />
           </button>
+          <BetaFeedback context="walk" />
           <NewsletterSignup source="routes" variant="wide" />
         </div>
       ) : (
@@ -168,7 +170,7 @@ function ScopedPlanner({ initial, owner }: { initial: string; owner: string }) {
 function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Walk) => void }) {
   const locale = useFilmLocale();
   const t = plannerCopy[locale];
-  const { hasPaid } = useAuth();
+  const { hasGuide } = useAuth();
   const router = useRouter();
   const guide = useGuideData();
   const { locations, aliases, starts, routePlaces, getRoutePlaceById } = guide;
@@ -256,7 +258,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
   return (
     <div className={css.grid}>
       <div>
-        {hasPaid && <FilmOffer />}
+        {hasGuide && <FilmOffer />}
         <section className={css.controls} onChange={() => select(null)}>
           <div>
             <div className={css.startTitle}>
@@ -412,7 +414,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
               {t.start}
               <ArrowRight size={19} />
             </button>
-            {hasPaid && places.length > 1 && (
+            {hasGuide && places.length > 1 && (
               <button className="walk-text-link" onClick={save} disabled={disabled}>
                 {t.save}
               </button>
@@ -512,7 +514,7 @@ function Editor({ initial, startWalk }: { initial: string; startWalk: (walk: Wal
             )}
           </div>
           <div className={css.action}>
-            {hasPaid ? (
+            {hasGuide ? (
               places.length < 2 ? null : (
                 <button type="button" className="walk-text-link" onClick={save} disabled={disabled}>
                   {t.save}
@@ -546,7 +548,7 @@ function Walker({
   const profile = useWalkProfile(locations);
   const locale = useFilmLocale();
   const t = plannerCopy[locale];
-  const { hasPaid } = useAuth();
+  const { hasGuide } = useAuth();
   const gps = useGeolocation({ resumeKey: walk.key });
   const now = useCurrentTime();
   const places = useMemo(() => routePlaces(ids), [ids, routePlaces]);
@@ -617,7 +619,7 @@ function Walker({
           {closed && now && <p className={css.notice}>{f.closed}</p>}
           <AdvanceTickets placement="route" ids={ids.slice(step)} visited={walk.visited} />
           {!closed && <Directions place={active} locale={locale} />}
-          {!returning && !closed && hasPaid && (
+          {!returning && !closed && hasGuide && (
             <FilmOffer key={active.id} id={active.id} name={active.name} />
           )}
           {!returning && !closed && <p className={css.story}>{taste?.description ?? active.shortDescriptionLocalized[locale]}</p>}
@@ -635,9 +637,9 @@ function Walker({
           {!returning && active.hasStory && (
             <Link
               className="walk-text-link"
-              href={hasPaid ? active.detailHref + "?back=/plan" : sample >= 0 ? sampleLink(sample, true) : "/pricing"}
+              href={hasGuide ? active.detailHref + "?back=/plan" : sample >= 0 ? sampleLink(sample, true) : "/pricing"}
             >
-              {hasPaid ? guideCopy[locale].stop : sample >= 0 ? t.free : t.price}
+              {hasGuide ? guideCopy[locale].stop : sample >= 0 ? t.free : t.price}
               <ArrowRight size={18} />
             </Link>
           )}

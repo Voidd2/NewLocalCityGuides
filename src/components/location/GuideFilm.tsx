@@ -7,15 +7,17 @@ import { publishedVideos } from "@/data/published-videos";
 import { isLocationVideoPublished } from "@/data/video-status";
 import { useAuth } from "@/lib/auth-context";
 import { FilmSummary } from "./FilmSummary";
+import { BetaFeedback } from "../feedback/BetaFeedback";
+import { captionText } from "./film-captions";
 import { createFilmProgress } from "./film-progress";
 import { guideCopy } from "./guide-copy";
 import { filmCopy } from "./film-copy";
 import { useFilmLocale } from "./use-film-locale";
 
 const labels = {
-  nl: { captions: "Ondertiteling", off: "Uit", voice: "Engelse stem", failed: "Ondertitels niet beschikbaar." },
-  en: { captions: "Subtitles", off: "Off", voice: "English audio", failed: "Subtitles unavailable." },
-  de: { captions: "Untertitel", off: "Aus", voice: "Englischer Ton", failed: "Keine Untertitel verfügbar." },
+  nl: { captions: "Ondertiteling", off: "Uit", voice: "Engelse stem", failed: "Ondertitels niet beschikbaar.", noText: "De Engelse tekst is niet beschikbaar." },
+  en: { captions: "Subtitles", off: "Off", voice: "English audio", failed: "Subtitles unavailable.", noText: "English transcript unavailable." },
+  de: { captions: "Untertitel", off: "Aus", voice: "Englischer Ton", failed: "Keine Untertitel verfügbar.", noText: "Der englische Text ist nicht verfügbar." },
 };
 const languages = { nl: "Nederlands", en: "English", de: "Deutsch" };
 
@@ -45,7 +47,7 @@ type FilmProps = { id: string; name: string; audioOnly?: boolean; autoStart?: bo
 
 export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEnded }: FilmProps) {
   const locale = useFilmLocale();
-  const { user, sessionError } = useAuth();
+  const { user, sessionError, hasGuide } = useAuth();
   if (!isLocationVideoPublished(id)) return null;
   return (
     <>
@@ -59,8 +61,9 @@ export function GuideFilm({ id, name, audioOnly = false, autoStart = false, onEn
         </details>
       )}
       {id !== "WELCOME" && user && !sessionError && (
-        <FilmSummary key={[id, locale, user.id, user.hasPaid].join("-")} id={id} locale={locale} owner={user.id} />
+        <FilmSummary key={[id, locale, user.id, hasGuide].join("-")} id={id} locale={locale} owner={user.id} />
       )}
+      {user && !sessionError && <BetaFeedback context="film" filmId={id} locale={locale} />}
     </>
   );
 }
@@ -110,7 +113,16 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
   const copy = guideCopy[locale];
 
   const video = useRef<HTMLVideoElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
   const [prompt, setPrompt] = useState<"sound" | "play" | null>(null);
+  useEffect(() => {
+    const element = audio.current ?? video.current;
+    if (!element) return;
+    // Re-request playback after a remount. A browser can still require the native play button.
+    if (audioOnly && autoStart) void element.play().catch(() => {});
+    // Stop the previous stream before continuing on another player.
+    return () => element.pause();
+  }, [failed, audioOnly, autoStart]);
   useEffect(() => {
     const element = video.current;
     if (!element || !autoStart || failed) return;
@@ -136,22 +148,26 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
     if (!element || !media || !element.track) return;
     const text = element.track;
     const read = () => {
-      const current = text.activeCues?.[0] as VTTCue | undefined;
-      setLine(text.mode === "hidden" ? current?.text.replace(/\s+/g, " ") ?? "" : "");
+      if (!audioOnly) setLine(text.mode === "hidden" ? captionText(text.activeCues) : "");
     };
     const mode = (event?: Event) => {
       const fullscreen = document.fullscreenElement === media || event?.type === "webkitbeginfullscreen";
       text.mode = fullscreen && !audioOnly ? "showing" : "hidden";
       read();
     };
+    // The native track error does not bubble to React's delegated handler.
+    const unavailable = () => {
+      setMissing(true);
+      setTranscript("");
+      setLine("");
+    };
     const loaded = () => {
-      if (audioOnly && text.cues) {
-        setTranscript(Array.from(text.cues, cue => (cue as VTTCue).text).join(" ").replace(/\s+/g, " "));
-      }
+      const contents = captionText(text.cues);
+      if (!contents) return unavailable();
+      setMissing(false);
+      if (audioOnly) setTranscript(contents);
       read();
     };
-    // The native track error does not bubble to React's delegated handler.
-    const unavailable = () => setMissing(true);
     element.addEventListener("error", unavailable);
     mode();
     if (element.readyState === 2) loaded();
@@ -193,7 +209,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
     },
   };
   const trackNotice = <div role="status" className="text-sm">
-    {t.failed}{" "}
+    {audioOnly ? t.noText : t.failed}{" "}
     <button type="button" className="min-h-11 font-bold underline" onClick={() => {
       setMissing(false);
       setTrackAttempt(n => n + 1);
@@ -202,7 +218,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
 
   if (audioOnly) return (
     <div lang={locale}>
-      <audio controls {...mediaEvents} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
+      <audio ref={audio} data-guide-playback="" controls autoPlay={autoStart} {...mediaEvents} preload="none" className="w-full" aria-label={name + " · " + copy.audio}
         src={base + "audio-en.mp3"}>
         <track key={trackAttempt} kind="captions" src={base + "en.vtt"} label="English" srcLang="en" ref={track} />
       </audio>
@@ -217,7 +233,7 @@ function Playback({ id, name, audioOnly, autoStart, onEnded, locale, progress, l
   return (
     <div lang={locale}>
       <div className="overflow-hidden rounded-2xl bg-navy-900 text-white">
-        <video ref={video} {...mediaEvents} playsInline controls preload="none" className="block aspect-video w-full"
+        <video ref={video} data-guide-playback="" {...mediaEvents} playsInline controls preload="none" className="block aspect-video w-full"
           onPlay={event => { setStarted(true); if (!event.currentTarget.muted) setPrompt(null); }}
           onVolumeChange={event => { if (!event.currentTarget.muted) setPrompt(null); }}
           poster={film.poster} src={base + "video.mp4"} aria-label={name}>
@@ -277,7 +293,7 @@ export function FilmOffer({ id = "WELCOME", name }: { id?: string; name?: string
         <span className="font-medium tabular-nums">{filmDuration(film.durationSeconds)}</span>
         <ChevronDown size={18} className={open ? "rotate-180" : ""} aria-hidden />
       </button>
-      {open && <div className="px-2 pb-1"><GuideFilm id={id} name={title} /></div>}
+      {open && <div className="px-2 pb-1"><GuideFilm id={id} name={title} autoStart /></div>}
     </div>
   );
 }

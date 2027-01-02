@@ -23,8 +23,9 @@ vi.mock("@/lib/session-server", () => ({
 }));
 
 const bucket = vi.hoisted(() => ({ head: vi.fn(), get: vi.fn() }));
+const trial = vi.hoisted(() => ({ film: "L001" as string | null }));
 vi.mock("@opennextjs/cloudflare", () => ({ getCloudflareContext: async () => ({ env: { CWS_MEDIA: bucket, CWS_AUTH_DB: {
-  prepare: () => ({ bind: () => ({ first: async () => ({ film_id: "L001" }) }) }),
+  prepare: () => ({ bind: () => ({ first: async () => trial.film ? { film_id: trial.film } : null }) }),
 } } }) }));
 
 const vtt = "WEBVTT\n\n00:00:00.000 --> 00:00:02.000\nBrücke am Café\n";
@@ -32,6 +33,7 @@ const bytes = new TextEncoder().encode(vtt);
 const metadata = { etag: "v1", size: bytes.length };
 beforeEach(() => {
   user.hasPaid = true;
+  trial.film = "L001";
   bucket.head.mockReset().mockResolvedValue(metadata);
   bucket.get.mockReset().mockImplementation(async (_key, { range }) => {
     const data = range ? bytes.slice(range.offset, range.offset + range.length) : bytes;
@@ -86,6 +88,22 @@ describe("private film releases", () => {
     }
     expect(bucket.head).not.toHaveBeenCalled();
     expect((await request("L001", "video.mp4")).status).toBe(200);
+  });
+
+  it("only opens the complete Burcht set after the trial visitor chooses that stop", async () => {
+    user.hasPaid = false;
+    const files = ["video.mp4", "audio-en.mp3", "poster.webp", "de.vtt", "nl.vtt", "en.vtt"];
+    for (const other of [null, "L023"]) {
+      trial.film = other;
+      for (const name of files) expect((await request("L001", name)).status).toBe(403);
+    }
+    expect(bucket.head).not.toHaveBeenCalled();
+    expect(bucket.get).not.toHaveBeenCalled();
+    trial.film = "L001";
+    for (const name of files) {
+      expect((await request("L001", name)).status).toBe(200);
+      expect(bucket.head).toHaveBeenLastCalledWith(`leiden-${name === "video.mp4" ? "v4" : "v2"}-L001-${name}`);
+    }
   });
 
   it("serves metadata and rejects multiple ranges without loading any bytes", async () => {

@@ -1,7 +1,8 @@
 "use client";
 
 import { SeenButton } from "./SeenButton";
-import { isLocationVideoPublished } from "@/data/video-status";
+import { publishedVideos } from "@/data/published-videos";
+import { StoryPreview } from "./StoryPreview";
 import { TicketPanel } from "@/components/activiteiten/Tickets";
 import { Suspense, useState, useLayoutEffect } from "react";
 import { useSearchParams } from "next/navigation";
@@ -33,12 +34,12 @@ function Question({ index }: { index: number }) {
   const [picked, setPicked] = useState<number | null>(null);
   const option = (n: number) => t(id + "." + choices[n]);
   return (
-    <section className={styles.quiz} aria-labelledby="question">
+    <section className={styles.quiz} id="question" tabIndex={-1} aria-labelledby="sample-quiz-heading">
       <div className="walk-label">
         <ScanEye size={18} />
         {t("quiz")}
       </div>
-      <h2 id="question">{t(id + ".question")}</h2>
+      <h2 id="sample-quiz-heading">{t(id + ".question")}</h2>
       <div className={styles.options}>
         {choices.map((key, n) => (
           <button
@@ -78,6 +79,13 @@ export function SampleStop({ stops }: { stops: Stop[] }) {
 function Walk({ stops }: { stops: Stop[] }) {
   const { index, reading } = sampleView(useSearchParams().toString());
   useLayoutEffect(() => {
+    // The question is mounted only after the reading view has hydrated.
+    if (reading && window.location.hash === "#question") {
+      const question = document.getElementById("question");
+      question?.scrollIntoView({ block: "start" });
+      question?.focus({ preventScroll: true });
+      return;
+    }
     window.scrollTo({ top: 0 });
     document.getElementById("sample-heading")?.focus({ preventScroll: true });
   }, [index, reading]);
@@ -85,7 +93,7 @@ function Walk({ stops }: { stops: Stop[] }) {
 }
 
 function Step({ stop, index, reading }: { stop: Stop; index: number; reading: boolean }) {
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasGuide } = useAuth();
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const gps = useGeolocation();
@@ -103,6 +111,7 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
             ? t("walk.blocked")
             : "";
   const media = stop.comparison;
+  const seconds = publishedVideos[stop.id]?.durationSeconds;
   const copy = (key: string) => t("sample." + stop.id + "." + key);
 
   function open(target: number, story = false) {
@@ -120,9 +129,9 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
           <MapPin size={16} />
           {t("sample.try")}
         </span>
-        {hasPaid && <Favourite id={stop.id} name={stop.name} />}
+        {hasGuide && <Favourite id={stop.id} name={stop.name} />}
       </div>
-      {media ? (
+      {media && (!reading || hasGuide || !seconds) ? (
         <BeforeAfterSlider {...media} locale={locale} />
       ) : (
         !reading &&
@@ -169,29 +178,24 @@ function Step({ stop, index, reading }: { stop: Stop; index: number; reading: bo
         </div>
       ) : (
         <article>
+          {hasGuide ? <p>{copy("story")}</p> : (
+            <StoryPreview excerpt={copy("story")} cover={stop.image ?? null} seconds={seconds} />
+          )}
           <Question index={index} />
-          <p>{copy("lead")}</p>
-          <p>{copy("story")}</p>
-          <p>{copy("look")}</p>
           <SeenButton id={stop.id} locale={locale}/>
-          {hasPaid ? <section className={styles.end}>
-            {isLocationVideoPublished(stop.id) && <Link className="walk-button" href={`/films?film=${stop.id}`}>
+          {hasGuide ? <section className={styles.end}>
+            {seconds && <Link className="walk-button" href={`/films?film=${stop.id}`}>
               {t("location.watchVideo")} <ArrowRight size={17} />
             </Link>}
-            <Link className="walk-text-link" href={`/plan?start=${stop.id}`}>{startHere[locale]} <ArrowRight size={17} /></Link>
-          </section> : <section className={styles.end}>
-            <h2>{t("sample.more")}</h2>
-            <div>{t("sample.follow")}</div>
-            <Link href="/pricing" className="walk-button">
-              {t("sample.viewGuide")}
-              <ArrowRight size={17} />
+            <Link className="walk-text-link" href={`/locations/${sampleWalk[index].key}?view=story`}>
+              <BookOpen size={17} /> {t("entityPage.readFullStory")}
             </Link>
-            {isLocationVideoPublished(stop.id) && (
-              <Link className="walk-text-link" href="/trial">
-                {t("guideGate.trial")}
-              </Link>
-            )}
-          </section>}
+            <Link className="walk-text-link" href={`/plan?start=${stop.id}`}>{startHere[locale]} <ArrowRight size={17} /></Link>
+          </section> : seconds && (
+            <Link className="walk-text-link mt-3" href="/trial">
+              {t("guideGate.trial")}
+            </Link>
+          )}
           <TicketPanel id="L041" placement="sample" />
           <button type="button" className={"walk-text-link " + styles.back} onClick={() => open(index)}>
             <ArrowLeft size={17} />

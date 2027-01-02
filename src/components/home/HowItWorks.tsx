@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Expand, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
+import { trialEntry } from "../guide/trial-entry";
 import styles from "./HowItWorks.module.css";
 
 const screens = ["start", "map", "story"] as const;
@@ -13,6 +14,8 @@ export function HowItWorks() {
   const locale = useLocale();
   const t = useTranslations("walkthrough");
   const home = useTranslations("home");
+  const labels = useTranslations();
+  const trial = trialEntry(false);
   const [index, setIndex] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const origin = useRef<{ id: number; x: number; y: number } | null>(null);
@@ -119,8 +122,8 @@ export function HowItWorks() {
           ))}
         </div>
         <div className="sr-only" aria-live="polite" aria-atomic="true">{count}. {title}. {t(`${current}Body`)}</div>
-        <Link className={"walk-button " + styles.try} href="/trial">
-          {t("sample")} <ArrowRight size={18} />
+        <Link className={"walk-button " + styles.try} href={trial.href}>
+          {labels(trial.label)} <ArrowRight size={18} />
         </Link>
       </div>
       <dialog ref={dialog} className={styles.dialog} aria-label={t("enlarge")}

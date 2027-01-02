@@ -1,9 +1,11 @@
 import app from "./.open-next/worker.js";
 import { purgeNewsletter } from "./src/lib/newsletter.ts";
+import { purgeBetaFeedback } from "./src/lib/beta-retention.ts";
 import { serveFilm } from "./src/lib/media-worker.ts";
 import { busDepartures } from "./src/lib/bus-feed.ts";
 import { publicDocument } from "./src/lib/public-documents.ts";
 import documents from "./.next/cws-documents.json";
+import beta from "./.next/cws-beta.json";
 
 export { DOQueueHandler, DOShardedTagCache, BucketCachePurge } from "./.open-next/worker.js";
 
@@ -17,7 +19,7 @@ const worker = {
       url.port = "";
       return Response.redirect(url, 308);
     }
-    if (url.pathname.startsWith("/api/premium/media/")) return serveFilm(request, env);
+    if (url.pathname.startsWith("/api/premium/media/")) return serveFilm(request, env, beta.enabled === true);
     if (url.pathname === "/api/bus-departures") return busDepartures(request, caches.default);
     if (env.ASSETS) {
       const document = await publicDocument(request, url, documents, env.ASSETS);
@@ -35,6 +37,7 @@ const worker = {
       db.prepare("DELETE FROM newsletter_rate WHERE expires_at <= ?").bind(now),
     ]);
     await purgeNewsletter(env.CWS_NEWSLETTER_DB ?? db, now);
+    await purgeBetaFeedback(db, now, beta.enabled === true);
   },
 };
 

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, useSyncExternalStore, t
 import { useRouter } from "next/navigation";
 import { setRouteAccount } from "./saved-routes";
 import { isLocale, type Locale } from "../i18n/config";
+import { sessionGuide } from "./beta";
 
 interface User {
   id: string;
@@ -11,6 +12,7 @@ interface User {
   email: string;
   name: string;
   hasPaid: boolean;
+  betaAccess?: boolean;
   city: string;
   language: Locale | null;
 }
@@ -27,7 +29,7 @@ type SessionState = {
 
 interface AuthContextValue extends SessionState {
   isLoggedIn: boolean;
-  hasPaid: boolean;
+  hasGuide: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
   register: (name: string, email: string, password: string, language: Locale) => Promise<AuthResult>;
   saveLanguage: (language: Locale) => Promise<boolean>;
@@ -45,6 +47,7 @@ function isUser(value: unknown): value is User {
   const user = value as Partial<User>;
   return typeof user.id === "string" && !!user.id && typeof user.name === "string"
     && typeof user.email === "string" && typeof user.hasPaid === "boolean"
+    && (user.betaAccess === undefined || typeof user.betaAccess === "boolean")
     && typeof user.progressEnabled === "boolean" && typeof user.city === "string"
     && (user.language == null || isLocale(user.language));
 }
@@ -90,10 +93,10 @@ export function createSessionClient(update: (patch: Partial<SessionState>) => vo
     // last confirmed choice. Never carry it over to another account.
     savedLanguage = user?.language ?? (sameAccount ? savedLanguage : null);
     activeUser = user && { ...user, language: languageChoice?.language ?? savedLanguage };
-    const owner = user ? (user.hasPaid ? "guide:" : "trial:") + user.id : null;
+    const owner = user ? (sessionGuide(user) ? "guide:" : "trial:") + user.id : null;
     const changed = (guideOwner !== undefined || writing) && guideOwner !== owner;
     guideOwner = owner;
-    setRouteAccount(user?.hasPaid ? { owner: user.id, sync: user.progressEnabled } : null);
+    setRouteAccount(user && sessionGuide(user) ? { owner: user.id, sync: user.progressEnabled } : null);
     // Login/logout use Route Handlers, so Next doesn't invalidate the current
     // Server Component payload for us. Refresh before the login redirect.
     if (changed) refreshGuide?.();
@@ -250,7 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{
-      ...session, isLoggedIn: !!session.user, hasPaid: !session.sessionError && session.user?.hasPaid === true,
+      ...session, isLoggedIn: !!session.user, hasGuide: !session.sessionError && sessionGuide(session.user),
       login: client.login, register: client.register, logout: client.logout, refreshSession: client.refreshSession,
       saveLanguage: language => client.saveLanguage(session.user?.id, language),
     }}>
@@ -270,7 +273,7 @@ export function useAuth(): AuthContextValue {
   const ctx = useContext(AuthContext);
   const hydrating = useSyncExternalStore(subscribeHydration, clientSnapshot, serverSnapshot);
   if (!ctx) throw new Error("useAuth must be used within AuthProvider");
-  if (hydrating && !ctx.isLoading) return { ...ctx, ...initialSession, isLoggedIn: false, hasPaid: false };
+  if (hydrating && !ctx.isLoading) return { ...ctx, ...initialSession, isLoggedIn: false, hasGuide: false };
   return ctx;
 }
 

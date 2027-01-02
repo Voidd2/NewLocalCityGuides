@@ -49,8 +49,8 @@ export async function readTrialStatus(owner: string, signal: AbortSignal): Promi
 }
 
 export function TrialSummary({ compact = false }: { compact?: boolean }) {
-  const { user, hasPaid, isLoggedIn, refreshSession } = useAuth();
-  const owner = isLoggedIn && !hasPaid && isLocationVideoPublished("WELCOME") ? user?.id : undefined;
+  const { user, hasGuide, isLoggedIn, refreshSession } = useAuth();
+  const owner = isLoggedIn && !hasGuide && isLocationVideoPublished("WELCOME") ? user?.id : undefined;
   const [result, setResult] = useState<{ owner: string; status: TrialStatus }>();
 
   useEffect(() => {

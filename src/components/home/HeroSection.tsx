@@ -7,6 +7,8 @@ import { ArrowLeft, ArrowRight, Map as MapIcon, MapPin, Route } from "lucide-rea
 import { useAuth } from "@/lib/auth-context";
 import { Link } from "@/i18n/navigation";
 import { formatGuidePrice } from "../../lib/product";
+import { trialEntry } from "../guide/trial-entry";
+import { betaEnabled } from "../../lib/beta";
 
 const views = [
   { src: "avond", label: "Turfmarkt", position: "center 53%" },
@@ -17,7 +19,8 @@ const views = [
 export function HeroSection() {
   const locale = useLocale() as "nl" | "en" | "de";
   const t = useTranslations();
-  const { hasPaid } = useAuth();
+  const { hasGuide, isLoggedIn } = useAuth();
+  const trial = trialEntry(isLoggedIn);
   const [index, setIndex] = useState(0);
   const view = views[index];
   const move = (offset: number) => setIndex((i) => (i + offset + views.length) % views.length);
@@ -37,7 +40,7 @@ export function HeroSection() {
         <div className="hero-copy">
           <div className="walk-label">
             <MapPin size={17} strokeWidth={2.2} />
-            {t("walk.city")}
+            {betaEnabled && !hasGuide ? <span><span className="hidden sm:inline">{t("walk.city")} · </span>{t("beta.tag")}</span> : t("walk.city")}
           </div>
           <h1>
             {t("walk.title")}
@@ -45,16 +48,22 @@ export function HeroSection() {
             <em>{t("walk.accent")}</em>
           </h1>
           <p>{t("walk.subtitle")}</p>
+          {!hasGuide && (betaEnabled || trial.films) && <p className="hero-access">{t("pricing.trialAccess")}</p>}
           <div className="hero-actions">
-            <Link href={hasPaid ? "/plan" : "/trial"} className="walk-button">
+            <Link href={hasGuide ? "/plan" : trial.href} className="walk-button">
               <Route size={19} />
-              {hasPaid ? { nl: "Plan je wandeling", en: "Plan a walk", de: "Route planen" }[locale] : t("guideGate.trial")}
+              {t(hasGuide ? "pricing.planWalk" : trial.label)}
             </Link>
-            <Link href={hasPaid ? "/map" : "/pricing"} className="walk-button outline-button">
-              {hasPaid && <MapIcon size={19} />}
-              {hasPaid ? t("home.openMap") : t("guideGate.see") + " · " + formatGuidePrice(locale)}
+            <Link href={hasGuide ? "/map" : "/pricing"} className="walk-button outline-button">
+              {hasGuide && <MapIcon size={19} />}
+              {hasGuide ? t("home.openMap") : t("guideGate.see")}
             </Link>
           </div>
+          {!hasGuide && betaEnabled && <p className="hero-price">{t("beta.terms")}</p>}
+          {!hasGuide && !betaEnabled && <p className="hero-price">
+            <span>{t("pricing.estimate")} <strong>{formatGuidePrice(locale)}</strong> {t("pricing.perPerson")}</span>
+            <span>{t("pricing.availability")}</span>
+          </p>}
           <Link className="hero-sample" href="/#how">
             {t("home.howItWorks")} <ArrowRight size={17} />
           </Link>

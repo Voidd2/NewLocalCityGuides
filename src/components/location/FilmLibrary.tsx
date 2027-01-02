@@ -15,9 +15,11 @@ type Film = { id: string; name: string; thumbnail: string };
 export function FilmLibrary({ films, initial }: { films: Film[]; initial: string }) {
   const locale = useFilmLocale();
   const t = filmCopy[locale];
-  const { isLoggedIn, sessionError, hasPaid, savedLanguage } = useAuth();
-  const [listen, setListen] = useState(false);
+  const { isLoggedIn, sessionError, hasGuide, savedLanguage } = useAuth();
+  // The page keys the library by film. Only start on an explicit mode switch.
+  const [mode, setMode] = useState<"audio" | "video" | null>(null);
   const current = films.find(item => item.id === initial) ?? films[0];
+  const listen = mode === "audio";
   if (!isLoggedIn || sessionError) return null;
   const title = current.id === "WELCOME" ? t.welcome : current.name;
   return (
@@ -27,21 +29,21 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
         <h1 className="mt-2 mb-4 font-display text-[clamp(1.75rem,9vw,2.25rem)] leading-tight tracking-tight md:text-5xl">{title}</h1>
         {listen && <Image src={publishedVideos[current.id]!.poster} alt="" width={800} height={450}
           className="mb-4 aspect-video w-full rounded-2xl object-cover" unoptimized />}
-        <GuideFilm key={current.id} id={current.id} name={title} audioOnly={listen} />
+        <GuideFilm key={current.id} id={current.id} name={title} audioOnly={listen} autoStart={mode !== null} />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-navy-900/10 pt-2">
-          <button onClick={() => setListen(!listen)} type="button"
+          <button onClick={() => setMode(listen ? "video" : "audio")} type="button"
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-navy-900 px-5 text-sm font-bold text-white">
             {listen ? <Play aria-hidden size={16}/> : <Headphones aria-hidden size={16}/>}
             {listen ? "Video" : t.listen}
           </button>
-          {hasPaid && <Link locale={savedLanguage ?? undefined} href={current.id === "WELCOME" ? "/plan" : "/plan?start=" + current.id}
+          {hasGuide && <Link locale={savedLanguage ?? undefined} href={current.id === "WELCOME" ? "/plan" : "/plan?start=" + current.id}
             className="inline-flex min-h-11 items-center gap-1 text-sm font-bold">
             {current.id === "WELCOME" ? t.intro : t.start} <ArrowRight size={16} aria-hidden />
           </Link>}
         </div>
       </section>
       <section>
-        <h2 className="mb-3 font-display text-2xl">{hasPaid ? t.list : t.preview} <span className="ml-1 font-sans text-sm font-semibold">({films.length})</span></h2>
+        <h2 className="mb-3 font-display text-2xl">{hasGuide ? t.list : t.preview} <span className="ml-1 font-sans text-sm font-semibold">({films.length})</span></h2>
         <ul className="space-y-1">
           {films.map(({ id, name, thumbnail }) => {
             const film = publishedVideos[id]!;
@@ -61,7 +63,7 @@ export function FilmLibrary({ films, initial }: { films: Film[]; initial: string
             );
           })}
         </ul>
-        {!hasPaid && <Link href="/pricing" className="walk-text-link mt-5">{t.upgrade} <ArrowRight size={16} aria-hidden /></Link>}
+        {!hasGuide && <Link href="/pricing" className="walk-text-link mt-5">{t.upgrade} <ArrowRight size={16} aria-hidden /></Link>}
       </section>
     </div>
   );

@@ -254,6 +254,28 @@ body:has(.walk-hero) {
   flex-wrap: wrap;
   margin-top: 31px;
 }
+.hero-copy .hero-access {
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 580;
+  line-height: 1.4;
+}
+.hero-copy .hero-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 520;
+  line-height: 1.45;
+  max-width: 46em;
+}
+.hero-price span:last-child {
+  color: #ffefcf;
+}
+.hero-price strong { white-space: nowrap; }
+.hero-actions .walk-button { text-align: center; }
+.hero-actions .walk-button svg { flex-shrink: 0; }
 .hero-sample {
   display: inline-flex;
   align-items: center;
@@ -873,7 +895,10 @@ body:has(.walk-hero) {
   }
   .hero-actions {
     gap: 9px;
+    margin-top: 18px;
   }
+  .hero-copy .hero-access { font-size: 15px; }
+  .hero-actions .walk-button { width: 100%; }
   .walk-hero .walk-button {
     padding: 10px 17px;
     font-size: 14px;
@@ -1454,6 +1479,8 @@ body:has(.walk-hero) {
 }
 .pricing-guide .walk-text-link {
   white-space: normal;
+  min-height: 44px;
+  text-align: center;
 }
 .pricing-guide .check-list svg {
   flex-shrink: 0;
@@ -1474,10 +1501,13 @@ body:has(.walk-hero) {
     font-size: 17px;
   }
   .pricing-guide .walk-button {
-    min-width: fit-content;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: anywhere;
   }
   .pricing-guide .walk-actions {
-    justify-content: space-between;
+    justify-content: center;
+    gap: 5px;
   }
   .map-selected {
     scroll-margin-top: 185px;

@@ -4,6 +4,7 @@ import { GET as feed } from "../src/app/feed.xml/route";
 import sitemap from "../src/app/sitemap";
 import { blogPosts } from "../src/data/seo-content";
 import { locales } from "../src/i18n/config";
+import { betaEnabled } from "../src/lib/beta";
 import { formatGuidePrice } from "../src/lib/product";
 import { blogFeedPath, createDynamicMetadata, createPageMetadata, localizedUrl, SITE_URL } from "../src/lib/seo";
 
@@ -54,7 +55,12 @@ describe("localized article feeds and search previews", () => {
       });
     }
     const pricing = createPageMetadata(locale, "pricing", "/pricing");
-    expect(pricing.description).toContain(formatGuidePrice(locale));
+    if (betaEnabled) {
+      expect(pricing.description).toMatch(/b[eè]ta/i);
+      expect(pricing.description).not.toContain(formatGuidePrice(locale));
+    } else {
+      expect(pricing.description).toContain(formatGuidePrice(locale));
+    }
     expect(pricing.openGraph).toMatchObject({ type: "website" });
     expect(createPageMetadata(locale, "dashboard", "/dashboard", { index: false }).robots)
       .toEqual({ index: false, follow: false });

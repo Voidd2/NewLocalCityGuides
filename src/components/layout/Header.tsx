@@ -19,7 +19,7 @@ const languageError = {
 export function Header() {
   const { t, locale } = useNavigationCopy();
   const pathname = usePathname();
-  const { isLoggedIn, hasPaid, sessionError, saveLanguage, savedLanguage, isLoading } = useAuth();
+  const { isLoggedIn, hasGuide, sessionError, saveLanguage, savedLanguage, isLoading } = useAuth();
   const [languageState, setLanguageState] = useState<"idle" | "saving" | "error">("idle");
   const [open, setOpen] = useState<"lang" | "menu" | null>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -86,18 +86,18 @@ export function Header() {
   ];
   const menuLinks = [
     ...links,
-    ...(hasPaid && isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
+    ...(hasGuide && isLoggedIn && !sessionError && isLocationVideoPublished("WELCOME") ? [["/films", locale === "de" ? "Filme" : "Films"]] : []),
     ...(!isLoggedIn ? [["/#how", t("home.howItWorks")]] : []),
-    ...(hasPaid ? [["/ontdek?category=saved", t("walk.saved")]] : []),
-    ...(!hasPaid ? [["/trial", t("guideGate.trial")]] : []),
+    ...(hasGuide ? [["/ontdek?category=saved", t("walk.saved")]] : []),
+    ...(!hasGuide ? [["/trial", t("guideGate.trial")]] : []),
     ["/blog", t("nav.blog")],
-    ...(!hasPaid ? [["/pricing", t(isLoggedIn ? "dashboard.viewPackage" : "nav.pricing")]] : []),
+    ...(!hasGuide ? [["/pricing", t(isLoggedIn ? "dashboard.viewPackage" : "nav.pricing")]] : []),
   ];
-  if (hasPaid) menuLinks.push(["/my-routes", t("nav.myRoutes")], ["/routes/custom", t("nav.buildRoute")]);
+  if (hasGuide) menuLinks.push(["/my-routes", t("nav.myRoutes")], ["/routes/custom", t("nav.buildRoute")]);
   const account = isLoggedIn ? "/account" : "/login";
   const nav = ([href, label]: string[]) => (
     <MemberLink key={href} href={href} onClick={close} aria-current={pathname === href ? "page" : undefined}>
-      {(href === "/map" || (href === "/routes" && isLoggedIn)) && !hasPaid && <LockKeyhole className="mr-1 inline-block align-text-bottom" size={14} />}{label}
+      {(href === "/map" || (href === "/routes" && isLoggedIn)) && !hasGuide && <LockKeyhole className="mr-1 inline-block align-text-bottom" size={14} />}{label}
     </MemberLink>
   );
 

@@ -5,6 +5,7 @@ import { blogPosts, getBlogPost, getLanding, seoLandings } from "../src/data/seo
 import { publicRoutePreviews } from "../src/data/public-route-seo";
 import { locales } from "../src/i18n/config";
 import { localizedUrl } from "../src/lib/seo";
+import { sampleView } from "../src/lib/sample-walk";
 
 describe("Leiden editorial links", () => {
   const publicUrls = new Set(sitemap().map(({ url }) => url));
@@ -14,6 +15,17 @@ describe("Leiden editorial links", () => {
       section.preview ? section.preview.link.href : section.link?.href,
     ));
     for (const { slug } of publicRoutePreviews) expect(links).toContain("/routes/" + slug);
+  });
+
+  it("sends readers starting at De Waag or the Hortus to the full circuit", () => {
+    const sections = getBlogPost("self-guided-walking-tour-leiden")!.sections;
+    const start = sections.find(s => s.paragraphs.nl.some(p => p.includes("Waag") && p.includes("Hortus")));
+    expect(start?.link?.href).toBe("/leiden-tours");
+    const centre = sections.find(s => s.link?.href === "/routes/centrum-route");
+    for (const locale of locales) {
+      expect(start?.link?.label[locale]).toContain("13");
+      expect(centre?.link?.label[locale]).toContain("9");
+    }
   });
 
   it("recommends specific, reciprocal next reads for every article", () => {
@@ -58,6 +70,11 @@ describe("Leiden editorial links", () => {
       if (link.href === "/trial") {
         expect(link.label[locale]).toBe(leidenTrial.start[locale]);
         expect(publicUrls.has(url)).toBe(false);
+      } else if (link.label[locale] === leidenTrial.sample[locale]) {
+        expect(link.href).toBe("/sample?view=story");
+        expect(sampleView(new URL(url).search)).toEqual({ index: 0, reading: true });
+        expect(publicUrls.has(localizedUrl(locale, "/sample"))).toBe(true);
+        expect(publicUrls.has(url)).toBe(false);
       } else {
         expect(publicUrls.has(url), url).toBe(true);
       }
@@ -67,7 +84,7 @@ describe("Leiden editorial links", () => {
   it("separates the account trial from the public reading sample", () => {
     expect(getLanding("leiden-tours")).toMatchObject({
       primaryHref: "/trial",
-      secondaryHref: "/sample",
+      secondaryHref: "/sample?view=story",
       secondaryCta: leidenTrial.sample,
     });
     expect(thingsToDo.ideas.map(({ href }) => href)).toContain("/leiden-tours");

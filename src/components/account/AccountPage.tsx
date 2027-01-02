@@ -12,18 +12,20 @@ import { FilmLibraryLink } from "@/components/location/FilmLibraryLink";
 import { isLocationVideoPublished } from "@/data/video-status";
 import { AccountShell } from "./AccountShell";
 import { TrialSummary } from "./TrialSummary";
+import { BetaFeedback } from "../feedback/BetaFeedback";
+import { betaEnabled } from "../../lib/beta";
 import { GuideOffer } from "./GuideOffer";
 import { DaySuggestions } from "../dashboard/DaySuggestions";
 import { accountCopy } from "./copy";
 import styles from "./Account.module.css";
 
 export function AccountPage() {
-  const { user, hasPaid } = useAuth();
+  const { user, hasGuide } = useAuth();
   const t = useTranslations();
   const copy = accountCopy[useLocale() as Locale];
-  const trial = !hasPaid && isLocationVideoPublished("WELCOME");
+  const trial = !hasGuide && isLocationVideoPublished("WELCOME");
   const links = [
-    ...(hasPaid ? [
+    ...(hasGuide ? [
       { href: "/my-routes", label: t("account.myRoutes"), icon: BookOpen },
       { href: "/routes/custom", label: t("account.buildRoute"), icon: Plus },
     ] : []),
@@ -43,18 +45,19 @@ export function AccountPage() {
             <p><bdi>{user?.email}</bdi></p>
           </div>
         </div>
-        {!hasPaid && <GuideOffer compact />}
+        {!hasGuide && <GuideOffer compact />}
         {trial ? <TrialSummary compact /> : (
           <div className={styles.access}>
-            <h2><CheckCircle size={19} aria-hidden /> {hasPaid ? t("account.packageActive") : copy.trial}</h2>
-            <p>{hasPaid ? t("account.packageActiveDesc") : t("sample.description")}</p>
-            <Link className="walk-button" href={hasPaid ? "/plan" : "/sample"}>
-              {hasPaid ? copy.walk : t("guideGate.sample")} <ArrowRight size={18} aria-hidden />
+            <h2><CheckCircle size={19} aria-hidden /> {betaEnabled && user?.betaAccess ? t("beta.active") : hasGuide ? t("account.packageActive") : copy.trial}</h2>
+            <p>{betaEnabled && user?.betaAccess ? t("beta.terms") : hasGuide ? t("account.packageActiveDesc") : t("sample.description")}</p>
+            <Link className="walk-button" href={hasGuide ? "/plan" : "/sample"}>
+              {hasGuide ? copy.walk : t("guideGate.sample")} <ArrowRight size={18} aria-hidden />
             </Link>
           </div>
         )}
       </div>
-      {hasPaid && <FilmLibraryLink />}
+      {hasGuide && <FilmLibraryLink />}
+      <BetaFeedback context="account" />
       <ul className={styles.list}>
         {links.map(({ href, label, icon: Icon }) => (
           <li key={href}>

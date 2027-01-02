@@ -11,7 +11,7 @@ import type { Locale } from "@/i18n/config";
 export function RouteCards() {
   const locale = useLocale() as Locale;
   const t = useTranslations();
-  const { hasPaid } = useAuth();
+  const { hasGuide } = useAuth();
   return (
     <div className="route-grid">
       {publicRoutePreviews.map((route) => {
@@ -28,7 +28,7 @@ export function RouteCards() {
                 className="object-cover"
               />
               <span>
-                {hasPaid ? <Mode size={16} /> : <LockKeyhole size={15} />} {t("routePreview." + route.type)}{!hasPaid && " · " + t("guideGate.preview")}
+                {hasGuide ? <Mode size={16} /> : <LockKeyhole size={15} />} {t("routePreview." + route.type)}{!hasGuide && " · " + t("guideGate.preview")}
               </span>
             </div>
             <div className="tour-copy">

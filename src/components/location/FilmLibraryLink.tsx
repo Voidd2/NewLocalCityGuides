@@ -27,12 +27,12 @@ const labels = {
 };
 
 export function FilmLibraryLink({ id }: { id?: string }) {
-  const { isLoggedIn, sessionError, hasPaid, savedLanguage } = useAuth();
+  const { isLoggedIn, sessionError, hasGuide, savedLanguage } = useAuth();
   const locale = useFilmLocale();
   if (!isLoggedIn || sessionError || !isLocationVideoPublished("WELCOME")) return null;
 
   if (id !== undefined) {
-    if (!isLocationVideoPublished(id) || !canWatchFilm(id, hasPaid)) return null;
+    if (!isLocationVideoPublished(id) || !canWatchFilm(id, hasGuide)) return null;
     return (
       <Link lang={locale} locale={savedLanguage ?? undefined} href={`/films?film=${id}`} className="walk-text-link">
         <Play size={16} fill="currentColor" aria-hidden />
@@ -44,14 +44,14 @@ export function FilmLibraryLink({ id }: { id?: string }) {
   const copy = labels[locale];
   return (
     <Link lang={locale} locale={savedLanguage ?? undefined}
-      href={hasPaid ? "/films" : "/trial"}
+      href={hasGuide ? "/films" : "/trial"}
       className="my-4 flex items-center gap-3 rounded-2xl bg-navy-800 p-4 text-white transition-colors hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy-800 sm:gap-4 sm:p-5"
     >
       <span className="grid size-10 shrink-0 place-items-center rounded-full bg-orange-300 text-navy-900 sm:size-12">
         <Play className="ml-0.5" size={18} fill="currentColor" aria-hidden />
       </span>
       <span className="min-w-0">
-        <span className="block text-lg font-bold leading-tight">{hasPaid ? copy.title(Object.keys(publishedVideos).length) : copy.preview}</span>
+        <span className="block text-lg font-bold leading-tight">{hasGuide ? copy.title(Object.keys(publishedVideos).length) : copy.preview}</span>
         <span className="mt-1 block text-sm leading-5 text-white/85">{copy.description}</span>
       </span>
       <ArrowRight className="ml-auto shrink-0" size={20} aria-hidden />

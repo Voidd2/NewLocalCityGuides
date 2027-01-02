@@ -11,7 +11,7 @@ import en from "../messages/en.json";
 import de from "../messages/de.json";
 
 const state = vi.hoisted(() => ({
-  hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true,
+  hasGuide: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true,
   activeWalk: null as Walk | null,
 }));
 vi.mock("../src/lib/active-walk", async (importOriginal) => ({
@@ -44,7 +44,7 @@ describe("private walking dashboard", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   beforeEach(() => {
-    Object.assign(state, { hasPaid: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true, activeWalk: null });
+    Object.assign(state, { hasGuide: false, isLoading: false, sessionError: false, isLoggingOut: false, logoutFailed: false, published: true, activeWalk: null });
   });
 
   it.each(locales)("points free members at the trial, with practical day tips in %s", (locale) => {
@@ -54,11 +54,15 @@ describe("private walking dashboard", () => {
     expect(home).toContain("cws_dashboard_t856364_" + locale);
     for (const page of [home, account]) {
       expect(page.match(/href="\/trial"/g)).toHaveLength(1);
-      const buy = { nl: "Gids kopen", en: "Buy the guide", de: "Stadtführer kaufen" }[locale];
+      const { pricing, guideGate } = { nl, en, de }[locale];
       // The separate, locked day planner also has /pricing as a fallback URL.
-      expect(page.match(new RegExp(`<a [^>]*href="/pricing"[^>]*>${buy}<`, "g"))).toHaveLength(1);
-      expect(page.indexOf(buy)).toBeLessThan(page.indexOf('href="/trial"'));
-      expect(page).toContain({ nl: "Binnenkort te koop", en: "Coming soon", de: "Bald erhältlich" }[locale]);
+      expect(page.match(new RegExp(`<a [^>]*href="/pricing"[^>]*>${guideGate.see}<`, "g"))).toHaveLength(1);
+      expect(page.indexOf(guideGate.see)).toBeLessThan(page.indexOf('href="/trial"'));
+      expect(page).toContain(pricing.availability);
+      expect(page).toContain(pricing.estimate);
+      expect(page).toContain(pricing.perPerson);
+      expect(page).toContain(pricing.filmFacts);
+      expect(page).not.toMatch(/Gids kopen|Buy the guide|Stadtführer kaufen|Coming soon|Binnenkort te koop|Bald erhältlich/);
       expect(page).toContain(locale === "en" ? "6.99" : "6,99");
       expect(page).not.toMatch(/16[.,]99/);
       expect(page).toContain('href="/leiden/schaapsvishandel"');
@@ -132,11 +136,12 @@ describe("private walking dashboard", () => {
     for (const page of [render(Dashboard), render(AccountPage)]) {
       expect(page).toContain('href="/sample"');
       expect(page).not.toContain('href="/trial"');
+      expect(page).not.toContain(nl.pricing.filmFacts);
     }
   });
 
   it("keeps the planner and saved routes available with a guide", () => {
-    state.hasPaid = true;
+    state.hasGuide = true;
     expect(render(Dashboard)).toContain("data-route-cards");
     for (const page of [render(Dashboard), render(AccountPage)]) {
       expect(page).toContain('href="/plan"');
@@ -151,7 +156,7 @@ describe("private walking dashboard", () => {
   it.each(locales)("allows only guide members to resume the exact planner step in %s", (locale) => {
     state.activeWalk = { ids: ["L023", "L001"], step: 1, loop: true, key: "walk", family: true, stars: ["L023"] };
     expect(render(Dashboard, locale)).not.toContain("resume=1");
-    state.hasPaid = true;
+    state.hasGuide = true;
     const home = render(Dashboard, locale);
     expect(home).toContain('href="/plan?resume=1"');
     expect(home).toContain("cws_dashboard_t416619_" + locale);
@@ -167,7 +172,7 @@ describe("private walking dashboard", () => {
   });
 
   it("keeps optional day tips below the walk, skipping visited and already offered attractions", () => {
-    state.hasPaid = true;
+    state.hasGuide = true;
     state.activeWalk = { ids: ["L010", "L041"], step: 1, loop: false, key: "walk", family: false };
     const active = render(Dashboard);
     expect(active).not.toContain("cws_dashboard_t416619_nl");
@@ -179,7 +184,7 @@ describe("private walking dashboard", () => {
   });
 
   it.each(locales)("hides booked-stop suggestions for visited places after backtracking in %s", locale => {
-    state.hasPaid = true;
+    state.hasGuide = true;
     state.activeWalk = { ids: ["L010", "L029", "L041", "L001"], step: 0, loop: true, key: "walk", visited: ["L010", "L041"] };
     const page = render(Dashboard, locale);
     expect(page).not.toContain("cws_dashboard_t416619_" + locale);
@@ -189,7 +194,7 @@ describe("private walking dashboard", () => {
   });
 
   it("keeps day suggestions below the day tips with no bookable stops remaining", () => {
-    state.hasPaid = true;
+    state.hasGuide = true;
     state.activeWalk = { ids: ["L010", "L001"], step: 1, loop: false, key: "walk", visited: ["L010"] };
     const page = render(Dashboard);
     expect(page).not.toContain("cws_dashboard_t416619_nl");
@@ -202,7 +207,7 @@ describe("private walking dashboard", () => {
   it.each(["isLoading", "sessionError", "isLoggingOut", "logoutFailed"] as const)(
     "hides retained profile and route data during %s",
     (flag) => {
-      state.hasPaid = true;
+      state.hasGuide = true;
       state[flag] = true;
       for (const page of [render(Dashboard), render(AccountPage)]) {
         expect(page).not.toMatch(/Rosa|rosa@example.invalid|my-routes|routes\/custom|\/plan/);

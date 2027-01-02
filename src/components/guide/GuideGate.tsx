@@ -8,19 +8,22 @@ import { usePathname } from "@/i18n/navigation";
 import { DashboardBack, MemberLink as Link } from "./MemberNavigation";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
 import { guideCopy } from "../location/guide-copy";
+import { trialEntry } from "./trial-entry";
 import styles from "./GuideGate.module.css";
 
 export function GuideGate({ start, compact = false }: { start?: string; compact?: boolean }) {
   const t = useTranslations();
-  const { isLoggedIn, hasPaid, sessionError } = useAuth();
+  const { isLoggedIn, hasGuide, sessionError } = useAuth();
+  const trial = trialEntry(isLoggedIn);
   const locale = useLocale() as Locale;
   const path = usePathname();
   const next = path + (start ? "?start=" + start : "");
   const Heading = compact ? "h2" : "h1";
-  if (sessionError) return <SessionNotice locale={locale} />;
+  // The compact panel is the public alternative on a route preview.
+  if (sessionError && (isLoggedIn || !compact)) return <SessionNotice locale={locale} />;
   // A stale or incomplete server response can arrive across a login or outage.
   // Never offer a second purchase, or render the protected data on the client.
-  if (hasPaid) return <div className="walk-wrap py-8">
+  if (hasGuide) return <div className="walk-wrap py-8">
     <DashboardBack />
     <p className="mt-4" role="alert">{guideCopy[locale].error}</p>
     <button className="walk-text-link underline" onClick={() => window.location.reload()}>{guideCopy[locale].retry}</button>
@@ -36,10 +39,10 @@ export function GuideGate({ start, compact = false }: { start?: string; compact?
       <div className={styles.copy}>
         <div className={styles.label}><LockKeyhole size={16} />{t("nav.cityGuide")}</div>
         <Heading>{t("guideGate.title")}</Heading>
-        <p>{t("guideGate.description")}</p>
+        <p>{t(trial.films ? "guideGate.description" : "guideGate.sales")}</p>
         <div className={styles.actions}>
-          <Link className="walk-button" href="/trial">
-            {t("guideGate.trial")}<ArrowRight size={18} />
+          <Link className="walk-button" href={trial.href}>
+            {t(trial.label)}<ArrowRight size={18} />
           </Link>
           {!isLoggedIn && (
             <Link href={"/login?next=" + encodeURIComponent(next)} className="walk-text-link">
@@ -48,7 +51,7 @@ export function GuideGate({ start, compact = false }: { start?: string; compact?
           )}
         </div>
         <div className={styles.note}>
-          {!isLoggedIn && t("guideGate.sales")}{" "}
+          {trial.films && t("guideGate.sales")}{" "}
           <Link href="/pricing">{t("walk.unlock")}</Link>
         </div>
       </div>

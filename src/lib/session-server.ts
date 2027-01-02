@@ -5,13 +5,18 @@ import {
   readAccountLanguage, verifyCredentials, type AuthUser,
 } from "./auth-server";
 import { isLocale, type Locale } from "../i18n/config";
+import { betaEnabled, guideAvailable } from "./beta";
 import { privateJson, readPrivateJson, validCredentials } from "./private-response";
 
 export const progressEnabled = process.env.NODE_ENV === "development" || process.env.CWS_PROGRESS_SYNC === "enabled";
 
 export async function publicUser(user: AuthUser, selected?: Locale) {
   const language = selected ?? await readAccountLanguage(user.id);
-  return { id: user.id, email: user.email, name: user.name, hasPaid: user.hasPaid, city: "leiden", progressEnabled, language };
+  return {
+    id: user.id, email: user.email, name: user.name, hasPaid: user.hasPaid,
+    ...(betaEnabled && !user.hasPaid && { betaAccess: true }),
+    city: "leiden", progressEnabled, language,
+  };
 }
 
 export async function currentUser() {
@@ -31,7 +36,7 @@ export async function requireSession() {
 export async function guideMember() {
   const member = await requireSession();
   if (member instanceof Response) return member;
-  if (!member.hasPaid) return privateJson({ error: "access_required" }, 403);
+  if (!guideAvailable(member.hasPaid)) return privateJson({ error: "access_required" }, 403);
   return member;
 }
 

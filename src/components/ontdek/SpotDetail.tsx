@@ -41,8 +41,8 @@ function InfoRow({ icon, label, value }: { icon: React.ReactNode; label: string;
 
 export function SpotDetail({ spot, catLabel, eventDateLabel }: { spot: LocalSpot; catLabel: string; eventDateLabel?: string }) {
   const locale = useLocale() as "nl" | "en" | "de";
-  const { hasPaid } = useAuth();
-  const canAddToRoute = hasPaid && Boolean(spot.coords);
+  const { hasGuide } = useAuth();
+  const canAddToRoute = hasGuide && Boolean(spot.coords);
   const desc = spot.description[locale] || spot.description.nl;
 
   const [showRouteModal, setShowRouteModal] = useState(false);

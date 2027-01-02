@@ -7,6 +7,7 @@ import { useFilmLocale } from "../location/use-film-locale";
 import type { Locale } from "@/i18n/config";
 import { useRouter } from "@/i18n/navigation";
 import { DashboardBack, MemberLink as Link } from "../guide/MemberNavigation";
+import { trialEntry } from "../guide/trial-entry";
 import { SessionNotice, useAuth } from "@/lib/auth-context";
 import type { TrialStop } from "@/lib/trial-nearest";
 import { loadWalkingNetwork } from "@/lib/use-walking-network";
@@ -23,29 +24,41 @@ import { landmarks } from "./landmarks";
 import { loadDestination, saveDestination } from "./trial-destination";
 
 type TrialData = { owner: string; stops: TrialStop[]; unlockedId: string | null };
-const register = "/login?next=/trial";
 export function TrialWalk() {
   const locale = useFilmLocale();
   const { user, isLoading, isLoggingOut, logoutFailed, sessionError } = useAuth();
   const router = useRouter();
   const t = useTranslations("login");
+  const labels = useTranslations();
+  const entry = trialEntry(!!user);
   useEffect(() => {
-    if (!isLoading && !isLoggingOut && !logoutFailed && !sessionError && !user) router.replace(register);
-  }, [router, user, isLoading, isLoggingOut, logoutFailed, sessionError]);
+    if (!isLoading && !isLoggingOut && !logoutFailed && !sessionError && (!entry.films || !user)) router.replace(entry.href);
+  }, [router, user, isLoading, isLoggingOut, logoutFailed, sessionError, entry.films, entry.href]);
   if (isLoading || isLoggingOut) return <p role="status" className="walk-wrap py-4">{t("pleaseWait")}</p>;
   return (
     <div lang={locale} className="walk-wrap py-4 sm:py-8">
       {user && <div className="mx-auto mb-4 max-w-5xl"><DashboardBack /></div>}
       <SessionNotice locale={locale} retryLogout />
-      {!sessionError && !logoutFailed && (!user
-        ? <Link className="walk-button" href={register}>{trialCopy[locale].title}</Link>
+      {!sessionError && !logoutFailed && (!user || !entry.films
+        ? <Link className="walk-button" href={entry.href}>{labels(entry.label)}</Link>
         : <Walk key={user.id} owner={user.id} locale={locale} />)}
     </div>
   );
 }
 
+export function TrialGuideLink({ locale, hasGuide }: { locale: Locale; hasGuide: boolean }) {
+  const t = trialCopy[locale];
+  return <div className="my-4 space-y-3">
+    <p className="leading-relaxed">{t.more}</p>
+    {!hasGuide && <p className="text-sm font-semibold">{t.price(formatGuidePrice(locale))}</p>}
+    <Link href={hasGuide ? "/plan" : "/pricing"} className="walk-button w-full text-center">
+      {hasGuide ? t.startWalk : t.full}<ArrowRight size={17} className="shrink-0" aria-hidden />
+    </Link>
+  </div>;
+}
+
 function Walk({ owner, locale }: { owner: string; locale: Locale }) {
-  const { refreshSession, hasPaid } = useAuth();
+  const { refreshSession, hasGuide } = useAuth();
   const [data, setData] = useState<TrialData>();
   const [failed, setFailed] = useState(false);
   const [reload, retry] = useState(0);
@@ -116,7 +129,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
       <div className="grid items-start gap-5 lg:grid-cols-[1.4fr_1fr] lg:gap-9">
         <div ref={player} tabIndex={-1} className="min-w-0 scroll-mt-24 outline-none">
           <h2 className="mb-3 font-display text-3xl leading-tight font-semibold sm:text-4xl">{film.name}</h2>
-          <GuideFilm key={film.id} id={film.id} name={film.name} autoStart={!audio && !resume} audioOnly={audio} onEnded={showStops} />
+          <GuideFilm key={film.id} id={film.id} name={film.name} autoStart={audio || !resume} audioOnly={audio} onEnded={showStops} />
           <div className="flex flex-wrap justify-between gap-2">
             {saved && <button className="walk-text-link" onClick={() => showIntro(!intro)}>{intro ? t.back : t.replay}</button>}
             <button type="button" className="min-h-11 text-sm font-bold underline" onClick={() => { setAudio(!audio); showPlayer(); }}>
@@ -130,10 +143,9 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
             <p className="mb-1 flex items-center gap-2 text-sm font-bold"><MapPin size={16} aria-hidden />{t.saved}</p>
             <h2 className="mb-3 font-display text-2xl font-semibold">{saved.name}</h2>
             <p className="mb-2 leading-relaxed">{landmarks[saved.id]?.[locale]}</p>
+            <TrialGuideLink locale={locale} hasGuide={hasGuide} />
             <AdvanceTickets placement="sample" ids={[saved.id]} />
             <Directions place={saved} locale={locale} compact />
-            <p className="my-4 leading-relaxed">{t.more}</p>
-            <Link href={hasPaid ? "/plan" : "/pricing"} className="walk-button w-full">{t.full}{!hasPaid && " · " + formatGuidePrice(locale)}<ArrowRight size={17} aria-hidden /></Link>
           </> : <Choose resume={resume} data={data} locale={locale} onOpen={(id, alreadyChosen) => {
             saveDestination(window, owner, null);
             setResume(null);
@@ -157,7 +169,7 @@ function Walk({ owner, locale }: { owner: string; locale: Locale }) {
 
 function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: string | null; locale: Locale; onOpen: (id: string, conflict: boolean) => void }) {
   const t = trialCopy[locale];
-  const { refreshSession, hasPaid } = useAuth();
+  const { refreshSession, hasGuide } = useAuth();
   const [stop, setStop] = useState(() => data.stops.find(s => s.id === (resume ?? "L001")) ?? data.stops[0]);
   const [finding, setFinding] = useState(false);
   const [hint, setHint] = useState<"here" | "failed" | "far" | { meters: number; onFoot: boolean } | null>(null);
@@ -243,7 +255,7 @@ function Choose({ data, locale, resume, onOpen }: { data: TrialData; resume: str
       <AdvanceTickets placement="sample" ids={[stop.id]} />
       <Directions place={stop} locale={locale} compact />
     </div>
-    {!hasPaid && <p className="my-4 text-sm leading-relaxed">{t.note}</p>}
+    {!hasGuide && <p className="my-4 text-sm leading-relaxed">{t.note}</p>}
     {failed && <p role="alert" className="mb-3 text-sm">{t.uncertain}</p>}
     <button type="button" className="walk-button w-full" disabled={claiming || finding} onClick={arrive}>
       <Play size={16} fill="currentColor" aria-hidden />{t.arrived}

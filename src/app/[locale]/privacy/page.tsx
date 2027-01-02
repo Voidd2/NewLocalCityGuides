@@ -4,6 +4,12 @@ import { newsletterCopy } from "@/lib/newsletter-copy";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
+const feedback = {
+  nl: "Tijdens de bèta kun je vrijwillig een beoordeling of opmerking geven. We bewaren die in Cloudflare D1 met de taal, het scherm, eventueel de film en het tijdstip, maximaal 90 dagen. De reactie bevat geen apart veld voor je naam, accountnummer, e-mailadres of locatie. Zet die gegevens ook niet in je tekst. Alleen op jouw verzoek gebruiken we het adres van je account voor één feedbackmail tijdens de bèta, binnen 12 weken. Daarvoor bewaren we apart je accountnummer, taal, verzoekdatum, vervaldatum en eventuele verzenddatum. Trek je verzoek in via Mijn account. Je nieuwsbriefkeuze staat hier los van.",
+  en: "During beta you can leave an optional rating or comment. We keep it in Cloudflare D1 for up to 90 days with the language, screen, film if applicable and time. There is no separate field for your name, account number, email or location. Please leave them out of your comment. Only if you ask, we use your account email for one feedback invitation during beta within 12 weeks. We separately store your account ID, language, request and expiry dates and any sending date. Withdraw your request in My account. Your newsletter choice is separate.",
+  de: "In der Betaphase kannst du freiwillig eine Bewertung oder einen Kommentar abgeben. Wir speichern sie mit Sprache, Ansicht, gegebenenfalls Film und Zeitpunkt höchstens 90 Tage in Cloudflare D1. Für Namen, Kontonummer, E-Mail und Standort gibt es dabei keine eigenen Felder. Bitte gib diese Daten auch im Kommentar nicht an. Nur auf Wunsch schicken wir dir innerhalb von 12 Wochen während der Betaphase einmalig eine Feedbackanfrage an deine Konto-Adresse. Dafür speichern wir separat Konto-ID, Sprache, Anfrage- und Ablaufdatum sowie gegebenenfalls das Versanddatum. Unter Mein Konto kannst du den Wunsch zurückziehen. Deine Newsletter-Auswahl bleibt davon unabhängig.",
+};
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   return createPageMetadata(locale, "privacy", "/privacy", { index: false });
@@ -34,6 +40,7 @@ export default async function PrivacyPage({
           <h2 className="text-lg font-bold text-navy-800 mt-6">{t("storedTitle")}</h2>
           <ul className="list-disc pl-5 space-y-1">
             <li>{t("storedAccount")}</li>
+            <li id="feedback">{feedback[locale as Locale]}</li>
             <li>{t("storedContact")}</li>
             <li>{t("storedRoutes")}</li>
             <li>{t("storedConsent")}</li>

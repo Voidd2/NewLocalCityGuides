@@ -8,10 +8,11 @@ import nl from "../messages/nl.json";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
 
-const state = vi.hoisted(() => ({ logged: false, paid: false, failed: false, path: "/ontdek" }));
+const state = vi.hoisted(() => ({ logged: false, paid: false, failed: false, released: true, path: "/ontdek" }));
+vi.mock("../src/data/video-status", () => ({ isLocationVideoPublished: () => state.released }));
 vi.mock("@/lib/auth-context", () => ({
   SessionNotice: () => <p role="alert">Retry</p>,
-  useAuth: () => ({ sessionError: state.failed, user: state.logged ? { id: "test" } : null, isLoggedIn: state.logged, hasPaid: state.paid }),
+  useAuth: () => ({ sessionError: state.failed, user: state.logged ? { id: "test" } : null, isLoggedIn: state.logged, hasGuide: state.paid }),
 }));
 vi.mock("@/i18n/navigation", () => ({ Link: "a", useRouter: () => ({}), usePathname: () => state.path }));
 
@@ -141,15 +142,21 @@ describe("member navigation", () => {
     expect(html).not.toMatch(/16[.,]99|href="\/login/);
     expect(view(true, true, locale, "/pricing")).not.toContain(price);
   });
-  it.each([
-    ["nl", "Je krijgt korting bij deelnemende restaurants en musea", "Er zijn nog geen acties"],
-    ["en", "Get discounts at participating restaurants and museums", "No offers are active yet"],
-    ["de", "Du bekommst Rabatte in teilnehmenden Restaurants und Museen", "Derzeit gibt es keine Angebote"],
-  ] as const)("shows partner discounts among the full guide benefits in %s", (locale, benefit, oldNote) => {
+  it.each(["nl","en","de"] as const)("explains separate ticket costs without promising unconfirmed discounts in %s", locale => {
     for (const path of ["/plan", "/routes", "/map", "/pricing"]) {
       const html = view(true, false, locale, path);
-      expect(html.split("</ul>")[0]).toContain(benefit);
-      expect(html).not.toContain(oldNote);
+      expect(html.split("</ul>")[0]).toContain({ nl, en, de }[locale].pricing.extras);
+      expect(html).not.toMatch(/korting|discount|Rabatt|Er zijn nog geen acties|No offers are active yet|Derzeit gibt es keine Angebote/i);
+      expect(html).toContain('href="/trial"');
+      expect(html.indexOf("6" + (locale === "en" ? "." : ",") + "99")).toBeLessThan(html.indexOf("<ul>"));
     }
+  });
+  it("uses the story instead of a broken trial link when films are withdrawn", () => {
+    state.released = false;
+    try {
+      const html = view(true, false, "nl", "/pricing");
+      expect(html).toContain('href="/sample?view=story"');
+      expect(html).not.toMatch(/20 films|href="\/trial"/);
+    } finally { state.released = true; }
   });
 });

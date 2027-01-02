@@ -8,7 +8,7 @@ import { localSpots } from "@/data/local-spots";
 import { publicEntities } from "@/data/public-entities";
 import { familyClues } from "@/data/family-clues";
 import { criteria } from "@/lib/walk-planner";
-import { discoverPlaces } from "@/lib/discovery";
+import { walkingStarts } from "@/lib/discovery";
 import { routePlaces } from "@/lib/route-places";
 import { PaywallGuard } from "@/components/auth/PaywallGuard";
 import { GuideProvider } from "./GuideData";
@@ -20,10 +20,7 @@ async function guidePayload() {
   const locale = asLocale(await getLocale());
   const ids = [...locations, ...localSpots].map(({ id }) => id);
   const places = routePlaces(ids, locale);
-  const starts = discoverPlaces(locale, new Date())
-    .filter((p) => p.coords)
-    .map(({ id, name }) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
+  const starts = walkingStarts(locale, new Date());
   const aliases = Object.fromEntries(publicEntities
     .filter((p) => p.sourceKind === "location" && p.spotId)
     .map((p) => [p.spotId!, p.sourceId]));

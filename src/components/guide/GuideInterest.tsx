@@ -10,7 +10,7 @@ import styles from "./MemberNavigation.module.css";
 const copy = {
   nl: {
     price: "Introductieprijs per persoon",
-    note: "De gids is binnenkort te koop. Wil je één e-mail als de verkoop binnen 12 weken start?",
+    note: "De verkoop is nog niet gestart. Wil je één e-mail als de verkoop binnen 12 weken start?",
     ask: "Mail me bij de verkoopstart",
     saved: "Je aanvraag voor één e-mail is opgeslagen.",
     cancel: "Aanvraag intrekken",
@@ -108,8 +108,18 @@ function RequestForm({ owner, locale }: { owner: string; locale: Locale }) {
 }
 
 export function GuideInterest({ locale }: { locale: Locale }) {
-  const { user, hasPaid, sessionError } = useAuth();
-  if (!user || hasPaid || sessionError) return null;
+  const { user, hasGuide, sessionError, isLoggingOut, logoutFailed, isLoading } = useAuth();
+  if (!user || hasGuide || sessionError || isLoggingOut || logoutFailed || isLoading) return null;
+  // An isolated local provider rehearsal. There is no checkout endpoint in the app.
+  if (process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_CWS_CHECKOUT_DEMO === "1"
+    && /^cws-checkout-[a-f0-9]{12}@local\.test$/.test(user.email)) {
+    return <section className={styles.price}>
+      <div><b>{formatGuidePrice(locale)}</b> {copy[locale].price}</div>
+      <a className="walk-button" href={"http://127.0.0.1:3272/" + locale}>
+        {{ nl: "Lokale proefbetaling", en: "Test checkout", de: "Testzahlung" }[locale]}
+      </a>
+    </section>;
+  }
   return <section className={styles.price}>
     <div><b>{formatGuidePrice(locale)}</b> {copy[locale].price}</div>
     <RequestForm key={user.id} owner={user.id} locale={locale} />

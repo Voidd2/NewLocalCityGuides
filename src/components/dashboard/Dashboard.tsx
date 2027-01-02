@@ -27,22 +27,24 @@ import { AccountShell } from "../account/AccountShell";
 import { AdvanceTickets } from "../activiteiten/AdvanceTickets";
 import { advanceOffers } from "../../data/affiliate-offers";
 import { TrialSummary } from "../account/TrialSummary";
+import { BetaFeedback } from "../feedback/BetaFeedback";
+import { betaEnabled } from "../../lib/beta";
 import { accountCopy } from "../account/copy";
 import styles from "../account/Account.module.css";
 
-function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk | null; hasPaid: boolean }) {
+function WalkCover({ active, walk, hasGuide }: { active?: SavedRoute; walk?: Walk | null; hasGuide: boolean }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const copy = accountCopy[locale];
   const planner = plannerCopy[locale];
-  const href = walk ? resumeWalkHref : active ? `/my-routes/${encodeURIComponent(active.id)}` : hasPaid ? "/plan" : "/sample";
+  const href = walk ? resumeWalkHref : active ? `/my-routes/${encodeURIComponent(active.id)}` : hasGuide ? "/plan" : "/sample";
 
   return (
     <section className={styles.cover}>
       <Image src="/images/leiden/koornbrug.webp" fill alt="" sizes="(min-width: 900px) 55vw, 95vw" loading="eager" />
       <div>
         <span><MapPin size={16} aria-hidden /> {walk || active ? t("dashboard.activeRoute") : "Leiden"}</span>
-        <h2>{active ? <bdi>{active.name}</bdi> : hasPaid ? planner.title : copy.trial}</h2>
+        <h2>{active ? <bdi>{active.name}</bdi> : hasGuide ? planner.title : copy.trial}</h2>
         {walk ? (
           <div className={styles.progress}>
             <p>{walk.step === walk.ids.length
@@ -57,9 +59,9 @@ function WalkCover({ active, walk, hasPaid }: { active?: SavedRoute; walk?: Walk
             <p>{getVisitedCount(active)} / {active.locationIds.length} {t("dashboard.stopsVisited")}</p>
             <progress aria-label={t("dashboard.stopsVisited")} value={getVisitedCount(active)} max={active.locationIds.length} />
           </div>
-        ) : <p>{hasPaid ? planner.intro : t("sample.description")}</p>}
+        ) : <p>{hasGuide ? planner.intro : t("sample.description")}</p>}
         <Link className="walk-button" href={href}>
-          {walk || active ? guideCopy[locale].resume : hasPaid ? copy.walk : t("guideGate.sample")}
+          {walk || active ? guideCopy[locale].resume : hasGuide ? copy.walk : t("guideGate.sample")}
           <ArrowRight size={18} aria-hidden />
         </Link>
       </div>
@@ -103,7 +105,7 @@ function MyWalk({ walk, active, savedRoutes, priority }: ReturnType<typeof useDa
   const favourites = useFavourites();
   return (
     <>
-      <WalkCover hasPaid active={walk ? undefined : active} walk={walk} />
+      <WalkCover hasGuide active={walk ? undefined : active} walk={walk} />
       {walk ? <AdvanceTickets placement="dashboard" ids={walk.ids.slice(walk.step)} visited={walk.visited} />
         : active && <AdvanceTickets placement="dashboard" ids={active.locationIds} visited={active.arrivedLocationIds} priority={priority} />}
       <nav className={styles.shortcuts} aria-label={t("dashboard.myRoutes")}>
@@ -145,15 +147,18 @@ function DayTips() {
   );
 }
 
-export function Dashboard({ recent }: { recent?: ReactNode } = {}) {
-  return <AccountShell dashboard><DayOverview recent={recent} /></AccountShell>;
+type OverviewProps = { recent?: ReactNode; welcome?: ReactNode };
+
+export function Dashboard(props: OverviewProps = {}) {
+  return <AccountShell dashboard><DayOverview {...props} /></AccountShell>;
 }
 
-function DayOverview({ recent }: { recent?: ReactNode }) {
+function DayOverview({ recent, welcome }: OverviewProps) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const { user, hasPaid } = useAuth();
-  const current = useDashboardWalk(hasPaid ? user?.id : undefined);
+  const { user, hasGuide } = useAuth();
+  const [dismissed, setDismissed] = useState(false);
+  const current = useDashboardWalk(hasGuide ? user?.id : undefined);
   // Keep suggestions separate from the active itinerary and exclude its ticket
   // aliases, the Observatory's garden entry and previously visited stops.
   const covered = advanceOffers([
@@ -164,17 +169,29 @@ function DayOverview({ recent }: { recent?: ReactNode }) {
 
   return (
     <>
+      {betaEnabled && user?.betaAccess && hasGuide && <div className="mb-5 rounded-2xl bg-[#e6eee6] px-5 py-4 text-navy-900">
+        <p className="font-semibold">{t("beta.active")}</p>
+        <p className="mt-1 text-sm">{t("beta.terms")}</p>
+      </div>}
+      {welcome && hasGuide && user?.betaAccess && !dismissed && isLocationVideoPublished("WELCOME") &&
+        <section className="mx-auto mb-6 max-w-2xl">
+          {welcome}
+          <button type="button" className="walk-text-link min-h-11" onClick={() => setDismissed(true)}>
+            {t("nav.dashboard")} <ArrowRight size={17} aria-hidden />
+          </button>
+        </section>}
       <div className={styles.grid}>
         <div>
-          {hasPaid ? <MyWalk {...current} /> : <>
+          {hasGuide ? <MyWalk {...current} /> : <>
             <GuideOffer />
-            {isLocationVideoPublished("WELCOME") ? <div className={styles.trialRow}><TrialSummary compact /></div> : <WalkCover hasPaid={false} />}
+            {isLocationVideoPublished("WELCOME") ? <div className={styles.trialRow}><TrialSummary compact /></div> : <WalkCover hasGuide={false} />}
           </>}
         </div>
         <DayTips />
       </div>
       {recent}
-      {hasPaid && (
+      {betaEnabled && <div id="feedback" className="scroll-mt-24"><BetaFeedback context="dashboard" /></div>}
+      {hasGuide && (
         <>
           <div className={styles.sectionHead}><h2>{t("dashboard.yourRoutes")}</h2></div>
           <RouteCards />

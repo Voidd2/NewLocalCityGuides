@@ -140,12 +140,15 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
   const video = Boolean(location.player);
   const walk = useTranslations("walk");
   const [view, setView] = useState<View>(() => {
+    if (search.get("view") === "story" && hasStory) return "story";
     if (!fromSavedRoute) return "arrival";
     if (search.get("view") === "video" && video) return "video";
-    return search.get("view") === "story" && hasStory ? "story" : "choices";
+    return "choices";
   });
 
+  const [playRequested, setPlayRequested] = useState(false);
   function open(next: View) {
+    setPlayRequested(next === "video" || next === "audio");
     setView(next);
     window.scrollTo({ top: 0 });
   }
@@ -217,7 +220,7 @@ export function LocationExperience({ location, intro, details, hasStory }: Props
           {view === "story" ? (
             <GuideText key={locale} location={location} locale={locale} />
           ) : (
-            <GuideFilm key={view} id={location.id} name={location.name} audioOnly={view === "audio"} />
+            <GuideFilm key={view} id={location.id} name={location.name} audioOnly={view === "audio"} autoStart={playRequested} />
           )}
           <div className="flex flex-wrap gap-3">
             {back && (

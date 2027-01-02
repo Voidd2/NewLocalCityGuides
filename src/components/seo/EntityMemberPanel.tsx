@@ -19,10 +19,10 @@ export function EntityMemberPanel({
   canAdd: boolean;
 }) {
   const t = useTranslations();
-  const { hasPaid } = useAuth();
+  const { hasGuide } = useAuth();
   const [picker, setPicker] = useState(false);
   const [notice, setNotice] = useState("");
-  if (!hasPaid)
+  if (!hasGuide)
     return (
       <Link className="walk-text-link" href="/pricing">
         {t("walk.unlock")}
@@ -32,7 +32,7 @@ export function EntityMemberPanel({
   return (
     <>
       <div className="walk-actions">
-        <Link href={href} className="walk-button">
+        <Link href={id.startsWith("L") ? href + "?view=story" : href} className="walk-button">
           <BookOpen size={18} />
           {t(id.startsWith("L") ? "entityPage.readFullStory" : "map.viewLocalSpot")}
         </Link>

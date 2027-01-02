@@ -4,16 +4,18 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, Ticket } from "lucide-react";
 import { formatGuidePrice } from "@/lib/product";
+import { betaEnabled } from "../../lib/beta";
 import { Link } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth-context";
-import { isLocationVideoPublished } from "@/data/video-status";
+import { sampleStory, trialEntry } from "../guide/trial-entry";
 import { filmCopy } from "@/components/location/film-copy";
 import type { Locale } from "@/i18n/config";
 
 export function PricingPage({ count }: { count: number }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
-  const { isLoggedIn, hasPaid } = useAuth();
+  const { isLoggedIn, hasGuide, user } = useAuth();
+  const trial = trialEntry(isLoggedIn);
   return (
     <div className="walk-wrap guide-page pricing-guide">
       <div className="story-layout">
@@ -23,27 +25,33 @@ export function PricingPage({ count }: { count: number }) {
           <p className="story-intro">
             {t("walk.guideIntro", { count })}
           </p>
-          {!hasPaid && (
+          {betaEnabled && !user?.hasPaid && <div className="guide-price"><strong>{t("beta.tag")}</strong></div>}
+          {!betaEnabled && !hasGuide && (
             <div className="guide-price">
               <span>{t("pricing.estimate")}</span>
               <strong>{formatGuidePrice(locale)}</strong> {t("pricing.perPerson")}
             </div>
           )}
-          <p className="sale-note">{hasPaid ? t("home.packageActive") : t("walk.priceNote")}</p>
+          <p className="sale-note">
+            {betaEnabled && !user?.hasPaid ? <>{hasGuide ? t("beta.active") : t("beta.intro")} {t("beta.terms")} {t("beta.tickets")}</> : hasGuide ? t("home.packageActive") : <>
+              <strong>{t("guideGate.sales")}</strong>{" "}
+              {trial.films && t("pricing.trialAccess")}
+            </>}
+          </p>
           <div className="walk-actions">
-            <Link className="walk-button" href={hasPaid ? "/routes" : "/trial"}>
-              {t(hasPaid ? "home.viewRoutes" : "guideGate.trial")}
+            <Link className="walk-button" href={hasGuide ? "/plan" : trial.href}>
+              {t(hasGuide ? "pricing.planWalk" : trial.label)}
               <ArrowRight size={18} />
             </Link>
-            <Link href="/activiteiten" className="walk-text-link">
-              <Ticket size={18} />
-              {t("tickets.nav")}
-            </Link>
+            {!isLoggedIn && trial.films &&
+              <Link href={sampleStory} className="walk-text-link">{t("pricing.readSample")}</Link>}
+            {hasGuide && trial.films &&
+              <Link href="/films" className="walk-text-link">{filmCopy[locale].explore}</Link>}
           </div>
           <h2>{t("pricing.includes")}</h2>
           <ul className="check-list">
             {[
-              "pricing.allRoutesInLeiden",
+              trial.films ? "pricing.allRoutesInLeiden" : "pricing.walkOnly",
               "routePreview.fullStories",
               "routePreview.gpsGuidance",
               "routePreview.progress",
@@ -55,14 +63,14 @@ export function PricingPage({ count }: { count: number }) {
               </li>
             ))}
           </ul>
-          {isLocationVideoPublished("WELCOME") ? (
-            <p>{filmCopy[locale].note}{" "}
-              <Link href={hasPaid ? "/films" : "/trial"} className="font-bold underline">{hasPaid ? filmCopy[locale].explore : t("guideGate.trial")}</Link>
-            </p>
-          ) : <p>{t("walk.videoNote")}</p>}
+          {!hasGuide && trial.films && <p>{filmCopy[locale].note}</p>}
           <p>{t("tickets.a1")}</p>
+          <Link href="/activiteiten" className="walk-text-link">
+            <Ticket size={18} />
+            {t("tickets.nav")}
+          </Link>
           {!isLoggedIn && (
-            <Link href="/login" className="walk-text-link mt-3">
+            <Link href="/login" className="walk-text-link ms-4">
               {t("routePreview.loginCta")}
               <ArrowRight size={17} />
             </Link>
@@ -72,7 +80,7 @@ export function PricingPage({ count }: { count: number }) {
           <Image
             src="/images/leiden/herfst.jpg"
             fill
-            priority
+            loading="eager"
             sizes="(min-width:860px) 42vw, 100vw"
             className="object-cover"
             alt=""

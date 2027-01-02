@@ -64,7 +64,7 @@ export function SeoLandingPage({ page, locale }: { page: SeoLanding; locale: Loc
         </section>
 
         <nav aria-label={locale === "nl" ? "Meer over Leiden" : locale === "de" ? "Mehr über Leiden" : "More about Leiden"} className="mt-10 grid gap-3 sm:grid-cols-4">
-          <Link href="/leiden" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Stadswandeling Leiden" : locale === "de" ? "Rundgang durch Leiden" : "Leiden walking tour"}</Link>
+          <Link href="/leiden" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Ontdek Leiden" : locale === "de" ? "Leiden entdecken" : "Explore Leiden"}</Link>
           <Link href="/leiden/places" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Bezienswaardigheden" : locale === "de" ? "Sehenswürdigkeiten" : "Leiden sights"}</Link>
           <Link href="/leiden/things-to-do" className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">{locale === "nl" ? "Wat te doen" : locale === "de" ? "Aktivitäten" : "Things to do"}</Link>
           <Link href={page.slug === "leiden-tours" ? "/pricing" : "/blog/weekend-in-leiden"} className="rounded-2xl border border-warm-200 p-4 text-center text-sm font-bold text-navy-800 hover:border-orange-300">

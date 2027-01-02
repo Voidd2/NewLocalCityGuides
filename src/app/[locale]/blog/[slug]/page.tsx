@@ -8,6 +8,7 @@ import { BlogPlaces } from "@/components/seo/BlogPlaces";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { blogPosts, getBlogPost } from "@/data/seo-content";
+import { blogParagraphParts } from "@/data/blog-places";
 import { getSchaapsvishandelUrl } from "@/data/external-sites";
 import { locales } from "@/i18n/config";
 import { asLocale, createDynamicMetadata, localizedUrl, SITE_NAME, SITE_URL } from "@/lib/seo";
@@ -79,7 +80,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ local
           ) : (
             <section key={section.heading[locale]} className={index ? "mt-12" : "mt-10"}>
               <h2 className="text-2xl font-extrabold text-navy-800 md:text-3xl">{section.heading[locale]}</h2>
-              <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">{section.paragraphs[locale].map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>
+              <div className="mt-5 space-y-5 text-base leading-8 text-slate-600">
+                {section.paragraphs[locale].map(paragraph => (
+                  <p key={paragraph}>
+                    {blogParagraphParts(post.slug, locale, paragraph).map(part => typeof part === "string" ? part : (
+                      <Link key={part.href} href={part.href} className="font-semibold text-navy-800 underline underline-offset-4 hover:text-orange-700">{part.label}</Link>
+                    ))}
+                  </p>
+                ))}
+              </div>
               {section.bullets && <ul className="mt-6 space-y-3 rounded-2xl bg-orange-50 p-5">{section.bullets[locale].map((item) => <li key={item} className="flex gap-3 text-sm font-semibold text-navy-800"><span className="text-orange-500">✓</span>{item}</li>)}</ul>}
               {section.link && <Link href={section.link.href} className="walk-text-link whitespace-normal! mt-3">{section.link.label[locale]} →</Link>}
             </section>

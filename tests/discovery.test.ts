@@ -2,13 +2,18 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { photography } from "../src/data/place-photography";
 import { publicEntities } from "../src/data/public-entities";
-import { discoverPlaces, findPlaces, type DiscoveryItem } from "../src/lib/discovery";
+import { discoverPlaces, findPlaces, walkingStarts, type DiscoveryItem } from "../src/lib/discovery";
 
 const winter = new Date("2026-12-19T13:00:00Z");
 const items = discoverPlaces("nl", winter);
 const ids = (places: DiscoveryItem[]) => places.map((place) => place.id);
 
 describe("Leiden discovery", () => {
+  it.each(["nl", "de", "en"] as const)("distinguishes the restaurant at De Waag from the historic start in %s", locale => {
+    const starts = walkingStarts(locale, winter);
+    expect(starts.find(item => item.id === "L023")?.name).toBe("De Waag");
+    expect(starts.find(item => item.id === "S091")?.name).toBe("Waag · Restaurant");
+  });
   it("shows L001–L044 with individual image files and source records", () => {
     const stops = items.filter((item) => item.kind === "location");
     const expected = Array.from({ length: 44 }, (_, i) => `L${String(i + 1).padStart(3, "0")}`);

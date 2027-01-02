@@ -10,7 +10,7 @@ import nl from "../messages/nl.json";
 import en from "../messages/en.json";
 import de from "../messages/de.json";
 
-const state = vi.hoisted(() => ({ isLoggedIn: true, sessionError: false, hasPaid: false, released: true }));
+const state = vi.hoisted(() => ({ isLoggedIn: true, sessionError: false, hasGuide: false, released: true }));
 vi.mock("@/lib/auth-context", () => ({
   useAuth: () => ({ ...state, user: state.isLoggedIn ? { name: "Sam", email: "sam@example.invalid" } : null }),
   SessionNotice: () => null,
@@ -44,16 +44,16 @@ function render(child: ReactElement, locale: Locale = "nl") {
 
 describe("film navigation", () => {
   beforeEach(() => {
-    Object.assign(state, { isLoggedIn: true, sessionError: false, hasPaid: false, released: true });
+    Object.assign(state, { isLoggedIn: true, sessionError: false, hasGuide: false, released: true });
   });
 
   it.each(locales)("links both account pages to the published films in %s, with or without a guide", (locale) => {
-    for (const hasPaid of [false, true]) {
-      state.hasPaid = hasPaid;
+    for (const hasGuide of [false, true]) {
+      state.hasGuide = hasGuide;
       for (const Page of [AccountPage, Dashboard]) {
         const html = render(<Page />, locale);
-        expect(html).toContain(hasPaid ? 'href="/films"' : 'href="/trial"');
-        expect(html).toContain(hasPaid ? { nl: "Bekijk alle 20 films", en: "Watch all 20 films", de: "Alle 20 Filme ansehen" }[locale] : { nl: "Mijn proefwandeling", en: "My trial walk", de: "Mein Probespaziergang" }[locale]);
+        expect(html).toContain(hasGuide ? 'href="/films"' : 'href="/trial"');
+        expect(html).toContain(hasGuide ? { nl: "Bekijk alle 20 films", en: "Watch all 20 films", de: "Alle 20 Filme ansehen" }[locale] : { nl: "Mijn proefwandeling", en: "My trial walk", de: "Mein Probespaziergang" }[locale]);
         expect(html).not.toMatch(/<video|<audio|\/api\/premium\/media/);
       }
     }
@@ -62,7 +62,7 @@ describe("film navigation", () => {
   it.each(locales)("only opens other stops with guide access in %s", (locale) => {
     expect(render(<FilmLibraryLink id="L023" />, locale)).toBe("");
     expect(render(<FilmLibraryLink id="L001" />, locale)).toBe("");
-    state.hasPaid = true;
+    state.hasGuide = true;
     const html = render(<FilmLibraryLink id="L023" />, locale);
     expect(html).toContain('href="/films?film=L023"');
     expect(html).toContain({ nl, en, de }[locale].location.watchVideo);

@@ -1,5 +1,6 @@
 import { database } from "@/lib/auth-server";
 import { currentUser, progressEnabled } from "@/lib/session-server";
+import { guideAvailable } from "../../../../lib/beta";
 import { privateJson, sameOrigin } from "@/lib/private-response";
 import { validPreferences, withPreviousVisits, type Preference, type Preferences } from "@/lib/walk-preferences";
 
@@ -40,7 +41,7 @@ async function respond(request: Request, write: boolean) {
     const entries: Preferences = Object.fromEntries(
       rows.results.map((r: { place_id: string; choice: Preference }) => [r.place_id, r.choice]),
     );
-    const old = user.hasPaid
+    const old = guideAvailable(user.hasPaid)
       ? await db
           .prepare("SELECT routes FROM guide_progress WHERE user_id=?")
           .bind(user.id)

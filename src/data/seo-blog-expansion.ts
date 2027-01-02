@@ -17,7 +17,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("Combineer één echte publiekstrekker met een korte stadsroute en genoeg ruimte om te spelen.", "Combine one major attraction with a short city walk and enough time to play.", "Eine große Attraktion, ein kurzer Stadtrundgang und genügend Zeit zum Spielen."),
     category: lt("Met kinderen", "Family travel", "Mit Kindern"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-31",
     readingMinutes: 2,
     image: "/images/locations/10020-de-burcht-leiden.jpg",
     imageSize: [3300, 2304],
@@ -26,9 +26,18 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       {
         heading: lt("Wat kun je in Leiden met kinderen doen?", "What can you do in Leiden with children?", "Was kann man in Leiden mit Kindern machen?"),
         paragraphs: {
-          nl: ["Leiden werkt goed voor gezinnen omdat het centrum compact is en musea, grachten en pleinen dicht bij elkaar liggen. Kies voor één groot museum en maak de rest van de dag licht: een korte route door het centrum, uitzicht vanaf de Burcht en een pauze aan het water.", "Naturalis is een logische keuze voor natuur en dinosaurussen. Rijksmuseum Boerhaave draait om wetenschap en experimenten, terwijl het Rijksmuseum van Oudheden kinderen meeneemt naar Egyptenaren, Romeinen en andere oude culturen. Controleer leeftijdsadvies, familieworkshops en tickets altijd bij het museum zelf."],
-          en: ["Leiden suits families because the compact centre puts museums, canals and squares close together. Pick one major museum and keep the rest of the day flexible: follow a short city walk, climb De Burcht for a view and leave time for a break by the water.", "Naturalis is an obvious choice for nature and dinosaurs. Rijksmuseum Boerhaave focuses on science and experiments, while the National Museum of Antiquities introduces children to Egyptians, Romans and other ancient cultures. Always check age guidance, family activities and tickets with the museum itself."],
-          de: ["Leiden eignet sich gut für Familien, weil Museen, Grachten und Plätze im kompakten Zentrum nah beieinander liegen. Wähle ein großes Museum und plane den Rest locker: einen kurzen Rundgang, den Ausblick von der Burcht und eine Pause am Wasser.", "Naturalis ist eine gute Wahl für Natur und Dinosaurier. Im Rijksmuseum Boerhaave geht es um Wissenschaft und Experimente, während das Rijksmuseum van Oudheden Kinder zu Ägyptern, Römern und anderen alten Kulturen mitnimmt. Altersangaben, Familienprogramme und Tickets solltest du immer direkt beim Museum prüfen."],
+          nl: [
+            "Een dinosaurus, een Egyptische tempel of een reis door het menselijk lichaam? Laat de kinderen één museum kiezen. Dan is er na afloop nog tijd voor de klim naar De Burcht en een ijsje aan het water.",
+            "Bij Naturalis kijk je omhoog naar de tanden van Trix, een T. rex. In het Rijksmuseum van Oudheden sta je voor een echte Egyptische tempel. Liever zelf proefjes doen? Bij CORPUS in het naburige Oegstgeest reis je eerst in een groep van de knie naar de hersenen. Daarna kun je in je eigen tempo experimenteren. Controleer vooraf de minimumleeftijd en boek een tijdslot.",
+          ],
+          en: [
+            "A dinosaur, an Egyptian temple or a trip through the human body? Let the children choose one museum and leave time to climb De Burcht and have an ice cream by the canal.",
+            "At Naturalis, look up at the teeth of Trix the T. rex. At the National Museum of Antiquities, stand in front of an Egyptian temple. Prefer hands-on experiments? At CORPUS in nearby Oegstgeest you first travel in a group from the knee to the brain. Afterwards you can experiment at your own pace. Check the minimum age and book a time slot in advance.",
+          ],
+          de: [
+            "Ein Dinosaurier, ein ägyptischer Tempel oder eine Reise durch den menschlichen Körper? Lasst die Kinder ein Museum aussuchen. Dann bleibt noch Zeit für den Aufstieg zur Burcht und ein Eis an der Gracht.",
+            "Im Naturalis könnt ihr zu den Zähnen von Trix, einem T. rex, hinaufschauen. Im Rijksmuseum van Oudheden steht ihr vor einem ägyptischen Tempel. Lieber selbst experimentieren? Im CORPUS im benachbarten Oegstgeest reist ihr zuerst als Gruppe vom Knie bis zum Gehirn. Danach könnt ihr in eurem eigenen Tempo experimentieren. Prüft vorher das Mindestalter und bucht ein Zeitfenster.",
+          ],
         },
       },
       {
@@ -75,7 +84,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     ),
     category: lt("Slecht weer", "Rainy day", "Bei Regen"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-31",
     readingMinutes: 2,
     image: "/images/locations/10025-pieterskerk-leiden.jpg",
     imageSize: [1845, 2200],
@@ -85,9 +94,18 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       {
         heading: lt("Wat doe je in Leiden als het regent?", "What should you do in Leiden when it rains?", "Was unternimmt man in Leiden bei Regen?"),
         paragraphs: {
-          nl: ["Kies eerst één museum dat minimaal twee uur van je dag kan dragen. Museum De Lakenhal combineert kunst en stadsgeschiedenis, Rijksmuseum Boerhaave wetenschap, het Rijksmuseum van Oudheden archeologie en Naturalis natuur. Zo hoef je bij een stevige bui niet voortdurend van gebouw naar gebouw.", "Maak vóór of na het museum alleen een compacte centrumlus. Pieterskerk, Rapenburg en Academiegebouw liggen dicht bij elkaar. Rond Nieuwe Rijn, Koornbrug en Burcht zijn de afstanden eveneens kort, al blijft een paraplu nodig."],
-          en: ["First choose one museum that can comfortably fill at least two hours. Museum De Lakenhal combines art and city history, Rijksmuseum Boerhaave science, the National Museum of Antiquities archaeology and Naturalis natural history. This avoids repeatedly crossing the city during heavy rain.", "Before or after the museum, follow only a compact centre loop. Pieterskerk, Rapenburg and the Academy Building are close together. Nieuwe Rijn, Koornbrug and De Burcht also sit within a short distance, although you will still need an umbrella."],
-          de: ["Wähle zuerst ein Museum, in dem du mindestens zwei Stunden verbringen kannst. Museum De Lakenhal verbindet Kunst und Stadtgeschichte, Rijksmuseum Boerhaave Wissenschaft, das Rijksmuseum van Oudheden Archäologie und Naturalis Naturkunde. So musst du bei starkem Regen nicht ständig das Gebäude wechseln.", "Vor oder nach dem Museum genügt eine kurze Runde. Pieterskerk, Rapenburg und Akademiegebäude liegen nah beieinander. Auch Nieuwe Rijn, Koornbrug und Burcht lassen sich mit kurzen Wegen verbinden – einen Schirm brauchst du trotzdem."],
+          nl: [
+            "Regent het de hele ochtend? Kies één groot museum. In Museum De Lakenhal zie je werk van de jonge Rembrandt. Voor een Egyptische tempel ga je naar het Rijksmuseum van Oudheden. Bij Naturalis sta je oog in oog met een T. rex.",
+            "Heb je maar een halfuur? In de Young Rembrandt Studio vertelt een korte film hoe een Leidse jongen schilder werd. Ben je al bij de Pieterskerk? Kijk dan of er een Engelstalige rondleiding in het Pilgrim Museum is. De ingang zit bij Museumcafé Pieter.",
+          ],
+          en: [
+            "Rain all morning? Pick one large museum. See the young Rembrandt’s paintings at Museum De Lakenhal, stand before an Egyptian temple at the National Museum of Antiquities or come face to face with a T. rex at Naturalis.",
+            "Only half an hour to spare? A short film at the Young Rembrandt Studio shows how a boy from Leiden became a painter. Already at the Pieterskerk? Check for an English tour of the Pilgrim Museum. Look for the entrance at Museumcafé Pieter.",
+          ],
+          de: [
+            "Es regnet den ganzen Vormittag? Such dir ein großes Museum aus. Im Museum De Lakenhal siehst du Bilder des jungen Rembrandt. Im Rijksmuseum van Oudheden stehst du vor einem ägyptischen Tempel und im Naturalis vor einem T. rex.",
+            "Du hast nur eine halbe Stunde Zeit? Im Young Rembrandt Studio zeigt ein kurzer Film, wie ein Junge aus Leiden Maler wurde. Bist du schon an der Pieterskerk? Schau nach, wann es im Pilgrim Museum eine englischsprachige Führung gibt. Den Eingang findest du beim Museumcafé Pieter.",
+          ],
         },
       },
       {
@@ -117,7 +135,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     excerpt: lt("De historische binnenstad is zelf al de belangrijkste gratis bezienswaardigheid.", "The historic city centre is the city's most important free attraction in its own right.", "Die historische Innenstadt ist selbst Leidens wichtigste kostenlose Sehenswürdigkeit."),
     category: lt("Budgettips", "Budget travel", "Kostenlos"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-31",
     readingMinutes: 2,
     image: "/images/leiden/avond.jpg",
     imageSize: [2200, 1467],
@@ -130,7 +148,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
             "You don’t need a ticket for the view from De Burcht. Climb the steps and look over the rooftops from the circular wall. Prefer a level walk? Admire the houses along Rapenburg or pack a picnic for the Singelpark.",
             "Für den Blick von der Burcht brauchst du keine Eintrittskarte. Steig die Treppe hinauf und schau von der Ringmauer über die Dächer. Lieber ohne Treppen? Betrachte die Fassaden am Rapenburg oder nimm ein Picknick mit in den Singelpark.",
           ),
-          link: { href: "/sample", label: leidenTrial.sample },
+          link: { href: leidenTrial.sampleHref, label: leidenTrial.sample },
         },
         heading: lt("Wat kun je gratis doen in Leiden?", "What can you do in Leiden for free?", "Was kann man in Leiden kostenlos machen?"),
         paragraphs: {
@@ -142,9 +160,18 @@ export const seoExpansionBlogPosts: BlogPost[] = [
       {
         heading: lt("Hofjes bezoeken met respect voor bewoners", "Visit courtyards respectfully", "Höfe respektvoll besuchen"),
         paragraphs: {
-          nl: ["Sommige Leidse hofjes zijn overdag toegankelijk, maar het blijven woonplekken. Ga alleen naar binnen wanneer de poort duidelijk open is, praat zacht, blijf op de paden en fotografeer geen bewoners. Een gesloten poort is geen uitnodiging om aan te bellen.", "Kerken, ateliers en evenementen kunnen soms gratis toegankelijk zijn, maar dit wisselt per dag. Zie zulke extra's als bonus en baseer je route op openbare straten, de Burcht en het park."],
-          en: ["Some Leiden courtyards are accessible during the day, but they remain residential spaces. Enter only when a gate is clearly open, keep your voice down, stay on paths and do not photograph residents. A closed gate is not an invitation to ring the bell.", "Churches, studios and events may occasionally offer free entry, but this varies. Treat them as a bonus and base your route on public streets, De Burcht and the park."],
-          de: ["Einige Leidener Höfe sind tagsüber zugänglich, bleiben aber Wohnorte. Betritt sie nur bei eindeutig geöffnetem Tor, sprich leise, bleibe auf den Wegen und fotografiere keine Bewohner. An einem geschlossenen Tor solltest du nicht klingeln.", "Kirchen, Ateliers und Veranstaltungen sind gelegentlich kostenlos zugänglich, doch das ändert sich. Plane deine Route deshalb mit öffentlichen Straßen, Burcht und Park; alles Weitere ist ein Bonus."],
+          nl: [
+            "Sommige Leidse hofjes zijn overdag toegankelijk. Het zijn ook woonplekken. Let op bordjes bij de poort, praat zacht, blijf op de paden en fotografeer geen bewoners. Is de poort dicht? Loop dan verder.",
+            "Ook vanaf de straat valt er van alles te ontdekken. Wie ziet bij het Gravensteen als eerste de rode luiken en het beeld van Vrouwe Justitia? Of tel samen de ramen in de lange gevel van het Leids Weeshuis. Voor deze kijkopdrachten hoef je nergens naar binnen.",
+          ],
+          en: [
+            "Some of Leiden’s courtyards are open during the day. People live here, so check the signs by the gate, keep your voice down, stay on the paths and avoid photographing residents. If the gate is closed, walk on.",
+            "There’s plenty to spot from the street. Who can find the red shutters and the statue of Lady Justice at the Gravensteen first? Or count the windows along the long façade of the Leids Weeshuis, the former orphanage. You can do both without going inside.",
+          ],
+          de: [
+            "Einige Leidener Innenhöfe sind tagsüber zugänglich. Hier wohnen Menschen. Beachte die Schilder am Tor, sprich leise, bleibe auf den Wegen und fotografiere keine Bewohner. Ist das Tor zu, geh einfach weiter.",
+            "Auch von der Straße aus gibt es viel zu entdecken. Wer sieht am Gravensteen zuerst die roten Fensterläden und die Statue der Justitia? Oder zählt zusammen die Fenster an der langen Fassade des ehemaligen Waisenhauses Leids Weeshuis. Dafür müsst ihr nirgends hineingehen.",
+          ],
         },
         bullets: {
           nl: ["Burcht en uitzicht over het centrum", "Rapenburg, Nieuwe Rijn en historische bruggen", "Singelpark en respectvol bezochte hofjes"],
@@ -172,7 +199,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     ),
     category: lt("Weekend", "Weekend trip", "Wochenende"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-31",
     readingMinutes: 2,
     image: "/images/leiden/haven.jpg",
     imageSize: [2200, 1467],
@@ -202,9 +229,21 @@ export const seoExpansionBlogPosts: BlogPost[] = [
           "Lieber mit dem Rad? Sieh dir die Runde an den Grachten an",
         ) },
         paragraphs: {
-          nl: ["Kies voor zondagochtend één museum. Bekijk kunst en stadsgeschiedenis in De Lakenhal of duik in de wetenschap bij Rijksmuseum Boerhaave.", "Bewaar het tweede dagdeel voor een wandeling door het Singelpark. Bij regen kun je de volgorde omdraaien en eerst een tentoonstelling bezoeken. Controleer de openingstijden voor zondag bij het museum zelf."],
-          en: ["Choose one museum for Sunday morning. Try De Lakenhal for art and local history or Rijksmuseum Boerhaave for science.", "Leave the afternoon for a walk in Singelpark. If rain is forecast, switch the order and fit in an exhibition during the showers. Check Sunday opening hours with the museum."],
-          de: ["Wähle für den Sonntagvormittag ein Museum. Entdecke Kunst und Stadtgeschichte in De Lakenhal oder tauche im Rijksmuseum Boerhaave in die Welt der Wissenschaft ein.", "Plane am Nachmittag einen Spaziergang durch den Singelpark ein. Sollte es regnen, kannst du die Reihenfolge tauschen und während des Schauers eine Ausstellung besuchen. Prüfe die Sonntagsöffnungszeiten direkt beim Museum."],
+          nl: [
+            "Kies voor zondagochtend één museum. Bekijk kunst en stadsgeschiedenis in De Lakenhal of duik in de wetenschap bij Rijksmuseum Boerhaave. Controleer vooraf de openingstijden voor zondag.",
+            "Liever de tuin in? Via de Hortus bereik je de Oude Sterrewacht. Wil je de telescoop onder de koepel zien? Controleer of er die dag een rondleiding is. Daarvoor moet je apart reserveren.",
+            "Ga ’s middags wandelen in het Singelpark. Zijn je voeten moe na de zaterdagmarkt? Tijdens een rondvaart door Leiden zie je de stad vanaf het water. Je stapt na afloop weer uit bij de Blauwpoortsbrug, waar je ook aan boord ging.",
+          ],
+          en: [
+            "Choose one museum for Sunday morning. Try De Lakenhal for art and local history or Rijksmuseum Boerhaave for science. Check Sunday opening hours before you set off.",
+            "Prefer a garden? You can reach the Oude Sterrewacht, Leiden’s old observatory, through the botanical garden. To see the telescope inside the dome, check whether a tour runs that day and book it separately.",
+            "Spend the afternoon walking in Singelpark. Tired feet after Saturday’s market? A Leiden canal cruise lets you see the city from the water. The boat returns to the Blauwpoortsbrug bridge where you boarded.",
+          ],
+          de: [
+            "Wähle für den Sonntagvormittag ein Museum. Entdecke Kunst und Stadtgeschichte in De Lakenhal oder tauche im Rijksmuseum Boerhaave in die Welt der Wissenschaft ein. Prüfe vorher die Öffnungszeiten für Sonntag.",
+            "Lieber in den Garten? Durch den Botanischen Garten erreichst du die Oude Sterrewacht, die alte Sternwarte. Wenn du das Teleskop unter der Kuppel sehen möchtest, schau nach, ob an dem Tag eine Führung stattfindet. Diese buchst du separat.",
+            "Am Nachmittag bietet sich ein Spaziergang durch den Singelpark an. Sind die Füße vom Samstagsmarkt noch müde? Bei einer Grachtenfahrt durch Leiden siehst du die Stadt vom Wasser aus. An der Blauwpoortsbrug steigst du ein und nach der Fahrt wieder aus.",
+          ],
         },
         bullets: {
           nl: ["Dag 1: centrum, markt en één museum", "Dag 2: tweede museum of Singelpark", "Plan pauzes en wissel de dagen indien nodig"],
@@ -235,7 +274,7 @@ export const seoExpansionBlogPosts: BlogPost[] = [
     ),
     category: lt("Musea", "Museums", "Museen"),
     publishedAt: "2026-09-27",
-    updatedAt: "2026-12-21",
+    updatedAt: "2026-12-31",
     readingMinutes: 2,
     image: "/images/museums/taffeh-detail.jpg",
     imageSize: [960, 640],
@@ -251,14 +290,17 @@ export const seoExpansionBlogPosts: BlogPost[] = [
           nl: [
             "Kijk eens naar de vleugels op de foto. Je vindt ze boven de deur van de Egyptische tempel van Taffeh, midden in het Rijksmuseum van Oudheden. Tijdens openingstijden kun je de Tempelzaal zonder kaartje in.",
             "Wil je meer van de stad zelf zien? In Museum De Lakenhal ontdek je wat Rembrandt schilderde toen hij nog in Leiden woonde. Met kinderen kun je bij Naturalis de tanden van een T. rex tellen.",
+            "Wil je vooral Japanse kunst zien? In de Boeddhazaal van het Wereldmuseum staan beelden uit Japanse tempels. In het SieboldHuis aan de gracht ontdek je hoe mensen in Japan woonden.",
           ],
           en: [
             "Notice the wings in the photo? Look for them above the door of the Egyptian Temple of Taffeh inside the National Museum of Antiquities. You can visit the Temple Hall without a ticket during opening hours.",
             "For a taste of local history, visit Museum De Lakenhal to see what Rembrandt painted while he lived in Leiden. With children, try looking up at the teeth of a T. rex at Naturalis.",
+            "Interested in Japanese art? Look for sculptures from Japanese temples in the Buddha Room at the Wereldmuseum. For a glimpse of daily life in Japan, visit the SieboldHuis on the canal.",
           ],
           de: [
             "Siehst du die Flügel auf dem Foto? Du findest sie über der Tür des ägyptischen Tempels von Taffeh im Rijksmuseum van Oudheden. Den Tempelsaal kannst du während der Öffnungszeiten ohne Eintrittskarte besuchen.",
             "Im Museum De Lakenhal siehst du, was Rembrandt malte, als er noch in Leiden lebte. Mit Kindern lohnt sich im Naturalis ein Blick hinauf zu den Zähnen eines T. rex.",
+            "Interessierst du dich für japanische Kunst? Im Buddha-Saal des Wereldmuseum siehst du Figuren aus japanischen Tempeln. Im SieboldHuis an der Gracht erfährst du mehr über das Alltagsleben in Japan.",
           ],
         },
       },
@@ -270,13 +312,13 @@ export const seoExpansionBlogPosts: BlogPost[] = [
         heading: lt("Hoeveel musea passen in één dag?", "How many museums fit into one day?", "Wie viele Museen passen in einen Tag?"),
         paragraphs: {
           nl: [
-            "Met één groot museum houd je tijd over voor een wandeling en een lunch aan het water. Liever twee korte bezoeken? Combineer de Japanse prenten in het SieboldHuis met de orchideeën in de Hortus. Je loopt langs dezelfde gracht van het ene naar het andere.",
+            "Met één groot museum houd je tijd over voor een wandeling en een lunch aan het water. Liever twee korte bezoeken? Combineer de Japanse prenten aan het Rapenburg met de orchideeën in de Hortus. Je loopt langs dezelfde gracht van het ene naar het andere.",
           ],
           en: [
-            "Choose one large museum to leave time for a walk and lunch by the water. Prefer two short visits? Pair the Japanese prints at SieboldHuis with the orchids in the botanical garden. Both are on the same canal.",
+            "Choose one large museum to leave time for a walk and lunch by the water. Prefer two short visits? Pair the Japanese prints on the Rapenburg with the orchids in the botanical garden. Both are on the same canal.",
           ],
           de: [
-            "Mit einem großen Museum bleibt Zeit für einen Spaziergang und ein Mittagessen am Wasser. Lieber zwei kurze Besuche? Verbinde die japanischen Drucke im SieboldHuis mit den Orchideen im Botanischen Garten. Beide liegen an derselben Gracht.",
+            "Mit einem großen Museum bleibt Zeit für einen Spaziergang und ein Mittagessen am Wasser. Lieber zwei kurze Besuche? Verbinde die japanischen Drucke am Rapenburg mit den Orchideen im Botanischen Garten. Beide liegen an derselben Gracht.",
           ],
         },
       },

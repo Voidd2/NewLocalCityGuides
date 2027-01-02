@@ -4,6 +4,8 @@
   color: var(--muted);
 }
 .quiz {
+  margin-block: 20px;
+  scroll-margin-top: 92px;
   padding: clamp(16px, 4vw, 25px) clamp(16px, 4vw, 25px) 7px;
   border-radius: 18px;
   background: #e5eee7;

@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/config";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authFeedback, SessionNotice, useAuth } from "@/lib/auth-context";
+import { betaEnabled } from "../../lib/beta";
 import styles from "./Account.module.css";
 
 export function AccountShell({ dashboard = false, children }: { dashboard?: boolean; children: ReactNode }) {
@@ -17,9 +18,10 @@ export function AccountShell({ dashboard = false, children }: { dashboard?: bool
 
   useEffect(() => {
     if (!isLoading && !user && !sessionError && !isLoggingOut && !logoutFailed) {
-      router.replace(leaving.current ? "/" : "/login");
+      const feedback = betaEnabled && dashboard && window.location.hash === "#feedback";
+      router.replace(leaving.current ? "/" : feedback ? "/login?feedback=1" : "/login");
     }
-  }, [isLoading, user, sessionError, isLoggingOut, logoutFailed, router]);
+  }, [isLoading, user, sessionError, isLoggingOut, logoutFailed, router, dashboard]);
 
   async function handleLogout() {
     if (leaving.current || isLoggingOut) return;

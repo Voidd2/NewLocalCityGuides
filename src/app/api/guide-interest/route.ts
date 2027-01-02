@@ -4,6 +4,7 @@ import { privateJson, readPrivateJson } from "@/lib/private-response";
 import { requireSession } from "@/lib/session-server";
 import { locales } from "../../../i18n/config";
 import { formatGuidePrice } from "../../../lib/product";
+import { guideAvailable } from "../../../lib/beta";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +35,7 @@ async function update(request: Request, notify: boolean) {
   const parsed = (notify ? subscribe : withdraw).safeParse(body);
   if (!parsed.success) return privateJson({ error: "invalid_input" }, 400);
   if (parsed.data.owner !== member.id) return privateJson({ error: "account_changed" }, 403);
-  if (notify && member.hasPaid) return privateJson({ error: "already_active" }, 403);
+  if (notify && guideAvailable(member.hasPaid)) return privateJson({ error: "already_active" }, 403);
 
   const id = requestId(member.id);
   try {
