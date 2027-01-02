@@ -54,7 +54,8 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 - [x] Inloggen, registreren en toegang via D1. De server controleert iedere aanvraag voor de volledige gids.
 - [x] Bezoekers kunnen zelf hun wachtwoord wijzigen en hun account verwijderen. Zie [beheer](docs/backend-guide.md).
-- [ ] Voeg herstel van een vergeten wachtwoord toe zodra de site e-mail kan versturen.
+- [x] Herstel van een vergeten wachtwoord gebouwd in NL, EN en DE.
+- [ ] Zet wachtwoordherstel aan: verifieer het domein bij Resend, voer `scripts/password-resets.sql` uit op D1, noem de maildienst in het privacybeleid en stel `RESEND_API_KEY` en `CWS_MAIL_FROM` in. Zie [de stappen](docs/backend-guide.md#vergeten-wachtwoord-herstellen).
 - [ ] Bepaal bij het koppelen van betalingen welke transactiegegevens na verwijdering van een account bewaard moeten blijven.
 - [ ] Voeg transacties, webhooks, restituties en herstel van toegang toe.
 - [ ] Mollie of Stripe kiezen en iDEAL, kaart en wallets integreren.
@@ -136,6 +137,7 @@ Voor alle 44 historische haltes is een webfoto geselecteerd. Zie `src/data/place
 
 - [x] Contrast van knoppen, accenttekst en hulpteksten verhoogd tot minimaal WCAG AA. Navigatiegebieden en kaarttitels hebben een duidelijke naam en volgorde voor schermlezers.
 - [x] Ontbrekende umlauten en ß hersteld in de Duitse interface. Een test bewaakt dit, het contrast en gelijke vertaalsleutels in NL, EN en DE.
+- [x] `ws` bijgewerkt via een override vanwege vier beveiligingsmeldingen. Dit pakket draait alleen lokaal en bij het bouwen. Verwijder de override zodra Miniflare zelf 8.23.4 of nieuwer gebruikt.
 - [x] Next.js, OpenNext en Wrangler bijgewerkt vanwege beveiligingsmeldingen. Er resteert een matige melding over `terser` via OpenNext, die alleen het bouwproces raakt.
 - [x] Onbekende adressen tonen de foutpagina in de taal van de bezoeker, met navigatie.
 - [x] De dagelijkse opruimtaak verwijdert ook verlopen sessies.

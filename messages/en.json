@@ -496,7 +496,7 @@
     "controllerText": "Haascom operates CityWalkStories and is responsible for processing your personal data.",
     "storedContact": "We store your email address, language, message and submission time in Cloudflare D1 to answer your enquiry. We delete your message within 90 days. Contact requests do not subscribe you to the newsletter. You can also request one email when the guide goes on sale. We store your account ID, email address, language and the time of your request. You can cancel it in the guide offer. We delete it within 90 days.",
     "storedTitle": "Your account and device",
-    "storedAccount": "For accounts we store your name, email, language preference and a salted password hash in Cloudflare D1. You can change your guide and subtitle language in the language menu or the video player. A session cookie keeps you signed in for up to 30 days or until you sign out. When you tap “Arrived”, we save the selected trial stop and the time with your account so you can replay the film. It does not confirm a physical visit. Under “My account” you can change your password or delete your account and this data yourself.",
+    "storedAccount": "For accounts we store your name, email, language preference and a salted password hash in Cloudflare D1. You can change your guide and subtitle language in the language menu or the video player. A session cookie keeps you signed in for up to 30 days or until you sign out. When you tap “Arrived”, we save the selected trial stop and the time with your account so you can replay the film. It does not confirm a physical visit. Under “My account” you can change your password or delete your account and this data yourself. If you request a new password, we store a hash of the recovery link. The link works for one hour.",
     "storedRoutes": "Your walk, stars, visits and swipe choices stay on this device. When sync is on, we also store saved routes with stars, visits and preferences with your account. GPS coordinates are excluded.",
     "storedConsent": "Your language and favourite places stay in this browser. The guide keeps favourites separate for each account. You can import the older, shared list yourself.",
     "locationTitle": "GPS location",
@@ -736,7 +736,8 @@
     "backToLogin": "Already have an account? Log in",
     "emailExists": "An account with this email address already exists.",
     "registerInvalid": "Use a valid email address, a name and a password of at least 10 characters.",
-    "pleaseWait": "Please wait..."
+    "pleaseWait": "Please wait...",
+    "forgot": "Forgot your password?"
   },
   "walker": {
     "loadingVideo": "Loading video...",
@@ -1225,5 +1226,30 @@
       "unavailable": "This isn’t possible right now. Please try again in a few minutes."
     },
     "passwordHint": "Use at least 10 characters."
+  },
+  "passwordReset": {
+    "title": "Forgot your password",
+    "intro": "Enter the email address of your account. We’ll send you a link to choose a new password.",
+    "send": "Send me a link",
+    "sentTitle": "Check your email",
+    "sent": "If this address has an account, you’ll receive an email within a few minutes. The link works for one hour. Check your spam folder too.",
+    "newTitle": "Choose a new password",
+    "newIntro": "You will then need to sign in again on all your devices.",
+    "newPassword": "New password",
+    "hint": "Use at least 10 characters.",
+    "save": "Save password",
+    "doneTitle": "Your password has been changed",
+    "done": "Log in with your new password.",
+    "login": "Go to login",
+    "contact": "Contact us",
+    "busy": "Please wait…",
+    "errors": {
+      "invalid_link": "This link has expired or has already been used. Request a new one below.",
+      "invalid_password": "Use at least 10 characters for your new password.",
+      "invalid_input": "Check your email address.",
+      "too_many_attempts": "Too many requests. Please try again in an hour.",
+      "request_failed": "No confirmation received. Check your connection and try again.",
+      "unavailable": "Resetting by email isn’t possible right now. Contact us or try again later."
+    }
   }
 }

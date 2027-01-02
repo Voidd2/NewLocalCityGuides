@@ -222,6 +222,7 @@ function LoginForm({ destination }: { destination: string }) {
               </button>
             </div>
             {mode === "register" && <p id="password-hint" className="mt-1 text-sm text-gray-600">{copy.passwordHint}</p>}
+            {mode === "login" && <Link href="/login/reset" className="mt-1 inline-flex min-h-11 items-center text-sm text-navy-800 underline underline-offset-4">{t("forgot")}</Link>}
           </div>
 
           {mode === "register" && (

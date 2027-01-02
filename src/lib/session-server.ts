@@ -40,7 +40,7 @@ export async function requireGuideAccess() {
   return member instanceof Response ? member : null;
 }
 
-function limited(retryAfter: number) {
+export function limited(retryAfter: number) {
   const response = privateJson({ error: "too_many_attempts", retryAfter }, 429);
   response.headers.set("Retry-After", String(retryAfter));
   return response;

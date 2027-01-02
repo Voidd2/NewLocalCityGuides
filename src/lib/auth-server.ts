@@ -55,10 +55,12 @@ export async function database() {
 // Reserve an attempt before doing any password work. Use the same counters for
 // both URL prefixes. A full network bucket cannot create new email buckets.
 export async function authRetryAfter(
-  request: Request, mode: "login" | "register", email: string, now = Date.now(),
+  request: Request, mode: "login" | "register" | "reset", email: string, now = Date.now(),
 ) {
   const db = await database();
-  const interval = 5 * 60_000;
+  // A longer window for reset mail stops a stranger from flooding someone's inbox.
+  const interval = mode === "reset" ? 60 * 60_000 : 5 * 60_000;
+  const limits = { login: [60, 10], register: [20, 5], reset: [20, 3] }[mode];
   const expires = now - (now % interval) + interval;
   const seconds = Math.ceil((expires - now) / 1000);
   const network = request.headers.get("cf-connecting-ip") || "local";
@@ -68,14 +70,14 @@ export async function authRetryAfter(
       ON CONFLICT(bucket) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?`)
       .bind(bucket, expires, limit);
   };
-  const networkLimit = await reserve(`network:${network}`, mode === "login" ? 60 : 20);
+  const networkLimit = await reserve(`network:${network}`, limits[0]);
   const [result] = await db.batch([
     networkLimit,
     db.prepare(`DELETE FROM auth_attempts WHERE bucket IN
       (SELECT bucket FROM auth_attempts WHERE expires_at <= ? LIMIT 100)`).bind(now),
   ]);
   if (!result.meta.changes) return seconds;
-  const accountLimit = await reserve(`email:${email}`, mode === "login" ? 10 : 5);
+  const accountLimit = await reserve(`email:${email}`, limits[1]);
   return (await accountLimit.run()).meta.changes ? 0 : seconds;
 }
 
@@ -186,9 +188,47 @@ export async function replacePassword(userId: string, password: string) {
   return token;
 }
 
+const RESET_LIFETIME = 60 * 60_000;
+
+// Keep one link per account. Remembering the current salt retires the link as soon
+// as the password changes in any other way.
+export async function createPasswordReset(email: string, now = Date.now()) {
+  const user = retiredDemo(email) ? null : await findUserByEmail(email);
+  if (!user) return null;
+  const db = await database();
+  const token = randomToken();
+  await db.batch([
+    db.prepare("DELETE FROM password_resets WHERE expires_at <= ?").bind(now),
+    db.prepare(`INSERT INTO password_resets (user_id, token_hash, password_salt, expires_at) VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id) DO UPDATE SET token_hash = excluded.token_hash,
+        password_salt = excluded.password_salt, expires_at = excluded.expires_at`)
+      .bind(user.id, await sha256(token), user.password_salt, now + RESET_LIFETIME),
+  ]);
+  return { token, email: user.email, language: await readAccountLanguage(user.id) };
+}
+
+// Signs out every device. Returns false for a used, replaced or expired link.
+export async function resetPassword(token: string, password: string, now = Date.now()) {
+  const db = await database();
+  const hashed = await sha256(token);
+  const valid = `SELECT r.user_id FROM password_resets AS r JOIN users AS u
+    ON u.id = r.user_id AND u.password_salt = r.password_salt WHERE r.token_hash = ? AND r.expires_at > ?`;
+  if (!await db.prepare(valid).bind(hashed, now).first()) return false;
+  const salt = randomToken(16);
+  const hash = await passwordHash(password, salt);
+  // Check the link again in the transaction, so it works only once. The new random
+  // salt identifies the account that this request actually changed.
+  const [changed] = await db.batch([
+    db.prepare(`UPDATE users SET password_hash = ?, password_salt = ? WHERE id = (${valid})`).bind(hash, salt, hashed, now),
+    db.prepare("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE password_salt = ?)").bind(salt),
+    db.prepare("DELETE FROM password_resets WHERE token_hash = ?").bind(hashed),
+  ]);
+  return changed.meta.changes === 1;
+}
+
 // Name each table instead of relying on ON DELETE CASCADE in older databases.
 // Optional features may not have created their table in every environment yet.
-const accountTables = ["sessions", "trial_unlocks", "account_language", "guide_progress", "walk_preferences"];
+const accountTables = ["sessions", "trial_unlocks", "account_language", "guide_progress", "walk_preferences", "password_resets"];
 
 export async function deleteAccount(userId: string) {
   const db = await database();

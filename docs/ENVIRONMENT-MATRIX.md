@@ -10,6 +10,8 @@ See [backend setup](backend-guide.md) and `wrangler.jsonc` for current bindings.
 | `CWS_PROGRESS_SYNC` | server | optional | set to `enabled` after installing guide-progress.sql and walk-preferences.sql | enabled automatically in local development |
 | `CWS_MEDIA` | private R2 binding | with media | member recordings and subtitles | local and production |
 | `NEXT_PUBLIC_SITE_URL` | public | production | Canonical origin without trailing slash; drives metadata, canonicals and sitemap URLs | preview, production |
+| `RESEND_API_KEY` | secret | password recovery | Sends recovery links. Recovery stays closed without it. See [setup](backend-guide.md) | production |
+| `CWS_MAIL_FROM` | server config | password recovery | Sender on a verified domain | production |
 | `GOOGLE_SITE_VERIFICATION` | public HTML token | at launch | Google Search Console verification token | production |
 | `REVIEW_WEBHOOK_URL` | secret | when reviews open | Private moderation destination for genuine review submissions | preview, production |
 | `REVIEW_WEBHOOK_TOKEN` | secret | when reviews open | Bearer token used to authenticate the moderation webhook | preview, production |
@@ -33,7 +35,7 @@ Choose providers before creating these values. Do not add inactive secrets merel
 |---|---|---|
 | Stripe | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, public publishable key if needed | product mapping, webhook verification, refunds and iDEAL/card checkout |
 | Mollie | `MOLLIE_API_KEY`, webhook verification configuration | same payment and entitlement flow; use instead of Stripe unless both are deliberately supported |
-| Transactional email | provider API key and verified sender variables | purchase, welcome and access-recovery templates |
+| Transactional email | reuse `RESEND_API_KEY` and `CWS_MAIL_FROM` | purchase and welcome templates |
 | Analytics | provider-specific site ID or endpoint | privacy review and consent gating before any non-essential tracking loads |
 
 ## Environment rules

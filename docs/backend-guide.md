@@ -58,7 +58,28 @@ Onder **Mijn account** kan de bezoeker zelf het wachtwoord wijzigen of het accou
 | `POST /api/session/password` | Slaat het nieuwe wachtwoord op, beëindigt alle sessies van het account en geeft dit apparaat een nieuwe sessie. |
 | `POST /api/session/delete` | Verwijdert het account, alle sessies, de proefhalte, taal, voortgang, voorkeuren en het verzoek om bericht bij de verkoopstart in één transactie. De browser wist daarna de gegevens van dat account op het apparaat. |
 
-Een verkeerd wachtwoord geeft HTTP 403 en verandert niets. Een gidsaankoop vervalt bij verwijdering. De nieuwsbrief en gewone contactberichten staan los van het account en houden hun eigen bewaartermijn. Voeg een nieuwe tabel met accountgegevens ook toe aan `accountTables` in [auth-server.ts](../src/lib/auth-server.ts). Stem de verwijdering af op de wettelijke bewaarplicht voor transacties zodra betalingen worden gekoppeld. Een vergeten wachtwoord herstellen kan nog niet, omdat de site geen e-mail verstuurt.
+Een verkeerd wachtwoord geeft HTTP 403 en verandert niets. Een gidsaankoop vervalt bij verwijdering. De nieuwsbrief en gewone contactberichten staan los van het account en houden hun eigen bewaartermijn. Voeg een nieuwe tabel met accountgegevens ook toe aan `accountTables` in [auth-server.ts](../src/lib/auth-server.ts). Stem de verwijdering af op de wettelijke bewaarplicht voor transacties zodra betalingen worden gekoppeld.
+
+## Vergeten wachtwoord herstellen
+
+Onder het inlogformulier staat **Wachtwoord vergeten?**. De pagina `/{taal}/login/reset` vraagt een link aan en laat de bezoeker via die link een nieuw wachtwoord kiezen.
+
+| Verzoek | Gedrag |
+| --- | --- |
+| `POST /api/session/reset/request` | Geeft voor ieder geldig adres hetzelfde antwoord (HTTP 202) en stuurt daarna alleen een bestaand account een e-mail. Per uur zijn er drie aanvragen per e-mailadres en twintig per netwerkadres mogelijk. |
+| `POST /api/session/reset` | Slaat het nieuwe wachtwoord op en beëindigt alle sessies van het account. Een verlopen, vervangen of gebruikte link geeft HTTP 410. |
+
+De link werkt één uur en één keer. Hij vervalt ook als het wachtwoord op een andere manier wijzigt. D1 bewaart alleen een hash. De code staat na het hekje in de link en komt daardoor niet in serverlogs terecht.
+
+**Herstel is in productie uitgeschakeld** totdat `RESEND_API_KEY` en `CWS_MAIL_FROM` zijn ingesteld. Tot die tijd geeft een aanvraag HTTP 503 en verwijst de pagina naar het contactformulier. Zo schakel je het in:
+
+1. Verifieer het domein van de afzender bij [Resend](https://resend.com/docs/dashboard/domains/introduction). Zet het bijhouden van kliks uit, want dat herschrijft de herstellink.
+2. Voer [password-resets.sql](../scripts/password-resets.sql) uit op de D1-database van de omgeving.
+3. Noem de maildienst als verwerker in het privacybeleid en regel de verwerkersovereenkomst.
+4. Bewaar `RESEND_API_KEY` als Worker-geheim en stel `CWS_MAIL_FROM` in, bijvoorbeeld `CityWalkStories <noreply@citywalkstories.com>`.
+5. Test met een eigen account in alle drie de talen. Zoek bij uitblijvende e-mail in de Worker-logs naar `password_reset_mail_failed`.
+
+Lokaal verstuurt de site niets. De ontwikkelserver toont het bericht met de link in de terminal. Draai `npx vitest run tests/password-reset.test.ts` voor de geautomatiseerde controle.
 
 ## Proefwandeling en keuze per account
 
@@ -105,7 +126,7 @@ Bekijk de inhoud en rechten apart vóór vrijgave. Bij L009, L012 en L014 zijn A
 
 ## Productie apart voorbereiden
 
-- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft toegang tot de openbare onderdelen en, na inloggen, de welkomstfilm en één gekozen film. Controleer daarvoor ook `trial_unlocks`. Er is geen betaalprovider, aankoopherstel of wachtwoordherstel gekoppeld.
+- Controleer de bestaande `CWS_AUTH_DB` en de tabellen `users` en `sessions` in een testomgeving. Pas **vóór de release** `scripts/auth-attempts.sql` toe op de D1-database van de betreffende omgeving. Ontbreekt de tellertabel, dan geven login en registratie HTTP 503. Het schema voor bestaande gebruikers en sessies blijft gelijk. De kolom `users.has_paid` bepaalt toegang tot de Leiden-gids. Een nieuw account heeft toegang tot de openbare onderdelen en, na inloggen, de welkomstfilm en één gekozen film. Controleer daarvoor ook `trial_unlocks`. Er is geen betaalprovider of aankoopherstel gekoppeld. Wachtwoordherstel wacht op een maildienst.
 - Controleer op ieder domein welke Worker de twee reeksen API-routes afhandelt. Een afzonderlijke Worker op `/api/auth/*` valt buiten de pogingenlimiet in de hoofdapp. Test de oude en de nieuwe route met dezelfde sessie en zorg dat beide dezelfde bescherming krijgen voordat je de oude route wijzigt.
 - Voortgang blijft per account beschikbaar op het apparaat. Oudere apparaatdata kan de eigenaar eenmalig importeren vanuit **Mijn routes**. Automatisch synchroniseren staat aan in ontwikkeling. Maak voor productie eerst een back-up, controleer de tabellen uit `scripts/guide-progress.sql` en `scripts/walk-preferences.sql` op staging en test met twee apparaten. Activeer vervolgens pas de servervariabele `CWS_PROGRESS_SYNC=enabled`. De routegegevens bevatten stopcodes, volgorde, bevestigde bezoeken en eventueel gezinsstand en sterren. Gps-metingen blijven op het apparaat. Zet de variabele uit om terug te vallen op lokaal bewaren. De tabel blijft daarbij behouden.
 - Koppel voor externe media een privébucket onder de [R2-binding](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/) `CWS_MEDIA`. Gebruik voor L001 `leiden-v4-L001-video.mp4`, `leiden-v2-L001-nl.vtt`, `leiden-v2-L001-en.vtt`, `leiden-v2-L001-de.vtt`, `leiden-v2-L001-poster.webp` en `leiden-v2-L001-audio-en.mp3`. Houd de bucket en objecten buiten openbare assets. Controleer de oude URL `/audio/de-burcht-en.mp3` en wis eventuele oude kopieën uit de CDN-cache bij uitrol. De eerdere openbare GitHub-geschiedenis bevat tekst, routes en audio. Maak de broncode en het werkarchief privé voordat je exclusieve nieuwe inhoud toevoegt. Eerder verspreide kopieën zijn hiermee niet terug te halen.
