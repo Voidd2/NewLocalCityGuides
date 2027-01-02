@@ -137,6 +137,10 @@ export function MemberNavigation({ children }: { children: ReactNode }) {
   </GuideDialog.Provider>;
 }
 
+// These public pages double as member destinations. Their visitor content
+// must remain readable even when the session endpoint is unreachable.
+const publicMemberPages = new Set(["/leiden-tours", "/city-guide-leiden", "/pricing", "/routes", "/ontdek"]);
+
 // Direct visits, saved links and browser history must match the in-app links.
 // This is presentation only. The server still checks every protected resource.
 export function MemberPage({ children }: { children: ReactNode }) {
@@ -157,8 +161,10 @@ export function MemberPage({ children }: { children: ReactNode }) {
       if (url) window.location.replace(url);
     } else if (redirect) router.replace(redirect);
   }, [changeLanguage, visit, redirect, router]);
-  // Public articles stay readable during a connection interruption.
-  if (sessionError && (memberDestination(path, false).feature || path === "/ontdek" || path === "/films")) {
+  const needsSession = publicMemberPages.has(path)
+    ? isLoggedIn
+    : !!memberDestination(path, false).feature || path === "/films";
+  if (sessionError && needsSession) {
     return <div className="walk-wrap py-6">{isLoggedIn && <DashboardBack />}<SessionNotice locale={locale} /></div>;
   }
   if (redirect || changeLanguage) return <p role="status" className="p-12 text-center">{t("common.loading")}</p>;

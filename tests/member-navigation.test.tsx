@@ -87,7 +87,26 @@ describe("member navigation", () => {
     expect(memberDestination(path, true)).toEqual({ href: path });
     expect(memberDestination("/routes/centrum-route", false)).toEqual({ href: "/routes/centrum-route" });
   });
-  it.each(["/plan", "/routes", "/films", "/ontdek", "/my-routes/abc", "/map"])("avoids a false upgrade request when a session check fails on %s", path => {
+  it.each(["/leiden-tours", "/city-guide-leiden", "/pricing", "/routes", "/ontdek"])("preserves the public content of %s when session status is unreachable", path => {
+    try {
+      for (const locale of ["nl", "en", "de"] as const) {
+        state.failed = false;
+        const visitor = view(false, false, locale, path);
+        expect(visitor).toContain("Register now");
+        state.failed = true;
+        expect(view(false, false, locale, path)).toBe(visitor);
+      }
+    } finally { state.failed = false; }
+  });
+  it.each(["/plan", "/routes/custom", "/films", "/my-routes", "/my-routes/abc", "/map"])("still requires a session check for %s without a known account", path => {
+    state.failed = true;
+    try {
+      const html = view(false, false, "nl", path);
+      expect(html).toContain("Retry");
+      expect(html).not.toContain("Register now");
+    } finally { state.failed = false; }
+  });
+  it.each(["/plan", "/routes", "/films", "/ontdek", "/my-routes/abc", "/map", "/leiden-tours", "/city-guide-leiden", "/pricing"])("avoids a false upgrade request when a session check fails on %s", path => {
     state.failed = true;
     try {
       const html = view(true, false, "nl", path);
